@@ -154,7 +154,7 @@ The card automatically detects the language configured in your Home Assistant in
 
 ### Blueprints and recipes
 
-[Toothbrushing Notification System (Morning/Evening)](https://community.home-assistant.io/t/adhd-friendly-toothbrushing-notification-system-morning-evening/1017326) — a blueprint by [@CoatsyJnr](https://github.com/CoatsyJnr) that reminds you to brush morning and evening, at deliberately unpredictable times so the reminder does not fade into background noise. It triggers on the same live brushing state this card visualizes, so the two go well together: the blueprint reminds, the card shows what is going on. On the Sonicare side, point it at the **Brushing** binary sensor — the other sensors its description suggests never fire, see [CoatsyJnr/home-assistant-blueprints#1](https://github.com/CoatsyJnr/home-assistant-blueprints/issues/1).
+[Toothbrushing Notification System (Morning/Evening)](https://community.home-assistant.io/t/adhd-friendly-toothbrushing-notification-system-morning-evening/1017326) — a blueprint by [@CoatsyJnr](https://github.com/CoatsyJnr) that reminds you to brush morning and evening, at deliberately unpredictable times so the reminder does not fade into background noise. It triggers on the same live brushing state this card visualizes, so the two go well together: the blueprint reminds, the card shows what is going on. On the Sonicare side, any of the live sensors works: **Handle State**, **Activity**, **Brushing State** or the **Brushing** binary sensor.
 
 [Oral-B: Kids' Brushing Check](https://selorahomes.com/recipes/bathroom/kids-brushing-check/) — a [Selora AI](https://github.com/SeloraHomes/ha-selora-ai) recipe that checks whether the kids brushed and installs this card to show the session.
 
