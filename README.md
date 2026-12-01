@@ -94,6 +94,12 @@ During a session — sectors fill in as you brush, the pressure chip turns red w
 | :---: | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="199"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="199"></a> | <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme" width="199"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="199"></a> |
 
+After a session — the [recap](#session-recap) banner, green for a full routine and amber when brushing stopped early:
+
+| Complete | Stopped early | Oral-B |
+| :---: | :---: | :---: |
+| <a href="screenshots/RecapComplete.png"><img src="screenshots/RecapComplete.png" alt="Recap after a complete session" width="270"></a> | <a href="screenshots/RecapAborted.png"><img src="screenshots/RecapAborted.png" alt="Recap after a session that stopped early" width="270"></a> | <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> |
+
 Wondering what a specific icon or colour means? The [icon & colour reference](docs/ICONS.md) shows every state icon the card can display, with its trigger condition and colour.
 
 ## Supported Languages
