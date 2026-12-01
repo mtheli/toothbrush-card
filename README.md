@@ -142,12 +142,6 @@ The card automatically detects the language configured in your Home Assistant in
 
 ## Community
 
-### Setups
-
-<a href="https://raw.githubusercontent.com/mtheli/philips_sonicare_ble/master/screenshots/ES3C35P.jpg"><img src="https://raw.githubusercontent.com/mtheli/philips_sonicare_ble/master/screenshots/ES3C35P.jpg" alt="Sonicare dashboard on an ES3C35P display next to the brush" width="400"></a>
-
-An ESP32 display next to the brush by [@bvalat](https://github.com/bvalat). Not the card, but a dashboard on the Sonicare ESP bridge itself: [`es3c35p-display.yaml`](https://github.com/mtheli/philips_sonicare_ble/blob/master/esphome/examples/es3c35p-display.yaml). The card on a Shelly Wall Display is shown in the video below.
-
 ### Videos
 
 [<img src="https://img.youtube.com/vi/ROI91x2Swv8/maxresdefault.jpg" alt="Smartes Badezimmer? So hilft dir ein Shelly Wall Display beim Zähneputzen & Rasieren!" width="480">](https://www.youtube.com/watch?v=ROI91x2Swv8)
