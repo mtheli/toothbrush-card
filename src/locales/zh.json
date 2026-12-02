@@ -162,5 +162,16 @@
   "config_select_device": "请输入设备 ID",
   "device_not_found": "未找到牙刷设备，请在卡片编辑器中重新选择。",
   "config_reset_all": "重置全部选项",
-  "config_reset_all_confirm": "确定将全部选项恢复默认值吗？设备选择会保留。"
+  "config_reset_all_confirm": "确定将全部选项恢复默认值吗？设备选择会保留。",
+  "daily_today": "今天",
+  "daily_count": "{n} / {goal}",
+  "daily_not_yet": "今天还没有刷牙",
+  "daily_yesterday": "昨天 {time}",
+  "daily_done": "已完成",
+  "daily_stopped": "提前结束",
+  "daily_open": "显示此次刷牙",
+  "daily_back": "返回今天",
+  "config_idle_view": "未刷牙时显示",
+  "config_idle_view_teeth": "牙齿",
+  "config_idle_view_today": "今天的刷牙记录"
 }

@@ -812,3 +812,133 @@ ha-card {
         margin-right: -12px;
     }
 }
+
+/* ---- Daily view (idle_view: today) ----
+   Takes the teeth's place, so it is sized like them and scales with them. */
+.daily-panel {
+    width: 100%;
+    min-height: calc(210px * var(--tb-scale, 1));
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    padding: 8px 12px 0;
+    box-sizing: border-box;
+}
+.daily-head { text-align: center; }
+.daily-sum {
+    font-size: calc(18px * var(--tb-scale, 1));
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+    margin-top: 2px;
+}
+.daily-rings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: calc(18px * var(--tb-scale, 1));
+}
+.daily-slot {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    background: none;
+    border: 0;
+    padding: 4px 6px;
+    border-radius: 14px;
+    font: inherit;
+    color: inherit;
+}
+button.daily-slot { cursor: pointer; }
+button.daily-slot:active { background: rgba(127, 127, 127, 0.12); }
+button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
+.daily-ring {
+    width: calc(104px * var(--tb-scale, 1));
+    height: calc(104px * var(--tb-scale, 1));
+    color: #16a34a;
+}
+.daily-ring.stopped { color: #d97706; }
+.daily-track {
+    fill: none;
+    stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));
+    stroke-width: 9;
+}
+.daily-track.dashed { stroke-dasharray: 6 7; }
+.daily-arc {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+.daily-halo {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    opacity: 0.55;
+}
+.daily-ring-text {
+    font-size: 24px;
+    text-anchor: middle;
+    fill: var(--primary-text-color);
+    font-variant-numeric: tabular-nums;
+}
+.daily-ring.empty .daily-ring-text { fill: var(--secondary-text-color, #888); }
+.daily-when {
+    font-size: calc(12px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+    font-variant-numeric: tabular-nums;
+}
+.daily-strip-wrap { position: relative; }
+.daily-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: none;
+    border: 0;
+    border-top: 1px solid #bbf7d0;
+    padding: 10px 36px 10px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: #15803d;
+    text-align: left;
+    cursor: pointer;
+}
+.daily-strip.stopped { border-top-color: #fde68a; color: #b45309; }
+.daily-strip.quiet {
+    border-top-color: var(--divider-color, #e5e7eb);
+    color: var(--secondary-text-color, #888);
+    padding-right: 14px;
+}
+.daily-strip-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.daily-strip-age {
+    font-size: 11px;
+    color: var(--secondary-text-color, #888);
+    white-space: nowrap;
+}
+.daily-strip-wrap .done-dismiss { top: 50%; transform: translateY(-50%); }
+.done-body.tap { cursor: pointer; }
+.daily-chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--secondary-text-color, #888);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.done-body .daily-chevron {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+}
+.daily-strip-wrap .daily-strip { padding-right: 40px; }
+.daily-strip-wrap .done-dismiss { right: 8px; }
+

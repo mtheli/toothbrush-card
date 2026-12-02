@@ -742,11 +742,30 @@ export class ToothbrushCardEditor extends LitElement {
                                 { value: '8', label: '8 h' },
                                 { value: '12', label: '12 h' },
                                 { value: '24', label: '24 h' },
-                                { value: '0', label: t(this.hass, 'hold_until_next_session') },
+                                // Pointless with the daily view, which keeps the last
+                                // session in its line and takes over after the hold.
+                                ...(this._config.idle_view === 'teeth' || this._config.tooth_style === 'none'
+                                    ? [{ value: '0', label: t(this.hass, 'hold_until_next_session') }] : []),
                             ] } }}
                             .label=${t(this.hass, 'config_hold_duration')}
                             .value=${this._holdValue()}
                             @value-changed=${(ev) => this._holdChanged(ev.detail.value)}
+                        ></ha-selector>
+                    </div>
+                ` : ''}
+
+                ${this._config.tooth_style !== 'none' ? html`
+                    <div class="field">
+                        <ha-selector
+                            .hass=${this.hass}
+                            .selector=${{ select: { mode: 'dropdown', options: [
+                                { value: 'teeth', label: t(this.hass, 'config_idle_view_teeth') },
+                                { value: 'today', label: t(this.hass, 'config_idle_view_today') },
+                            ] } }}
+                            .label=${t(this.hass, 'config_idle_view')}
+                            .value=${this._config.idle_view === 'teeth' ? 'teeth' : 'today'}
+                            @value-changed=${(ev) => this._valueChanged('idle_view',
+                                ev.detail.value === 'teeth' ? 'teeth' : '')}
                         ></ha-selector>
                     </div>
                 ` : ''}

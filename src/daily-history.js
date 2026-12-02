@@ -1,0 +1,126 @@
+// The sessions of a day, as the idle card shows them.
+//
+// Everything here works on plain data - recorder rows in, a list of sessions
+// out - so that the recap and the daily view read history the same way and
+// can be tested without a card around them.
+
+import { BRUSHING_DURATION, COMPLETION_TOLERANCE } from './session-state.js';
+
+const rowTime = (row) => (row.lu !== undefined
+    ? row.lu * 1000
+    : Date.parse(row.last_updated) || 0);
+const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
+
+/**
+ * Every session in a run of duration readings, oldest first.
+ *
+ * rows: chronological history states; WS compressed keys are s/lu (state /
+ * last_updated epoch seconds), REST-style objects use state/last_updated.
+ * A session is a "mountain": a rise out of zero, or a big drop while still
+ * positive (two sessions without an observed wipe in between), starts a new
+ * one; its peak is the duration, and the moment of the peak is when it ended.
+ * Mountains below minDuration are button fumbles and are left out.
+ */
+export function sessionsFromHistory(rows, minDuration) {
+    const sessions = [];
+    let peak = 0;
+    let peakTs = 0;
+    let prev = 0;
+    for (const row of rows || []) {
+        const v = rowValue(row);
+        if (!Number.isFinite(v)) continue;
+        const ts = rowTime(row);
+        if (v > 0 && (prev <= 0 || v < prev - 60)) {
+            if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
+            peak = v;
+            peakTs = ts;
+        } else if (v >= peak) {
+            peak = v;
+            peakTs = ts;
+        }
+        prev = v;
+    }
+    if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
+    return sessions;
+}
+
+/**
+ * The routine length in force when a session ended, in seconds - the last
+ * reading at or before that moment. 0 means history could not say (entity
+ * not recorded, or only written after the session).
+ */
+export function routineAt(rows, endedAt, minutes) {
+    let seconds = 0;
+    for (const row of rows || []) {
+        if (rowTime(row) > endedAt) break;
+        const v = rowValue(row);
+        // Skips unavailable/unknown, which is the whole point here.
+        if (Number.isFinite(v) && v > 0) {
+            seconds = Math.round(v * (minutes ? 60 : 1));
+        }
+    }
+    return seconds;
+}
+
+/**
+ * Whether a session ran its routine, and how many zones that covers.
+ *
+ * The same rule the recap banner uses: finished within the completion
+ * tolerance, otherwise the zones the elapsed time reaches at an even pace.
+ * Kept in one place so that a ring and the banner can never disagree about
+ * one session.
+ */
+export function classifySession(duration, target, zones) {
+    const routine = target > 0 ? target : BRUSHING_DURATION;
+    const count = zones > 0 ? zones : 4;
+    const full = duration >= routine * COMPLETION_TOLERANCE;
+    const zonesDone = full
+        ? count
+        : Math.min(count, Math.floor(duration / (routine / count)));
+    return { full, zonesDone, target: routine, zones: count };
+}
+
+/**
+ * Add a session to a list, or let it stand in for the one it duplicates.
+ *
+ * The same session can arrive twice - rebuilt from history, and watched or
+ * read from the handle's record - with end times up to `slackMs` apart. The
+ * newcomer replaces the entry it matches when its source ranks at least as
+ * high; the list stays sorted by end time.
+ */
+const SOURCE_RANK = { history: 0, reading: 1, live: 2, device: 3 };
+export function mergeSession(list, session, slackMs) {
+    const rank = (s) => SOURCE_RANK[s.source] ?? 0;
+    const out = [];
+    let placed = false;
+    for (const existing of list || []) {
+        if (!placed && Math.abs(existing.endedAt - session.endedAt) <= slackMs) {
+            out.push(rank(session) >= rank(existing) ? session : existing);
+            placed = true;
+        } else {
+            out.push(existing);
+        }
+    }
+    if (!placed) out.push(session);
+    return out.sort((a, b) => a.endedAt - b.endedAt);
+}
+
+/** Local midnight at the start of the day `ms` falls on. */
+export function startOfDay(ms) {
+    const d = new Date(ms);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+}
+
+/** Local midnight one calendar day later - 23 or 25 hours across DST. */
+export function nextDay(dayStart) {
+    const d = new Date(dayStart);
+    d.setDate(d.getDate() + 1);
+    return d.getTime();
+}
+
+/** The sessions that ended on the day starting at `dayStart`. */
+export function sessionsOnDay(list, dayStart) {
+    const end = nextDay(dayStart);
+    return (list || []).filter((s) => s.endedAt >= dayStart && s.endedAt < end);
+}

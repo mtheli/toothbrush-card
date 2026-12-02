@@ -162,5 +162,16 @@
   "config_select_device": "デバイス ID を入力してください",
   "device_not_found": "歯ブラシのデバイスが見つかりません。カードのエディターでデバイスを選んでください。",
   "config_reset_all": "すべてのオプションをリセット",
-  "config_reset_all_confirm": "すべてのオプションを既定に戻しますか？デバイスの選択はそのまま残ります。"
+  "config_reset_all_confirm": "すべてのオプションを既定に戻しますか？デバイスの選択はそのまま残ります。",
+  "daily_today": "今日",
+  "daily_count": "{n} / {goal}",
+  "daily_not_yet": "今日はまだ磨いていません",
+  "daily_yesterday": "昨日 {time}",
+  "daily_done": "完了",
+  "daily_stopped": "途中で終了",
+  "daily_open": "このセッションを表示",
+  "daily_back": "今日に戻る",
+  "config_idle_view": "磨いていないときの表示",
+  "config_idle_view_teeth": "歯",
+  "config_idle_view_today": "今日のセッション"
 }

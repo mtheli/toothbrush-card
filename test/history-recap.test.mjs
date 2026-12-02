@@ -81,7 +81,7 @@ async function idleCard(config = {},
         states,
         callWS: async (msg) => { calls.push(msg); return hass.__response ?? {}; },
     };
-    el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', ...config });
+    el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', idle_view: 'teeth', ...config });
     return { el, hass, calls };
 }
 

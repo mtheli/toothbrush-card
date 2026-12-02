@@ -162,5 +162,16 @@
   "config_select_device": "Indtast enheds-id",
   "device_not_found": "Tandbørsten blev ikke fundet — vælg din enhed i kort-editoren.",
   "config_reset_all": "Nulstil alle indstillinger",
-  "config_reset_all_confirm": "Nulstil alle indstillinger til standard? Enhedsvalget bevares."
+  "config_reset_all_confirm": "Nulstil alle indstillinger til standard? Enhedsvalget bevares.",
+  "daily_today": "I dag",
+  "daily_count": "{n} af {goal}",
+  "daily_not_yet": "Ikke børstet endnu i dag",
+  "daily_yesterday": "i går {time}",
+  "daily_done": "Fuldført",
+  "daily_stopped": "Stoppet før tid",
+  "daily_open": "Vis denne session",
+  "daily_back": "Tilbage til i dag",
+  "config_idle_view": "Når der ikke børstes, vis",
+  "config_idle_view_teeth": "Tænder",
+  "config_idle_view_today": "Dagens sessioner"
 }

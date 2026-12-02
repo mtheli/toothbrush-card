@@ -3,7 +3,9 @@ import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { t } from './translations.js';
-import { formatDateTime } from './locale.js';
+import { formatDateTime, formatClock } from './locale.js';
+import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession,
+    sessionsOnDay } from './daily-history.js';
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
@@ -605,6 +607,7 @@ export class ToothbrushCard extends LitElement {
         this._applySectorState(initialSectorState());
         this._historyRecapState = null;
         this._historyRecapRetryAt = 0;
+        this._resetDailyHistory();
         // Completion latch (issue #4): persist the finished-session view. The
         // rules live in session-state.js; the card only holds the values.
         this._applySessionState(initialSessionState());
@@ -743,6 +746,9 @@ export class ToothbrushCard extends LitElement {
     // smaller of the two, every rebuild would be taken back one render after
     // it arrived - and never asked for again, the query having already run.
     static RECORD_CLOCK_SLACK_MS = 120_000;
+    // How long a session opened by hand from the daily view stays open before
+    // the card goes back by itself - a wall panel has nobody to close it.
+    static DAILY_OPEN_MS = 30_000;
 
     /**
      * A record's session number, or null where there is none.
@@ -1092,57 +1098,176 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
-    _lastSessionFromHistory(rows, minDuration) {
-        // rows: chronological history states; WS compressed keys are
-        // s/lu (state / last_updated epoch seconds), REST-style objects
-        // use state/last_updated. Returns the newest "mountain" that
-        // reached minDuration — shorter blips are skipped, so a button
-        // fumble after a real session doesn't hide the recap.
-        let last = null;
-        let peak = 0;
-        let peakTs = 0;
-        let prev = 0;
-        for (const row of rows) {
-            const v = parseFloat(row.s !== undefined ? row.s : row.state);
-            if (!Number.isFinite(v)) continue;
-            const ts = row.lu !== undefined
-                ? row.lu * 1000
-                : Date.parse(row.last_updated) || 0;
-            // A rise out of zero (or a big drop while still positive — two
-            // sessions without an observed wipe in between) starts a new
-            // mountain; otherwise the peak just keeps growing.
-            if (v > 0 && (prev <= 0 || v < prev - 60)) {
-                if (peak >= minDuration) last = { duration: peak, endedAt: peakTs };
-                peak = v;
-                peakTs = ts;
-            } else if (v >= peak) {
-                peak = v;
-                peakTs = ts;
-            }
-            prev = v;
+    _resetDailyHistory() {
+        // The sessions behind the idle view. `day` is the local midnight the
+        // list was loaded for, so a page left open overnight loads again.
+        this._daily = { state: null, retryAt: 0, day: 0, sessions: null };
+        // A session opened from the daily view ({session, until}), and the
+        // latched recap the viewer put away (its end time). Neither is kept
+        // anywhere but in this card: another screen decides for itself.
+        this._dailyOpen = null;
+        this._dailyClosedFor = 0;
+    }
+
+    /** The latched session in the shape the render reads it in. */
+    _latchedRec() {
+        return {
+            completed: this._completed,
+            at: this._completedAt,
+            duration: this._completedDuration,
+            target: this._completedTarget,
+            isFull: this._completedIsFull,
+            stepSeconds: this._completedStepSeconds,
+            fromStore: this._completedFromStore,
+            source: this._completedSource,
+            face: this._completedFace,
+            score: this._completedScore,
+            pressure: this._completedPressure,
+        };
+    }
+
+    /**
+     * A session from the daily list in the same shape. The latched one keeps
+     * everything it knows (face, pressure, steps); an older one has only its
+     * duration and routine, so its verdict comes from the shared rule.
+     */
+    _recFor(session, zones) {
+        if (this._completed && Math.abs(session.endedAt - this._completedAt)
+                <= this.constructor.RECORD_CLOCK_SLACK_MS) {
+            return this._latchedRec();
         }
-        if (peak >= minDuration) last = { duration: peak, endedAt: peakTs };
-        return last;
+        return {
+            completed: true,
+            at: session.endedAt,
+            duration: session.duration,
+            target: session.target,
+            isFull: classifySession(session.duration, session.target, zones).full,
+            stepSeconds: null,
+            fromStore: false,
+            source: session.source || 'history',
+            face: null,
+            score: null,
+            pressure: null,
+        };
+    }
+
+    /**
+     * Yesterday's and today's sessions: the loaded history, with the latched
+     * session folded in - it may be newer than the query, or a better account
+     * of the same session. null while there is nothing to show (not loaded,
+     * or no recorder data), which keeps the teeth on screen.
+     */
+    _dailySessionList() {
+        const base = this._daily?.sessions;
+        if (!base) return null;
+        if (!this._completed || !(this._completedAt > 0)) return base;
+        return mergeSession(base, {
+            duration: this._completedDuration,
+            endedAt: this._completedAt,
+            target: this._completedTarget || BRUSHING_DURATION,
+            source: this._completedSource || 'live',
+        }, this.constructor.RECORD_CLOCK_SLACK_MS);
+    }
+
+    /** A small chevron: up = "opens", down = "closes" (the daily view's hints). */
+    _chevron(up) {
+        return html`<svg class="daily-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
+    }
+
+    /** Open a session from the daily view; closes by itself after a while. */
+    _openDailySession(session) {
+        this._dailyOpen = { session, until: Date.now() + this.constructor.DAILY_OPEN_MS };
+        this.requestUpdate();
+    }
+
+    /** Back to the daily view: close an opened session, or put the recap away. */
+    _closeDailySession() {
+        if (this._dailyOpen) {
+            this._dailyOpen = null;
+        } else if (this._completed) {
+            this._dailyClosedFor = this._completedAt;
+        }
+        this.requestUpdate();
+    }
+
+    async _maybeLoadDailyHistory(hass, config, entityIds, routineFromEntity) {
+        const daily = this._daily;
+        const today = startOfDay(Date.now());
+        if (daily.state === 'pending') return;
+        if (daily.state === 'done' && daily.day === today) return;
+        if (Date.now() < daily.retryAt) return;
+        if (!entityIds.duration) return;
+        daily.state = 'pending';
+        const forDevice = config.device_id;
+        // From yesterday's midnight: today's sessions, and yesterday's last
+        // one for the line shown before anybody has brushed today.
+        const start = new Date(today);
+        start.setDate(start.getDate() - 1);
+        let resp;
+        try {
+            resp = await hass.callWS({
+                type: 'history/history_during_period',
+                start_time: start.toISOString(),
+                end_time: new Date().toISOString(),
+                entity_ids: [entityIds.duration, entityIds.routine_length,
+                    entityIds.routine_length_number].filter(Boolean),
+                minimal_response: true,
+                no_attributes: true,
+                significant_changes_only: false,
+            });
+        } catch (e) {
+            console.warn('toothbrush-card: daily history query failed', e);
+            if (this._daily === daily) {
+                daily.state = null;
+                daily.retryAt = Date.now() + 30000;
+            }
+            return;
+        }
+        // A device switch or a config change while the query ran replaced
+        // the state object; this result belongs to neither.
+        if (this._daily !== daily || this.config?.device_id !== forDevice) return;
+        const rows = resp?.[entityIds.duration];
+        const routineRows = entityIds.routine_length
+            ? resp?.[entityIds.routine_length] || [] : [];
+        const routineNumberRows = entityIds.routine_length_number
+            ? resp?.[entityIds.routine_length_number] || [] : [];
+        daily.day = today;
+        daily.state = 'done';
+        // No rows at all: the duration entity is not recorded (excluded from
+        // the recorder, or brand new). That is "no data", not "no sessions" -
+        // the card keeps its teeth rather than claiming nobody brushed.
+        if (!Array.isArray(rows) || rows.length === 0) {
+            daily.sessions = null;
+            this.requestUpdate();
+            return;
+        }
+        // Same order as the recap: configured, then what history says was in
+        // force at the time, then today's reading, then the default.
+        daily.sessions = sessionsFromHistory(rows, MIN_RECAP_SECONDS).map((s) => ({
+            ...s,
+            source: 'history',
+            target: Number(config.routine_length)
+                || routineAt(routineRows, s.endedAt, entityIds.routine_length_minutes)
+                || routineAt(routineNumberRows, s.endedAt, true)
+                || Math.round(routineFromEntity)
+                || BRUSHING_DURATION,
+        }));
+        this.requestUpdate();
+    }
+
+    _lastSessionFromHistory(rows, minDuration) {
+        // The newest session ("mountain") that reached minDuration - shorter
+        // blips are skipped, so a button fumble after a real session doesn't
+        // hide the recap. The parsing lives in daily-history.js, shared with
+        // the daily view.
+        const sessions = sessionsFromHistory(rows, minDuration);
+        return sessions.length ? sessions[sessions.length - 1] : null;
     }
 
     _routineAtFromHistory(rows, endedAt, minutes) {
-        // The routine length in force when that session ended — rows are
-        // chronological, so the last one at or before the peak wins. Same unit
-        // handling as the live read. 0 means history could not say (entity not
-        // recorded, or only written after the session).
-        let seconds = 0;
-        for (const row of rows) {
-            const ts = row.lu !== undefined
-                ? row.lu * 1000
-                : Date.parse(row.last_updated) || 0;
-            if (ts > endedAt) break;
-            const v = parseFloat(row.s !== undefined ? row.s : row.state);
-            // Skips unavailable/unknown, which is the whole point here.
-            if (Number.isFinite(v) && v > 0) {
-                seconds = Math.round(v * (minutes ? 60 : 1));
-            }
-        }
-        return seconds;
+        // The routine length in force when that session ended; 0 = unknown.
+        return routineAt(rows, endedAt, minutes);
     }
 
     connectedCallback() {
@@ -1165,7 +1290,9 @@ export class ToothbrushCard extends LitElement {
             throw new Error('Please enter the device id');
         }
         const deviceChanged = this.config?.device_id !== config.device_id;
+        const idleViewChanged = this.config?.idle_view !== config.idle_view;
         this.config = config;
+        if (deviceChanged || idleViewChanged) this._resetDailyHistory();
         if (deviceChanged) {
             // Remap entities and drop the previous device's session state so a
             // held recap from device A never renders for device B; then adopt
@@ -1761,17 +1888,49 @@ export class ToothbrushCard extends LitElement {
             this._recapFromLastSession(hass, config, entityIds,
                 Math.round(routineFromEntity), this._completedAt);
         }
+        // The daily view takes the place of the teeth while nobody brushes -
+        // the default; idle_view: teeth keeps the teeth. It needs the teeth to
+        // replace, so not with tooth_style: none.
+        const dailyEnabled = config.idle_view !== 'teeth' && config.tooth_style !== 'none';
+        if (dailyEnabled && !active) {
+            this._maybeLoadDailyHistory(hass, config, entityIds, routineFromEntity);
+        }
+        // Brushing always wins: whatever was opened or put away belongs to
+        // the sessions before this one.
+        if (active) {
+            this._dailyOpen = null;
+            this._dailyClosedFor = 0;
+        }
         // hold_duration in hours; absent = 0.5 h default, explicit 0 = until
         // the next session. After expiry the recap is merely hidden — a later
         // setting change can re-show it.
-        const holdHours = config.hold_duration !== undefined
+        let holdHours = config.hold_duration !== undefined
             ? Number(config.hold_duration) || 0
             : 0.5;
+        // With the daily view the last session stays on screen in its line,
+        // so "until the next session" would only keep the day out of sight:
+        // there it is the default half hour, and then the day takes over.
+        if (dailyEnabled && holdHours <= 0) holdHours = 0.5;
         const holdExpired = holdHours > 0 && this._completedAt > 0
             && Date.now() - this._completedAt > holdHours * 3600000;
-        const showRecap = holdCompleted && this._completed && !active && !holdExpired;
-        const showCompleted = showRecap && this._completedIsFull;
-        const showAborted = showRecap && !this._completedIsFull;
+        const latchedRecap = holdCompleted && this._completed && !active && !holdExpired;
+        const dailySessions = dailyEnabled ? this._dailySessionList() : null;
+        // A session opened from the daily view: shown with its teeth until it
+        // is closed again, or for a while if somebody opened it by hand.
+        const opened = !active && this._dailyOpen
+            && (!this._dailyOpen.until || Date.now() < this._dailyOpen.until)
+            ? this._dailyOpen : null;
+        if (this._dailyOpen && !opened) this._dailyOpen = null;
+        // The recap still in its hold time stays, unless it was put away.
+        const recapPutAway = latchedRecap && this._dailyClosedFor === this._completedAt;
+        const dailyView = dailyEnabled && !active && !opened && dailySessions !== null
+            && (!latchedRecap || recapPutAway);
+        // The session on screen: the latched one, or the one opened from a
+        // ring. Everything below reads it from here.
+        const rec = opened ? this._recFor(opened.session, numSectors) : this._latchedRec();
+        const showRecap = !dailyView && (opened ? true : latchedRecap);
+        const showCompleted = showRecap && rec.isFull;
+        const showAborted = showRecap && !rec.isFull;
 
         // Mode selector
         const canSelectMode = entityIds.mode_select
@@ -1938,7 +2097,7 @@ export class ToothbrushCard extends LitElement {
         // nothing else about it is either.
         const displayDuration = sessionWithheld
             ? 0
-            : showRecap ? this._completedDuration : duration;
+            : showRecap ? rec.duration : duration;
 
         // Computed values
         const defaultOrder = numSectors === 6 ? SEXTANT_ZONES : QUADRANT_ZONES;
@@ -1968,7 +2127,7 @@ export class ToothbrushCard extends LitElement {
         // session against a different length - a 3:20 Gum Health run suddenly
         // reported as 32% of a 2:00 Clean. Falls back to the live reading
         // where the session never recorded one.
-        const recapTarget = (showRecap && this._completedTarget) || targetDuration;
+        const recapTarget = (showRecap && rec.target) || targetDuration;
         // A session that stopped early, with no zones to show for it. The
         // card only knows which zones were brushed if it was open at the
         // time - reload the page and that is gone, while the recap itself
@@ -2016,7 +2175,7 @@ export class ToothbrushCard extends LitElement {
         // count for those, not this: how often the handle buzzes is the
         // handle's business, not a display setting.
         const segmentSeconds = (showRecap
-            ? this._completedStepSeconds || liveStepSeconds
+            ? rec.stepSeconds || liveStepSeconds
             : liveStepSeconds)
             || Array.from({ length: numSectors || 1 }, () => 1);
         const segmentTotal = segmentSeconds.reduce((sum, value) => sum + value, 0);
@@ -2055,8 +2214,8 @@ export class ToothbrushCard extends LitElement {
         // read as a just-finished session the next morning. Ticks via the
         // existing 1 s interval.
         let completedAgo = '';
-        if (showRecap && this._completedAt > 0) {
-            const mins = Math.floor((Date.now() - this._completedAt) / 60000);
+        if (showRecap && rec.at > 0) {
+            const mins = Math.floor((Date.now() - rec.at) / 60000);
             if (mins < 1) {
                 completedAgo = t(hass, 'completed_just_now');
             } else if (mins < 60) {
@@ -2070,8 +2229,8 @@ export class ToothbrushCard extends LitElement {
         // badge is for. When that is not enough - was it this morning or
         // last night - the exact time is one hover away rather than a
         // second line nobody reads.
-        const completedAtLabel = showRecap && this._completedAt > 0
-            ? formatDateTime(hass, this._completedAt)
+        const completedAtLabel = showRecap && rec.at > 0
+            ? formatDateTime(hass, rec.at)
             : '';
         // Where the recap came from. The three sources differ in what they
         // are worth - one was watched happening, one was worked out from
@@ -2079,11 +2238,11 @@ export class ToothbrushCard extends LitElement {
         // worth being able to find out when a reading surprises somebody.
         const completedSourceLabel = showRecap
             ? t(hass, {
-                device: this._completedFromStore
+                device: rec.fromStore
                     ? 'recap_source_device' : 'recap_source_counted',
                 history: 'recap_source_history',
                 reading: 'recap_source_reading',
-            }[this._completedSource] || 'recap_source_live')
+            }[rec.source] || 'recap_source_live')
             : '';
 
         // ---- Configurable property placement (chips + corners) ----
@@ -2138,29 +2297,29 @@ export class ToothbrushCard extends LitElement {
         // the card gives the best its data supports rather than the best
         // there is - and never praises a session brushed hard throughout for
         // having lasted, which is what a duration-only top mark would do.
-        const ownVerdict = showVerdict && this._completedSource === 'device'
-                && !this._completedFace
-                && !Number.isFinite(parseFloat(this._completedScore))
-                && this._completedDuration > 0
+        const ownVerdict = showVerdict && rec.source === 'device'
+                && !rec.face
+                && !Number.isFinite(parseFloat(rec.score))
+                && rec.duration > 0
             ? (() => {
                 // The routine this session ran, where the recap carries it:
                 // measuring a three-minute session against whatever the
                 // handle is set to now would judge the wrong routine.
-                const ran = this._completedDuration / (this._completedTarget || targetDuration);
+                const ran = rec.duration / (rec.target || targetDuration);
                 if (ran < 0.5) return 'poor';
                 if (ran < 0.9) return 'fair';
-                if (!Number.isFinite(this._completedPressure)) return 'good';
-                const pressed = this._completedPressure / this._completedDuration;
+                if (!Number.isFinite(rec.pressure)) return 'good';
+                const pressed = rec.pressure / rec.duration;
                 return pressed > 0.1 ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
             })()
             : null;
         const recapFace = showVerdict
-            ? (smileyTier(this._completedFace)
+            ? (smileyTier(rec.face)
                 || (ownVerdict ? { ...SMILEY_TIERS[ownVerdict], computed: true } : null))
             : null;
-        const recapScoreNum = showVerdict && !recapFace ? parseFloat(this._completedScore) : NaN;
+        const recapScoreNum = showVerdict && !recapFace ? parseFloat(rec.score) : NaN;
         const recapScore = Number.isFinite(recapScoreNum) ? {
-            value: this._completedScore,
+            value: rec.score,
             icon: ['mdi:star-outline', 'mdi:star-half-full', 'mdi:star'][
                 recapScoreNum >= 85 ? 2 : recapScoreNum >= 60 ? 1 : 0],
             color: ['red', 'amber', 'gold'][
@@ -2507,7 +2666,8 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${showTeeth ? html`
+                    ${dailyView ? this._renderDailyPanel(hass, dailySessions, sectorOrder.length)
+                    : showTeeth ? html`
                     <div class="tooth-wrap">
                         ${ToothSVG(sectorClassData, numSectors)}
                         <div class="center-info">
@@ -2562,15 +2722,20 @@ export class ToothbrushCard extends LitElement {
                         </div>
                     </div>
 
-                    ${topCornerEls}
+                    ${dailyView ? '' : topCornerEls}
                 </div>
+
+                <!-- Daily view: the last session in one line -->
+                ${dailyView ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
 
                 <!-- Done badge -->
                 <div class="done-badge ${isSuccess || showAborted ? 'show' : ''} ${badgeToneClass}">
-                    ${showRecap ? html`
+                    ${showRecap && (!opened || (this._completed && rec.at === this._completedAt)) ? html`
                     <button class="done-dismiss"
                             @click=${() => this._dismissHold()}>&times;</button>` : ''}
-                    <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">
+                    <div class="done-body ${recapFace || recapScore ? '' : 'text-only'} ${dailyEnabled && showRecap ? 'tap' : ''}"
+                         title="${dailyEnabled && showRecap ? t(hass, 'daily_back') : ''}"
+                         @click=${dailyEnabled && showRecap ? () => this._closeDailySession() : null}>
                         ${recapFace ? html`
                         <div class="done-face">
                             <svg class="done-smiley ${recapFace.color}" viewBox="0 0 24 24"
@@ -2589,6 +2754,7 @@ export class ToothbrushCard extends LitElement {
                                      icon="${recapScore.icon}"></ha-icon>
                             <span class="done-face-value ${recapScore.color}">${recapScore.value}</span>
                         </div>` : ''}
+                        ${dailyEnabled && showRecap ? this._chevron(false) : ''}
                         <div class="done-text">
                             ${showAborted ? html`
                             <p><span title="${completedSourceLabel}">${t(hass, 'aborted_title')}</span>${completedAgo
@@ -2605,6 +2771,94 @@ export class ToothbrushCard extends LitElement {
                 </div>
             </ha-card>
         `;
+    }
+
+    /**
+     * The daily view in place of the teeth: one ring per session today,
+     * filled against the routine that session ran (green complete, amber
+     * stopped early), a dashed ring for each session still to come.
+     */
+    _renderDailyPanel(hass, sessions, zones) {
+        const today = sessionsOnDay(sessions, startOfDay(Date.now()));
+        const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
+        const last = today.length ? today[today.length - 1] : null;
+        const total = today.reduce((sum, s) => sum + s.duration, 0);
+        const ring = (s) => {
+            const r = 44;
+            const c = 2 * Math.PI * r;
+            if (!s) {
+                return html`<svg class="daily-ring empty" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="${r}" class="daily-track dashed"/>
+                    <text x="60" y="68" class="daily-ring-text">–</text></svg>`;
+            }
+            const v = classifySession(s.duration, s.target, zones);
+            const frac = Math.min(1, s.duration / v.target);
+            const isLast = s === last && !this._holdDismissed;
+            return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
+                    role="img" aria-label="${this._formatTime(s.duration)}">
+                ${isLast ? html`<circle cx="60" cy="60" r="57" class="daily-halo"/>` : ''}
+                <circle cx="60" cy="60" r="${r}" class="daily-track"/>
+                <circle cx="60" cy="60" r="${r}" class="daily-arc"
+                    stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
+                    transform="rotate(-90 60 60)"/>
+                <text x="60" y="69" class="daily-ring-text">${this._formatTime(s.duration)}</text></svg>`;
+        };
+        const slots = Math.max(goal, today.length);
+        const items = [];
+        for (let i = 0; i < slots; i++) {
+            const s = today[i] || null;
+            items.push(s
+                ? html`<button class="daily-slot" title="${t(hass, 'daily_open')}"
+                        @click=${() => this._openDailySession(s)}>
+                        ${ring(s)}<span class="daily-when">${formatClock(hass, s.endedAt)}</span></button>`
+                : html`<div class="daily-slot">${ring(null)}<span class="daily-when">&nbsp;</span></div>`);
+        }
+        return html`<div class="daily-panel">
+            <div class="daily-head">
+                <span class="session-label">${t(hass, 'daily_today')}</span>
+                <div class="daily-sum">${t(hass, 'daily_count')
+                    .replace('{n}', today.length).replace('{goal}', goal)}${today.length
+                    ? html` · ${this._formatTime(total)}` : ''}</div>
+            </div>
+            <div class="daily-rings">${items}</div>
+        </div>`;
+    }
+
+    /**
+     * The line below the daily view: the last session in short, in the
+     * recap's colours until the recap was dismissed, then grey. Tapping it
+     * brings that session's teeth back.
+     */
+    _renderDailyStrip(hass, sessions, zones) {
+        const today = sessionsOnDay(sessions, startOfDay(Date.now()));
+        const last = sessions.length ? sessions[sessions.length - 1] : null;
+        if (!last) return html``;
+        const zonesText = (v) => v.full
+            ? t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants')
+            : t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
+                .replace('{x}', v.zonesDone).replace('{y}', v.zones);
+        const v = classifySession(last.duration, last.target, zones);
+        if (!today.length) {
+            return html`<button class="daily-strip quiet" @click=${() => this._openDailySession(last)}>
+                <span class="daily-strip-text">${t(hass, 'daily_not_yet')}</span>
+                <span class="daily-strip-age">${last.endedAt >= startOfDay(startOfDay(Date.now()) - 1)
+                    ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, last.endedAt))
+                    : formatDateTime(hass, last.endedAt)}</span>
+                ${this._chevron(true)}
+            </button>`;
+        }
+        const quiet = this._holdDismissed;
+        return html`<div class="daily-strip-wrap">
+            <button class="daily-strip ${quiet ? 'quiet' : v.full ? 'full' : 'stopped'}"
+                    title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
+                <span class="daily-strip-text">${quiet
+                    ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${zonesText(v)}`
+                    : html`<b>${v.full ? '✓ ' : ''}${t(hass, v.full ? 'daily_done' : 'daily_stopped')}</b> · ${zonesText(v)}`}</span>
+                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>`}
+                ${this._chevron(true)}
+            </button>
+            ${quiet ? '' : html`<button class="done-dismiss" @click=${() => this._dismissHold()}>&times;</button>`}
+        </div>`;
     }
 
     get _bhClipId() {

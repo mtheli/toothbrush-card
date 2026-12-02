@@ -57,3 +57,17 @@ export function formatDateTime(hass, timestampMs) {
         return new Date(timestampMs).toLocaleString();
     }
 }
+
+/** A time of day - "07:12" or "7:12 AM" - in the profile's clock. */
+export function formatClock(hass, timestampMs) {
+    const ampm = useAmPm(hass?.locale);
+    try {
+        return new Date(timestampMs).toLocaleTimeString(tag(hass), {
+            hour: ampm ? 'numeric' : '2-digit', minute: '2-digit',
+            hourCycle: ampm ? 'h12' : 'h23',
+        });
+    } catch {
+        return new Date(timestampMs).toLocaleTimeString();
+    }
+}
+

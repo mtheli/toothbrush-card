@@ -162,5 +162,16 @@
   "config_select_device": "Bitte Geräte-ID eingeben",
   "device_not_found": "Zahnbürsten-Gerät nicht gefunden — bitte im Card-Editor ein Gerät auswählen.",
   "config_reset_all": "Alle Optionen zurücksetzen",
-  "config_reset_all_confirm": "Alle Optionen auf Standard zurücksetzen? Die Geräteauswahl bleibt erhalten."
+  "config_reset_all_confirm": "Alle Optionen auf Standard zurücksetzen? Die Geräteauswahl bleibt erhalten.",
+  "daily_today": "Heute",
+  "daily_count": "{n} von {goal}",
+  "daily_not_yet": "Heute noch nicht geputzt",
+  "daily_yesterday": "gestern {time}",
+  "daily_done": "Abgeschlossen",
+  "daily_stopped": "Vorzeitig beendet",
+  "daily_open": "Diese Sitzung anzeigen",
+  "daily_back": "Zurück zu heute",
+  "config_idle_view": "Wenn nicht geputzt wird, zeigen",
+  "config_idle_view_teeth": "Gebiss",
+  "config_idle_view_today": "Heutige Sitzungen"
 }

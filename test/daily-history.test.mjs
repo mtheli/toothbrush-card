@@ -1,0 +1,116 @@
+// The sessions of a day, read from recorder history for the idle view.
+
+import test, { describe } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+    sessionsFromHistory, routineAt, classifySession, mergeSession,
+    startOfDay, nextDay, sessionsOnDay,
+} from '../src/daily-history.js';
+
+const ws = (state, epochSeconds) => ({ s: String(state), lu: epochSeconds });
+
+/** A session of `peak` seconds ending at `end` (epoch seconds), then a wipe. */
+const mountain = (end, peak) => [
+    ws(0, end - peak - 30), ws(Math.round(peak / 2), end - Math.round(peak / 2)),
+    ws(peak, end), ws(0, end + 11),
+];
+
+describe('every session in the history', () => {
+    test('two sessions come back oldest first', () => {
+        const rows = [...mountain(1000, 130), ...mountain(9000, 124)];
+        assert.deepEqual(sessionsFromHistory(rows, 10), [
+            { duration: 130, endedAt: 1000 * 1000 },
+            { duration: 124, endedAt: 9000 * 1000 },
+        ]);
+    });
+
+    test('a button fumble between them is left out', () => {
+        const rows = [...mountain(1000, 130), ...mountain(2000, 4), ...mountain(9000, 124)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [130, 124]);
+    });
+
+    test('two sessions without a wipe in between are still two', () => {
+        const rows = [ws(0, 0), ws(130, 130), ws(5, 400), ws(124, 520)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [130, 124]);
+    });
+
+    test('unavailable readings are skipped, not read as zero', () => {
+        const rows = [ws(0, 0), ws(60, 60), ws('unavailable', 70), ws(125, 125), ws(0, 140)];
+        assert.deepEqual(sessionsFromHistory(rows, 10), [{ duration: 125, endedAt: 125000 }]);
+    });
+
+    test('no rows, no sessions', () => {
+        assert.deepEqual(sessionsFromHistory([], 10), []);
+        assert.deepEqual(sessionsFromHistory(undefined, 10), []);
+    });
+});
+
+describe('the routine a session ran against', () => {
+    test('the last reading before the session ended', () => {
+        const rows = [ws(120, 100), ws(180, 500), ws(120, 900)];
+        assert.equal(routineAt(rows, 600 * 1000, false), 180);
+    });
+    test('minutes are converted', () => {
+        assert.equal(routineAt([ws(3, 100)], 600 * 1000, true), 180);
+    });
+    test('unknown when nothing was recorded before it', () => {
+        assert.equal(routineAt([ws(120, 900)], 600 * 1000, false), 0);
+    });
+});
+
+describe('complete or stopped early', () => {
+    test('a three-minute routine stopped at 2:27 is not complete', () => {
+        // The Prestige on the recap screenshot: a ring against a fixed 2:00
+        // would read this as a full session, the banner says it stopped.
+        assert.deepEqual(classifySession(147, 180, 6),
+            { full: false, zonesDone: 4, target: 180, zones: 6 });
+    });
+    test('within the tolerance counts as complete', () => {
+        assert.equal(classifySession(108, 120, 4).full, true);
+        assert.equal(classifySession(107, 120, 4).full, false);
+    });
+    test('a complete session has every zone', () => {
+        assert.equal(classifySession(135, 120, 4).zonesDone, 4);
+    });
+    test('no known routine falls back to two minutes and four zones', () => {
+        assert.deepEqual(classifySession(64, 0, 0),
+            { full: false, zonesDone: 2, target: 120, zones: 4 });
+    });
+});
+
+describe('one session from two sources', () => {
+    const SLACK = 120_000;
+    test('the handle\'s record replaces the rebuilt session it matches', () => {
+        const list = [{ duration: 120, endedAt: 1_000_000, source: 'history' }];
+        const merged = mergeSession(list, { duration: 126, endedAt: 1_060_000, source: 'device' }, SLACK);
+        assert.deepEqual(merged, [{ duration: 126, endedAt: 1_060_000, source: 'device' }]);
+    });
+    test('a rebuild does not displace the record', () => {
+        const list = [{ duration: 126, endedAt: 1_060_000, source: 'device' }];
+        const merged = mergeSession(list, { duration: 120, endedAt: 1_000_000, source: 'history' }, SLACK);
+        assert.equal(merged[0].source, 'device');
+    });
+    test('a distinct session is added in order', () => {
+        const list = [{ duration: 120, endedAt: 9_000_000, source: 'history' }];
+        const merged = mergeSession(list, { duration: 90, endedAt: 1_000_000, source: 'live' }, SLACK);
+        assert.deepEqual(merged.map((s) => s.endedAt), [1_000_000, 9_000_000]);
+    });
+});
+
+describe('the sessions of one day', () => {
+    test('only those that ended between local midnights', () => {
+        const day = startOfDay(new Date(2026, 11, 1, 15, 0).getTime());
+        const list = [
+            { endedAt: new Date(2026, 11, 1, 0, 0).getTime() - 1 },
+            { endedAt: new Date(2026, 11, 1, 7, 12).getTime() },
+            { endedAt: new Date(2026, 11, 1, 21, 48).getTime() },
+            { endedAt: new Date(2026, 11, 2, 0, 0).getTime() },
+        ];
+        assert.equal(sessionsOnDay(list, day).length, 2);
+    });
+    test('the next day is a calendar day, not 24 hours', () => {
+        const day = startOfDay(new Date(2026, 2, 29, 12).getTime());
+        assert.equal(new Date(nextDay(day)).getDate(), 30);
+        assert.equal(new Date(nextDay(day)).getHours(), 0);
+    });
+});

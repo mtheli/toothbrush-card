@@ -162,5 +162,16 @@
   "config_select_device": "Vnesite ID naprave",
   "device_not_found": "Zobna ščetka ni bila najdena — izberite napravo v urejevalniku kartice.",
   "config_reset_all": "Ponastavi vse možnosti",
-  "config_reset_all_confirm": "Ponastavim vse možnosti na privzete vrednosti? Izbira naprave se ohrani."
+  "config_reset_all_confirm": "Ponastavim vse možnosti na privzete vrednosti? Izbira naprave se ohrani.",
+  "daily_today": "Danes",
+  "daily_count": "{n} od {goal}",
+  "daily_not_yet": "Danes še niste ščetkali",
+  "daily_yesterday": "včeraj {time}",
+  "daily_done": "Končano",
+  "daily_stopped": "Predčasno ustavljeno",
+  "daily_open": "Prikaži to sejo",
+  "daily_back": "Nazaj na danes",
+  "config_idle_view": "Ko se ne ščetka, prikaži",
+  "config_idle_view_teeth": "Zobje",
+  "config_idle_view_today": "Današnje seje"
 }

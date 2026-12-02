@@ -162,5 +162,16 @@
   "config_select_device": "Por favor, introduce el ID del dispositivo",
   "device_not_found": "Dispositivo de cepillo de dientes no encontrado — por favor, elige tu dispositivo en el editor de tarjetas.",
   "config_reset_all": "Restablecer todas las opciones",
-  "config_reset_all_confirm": "¿Restablecer todas las opciones a sus valores predeterminados? Se mantendrá la selección del dispositivo."
+  "config_reset_all_confirm": "¿Restablecer todas las opciones a sus valores predeterminados? Se mantendrá la selección del dispositivo.",
+  "daily_today": "Hoy",
+  "daily_count": "{n} de {goal}",
+  "daily_not_yet": "Hoy todavía sin cepillar",
+  "daily_yesterday": "ayer {time}",
+  "daily_done": "Completado",
+  "daily_stopped": "Terminado antes",
+  "daily_open": "Mostrar esta sesión",
+  "daily_back": "Volver a hoy",
+  "config_idle_view": "Cuando no se cepilla, mostrar",
+  "config_idle_view_teeth": "Dientes",
+  "config_idle_view_today": "Sesiones de hoy"
 }

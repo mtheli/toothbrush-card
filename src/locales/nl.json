@@ -162,5 +162,16 @@
   "config_select_device": "Vul het apparaat-id in",
   "device_not_found": "Tandenborstel-apparaat niet gevonden — kies je apparaat in de kaart-editor.",
   "config_reset_all": "Alle opties resetten",
-  "config_reset_all_confirm": "Alle opties terugzetten naar standaard? De apparaatkeuze blijft behouden."
+  "config_reset_all_confirm": "Alle opties terugzetten naar standaard? De apparaatkeuze blijft behouden.",
+  "daily_today": "Vandaag",
+  "daily_count": "{n} van {goal}",
+  "daily_not_yet": "Vandaag nog niet gepoetst",
+  "daily_yesterday": "gisteren {time}",
+  "daily_done": "Voltooid",
+  "daily_stopped": "Vroegtijdig gestopt",
+  "daily_open": "Deze sessie tonen",
+  "daily_back": "Terug naar vandaag",
+  "config_idle_view": "Tonen als er niet gepoetst wordt",
+  "config_idle_view_teeth": "Gebit",
+  "config_idle_view_today": "Sessies van vandaag"
 }

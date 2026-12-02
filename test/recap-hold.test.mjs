@@ -31,7 +31,7 @@ async function afterASession(config = {}) {
     el.requestUpdate = () => {};
     el.setConfig({
         type: 'custom:toothbrush-card', device_id: 'dev1',
-        history_recap: false, ...config,
+        history_recap: false, idle_view: 'teeth', ...config,
     });
 
     let seen = null;

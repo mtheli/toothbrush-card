@@ -23,7 +23,7 @@ export const MIN_RECAP_SECONDS = 10;
 
 // A session counts as finished slightly short of its target: a handle can
 // power off a beat before the last duration sample lands exactly on it.
-const COMPLETION_TOLERANCE = 0.9;
+export const COMPLETION_TOLERANCE = 0.9;
 
 // Readings that are not a face at all: the display asleep, and Home
 // Assistant's own placeholders for a reading it does not have. Latched, the

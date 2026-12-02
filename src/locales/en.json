@@ -162,5 +162,16 @@
   "config_select_device": "Please enter the device id",
   "device_not_found": "Toothbrush device not found — please pick your device in the card editor.",
   "config_reset_all": "Reset all options",
-  "config_reset_all_confirm": "Reset all options to their defaults? The device selection is kept."
+  "config_reset_all_confirm": "Reset all options to their defaults? The device selection is kept.",
+  "daily_today": "Today",
+  "daily_count": "{n} of {goal}",
+  "daily_not_yet": "Not brushed yet today",
+  "daily_yesterday": "yesterday {time}",
+  "daily_done": "Complete",
+  "daily_stopped": "Stopped early",
+  "daily_open": "Show this session",
+  "daily_back": "Back to today",
+  "config_idle_view": "When not brushing, show",
+  "config_idle_view_teeth": "Teeth",
+  "config_idle_view_today": "Today's sessions"
 }

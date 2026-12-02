@@ -28,7 +28,7 @@ async function afterASession(deviceId = 'dev1') {
     const el = new Card();
     el.requestUpdate = () => {};
     el.setConfig({
-        type: 'custom:toothbrush-card', device_id: deviceId, history_recap: false,
+        type: 'custom:toothbrush-card', device_id: deviceId, history_recap: false, idle_view: 'teeth',
     });
 
     let seen = null;
@@ -62,7 +62,7 @@ async function freshCard(deviceId = 'dev1') {
     const Card = await loadCard();
     const el = new Card();
     el.requestUpdate = () => {};
-    el.setConfig({ type: 'custom:toothbrush-card', device_id: deviceId });
+    el.setConfig({ type: 'custom:toothbrush-card', device_id: deviceId, idle_view: 'teeth' });
     return el;
 }
 
@@ -251,7 +251,7 @@ async function frozenCard(config = {}) {
     const el = new Card();
     el.requestUpdate = () => {};
     el.setConfig({
-        type: 'custom:toothbrush-card', device_id: 'dev1', history_recap: false, ...config,
+        type: 'custom:toothbrush-card', device_id: 'dev1', history_recap: false, idle_view: 'teeth', ...config,
     });
     // The zones as the ring draws them, not the sector value on the way in:
     // the sector says which zone is being brushed, while what is marked done

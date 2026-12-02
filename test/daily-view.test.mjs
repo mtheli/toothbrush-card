@@ -1,0 +1,238 @@
+// The daily view: today's sessions in place of the teeth while nobody brushes
+// (idle_view: today).
+
+import test, { describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCard } from './helpers/replay.mjs';
+import { markup } from './helpers/markup.mjs';
+
+// 18:00 local time: room for a morning and an afternoon session today.
+const NOW = new Date(2026, 11, 1, 18, 0, 0);
+const at = (h, m) => new Date(2026, 11, 1, h, m, 0).getTime() / 1000;
+const ws = (state, epochSeconds) => ({ s: String(state), lu: epochSeconds });
+/** A session of `peak` seconds ending at `end` (epoch seconds). */
+const mountain = (end, peak) => [ws(0, end - peak - 30), ws(peak, end), ws(0, end + 11)];
+
+async function idleCard(t, { config = {}, rows = null, routineRows = null, routine = '120' } = {}) {
+    t.mock.timers.enable({ apis: ['Date'], now: NOW });
+    const Card = await loadCard();
+    const el = new Card();
+    el.requestUpdate = () => {};
+    const entities = {
+        'sensor.b_state': { entity_id: 'sensor.b_state', device_id: 'dev1', platform: 'sonicare', translation_key: 'toothbrush_state' },
+        'sensor.b_time': { entity_id: 'sensor.b_time', device_id: 'dev1', platform: 'sonicare', translation_key: 'brushing_time' },
+        'sensor.b_routine': { entity_id: 'sensor.b_routine', device_id: 'dev1', platform: 'sonicare', translation_key: 'routine_length' },
+    };
+    const iso = NOW.toISOString();
+    const states = {
+        'sensor.b_state': { state: 'idle', attributes: {}, last_changed: iso, last_updated: iso },
+        'sensor.b_time': { state: '0', attributes: { device_class: 'duration' }, last_changed: iso, last_updated: iso },
+        'sensor.b_routine': { state: routine, attributes: {}, last_changed: iso, last_updated: iso },
+    };
+    const calls = [];
+    const hass = {
+        language: 'en',
+        locale: { language: 'en', time_format: '24' },
+        devices: { dev1: { id: 'dev1', name: 'Prestige', manufacturer: 'Philips', config_entries: ['ce1'] } },
+        entities,
+        states,
+        callWS: async (msg) => {
+            calls.push(msg);
+            const out = {};
+            if (rows) out['sensor.b_time'] = rows;
+            if (routineRows) out['sensor.b_routine'] = routineRows;
+            return out;
+        },
+    };
+    el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', history_recap: false, ...config });
+    el.hass = hass;
+    return { el, hass, calls };
+}
+
+/** Render, let the history query answer, render again. */
+async function settle(el) {
+    el.render();
+    await new Promise((r) => setImmediate(r));
+    return markup(el.render());
+}
+
+describe('the daily view', () => {
+    test('is on by default', async (t) => {
+        const { el } = await idleCard(t, { rows: [...mountain(at(7, 12), 130)] });
+        const html = await settle(el);
+        assert.ok(html.includes('daily-panel'));
+    });
+
+    test('idle_view: teeth keeps the teeth and queries nothing for it', async (t) => {
+        const { el, calls } = await idleCard(t, {
+            config: { idle_view: 'teeth' },
+            rows: [...mountain(at(7, 12), 130)],
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('tooth-wrap'));
+        assert.ok(!html.includes('daily-panel'));
+        assert.equal(calls.length, 0);
+    });
+
+    test('replaces the teeth with a ring per session today', async (t) => {
+        const { el, calls } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: [...mountain(at(7, 12), 130), ...mountain(at(17, 30), 124)],
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('daily-panel'));
+        assert.ok(!html.includes('tooth-wrap'));
+        assert.equal((html.match(/class="daily-slot"/g) || []).length, 2);
+        assert.ok(html.includes('daily-strip'));
+        // One query, from yesterday's midnight.
+        assert.equal(calls.length, 1);
+        assert.equal(new Date(calls[0].start_time).getDate(), 30);
+    });
+
+    test('leaves out the corner markers', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today', layout: { corners: { top_right: 'battery' } } },
+            rows: [...mountain(at(7, 12), 130)],
+        });
+        const html = await settle(el);
+        assert.ok(!html.includes('card-corner'));
+    });
+
+    test('keeps the teeth when the duration is not recorded at all', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: [] });
+        const html = await settle(el);
+        assert.ok(html.includes('tooth-wrap'));
+        assert.ok(!html.includes('daily-panel'));
+    });
+
+    test('says nobody brushed yet today, with yesterday\'s last session', async (t) => {
+        const yesterday = new Date(2026, 10, 30, 21, 40, 0).getTime() / 1000;
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(yesterday, 124) });
+        const html = await settle(el);
+        assert.ok(html.includes('daily-panel'));
+        assert.ok(html.includes('Not brushed yet today'));
+        assert.ok(html.includes('yesterday 21:40'));
+    });
+
+    test('measures a ring against the routine that session ran', async (t) => {
+        // 2:27 of a three-minute routine stopped early, though it is longer
+        // than the two-minute default.
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: mountain(at(17, 30), 147),
+            routineRows: [ws(180, at(6, 0))],
+            routine: '180',
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('daily-ring stopped'));
+        assert.ok(html.includes('Stopped early'));
+    });
+});
+
+describe('the recap and the daily view', () => {
+    const latch = (el, minutesAgo, duration = 124) => {
+        el._completed = true;
+        el._completedAt = NOW.getTime() - minutesAgo * 60000;
+        el._completedDuration = duration;
+        el._completedTarget = 120;
+        el._completedIsFull = duration >= 108;
+        el._completedSource = 'live';
+    };
+
+    test('the recap keeps its hold time', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
+        latch(el, 10);
+        const html = await settle(el);
+        assert.ok(html.includes('tooth-wrap'));
+        assert.ok(html.includes('done-badge show'));
+        assert.ok(!html.includes('daily-panel'));
+    });
+
+    test('a tap on the banner puts the recap away', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
+        latch(el, 10);
+        await settle(el);
+        el._closeDailySession();
+        const html = markup(el.render());
+        assert.ok(html.includes('daily-panel'));
+    });
+
+    test('"until the next session" hands over after half an hour', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { hold_duration: 0 },
+            rows: mountain(at(17, 20), 124),
+        });
+        latch(el, 40);
+        const html = await settle(el);
+        assert.ok(html.includes('daily-panel'));
+    });
+
+    test('with the teeth, "until the next session" still holds', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'teeth', hold_duration: 0 },
+            rows: mountain(at(17, 20), 124),
+        });
+        latch(el, 600);
+        const html = await settle(el);
+        assert.ok(html.includes('done-badge show'));
+    });
+
+    test('the latched session is counted once, not twice', async (t) => {
+        // History and the watched ending describe the same session.
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 19), 124) });
+        latch(el, 40);
+        const html = await settle(el);
+        assert.equal((html.match(/class="daily-slot"/g) || []).length, 2, 'one session and one empty slot');
+        assert.ok(html.includes('1 of 2'));
+    });
+});
+
+describe('opening a session from the daily view', () => {
+    test('shows its teeth and verdict, then goes back by itself', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: [...mountain(at(7, 12), 64), ...mountain(at(17, 30), 124)],
+        });
+        await settle(el);
+        const morning = el._dailySessionList()[0];
+        el._openDailySession(morning);
+        let html = markup(el.render());
+        assert.ok(html.includes('tooth-wrap'));
+        assert.ok(html.includes('done-badge show aborted'), 'a 1:04 session stopped early');
+        // An older session is not the latched one: no dismiss on it.
+        assert.ok(!html.includes('done-dismiss'));
+        t.mock.timers.tick(31_000);
+        html = markup(el.render());
+        assert.ok(html.includes('daily-panel'));
+    });
+
+    test('brushing takes over at once', async (t) => {
+        const { el, hass } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: mountain(at(7, 12), 130),
+        });
+        await settle(el);
+        el._openDailySession(el._dailySessionList()[0]);
+        hass.states['sensor.b_state'] = { ...hass.states['sensor.b_state'], state: 'run' };
+        hass.states['sensor.b_time'] = { ...hass.states['sensor.b_time'], state: '5' };
+        el.hass = { ...hass };
+        el.render();
+        assert.equal(el._dailyOpen, null);
+    });
+});
+
+describe('the line before anybody brushed today', () => {
+    test('names an older last session by its date, not as yesterday', async (t) => {
+        const threeDaysAgo = new Date(2026, 10, 28, 21, 40, 0).getTime() / 1000;
+        const { el } = await idleCard(t, { rows: mountain(threeDaysAgo, 124) });
+        // Outside the query window: the record of it comes from the latch.
+        el._completed = true;
+        el._completedAt = threeDaysAgo * 1000;
+        el._completedDuration = 124;
+        el._completedTarget = 120;
+        el._completedIsFull = true;
+        const html = await settle(el);
+        assert.ok(!html.includes('yesterday'));
+        assert.ok(html.includes('Nov'));
+    });
+});

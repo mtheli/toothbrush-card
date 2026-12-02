@@ -162,5 +162,16 @@
   "config_select_device": "Введите идентификатор устройства",
   "device_not_found": "Зубная щётка не найдена — выберите устройство в редакторе карточки.",
   "config_reset_all": "Сбросить все настройки",
-  "config_reset_all_confirm": "Сбросить все настройки к значениям по умолчанию? Выбор устройства сохранится."
+  "config_reset_all_confirm": "Сбросить все настройки к значениям по умолчанию? Выбор устройства сохранится.",
+  "daily_today": "Сегодня",
+  "daily_count": "{n} из {goal}",
+  "daily_not_yet": "Сегодня ещё не чистили",
+  "daily_yesterday": "вчера {time}",
+  "daily_done": "Завершено",
+  "daily_stopped": "Прервано",
+  "daily_open": "Показать этот сеанс",
+  "daily_back": "Назад к сегодня",
+  "config_idle_view": "Когда не чистят, показывать",
+  "config_idle_view_teeth": "Зубы",
+  "config_idle_view_today": "Сеансы за сегодня"
 }
