@@ -1221,3 +1221,66 @@ describe('the verdict the record carries', () => {
         assert.equal(el._completedFace, 'special_3');
     });
 });
+
+describe('pressure that arrives after the session', () => {
+    // Some handles hand over how hard a session was brushed on a later
+    // connection than the session itself. The record then changes in that
+    // one value, and the badge has to take it up.
+    beforeEach((t) => t.mock.timers.enable({ apis: ['Date'], now: START }));
+
+    async function withRecord(attributes) {
+        const { el, hass } = await idleCard({ record: { attributes } });
+        el.hass = hass;
+        el.render();
+        return { el, hass };
+    }
+
+    /** File a new reading; returns how many renders the badge asked for. */
+    function file(el, hass, attributes) {
+        hass.states['sensor.b_last'] = {
+            state: STARTED.toISOString(),
+            attributes: { duration_seconds: RECORD_DURATION,
+                          target_duration_seconds: 160, ...attributes },
+            last_changed: START.toISOString(),
+        };
+        el.hass = hass;
+        let renders = 0;
+        el.requestUpdate = () => { renders++; };
+        el.render();
+        return renders;
+    }
+
+    test('a reading that follows the record is taken up', async () => {
+        const base = { source: 'retained_session', session_id: 620 };
+        const { el, hass } = await withRecord(base);
+        assert.equal(el._completedPressure, null, 'nothing measured yet');
+
+        const renders = file(el, hass, { ...base, pressure_seconds: 31.7 });
+
+        assert.equal(el._completedPressure, 31.7);
+        assert.equal(renders, 1, 'and the badge is drawn again');
+        assert.ok(markup(el.render()).includes(SMILEY_TIERS.fair.path),
+            'with the verdict the reading earns');
+    });
+
+    test('a record that loses the reading keeps the one held', async () => {
+        const base = { source: 'retained_session', session_id: 620 };
+        const { el, hass } = await withRecord({ ...base, pressure_seconds: 6 });
+        file(el, hass, base);
+        assert.equal(el._completedPressure, 6);
+    });
+
+    test('an unchanged reading asks for no render', async () => {
+        const base = { source: 'retained_session', session_id: 620, pressure_seconds: 6 };
+        const { el, hass } = await withRecord(base);
+        file(el, hass, base);
+        assert.equal(file(el, hass, base), 0);
+    });
+
+    for (const empty of [null, '', 'unknown']) {
+        test(`${JSON.stringify(empty)} is no reading, not zero`, async () => {
+            const { el } = await withRecord({ pressure_seconds: empty });
+            assert.equal(el._completedPressure, null);
+        });
+    }
+});

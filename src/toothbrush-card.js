@@ -145,6 +145,20 @@ export function deviceParentId(device) {
 const PROGRESS_GRADIENT_FROM = [0x3b, 0x82, 0xf6];
 const PROGRESS_GRADIENT_TO = [0x16, 0xa3, 0x4a];
 
+/**
+ * How long a recorded session was brushed too hard, or null.
+ *
+ * Not every record carries it, and a missing reading is not a reading of
+ * none - so an absent, empty or unreadable value stays null rather than
+ * turning into zero, which would praise a session nobody measured.
+ */
+function pressureSeconds(attrs) {
+    const raw = attrs?.pressure_seconds;
+    if (raw === null || raw === undefined || raw === '') return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
 function progressColorAt(fraction) {
     const c = PROGRESS_GRADIENT_FROM.map((v, i) =>
         Math.round(v + (PROGRESS_GRADIENT_TO[i] - v) * fraction));
@@ -828,11 +842,23 @@ export class ToothbrushCard extends LitElement {
             // the integration files the session first and fills the face in
             // over the seconds that follow - by which point everything above
             // matches and this recap would otherwise be left as it was.
+            let changed = false;
             if (recordFace && this._face !== recordFace) {
                 this._face = recordFace;
                 this._completedFace = recordFace;
-                this.requestUpdate();
+                changed = true;
             }
+            // The same goes for how hard it was brushed: some handles hand
+            // that over on a later connection than the session itself, and
+            // the record gains it with nothing else about it changing. Only
+            // a reading replaces what is held - a record that lost the value
+            // again has not measured a gentler session.
+            const recordPressure = pressureSeconds(attrs);
+            if (recordPressure !== null && this._completedPressure !== recordPressure) {
+                this._completedPressure = recordPressure;
+                changed = true;
+            }
+            if (changed) this.requestUpdate();
             return true;
         }
         // Replacing a recap that is already on screen, rather than building
@@ -970,8 +996,7 @@ export class ToothbrushCard extends LitElement {
         // handle simply never measured would then look identical, and the
         // second would be praised for it. Absent stays absent, and the
         // verdict below declines rather than guesses.
-        const pressure = Number(attrs.pressure_seconds);
-        this._completedPressure = Number.isFinite(pressure) ? pressure : null;
+        this._completedPressure = pressureSeconds(attrs);
         // The record knows how the routine it describes was paced, which the
         // handle no longer does once somebody switches mode. Only from the
         // record: a session rebuilt from readings has no claim on it.
@@ -1870,7 +1895,8 @@ export class ToothbrushCard extends LitElement {
         } else if (this._completed && config.device_recap !== false
                 && entityIds.last_session
                 && (this._completedSource !== 'device'
-                    || !this._completedFromStore)) {
+                    || !this._completedFromStore
+                    || this._completedPressure === null)) {
             // Still worth asking while the reading can improve on what the
             // badge holds. Twice over, because a record arrives in two
             // stages on a handle whose integration counts the session as it
@@ -1878,7 +1904,9 @@ export class ToothbrushCard extends LitElement {
             // the session number and how hard it was brushed - whenever the
             // handle gets round to filing it, which can be the next time
             // anything connects. Stopping at the first would leave the badge
-            // crediting a source it never read.
+            // crediting a source it never read. And once more for how hard it
+            // was brushed, which some handles hand over on a later connection
+            // still; the record then changes in that value alone.
             //
             // A session the card watched end, on a handle that files a record
             // of it a moment later. The record is the better account of the
