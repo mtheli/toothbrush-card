@@ -3391,10 +3391,10 @@ export class ToothbrushCard extends LitElement {
      */
     _renderDailyStrip(hass, sessions, zones) {
         // The banner the teeth view shows after brushing: for the session
-        // picked in the week or the day, else the newest. The newest is
-        // coloured while its place (morning to 14:00, evening to 3:00) is the
-        // current one, grey after; a picked one keeps its colour. Only the
-        // arrow opens it.
+        // picked in the week or the day, else the newest, always in its
+        // verdict's colour - the same banner must not change colour with the
+        // hour. Grey is left for "not brushed yet today". Only the arrow
+        // opens it.
         const now = Date.now();
         const newest = sessions.length ? sessions[sessions.length - 1] : null;
         const picked = this._pick ? sessions.find((x) => this._isPicked(x)) || null : null;
@@ -3414,14 +3414,13 @@ export class ToothbrushCard extends LitElement {
         const aborted = !rec.isFull;
         const { recapFace, recapScore, recapHigh, badgeToneClass } = this._verdictOf(
             hass, rec, rec.target || last.target, this.config?.show_verdict !== false, aborted);
-        const quiet = !picked && !this._placeOpen(last, now);
         const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
         const zonesText = aborted
             ? t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
                 .replace('{x}', v.zonesDone).replace('{y}', v.zones)
             : t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
-        return html`<div class="${['done-badge show day', quiet ? 'quiet' : badgeToneClass, picked ? 'picked' : '']
+        return html`<div class="${['done-badge show day', badgeToneClass, picked ? 'picked' : '']
             .filter(Boolean).join(' ')}">
             <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">
                 ${recapFace ? html`<div class="done-face">

@@ -384,12 +384,14 @@ describe('morning and evening', () => {
         assert.match(html, /done-badge show day ?"/);
     });
 
-    test('a morning session is history once the morning is over', async (t) => {
+    test('a morning session keeps its colour after the morning', async (t) => {
+        // The same banner as after brushing: it does not turn grey with the
+        // hour. Grey is only "not brushed yet today".
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0)), stored(2, iso(9, 7, 0))] },
         });
         const html = await settle(el);
-        assert.match(html, /done-badge show day quiet/);
+        assert.match(html, /done-badge show day ?"/);
         assert.ok(!html.includes('done-dismiss'));
     });
 });

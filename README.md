@@ -278,7 +278,7 @@ integration side would be corrected twice.
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
-| summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The line at the bottom keeps the session in colour until its morning (to 14:00) or evening (to 03:00) is over, then in grey. |
+| summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The banner below then stays, for the newest session, in its colour. |
 | pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it counts as too hard — for the week's marks, the line and the recap's verdict alike. |
 | daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
 
