@@ -1140,6 +1140,9 @@ export class ToothbrushCard extends LitElement {
         this._weekPage = 0;
         this._weekReach = 0;
         this._weekPagedAt = 0;
+        // The today view's page: 0 = today, -1 yesterday.
+        this._dayPage = 0;
+        this._dayPagedAt = 0;
         // A session opened from the daily view ({session, until}), and the
         // latched recap the viewer put away (its end time). Neither is kept
         // anywhere but in this card: another screen decides for itself.
@@ -2040,6 +2043,7 @@ export class ToothbrushCard extends LitElement {
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
             this._weekPage = 0;
+            this._dayPage = 0;
             this._weekReach = 0;
             this._summaryFor = 0;
         }
@@ -2047,6 +2051,10 @@ export class ToothbrushCard extends LitElement {
         // to page it back.
         if (this._weekPage && Date.now() - this._weekPagedAt > this.constructor.WEEK_PAGE_MS) {
             this._weekPage = 0;
+            this._weekReach = 0;
+        }
+        if (this._dayPage && Date.now() - this._dayPagedAt > this.constructor.WEEK_PAGE_MS) {
+            this._dayPage = 0;
             this._weekReach = 0;
         }
         // How long the finished session's teeth stay. With the teeth view
@@ -2951,7 +2959,9 @@ export class ToothbrushCard extends LitElement {
      * stopped early), a dashed ring for each session still to come.
      */
     _renderDailyPanel(hass, sessions, zones) {
-        const today = sessionsOnDay(sessions, startOfDay(Date.now()));
+        const page = this._dayPage || 0;
+        const shown = this._shiftDay(startOfDay(Date.now()), page);
+        const today = sessionsOnDay(sessions, shown);
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const last = today.length ? today[today.length - 1] : null;
         const total = today.reduce((sum, s) => sum + s.duration, 0);
@@ -2965,7 +2975,7 @@ export class ToothbrushCard extends LitElement {
             }
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
-            const isLast = halo ?? (s === last && !this._holdDismissed);
+            const isLast = halo ?? (s === last && !page && !this._holdDismissed);
             // Brushed too hard: framed red, as the week frames its pill.
             const high = pressureVerdict(s, this._pressureShare()) === 'high';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
@@ -2995,7 +3005,7 @@ export class ToothbrushCard extends LitElement {
         }
         return html`<div class="daily-panel">
             <div class="daily-head">
-                <span class="session-label">${t(hass, 'daily_today')}</span>
+                ${this._dayNav(hass, shown, page)}
                 <div class="daily-sum">${t(hass, 'daily_count')
                     .replace('{n}', today.length).replace('{goal}', goal)}${today.length
                     ? html` · ${this._formatTime(total)}` : ''}</div>
@@ -3008,11 +3018,12 @@ export class ToothbrushCard extends LitElement {
     _renderDailyPlaces(hass, sessions, ring) {
         const now = Date.now();
         // The day still being brushed: until 3 o'clock that is yesterday's
-        // evening.
-        const day = slotOf(now).day;
+        // evening. Paged back, the day that many before it.
+        const page = this._dayPage || 0;
+        const day = this._shiftDay(slotOf(now).day, page);
         const list = (sessions || []).filter((s) => slotOf(sessionStart(s)).day === day);
         const last = list.length ? list.reduce((a, b) => (b.endedAt > a.endedAt ? b : a)) : null;
-        const fresh = last && !this._holdDismissed ? last : null;
+        const fresh = last && !page && !this._holdDismissed ? last : null;
         const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
         const done = [today.morning, today.evening].filter((p) => p.state === 'done').length;
@@ -3033,7 +3044,7 @@ export class ToothbrushCard extends LitElement {
         };
         return html`<div class="daily-panel">
             <div class="daily-head">
-                <span class="session-label">${t(hass, 'daily_today')}</span>
+                ${this._dayNav(hass, day, page)}
                 <div class="daily-sum">${t(hass, 'daily_count')
                     .replace('{n}', done).replace('{goal}', 2)}${list.length
                     ? html` · ${this._formatTime(total)}` : ''}</div>
@@ -3121,6 +3132,54 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /** As far back as the week view pages: eight weeks of days. */
+    static DAY_MAX_PAGES = 7 * 8 - 1;
+
+    /** Page the today view a day at a time; touching it restarts its clock. */
+    _pageDay(delta) {
+        const page = Math.max(-this.constructor.DAY_MAX_PAGES, Math.min(0, (this._dayPage || 0) + delta));
+        this._dayPage = page;
+        // The history is loaded a week at a time: day -k lies in the week
+        // page that reaches it.
+        const weeks = -Math.ceil(Math.max(0, -page - 6) / 7);
+        this._weekReach = Math.min(this._weekReach || 0, weeks);
+        this._dayPagedAt = Date.now();
+        this.requestUpdate();
+    }
+
+    /** Back to today. */
+    _dayToCurrent() {
+        this._dayPage = 0;
+        this._weekReach = 0;
+        this._dayPagedAt = 0;
+        this.requestUpdate();
+    }
+
+    /** The day `page` days from `day` (a local midnight), across clock changes. */
+    _shiftDay(day, page) {
+        const d = new Date(day);
+        d.setDate(d.getDate() + page);
+        return startOfDay(d.getTime());
+    }
+
+    /** The today view's heading: ‹ today or the day paged to › */
+    _dayNav(hass, day, page) {
+        const coverage = this._daily?.coverage || -Infinity;
+        const atLimit = page <= -this.constructor.DAY_MAX_PAGES || coverage > day;
+        const label = page === -1 ? t(hass, 'day_yesterday')
+            : page ? `${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}` : t(hass, 'daily_today');
+        return html`<div class="week-nav">
+            <button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
+                    @click=${() => this._pageDay(-1)}>‹</button>
+            <button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
+                    title="${page ? t(hass, 'day_back') : ''}" @click=${() => this._dayToCurrent()}>
+                <span class="session-label">${label}</span>
+            </button>
+            <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'day_next')}"
+                    @click=${() => this._pageDay(1)}>›</button>
+        </div>`;
+    }
+
     /** Back to the last seven days. */
     _weekToCurrent() {
         this._weekPage = 0;
@@ -3190,7 +3249,7 @@ export class ToothbrushCard extends LitElement {
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
-                <span class="week-pill ${p === 'high' ? 'high' : ''}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
+                <span class="${['week-pill', v.full ? '' : 'stopped', p === 'high' ? 'high' : ''].filter(Boolean).join(' ')}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
                     style="width: ${fill.toFixed(1)}%"></span></span>
             </button>`;
         };
@@ -3244,7 +3303,7 @@ export class ToothbrushCard extends LitElement {
                     <span>${swatch('full high')}${t(hass, 'week_legend_high')}</span>
                 </div>` : ''}
             </div>
-            <div class="week-note">${note}</div>
+            <div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>
         </div>`;
     }
 

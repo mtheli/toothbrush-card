@@ -865,6 +865,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     color: #16a34a;
 }
 .daily-ring.stopped { color: #d97706; }
+.daily-ring.stopped .daily-track { stroke: rgba(217, 119, 6, 0.28); }
 .daily-track {
     fill: none;
     stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));
@@ -1026,6 +1027,9 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     background: #16a34a;
 }
 .week-fill.stopped { background: #d97706; }
+/* What a session stopped early left out: pale amber, not the grey that
+   means no data - a short session would otherwise read as one. */
+.week-pill.stopped { background-color: rgba(217, 119, 6, 0.28); }
 /* Nobody brushed: hatched, so it reads as a gap without colour. */
 .week-place.missed .week-pill,
 .week-key-pill.missed {
@@ -1080,7 +1084,7 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 5px;
     background: #16a34a;
 }
-.week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, var(--divider-color, #e5e7eb) 55%); }
+.week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, rgba(217, 119, 6, 0.28) 55%); }
 .week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
 /* Brushed too hard: a red frame with a little air inside it, as today's
    ring has it. Drawn within the pill's own size, so every place in a row is

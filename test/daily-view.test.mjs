@@ -327,3 +327,39 @@ describe('the line names the verdict and its reason', () => {
         assert.ok(html.includes('brushed too hard (26 %)'));
     });
 });
+
+describe('paging the today view', () => {
+    const y = (h, m) => new Date(2026, 10, 30, h, m, 0).getTime() / 1000;
+    const rows = () => [ws(0, new Date(2026, 10, 25).getTime() / 1000),
+        ...mountain(y(7, 10), 125), ...mountain(at(7, 20), 124)];
+
+    test('back a day shows yesterday, with no halo and a way back', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: rows() });
+        await settle(el);
+        el._pageDay(-1);
+        const html = markup(el.render());
+        assert.ok(html.includes('Yesterday'));
+        const rings = html.slice(html.indexOf('daily-rings'), html.indexOf('daily-strip'));
+        assert.ok(rings.includes('2:05'), "yesterday's morning");
+        assert.ok(!rings.includes('2:04'), "not today's - the line below still names it");
+        assert.ok(!html.includes('daily-halo'));
+        assert.match(html, /aria-label="Next day"/);
+    });
+
+    test('goes back to today by itself', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: rows() });
+        await settle(el);
+        el._pageDay(-1);
+        t.mock.timers.tick(31_000);
+        const html = markup(el.render());
+        assert.ok(html.includes('Today'));
+        assert.ok(html.includes('2:04'));
+    });
+
+    test('stops where the data starts', async (t) => {
+        // The recorder's first row is today's session: nothing older is known.
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(7, 20), 124) });
+        const html = await settle(el);
+        assert.match(html, /<button class="week-arrow"[^>]*\?disabled=true[^>]*aria-label="Previous day"/);
+    });
+});

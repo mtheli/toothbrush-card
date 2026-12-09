@@ -83,7 +83,7 @@ async function settle(el) {
 const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
 /** Sessions by their pressure: framed red, or named in the place's title. */
 const pressure = (html, kind) => kind === 'high'
-    ? (html.match(/class="week-pill high"/g) || []).length
+    ? (html.match(/class="week-pill(?: stopped)? high"/g) || []).length
     : (html.match(new RegExp(` · ${kind === 'normal' ? 'pressure fine' : 'no pressure data'}"`, 'g')) || []).length;
 /** Places that hold a session (marked as new or not). */
 const done = (html) => (html.match(/class="week-place done[ "]/g) || []).length;
@@ -361,7 +361,7 @@ describe('morning and evening', () => {
         const html = await settle(el);
         // Thu-Sat and Sunday morning and evening began before the data.
         assert.equal(count(html, 'week-place unknown'), 8);
-        assert.ok(html.includes('Grey: no data that far back'), 'and the note explains it');
+        assert.ok(html.includes('no data that far back'), 'and the note explains it');
     });
 
     test('a third session of a day is counted beneath it', async (t) => {
