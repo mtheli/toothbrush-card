@@ -137,6 +137,31 @@ export class ToothbrushCardEditor extends LitElement {
             : '0.5';
     }
 
+    // The view while nobody brushes. The week is the default and writes no
+    // key; the other two are written out.
+    _idleViewValue() {
+        return ['teeth', 'today'].includes(this._config.idle_view) ? this._config.idle_view : 'week';
+    }
+
+    _idleViewChanged(value) {
+        this._valueChanged('idle_view', value === 'teeth' || value === 'today' ? value : '');
+    }
+
+    // The end screen of the day views: '20' (default) writes no key,
+    // anything else `summary_duration` in seconds.
+    _summaryValue() {
+        return this._config.summary_duration !== undefined
+            ? String(this._config.summary_duration) : '20';
+    }
+
+    _summaryChanged(value) {
+        const newConfig = { ...this._config };
+        delete newConfig.summary_duration;
+        if (value !== undefined && value !== '20') newConfig.summary_duration = Number(value);
+        this._config = newConfig;
+        this._fireConfig(newConfig);
+    }
+
     _holdChanged(value) {
         const newConfig = { ...this._config };
         delete newConfig.hold_duration;
@@ -731,6 +756,7 @@ export class ToothbrushCardEditor extends LitElement {
                             <span>${t(this.hass, 'config_history_recap')}</span>
                         </div>
                     ` : ''}
+                    ${this._idleViewValue() === 'teeth' || this._config.tooth_style === 'none' ? html`
                     <div class="field indented">
                         <ha-selector
                             .hass=${this.hass}
@@ -742,16 +768,27 @@ export class ToothbrushCardEditor extends LitElement {
                                 { value: '8', label: '8 h' },
                                 { value: '12', label: '12 h' },
                                 { value: '24', label: '24 h' },
-                                // Pointless with the daily view, which keeps the last
-                                // session in its line and takes over after the hold.
-                                ...(this._config.idle_view === 'teeth' || this._config.tooth_style === 'none'
-                                    ? [{ value: '0', label: t(this.hass, 'hold_until_next_session') }] : []),
+                                { value: '0', label: t(this.hass, 'hold_until_next_session') },
                             ] } }}
                             .label=${t(this.hass, 'config_hold_duration')}
                             .value=${this._holdValue()}
                             @value-changed=${(ev) => this._holdChanged(ev.detail.value)}
                         ></ha-selector>
-                    </div>
+                    </div>` : html`
+                    <div class="field indented">
+                        <ha-selector
+                            .hass=${this.hass}
+                            .selector=${{ select: { mode: 'dropdown', options: [
+                                { value: '20', label: t(this.hass, 'summary_like_handle') },
+                                { value: '60', label: '1 min' },
+                                { value: '300', label: '5 min' },
+                                { value: '1800', label: '30 min' },
+                            ] } }}
+                            .label=${t(this.hass, 'config_summary_duration')}
+                            .value=${this._summaryValue()}
+                            @value-changed=${(ev) => this._summaryChanged(ev.detail.value)}
+                        ></ha-selector>
+                    </div>`}
                 ` : ''}
 
                 ${this._config.tooth_style !== 'none' ? html`
@@ -764,10 +801,8 @@ export class ToothbrushCardEditor extends LitElement {
                                 { value: 'week', label: t(this.hass, 'config_idle_view_week') },
                             ] } }}
                             .label=${t(this.hass, 'config_idle_view')}
-                            .value=${['teeth', 'week'].includes(this._config.idle_view)
-                                ? this._config.idle_view : 'today'}
-                            @value-changed=${(ev) => this._valueChanged('idle_view',
-                                ['teeth', 'week'].includes(ev.detail.value) ? ev.detail.value : '')}
+                            .value=${this._idleViewValue()}
+                            @value-changed=${(ev) => this._idleViewChanged(ev.detail.value)}
                         ></ha-selector>
                     </div>
                 ` : ''}

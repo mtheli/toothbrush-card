@@ -70,6 +70,9 @@ export const SUPPORTED_INTEGRATIONS = {
 // behaviour - permanently "connected" because the last advertised values were
 // still readable - was the alternative.
 const BROADCAST_SILENCE_SECONDS = 120;
+// How long a finished session's teeth stay before a day view takes over
+// (summary_duration): as long as an Oral-B handle shows its face.
+const SUMMARY_SECONDS = 20;
 
 // The states a result face may be adopted in, beside the motor actually
 // running. The handle stops before it shows its verdict, so the face arrives
@@ -900,9 +903,7 @@ export class ToothbrushCard extends LitElement {
             //
             // The numbers are unaffected either way - they never involve a
             // clock, and they settle it wherever both sides have one.
-            const holdWindow = config.hold_duration !== undefined
-                ? (Number(config.hold_duration) || 0) * 3600000
-                : 0.5 * 3600000;
+            const holdWindow = this._recapWindowHours(config) * 3600000;
             const slack = this._completedSource === 'reading'
                 ? (holdWindow || this.constructor.MAX_RECAP_AGE_MS)
                 : 60_000;
@@ -929,9 +930,7 @@ export class ToothbrushCard extends LitElement {
         // record outlives restarts - so an ancient one would sit there as
         // the current session forever. The same bound the history rebuild
         // uses for its lookback applies here.
-        const holdHours = config.hold_duration !== undefined
-            ? Number(config.hold_duration) || 0
-            : 0.5;
+        const holdHours = this._recapWindowHours(config);
         if (holdHours <= 0 && Date.now() - endedAt > this.constructor.MAX_RECAP_AGE_MS) return false;
 
         // The integration says so when the handle has finished a session it
@@ -1026,9 +1025,7 @@ export class ToothbrushCard extends LitElement {
         // switch in the editor neither blocks the new device's own query nor
         // shows it this device's session.
         const forDevice = config.device_id;
-        const holdHours = config.hold_duration !== undefined
-            ? Number(config.hold_duration) || 0
-            : 0.5;
+        const holdHours = this._recapWindowHours(config);
         // Sessions older than the hold window would be hidden anyway; with
         // hold_duration: 0 ("until next session") there is no time limit, so
         // look back generously — the recorder returns only what it still
@@ -1242,7 +1239,7 @@ export class ToothbrushCard extends LitElement {
         if (!entityIds.duration) return;
         daily.state = 'pending';
         const forDevice = config.device_id;
-        const week = config.idle_view === 'week';
+        const week = this._idleView(config) === 'week';
         // The week: the last seven days. Today: from yesterday's midnight,
         // for yesterday's last session in the line shown before anybody has
         // brushed today.
@@ -1392,7 +1389,7 @@ export class ToothbrushCard extends LitElement {
             throw new Error('Please enter the device id');
         }
         const deviceChanged = this.config?.device_id !== config.device_id;
-        const idleViewChanged = this.config?.idle_view !== config.idle_view;
+        const idleViewChanged = !this.config || this._idleView(this.config) !== this._idleView(config);
         this.config = config;
         if (deviceChanged || idleViewChanged) this._resetDailyHistory();
         if (deviceChanged) {
@@ -1996,7 +1993,7 @@ export class ToothbrushCard extends LitElement {
         // The daily view takes the place of the teeth while nobody brushes -
         // the default; idle_view: teeth keeps the teeth. It needs the teeth to
         // replace, so not with tooth_style: none.
-        const dailyEnabled = config.idle_view !== 'teeth' && config.tooth_style !== 'none';
+        const dailyEnabled = this._idleView(config) !== 'teeth';
         if (dailyEnabled && !active) {
             this._maybeLoadDailyHistory(hass, config, entityIds, routineFromEntity);
         }
@@ -2006,18 +2003,19 @@ export class ToothbrushCard extends LitElement {
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
         }
-        // hold_duration in hours; absent = 0.5 h default, explicit 0 = until
-        // the next session. After expiry the recap is merely hidden — a later
-        // setting change can re-show it.
-        let holdHours = config.hold_duration !== undefined
-            ? Number(config.hold_duration) || 0
-            : 0.5;
-        // With the daily view the last session stays on screen in its line,
-        // so "until the next session" would only keep the day out of sight:
-        // there it is the default half hour, and then the day takes over.
-        if (dailyEnabled && holdHours <= 0) holdHours = 0.5;
-        const holdExpired = holdHours > 0 && this._completedAt > 0
-            && Date.now() - this._completedAt > holdHours * 3600000;
+        // How long the finished session's teeth stay. With the teeth view
+        // that is hold_duration in hours (absent = half an hour, 0 = until the
+        // next session). The day views keep the session in their line until
+        // it is dismissed, so the teeth only stand for summary_duration
+        // seconds before the day takes over. Either way the recap is merely
+        // hidden after expiry - the line still describes it, and a later
+        // setting change can show it again.
+        const holdMs = dailyEnabled ? this._summaryMs(config)
+            : (config.hold_duration !== undefined ? Number(config.hold_duration) || 0 : 0.5) * 3600000;
+        // 0 with the teeth view: no limit at all.
+        const holdUnlimited = !dailyEnabled && holdMs <= 0;
+        const holdExpired = !holdUnlimited && this._completedAt > 0
+            && Date.now() - this._completedAt > holdMs;
         const latchedRecap = holdCompleted && this._completed && !active && !holdExpired;
         const dailySessions = dailyEnabled ? this._dailySessionList() : null;
         // A session opened from the daily view: shown with its teeth until it
@@ -2771,7 +2769,7 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView ? (config.idle_view === 'week'
+                    ${dailyView ? (this._idleView(config) === 'week'
                         ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length,
                             !!(entityIds.pressure_state || entityIds.pressure))
                         : this._renderDailyPanel(hass, dailySessions, sectorOrder.length))
@@ -2930,6 +2928,43 @@ export class ToothbrushCard extends LitElement {
             </div>
             <div class="daily-rings">${items}</div>
         </div>`;
+    }
+
+    /**
+     * What the card shows while nobody brushes: 'week' (the default),
+     * 'today', or 'teeth'. The day views replace the teeth, so without teeth
+     * (tooth_style: none) there is nothing to replace and the teeth view's
+     * rules apply.
+     */
+    _idleView(config = this.config) {
+        if (config?.tooth_style === 'none') return 'teeth';
+        const view = config?.idle_view;
+        return view === 'teeth' || view === 'today' ? view : 'week';
+    }
+
+    /**
+     * How long, in hours, a finished session counts as the one just
+     * brushed: how far back a record may date it and how far back the
+     * history rebuild looks. With the teeth view that is the hold itself
+     * (hold_duration). The day views keep the session in their line however
+     * long the teeth stay, so there it is a fixed half hour - tying it to
+     * the seconds the teeth are shown would turn away a record the handle
+     * files a minute after the motor stops.
+     */
+    _recapWindowHours(config = this.config) {
+        if (this._idleView(config) !== 'teeth') return 0.5;
+        return config?.hold_duration !== undefined ? Number(config.hold_duration) || 0 : 0.5;
+    }
+
+    /**
+     * How long the teeth of a finished session stay before a day view takes
+     * over (summary_duration, seconds). Twenty by default: as long as an
+     * Oral-B handle shows its face after brushing.
+     */
+    _summaryMs(config = this.config) {
+        const seconds = Number(config?.summary_duration);
+        return (config?.summary_duration !== undefined && config.summary_duration !== ''
+            && Number.isFinite(seconds) && seconds >= 0 ? seconds : SUMMARY_SECONDS) * 1000;
     }
 
     /**

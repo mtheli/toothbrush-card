@@ -187,5 +187,7 @@
   "week_legend_ok": "нажим в норме",
   "week_legend_high": "слишком сильно",
   "week_legend_unknown": "нет данных",
-  "config_idle_view_week": "Последние 7 дней"
+  "config_idle_view_week": "Последние 7 дней",
+  "config_summary_duration": "Показывать завершённую сессию",
+  "summary_like_handle": "20 с (как на ручке)"
 }

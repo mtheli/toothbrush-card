@@ -359,7 +359,7 @@ describe('the face the record remembers', () => {
         const el = await replay([{
             status: 'idle', duration: '0', smiley: 'off',
             lastSession: { attributes: { display_face: 'special_11' } },
-        }]);
+        }], { idle_view: 'teeth' });
         // Rendered twice: the record is adopted during the first render, so
         // the badge carries it from the second one onwards.
         el.render();
@@ -398,7 +398,7 @@ describe('the face the record remembers', () => {
         const el = await replay([{
             status: 'idle', duration: '0', smiley: 'off',
             lastSession: { attributes: { display_face: 'standard' } },
-        }]);
+        }], { idle_view: 'teeth' });
         assert.equal(el._completedFace, 'standard');
         el.render();
         const text = markup(el.render());

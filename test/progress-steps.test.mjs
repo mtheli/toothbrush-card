@@ -194,12 +194,12 @@ describe('the recap keeps the routine that ran', () => {
         // The handle is on Clean now, whose bar has six segments - taking the
         // pacing from there would redraw the session as a different routine.
         const html = await render(afterGumCare({ recordSteps: Array(10).fill(20) }),
-            { history_recap: false, hold_duration: 0 });
+            { history_recap: false, hold_duration: 0, idle_view: 'teeth' });
         assert.equal(segCount(html), 10);
     });
 
     test('without the record saying, the current mode is all there is', async () => {
-        const html = await render(afterGumCare(), { history_recap: false, hold_duration: 0 });
+        const html = await render(afterGumCare(), { history_recap: false, hold_duration: 0, idle_view: 'teeth' });
         assert.equal(segCount(html), 6);
     });
 });
@@ -227,7 +227,7 @@ describe('the recap is measured against the routine that ran', () => {
             },
             last_changed: null,
         };
-        const html = await render(hass, { history_recap: false, hold_duration: 0 });
+        const html = await render(hass, { history_recap: false, hold_duration: 0, idle_view: 'teeth' });
         assert.equal(segCount(html), 10, 'the session had ten steps');
         assert.match(html, /0:38 \/ 3:20/, 'against its own routine, not 2:00');
         assert.match(html, />19%</, '38 of 200 seconds');

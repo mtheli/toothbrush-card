@@ -187,5 +187,7 @@
   "week_legend_ok": "presión ok",
   "week_legend_high": "demasiado fuerte",
   "week_legend_unknown": "sin dato",
-  "config_idle_view_week": "Últimos 7 días"
+  "config_idle_view_week": "Últimos 7 días",
+  "config_summary_duration": "Mostrar la sesión terminada durante",
+  "summary_like_handle": "20 s (como el mango)"
 }

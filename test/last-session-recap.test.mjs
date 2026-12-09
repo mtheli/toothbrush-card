@@ -673,10 +673,10 @@ describe('not claiming more than is known', () => {
             record: { state: new Date(START.getTime() - 60 * 24 * 3600_000).toISOString() },
         });
         const ids = { last_session: 'sensor.b_last' };
-        assert.equal(el._recapFromLastSession(hass, { hold_duration: 0 }, ids, 0), false);
+        assert.equal(el._recapFromLastSession(hass, { hold_duration: 0, idle_view: 'teeth' }, ids, 0), false);
         // A hold window of its own already expires it, so the bound does not
         // apply there.
-        assert.equal(el._recapFromLastSession(hass, { hold_duration: 4 }, ids, 0), true);
+        assert.equal(el._recapFromLastSession(hass, { hold_duration: 4, idle_view: 'teeth' }, ids, 0), true);
     });
 
     test('where a recap came from is forgotten with the recap', async () => {

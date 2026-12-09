@@ -187,5 +187,7 @@
   "week_legend_ok": "力度正常",
   "week_legend_high": "用力过大",
   "week_legend_unknown": "无数据",
-  "config_idle_view_week": "最近 7 天"
+  "config_idle_view_week": "最近 7 天",
+  "config_summary_duration": "完成后的显示时长",
+  "summary_like_handle": "20 秒（与牙刷一致）"
 }

@@ -187,5 +187,7 @@
   "week_legend_ok": "pressure ok",
   "week_legend_high": "too hard",
   "week_legend_unknown": "no reading",
-  "config_idle_view_week": "Last 7 days"
+  "config_idle_view_week": "Last 7 days",
+  "config_summary_duration": "Show the finished session for",
+  "summary_like_handle": "20 s (like the handle)"
 }

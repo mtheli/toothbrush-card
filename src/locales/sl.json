@@ -187,5 +187,7 @@
   "week_legend_ok": "pritisk v redu",
   "week_legend_high": "premočno",
   "week_legend_unknown": "ni podatka",
-  "config_idle_view_week": "Zadnjih 7 dni"
+  "config_idle_view_week": "Zadnjih 7 dni",
+  "config_summary_duration": "Prikaži končano sejo",
+  "summary_like_handle": "20 s (kot na ročaju)"
 }

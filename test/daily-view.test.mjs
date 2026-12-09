@@ -57,10 +57,11 @@ async function settle(el) {
 }
 
 describe('the daily view', () => {
-    test('is on by default', async (t) => {
+    test('is on by default, as the week', async (t) => {
         const { el } = await idleCard(t, { rows: [...mountain(at(7, 12), 130)] });
         const html = await settle(el);
-        assert.ok(html.includes('daily-panel'));
+        assert.ok(html.includes('week-panel'));
+        assert.ok(!html.includes('tooth-wrap'));
     });
 
     test('idle_view: teeth keeps the teeth and queries nothing for it', async (t) => {
@@ -139,32 +140,55 @@ describe('the recap and the daily view', () => {
         el._completedSource = 'live';
     };
 
-    test('the recap keeps its hold time', async (t) => {
+    test('the teeth stay for the end screen, twenty seconds by default', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
-        latch(el, 10);
+        latch(el, 19 / 60);
         const html = await settle(el);
         assert.ok(html.includes('tooth-wrap'));
         assert.ok(html.includes('done-badge show'));
         assert.ok(!html.includes('daily-panel'));
     });
 
+    test('then the day takes over, and its line still carries the session', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
+        latch(el, 21 / 60);
+        const html = await settle(el);
+        assert.ok(html.includes('daily-panel'));
+        assert.ok(!html.includes('done-badge show'));
+        assert.match(html, /daily-strip full/, 'coloured until dismissed');
+        assert.ok(html.includes('done-dismiss'), 'with its ×');
+    });
+
+    test('summary_duration sets the end screen', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today', summary_duration: 300 },
+            rows: mountain(at(17, 50), 124),
+        });
+        latch(el, 4);
+        const html = await settle(el);
+        assert.ok(html.includes('tooth-wrap'));
+    });
+
     test('a tap on the banner puts the recap away', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
-        latch(el, 10);
+        latch(el, 5 / 60);
         await settle(el);
         el._closeDailySession();
         const html = markup(el.render());
         assert.ok(html.includes('daily-panel'));
     });
 
-    test('"until the next session" hands over after half an hour', async (t) => {
-        const { el } = await idleCard(t, {
-            config: { hold_duration: 0 },
-            rows: mountain(at(17, 20), 124),
-        });
-        latch(el, 40);
-        const html = await settle(el);
-        assert.ok(html.includes('daily-panel'));
+    test('hold_duration belongs to the teeth view and leaves the day views alone', async (t) => {
+        for (const hold of [0, 4]) {
+            const { el } = await idleCard(t, {
+                config: { idle_view: 'today', hold_duration: hold },
+                rows: mountain(at(17, 20), 124),
+            });
+            latch(el, 1);
+            const html = await settle(el);
+            assert.ok(html.includes('daily-panel'), `hold_duration ${hold}`);
+            t.mock.timers.reset();
+        }
     });
 
     test('with the teeth, "until the next session" still holds', async (t) => {

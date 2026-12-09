@@ -187,5 +187,7 @@
   "week_legend_ok": "圧力OK",
   "week_legend_high": "強すぎ",
   "week_legend_unknown": "データなし",
-  "config_idle_view_week": "過去7日間"
+  "config_idle_view_week": "過去7日間",
+  "config_summary_duration": "終了したセッションの表示時間",
+  "summary_like_handle": "20秒（本体と同じ）"
 }

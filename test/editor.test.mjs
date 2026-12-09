@@ -257,6 +257,33 @@ describe('the completed-session hold', () => {
     });
 });
 
+describe('the view while nobody brushes, and its end screen', () => {
+    test('the week is the default and writes no key', async () => {
+        const { el, last } = await editor({ idle_view: 'today' });
+        assert.equal(el._idleViewValue(), 'today');
+        el._idleViewChanged('week');
+        assert.equal(last().idle_view, undefined);
+        assert.equal(el._idleViewValue(), 'week');
+    });
+
+    test('today and the teeth are written out', async () => {
+        const { el, last } = await editor();
+        el._idleViewChanged('today');
+        assert.equal(last().idle_view, 'today');
+        el._idleViewChanged('teeth');
+        assert.equal(last().idle_view, 'teeth');
+    });
+
+    test('the end screen: twenty seconds writes no key, the rest in seconds', async () => {
+        const { el, last } = await editor({ summary_duration: 300 });
+        assert.equal(el._summaryValue(), '300');
+        el._summaryChanged('20');
+        assert.equal(last().summary_duration, undefined);
+        el._summaryChanged('60');
+        assert.equal(last().summary_duration, 60);
+    });
+});
+
 describe('the two recovery switches', () => {
     // Where the last session may be looked up: the handle's own record, and
     // a reconstruction from stored readings. Each is offered only where it

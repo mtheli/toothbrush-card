@@ -187,5 +187,7 @@
   "week_legend_ok": "Druck ok",
   "week_legend_high": "zu fest",
   "week_legend_unknown": "kein Wert",
-  "config_idle_view_week": "Letzte 7 Tage"
+  "config_idle_view_week": "Letzte 7 Tage",
+  "config_summary_duration": "Abgeschlossene Sitzung zeigen für",
+  "summary_like_handle": "20 s (wie am Griff)"
 }
