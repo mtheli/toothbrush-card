@@ -107,8 +107,8 @@ describe('the badge tone against the face', () => {
         ]);
         const text = markup(el.render());
         assert.equal(el._completedFace, 'special_5', 'a real result face');
-        assert.match(text, /done-badge[^"]*aborted/);
-        assert.doesNotMatch(text, /done-badge[^"]*severe/);
+        // Stopped early is red, whatever the face.
+        assert.match(text, /done-badge[^"]*severe/);
     });
 });
 

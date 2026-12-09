@@ -864,8 +864,8 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     height: calc(104px * var(--tb-scale, 1));
     color: #16a34a;
 }
-.daily-ring.stopped { color: #d97706; }
-.daily-ring.stopped .daily-track { stroke: rgba(217, 119, 6, 0.28); }
+.daily-ring.stopped { color: #dc2626; }
+.daily-ring.stopped .daily-track { stroke: rgba(220, 38, 38, 0.22); }
 .daily-track {
     fill: none;
     stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));
@@ -880,7 +880,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .daily-high {
     fill: none;
-    stroke: #dc2626;
+    stroke: #d97706;
     /* One screen pixel, as the week's frame: the ring is 104px for 120 units. */
     stroke-width: 1.15;
 }
@@ -1020,10 +1020,10 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     height: 100%;
     background: #16a34a;
 }
-.week-fill.stopped { background: #d97706; }
-/* What a session stopped early left out: pale amber, not the grey that
-   means no data - a short session would otherwise read as one. */
-.week-pill.stopped { background-color: rgba(217, 119, 6, 0.28); }
+.week-fill.stopped { background: #dc2626; }
+/* Stopped early is red throughout (too hard is amber). What it left out is
+   pale red, not the grey that means no data. */
+.week-pill.stopped { background-color: rgba(220, 38, 38, 0.22); }
 /* Nobody brushed: hatched, so it reads as a gap without colour. */
 .week-place.missed .week-pill,
 .week-key-pill.missed {
@@ -1073,23 +1073,23 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 5px;
     background: #16a34a;
 }
-.week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, rgba(217, 119, 6, 0.28) 55%); }
+.week-key-pill.stopped { background: linear-gradient(90deg, #dc2626 55%, rgba(220, 38, 38, 0.22) 55%); }
 .week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
-/* Brushed too hard: a red frame with a little air inside it, as today's
+/* Brushed too hard: an amber frame with a little air inside it, as today's
    ring has it. Drawn within the pill's own size, so every place in a row is
    the same size and the rows keep their rhythm; the pill inside still says
    how far the session got. */
 .week-pill.high {
     /* Whole pixels: a 1.5px frame lands on the screen's pixel grid
        differently at top and bottom and reads thicker on one side. */
-    border: 1px solid #dc2626;
+    border: 1px solid #d97706;
     padding: 2px;
     background-clip: content-box;
 }
 .week-pill.high .week-fill { border-radius: 3px; }
 .week-key-pill.high {
     position: relative;
-    border: 1px solid #dc2626;
+    border: 1px solid #d97706;
     padding: 1px;
     background-clip: content-box;
 }
@@ -1128,8 +1128,8 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     text-align: left;
     cursor: pointer;
 }
-.daily-strip.stopped { border-top-color: #fde68a; color: #b45309; }
-.daily-strip.high { border-top-color: #fecaca; color: #b91c1c; }
+.daily-strip.stopped { border-top-color: #fecaca; color: #b91c1c; }
+.daily-strip.high { border-top-color: #fde68a; color: #b45309; }
 /* The end screen of the day views running down. */
 .done-countdown {
     position: absolute;
@@ -1190,5 +1190,5 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .daily-strip-wrap .done-dismiss { right: 32px; }
 
 
-/* The reason a finished session was marked down: as red as its mark in the week. */
-.done-badge .done-high { color: #dc2626; font-weight: 600; white-space: nowrap; }
+/* The reason a finished session was marked down, in the badge's own colour. */
+.done-badge span.done-high { color: #d97706; font-weight: 600; white-space: nowrap; }

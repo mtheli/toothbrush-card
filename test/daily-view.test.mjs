@@ -271,7 +271,7 @@ describe('opening a session from the daily view', () => {
         el._openDailySession(morning);
         let html = markup(el.render());
         assert.ok(html.includes('tooth-wrap'));
-        assert.ok(html.includes('done-badge show aborted'), 'a 1:04 session stopped early');
+        assert.ok(html.includes('done-badge show severe'), 'a 1:04 session stopped early, in red');
         assert.match(html, /done-age[^>]*>\(07:1\d\)/, 'this morning by its time, not "10 h ago"');
         assert.ok(!html.includes(' h ago'));
         // An older session is not the latched one: no dismiss on it.

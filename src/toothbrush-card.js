@@ -2518,8 +2518,10 @@ export class ToothbrushCard extends LitElement {
             t(hass, 'week_legend_high')} (${recapHighPct} %)</span>` : '';
         const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
         const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
+        // Stopped early is red, as in the week and the day; amber is left
+        // for a session brushed too hard.
         const badgeTone = Math.max(
-            showAborted ? 1 : 0, TONE_RANK[verdictTone] ?? 0,
+            showAborted ? 2 : 0, TONE_RANK[verdictTone] ?? 0,
         );
         const badgeToneClass = ['', 'aborted', 'severe'][badgeTone];
 
@@ -2986,7 +2988,7 @@ export class ToothbrushCard extends LitElement {
             }
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
-            // Brushed too hard: framed red, as the week frames its pill.
+            // Brushed too hard: framed amber, as the week frames its pill.
             const high = pressureVerdict(s, this._pressureShare()) === 'high';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._formatTime(s.duration)}${high ? ` · ${t(hass, 'week_pressure_high')}` : ''}">
