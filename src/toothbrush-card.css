@@ -1080,17 +1080,18 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, var(--divider-color, #e5e7eb) 55%); }
 .week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
-/* Brushed too hard: a red frame round the pill, in the key as in the week -
-   the pill keeps saying how far the session got. Drawn over the fill. */
-.week-pill.high::after,
-.week-key-pill.high::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 1.5px solid #dc2626;
-    border-radius: inherit;
+/* Brushed too hard: a red frame round the pill with a little air between,
+   as today's ring has it - the pill keeps saying how far the session got.
+   The newest session's halo goes outside the frame. */
+.week-pill.high,
+.week-key-pill.high {
+    box-shadow: 0 0 0 1.5px var(--tb-card-bg), 0 0 0 3px #dc2626;
 }
-.week-key-pill { position: relative; box-sizing: border-box; }
+.week-place.new .week-pill.high {
+    box-shadow: 0 0 0 1.5px var(--tb-card-bg), 0 0 0 3px #dc2626,
+        0 0 0 5px var(--tb-card-bg), 0 0 0 7px #86efac;
+}
+.week-pill, .week-key-pill { --tb-card-bg: var(--ha-card-background, var(--card-background-color, #fff)); }
 .week-label {
     text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));
@@ -1190,3 +1191,5 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 
 /* The reason a finished session was marked down: as red as its mark in the week. */
 .done-badge .done-high { color: #dc2626; font-weight: 600; white-space: nowrap; }
+/* The key's framed pill needs the room its frame takes. */
+.week-key-pill.high { margin: 0 3px; }
