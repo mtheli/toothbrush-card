@@ -2393,7 +2393,7 @@ export class ToothbrushCard extends LitElement {
                 completedAgo = rec.at >= today ? formatClock(hass, rec.at)
                     : rec.at >= startOfDay(today - 1)
                         ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, rec.at))
-                        : formatDateTime(hass, rec.at);
+                        : `${formatDayMonth(hass, rec.at)} ${formatClock(hass, rec.at)}`;
             }
         }
 
@@ -2513,8 +2513,9 @@ export class ToothbrushCard extends LitElement {
         const recapHighPct = Number.isFinite(rec.pressure) && rec.duration > 0
                 && rec.pressure / rec.duration > this._pressureShare()
             ? Math.round(rec.pressure / rec.duration * 100) : null;
+        // Short, as in the week's key: the line already says how far it got.
         const recapHigh = recapHighPct !== null ? html` · <span class="done-high">${
-            t(hass, 'daily_verdict_high')} (${recapHighPct} %)</span>` : '';
+            t(hass, 'week_legend_high')} (${recapHighPct} %)</span>` : '';
         const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
         const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
         const badgeTone = Math.max(

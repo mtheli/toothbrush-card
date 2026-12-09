@@ -1004,7 +1004,7 @@ describe('a verdict the card works out itself', () => {
         const { text } = await verdict({ duration: 120, routine: 120, pressure: 30 });
         assert.match(text, /done-badge[^"]*aborted/,
             'amber, the tone of the verdict, on a session the words call finished');
-        assert.match(text, /All 4 quadrants finished · <span class="done-high">brushed too hard \(25 %\)/);
+        assert.match(text, /All 4 quadrants finished · <span class="done-high">too hard \(25 %\)/);
     });
 
     test('pressure within the limit is not mentioned', async () => {
