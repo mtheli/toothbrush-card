@@ -918,7 +918,8 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     min-height: calc(210px * var(--tb-scale, 1));
     display: grid;
     align-content: center;
-    padding: 4px 12px 0;
+    /* Edge to edge of the visual area, in line with the chips above. */
+    padding: 4px 0 0;
     box-sizing: border-box;
 }
 .week-nav {
@@ -953,7 +954,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .week-progress {
     height: 4px;
-    margin: 6px 18px 0;
+    margin: 6px 4px 0;
     border-radius: 2px;
     background: var(--divider-color, #e5e7eb);
     overflow: hidden;
@@ -985,8 +986,10 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     display: flex;
     align-items: center;
     justify-content: center;
-    /* The mark hugs its own pill, so a row reads as pairs, not a chain. */
+    /* The mark hugs its own pill, so a row reads as pairs, not a chain;
+       the space between places keeps the pairs apart. */
     gap: 1px;
+    padding: 0 6px;
     height: calc(28px * var(--tb-scale, 1));
     padding: 0;
     background: none;
@@ -1001,8 +1004,11 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-pill {
     position: relative;
     display: block;
-    width: calc(26px * var(--tb-scale, 1));
-    height: calc(11px * var(--tb-scale, 1));
+    /* As wide as its column allows, within reason. */
+    flex: 1 1 auto;
+    min-width: calc(20px * var(--tb-scale, 1));
+    max-width: calc(30px * var(--tb-scale, 1));
+    height: calc(12px * var(--tb-scale, 1));
     border-radius: 6px;
     box-sizing: border-box;
     background: var(--divider-color, #e5e7eb);
