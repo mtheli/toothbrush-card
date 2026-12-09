@@ -1,0 +1,85 @@
+// The week's places: a morning and an evening per day.
+
+import test, { describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { slotOf, slotBounds, weekSlots, pageDays, sessionStart } from '../src/week-history.js';
+
+const at = (d, h, m = 0) => new Date(2026, 11, d, h, m, 0).getTime();
+const day = (d) => new Date(2026, 11, d).getTime();
+const session = (d, h, m, duration = 120) => ({
+    startedAt: at(d, h, m), endedAt: at(d, h, m) + duration * 1000, duration, target: 120,
+});
+
+describe('which place a session belongs to', () => {
+    test('morning runs from three to two in the afternoon', () => {
+        assert.deepEqual(slotOf(at(9, 3)), { day: day(9), part: 'morning' });
+        assert.deepEqual(slotOf(at(9, 13, 59)), { day: day(9), part: 'morning' });
+        assert.deepEqual(slotOf(at(9, 14)), { day: day(9), part: 'evening' });
+    });
+
+    test('half past twelve at night is the evening before', () => {
+        assert.deepEqual(slotOf(at(9, 0, 30)), { day: day(8), part: 'evening' });
+        assert.deepEqual(slotOf(at(9, 2, 59)), { day: day(8), part: 'evening' });
+    });
+
+    test('the start counts, not the end', () => {
+        // Begun at 13:59, ended at 14:01: still the morning's.
+        const s = session(9, 13, 59);
+        assert.equal(slotOf(sessionStart(s)).part, 'morning');
+        // Without a start of its own, the end minus the duration.
+        assert.equal(sessionStart({ endedAt: at(9, 14, 1), duration: 120 }), at(9, 13, 59));
+    });
+
+    test('the evening ends at three the next morning', () => {
+        assert.deepEqual(slotBounds(day(9), 'evening'), { start: at(9, 14), end: at(10, 3) });
+    });
+});
+
+describe('the places of a week', () => {
+    const days = pageDays(at(9, 18));
+
+    test('seven days ending today', () => {
+        assert.equal(days.length, 7);
+        assert.equal(days[0], day(3));
+        assert.equal(days[6], day(9));
+        assert.equal(pageDays(at(9, 18), -1)[6], day(2));
+    });
+
+    test('done, missed and open', () => {
+        const week = weekSlots([session(8, 7, 0), session(9, 7, 5)], days, at(9, 18));
+        const [mon, tue] = [week[5], week[6]];
+        assert.equal(mon.morning.state, 'done');
+        assert.equal(mon.evening.state, 'missed');
+        assert.equal(tue.morning.state, 'done');
+        assert.equal(tue.evening.state, 'open', 'today until three tonight');
+    });
+
+    test('this morning is open until two, then missed', () => {
+        assert.equal(weekSlots([], days, at(9, 13, 0))[6].morning.state, 'open');
+        assert.equal(weekSlots([], days, at(9, 14, 1))[6].morning.state, 'missed');
+    });
+
+    test('where the data does not reach, a place is unknown, not missed', () => {
+        const week = weekSlots([], days, at(9, 18), at(6, 20));
+        assert.equal(week[2].morning.state, 'unknown', 'Saturday');
+        assert.equal(week[3].morning.state, 'unknown', 'Sunday morning, before the data');
+        assert.equal(week[3].evening.state, 'unknown', 'Sunday evening began before it too');
+        assert.equal(week[4].morning.state, 'missed', 'Monday is covered');
+    });
+
+    test('several in one place: the longest shows, the rest is counted', () => {
+        const short = session(6, 12, 0, 45);
+        const long = session(6, 7, 0, 125);
+        const evening = session(6, 21, 0, 123);
+        const week = weekSlots([short, long, evening], days, at(9, 18));
+        assert.equal(week[3].morning.session, long);
+        assert.equal(week[3].extra, 1);
+    });
+
+    test('but the session the line describes wins its place', () => {
+        const short = session(9, 12, 0, 45);
+        const long = session(9, 7, 0, 125);
+        const week = weekSlots([long, short], days, at(9, 18), -Infinity, short.endedAt);
+        assert.equal(week[6].morning.session, short);
+    });
+});

@@ -3,11 +3,11 @@ import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { t } from './translations.js';
-import { formatDateTime, formatClock, formatWeekday } from './locale.js';
-import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession,
+import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './locale.js';
+import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict,
-    lastDays, PRESSURE_SHARE } from './week-history.js';
+    PRESSURE_SHARE, weekSlots, pageDays, sessionStart } from './week-history.js';
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
@@ -1130,7 +1130,12 @@ export class ToothbrushCard extends LitElement {
     _resetDailyHistory() {
         // The sessions behind the idle view. `day` is the local midnight the
         // list was loaded for, so a page left open overnight loads again.
-        this._daily = { state: null, retryAt: 0, day: 0, mark: '', source: null, sessions: null };
+        this._daily = { state: null, retryAt: 0, day: 0, mark: '', source: null, sessions: null,
+            from: 0, coverage: 0 };
+        // The week view's page: 0 = the last seven days, -1 the seven before.
+        this._weekPage = 0;
+        this._weekReach = 0;
+        this._weekPagedAt = 0;
         // A session opened from the daily view ({session, until}), and the
         // latched recap the viewer put away (its end time). Neither is kept
         // anywhere but in this card: another screen decides for itself.
@@ -1231,8 +1236,11 @@ export class ToothbrushCard extends LitElement {
         // And every session the card watched end: the list it merges in
         // holds only the newest, so an earlier one watched on the same page
         // would drop out of the day unless the list is loaded again.
+        // Paging back in the week reaches further: the list is loaded from
+        // the oldest page visited, and kept that wide while the card lives.
+        const reach = Math.min(0, this._weekReach || 0);
         const mark = `${entityIds.session_history
-            ? hass.states[entityIds.session_history]?.state ?? '' : ''}|${this._completedAt || 0}`;
+            ? hass.states[entityIds.session_history]?.state ?? '' : ''}|${this._completedAt || 0}|${reach}`;
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
@@ -1243,7 +1251,7 @@ export class ToothbrushCard extends LitElement {
         // The week: the last seven days. Today: from yesterday's midnight,
         // for yesterday's last session in the line shown before anybody has
         // brushed today.
-        const start = new Date(week ? lastDays(today)[0] : today);
+        const start = new Date(week ? pageDays(today, reach)[0] : today);
         if (!week) start.setDate(start.getDate() - 1);
         const end = new Date(nextDay(today));
 
@@ -1265,7 +1273,7 @@ export class ToothbrushCard extends LitElement {
                 end_time: new Date().toISOString(),
                 entity_ids: [entityIds.duration, entityIds.routine_length,
                     entityIds.routine_length_number,
-                    week ? pressureEntity : null].filter(Boolean),
+                    pressureEntity].filter(Boolean),
                 minimal_response: true,
                 no_attributes: true,
                 significant_changes_only: false,
@@ -1288,7 +1296,9 @@ export class ToothbrushCard extends LitElement {
             ? resp?.[entityIds.routine_length] || [] : [];
         const routineNumberRows = entityIds.routine_length_number
             ? resp?.[entityIds.routine_length_number] || [] : [];
-        const pressureRows = week && pressureEntity ? resp?.[pressureEntity] || [] : null;
+        // The line names the reason a session was judged too hard, so the
+        // day needs the pressure as much as the week does.
+        const pressureRows = pressureEntity ? resp?.[pressureEntity] || [] : null;
         // Same order as the recap: configured, then what history says was in
         // force at the time, then today's reading, then the default.
         const fromRecorder = Array.isArray(rows) && rows.length
@@ -1309,6 +1319,21 @@ export class ToothbrushCard extends LitElement {
         daily.day = today;
         daily.mark = mark;
         daily.state = 'done';
+        // How far back the data answers. The recorder's first row is stamped
+        // at the window's start while it keeps that far back, and at its
+        // oldest kept row when it does not (purge_keep_days, 10 by default).
+        // The integration's list reaches as far as its oldest session.
+        const covered = [];
+        if (Array.isArray(rows) && rows.length) {
+            const first = rowTimeMs(rows[0]);
+            covered.push(first !== null && first > start.getTime() + 1000 ? first : start.getTime());
+        }
+        if (fromService && fromService.length) {
+            covered.push(Math.min(...fromService.map((s) => sessionStart(s))));
+        }
+        daily.from = start.getTime();
+        // Neither says anything: no place can be called missed.
+        daily.coverage = covered.length ? Math.min(...covered) : Date.now();
         if (fromService) {
             daily.source = 'service';
             daily.sessions = (fromRecorder || []).reduce((list, s) =>
@@ -2002,6 +2027,12 @@ export class ToothbrushCard extends LitElement {
         if (active) {
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
+            this._weekPage = 0;
+        }
+        // A page of older days goes back by itself: a wall panel has nobody
+        // to page it back.
+        if (this._weekPage && Date.now() - this._weekPagedAt > this.constructor.WEEK_PAGE_MS) {
+            this._weekPage = 0;
         }
         // How long the finished session's teeth stay. With the teeth view
         // that is hold_duration in hours (absent = half an hour, 0 = until the
@@ -2861,6 +2892,14 @@ export class ToothbrushCard extends LitElement {
                             <span class="done-face-value ${recapScore.color}">${recapScore.value}</span>
                         </div>` : ''}
                         ${dailyEnabled && showRecap ? this._chevron(false) : ''}
+                        ${dailyEnabled && showRecap && !opened && this._completedAt > 0 ? (() => {
+                            // How long the end screen still stands: a bar
+                            // running down to the day view.
+                            const total = this._summaryMs(config) / 1000;
+                            const gone = Math.max(0, (Date.now() - this._completedAt) / 1000);
+                            return total > 0 ? html`<span class="done-countdown" title="${t(hass, 'daily_back')}">
+                                <span style="animation-duration: ${total}s; animation-delay: -${Math.min(gone, total).toFixed(1)}s"></span></span>` : '';
+                        })() : ''}
                         <div class="done-text">
                             ${showAborted ? html`
                             <p><span title="${completedSourceLabel}">${t(hass, 'aborted_title')}</span>${completedAgo
@@ -2978,77 +3017,139 @@ export class ToothbrushCard extends LitElement {
             && Number.isFinite(limit) && limit >= 0 ? limit / 100 : PRESSURE_SHARE;
     }
 
+    // How long a page other than the last seven days stays before the card
+    // goes back by itself, and how far back it lets anybody page.
+    static WEEK_PAGE_MS = 30_000;
+    static WEEK_MAX_PAGES = 8;
+
+    /** Page the week view: -1 back, +1 forward; touching it restarts its clock. */
+    _pageWeek(delta) {
+        const page = Math.max(-this.constructor.WEEK_MAX_PAGES, Math.min(0, (this._weekPage || 0) + delta));
+        this._weekPage = page;
+        this._weekReach = Math.min(this._weekReach || 0, page);
+        this._weekPagedAt = Date.now();
+        this.requestUpdate();
+    }
+
+    /** Back to the last seven days. */
+    _weekToCurrent() {
+        this._weekPage = 0;
+        this._weekPagedAt = 0;
+        this.requestUpdate();
+    }
+
     /**
-     * The week view in place of the teeth (idle_view: week): a column per
-     * day for the last seven, a bar per session measured against the
-     * routine that session ran (green complete, amber stopped early, the
-     * dashed line its end), and below each bar a dot for how hard it was
-     * brushed - red too hard, green not, grey where nothing says.
+     * The week view in place of the teeth (idle_view: week, the default):
+     * seven days, each with a morning and an evening place. A place holds
+     * the session brushed in it - filled as far as it ran against its
+     * routine, green complete, amber stopped early, with a mark beside it
+     * for how hard it was brushed - or says that nobody brushed (hatched),
+     * that the place is still to come (dashed), or that there is no data
+     * that far back (plain). Above, how many of the places due were
+     * brushed. Paged back seven days at a time with the arrows.
      *
-     * The dots only where the brush reads pressure at all. Sessions rebuilt
-     * from the recorder are the ones Home Assistant saw; a day without any
-     * may be a day out of reach, which the footnote says.
+     * The marks only where the brush reads pressure at all. Sessions
+     * rebuilt from the recorder are the ones Home Assistant saw, which the
+     * footnote says.
      */
     _renderWeekPanel(hass, sessions, zones, readsPressure) {
-        const days = lastDays(Date.now());
-        const inWeek = (sessions || []).filter((s) => s.endedAt >= days[0]);
+        const now = Date.now();
+        const page = this._weekPage || 0;
+        const days = pageDays(now, page);
+        const pageEnd = nextDay(days[6]);
+        const list = (sessions || []).filter((s) => {
+            const t = sessionStart(s);
+            return t >= days[0] && t < pageEnd + 3 * 3600000;
+        });
         const share = this._pressureShare();
-        const dots = readsPressure || inWeek.some((s) => pressureVerdict(s, share) !== null);
-        // Said by where the list came from, not by its sessions: one the
-        // card watched itself joins either list.
+        const dots = readsPressure || list.some((s) => pressureVerdict(s, share) !== null);
         const fromRecorder = this._daily?.source === 'recorder';
-        const total = inWeek.reduce((sum, s) => sum + s.duration, 0);
-        const avg = inWeek.length ? Math.round(total / inWeek.length) : 0;
-        // Bars reach 125 % of the routine at most, so the line sits at 80 %.
-        const CAP = 1.25;
-        const today = days[days.length - 1];
+        const coverage = this._daily?.coverage || -Infinity;
+        // The session the line below describes is the one marked as new.
+        const last = sessions && sessions.length ? sessions[sessions.length - 1] : null;
+        // As the line does: a session of today's, until it is dismissed.
+        const fresh = last && !this._holdDismissed && last.endedAt >= startOfDay(now) ? last : null;
+        const week = weekSlots(list, days, now, coverage,
+            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
+        let done = 0;
+        let due = 0;
+        let total = 0;
+        let anyUnknown = false;
+        for (const d of week) {
+            for (const place of [d.morning, d.evening]) {
+                if (place.state === 'done') { done++; due++; total += place.session.duration; }
+                if (place.state === 'missed') due++;
+                if (place.state === 'unknown') anyUnknown = true;
+            }
+        }
+        const avg = done ? Math.round(total / done) : 0;
+        const today = startOfDay(now);
         // The pressure marks differ in shape as well as colour: a triangle
-        // for too hard, a ring for no reading - told apart without colour,
-        // and the ring stays visible on a dark card.
+        // for too hard, a ring for no reading.
         const mark = (p, key = false) => (p === 'high'
             ? html`<svg class="week-mark high${key ? ' key' : ''}" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 L9.3 9 H0.7 Z"/></svg>`
             : html`<span class="week-mark ${p === 'normal' ? 'normal' : 'unknown'}${key ? ' key' : ''}"></span>`);
-        const columns = days.map((day) => {
-            const list = sessionsOnDay(inWeek, day);
-            const bars = list.map((s) => {
-                const v = classifySession(s.duration, s.target, zones);
-                const h = Math.min(CAP, s.duration / v.target) / CAP * 100;
-                const p = dots ? pressureVerdict(s, share) : undefined;
-                return html`<button class="week-session" @click=${() => this._openDailySession(s)}
-                        title="${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
-                            : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
-                                ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
-                    <span class="week-bar-slot"><span class="week-bar ${v.full ? 'full' : 'stopped'}"
-                        style="height: ${h.toFixed(1)}%"></span></span>
-                    <span class="week-mark-slot">${p === undefined ? '' : mark(p)}</span>
-                </button>`;
-            });
-            return html`<div class="week-day ${day === today ? 'today' : ''}">
-                <div class="week-bars">${bars.length ? bars
-                    : html`<span class="week-session empty">
-                        <span class="week-bar-slot"><span class="week-none">–</span></span>
-                        <span class="week-mark-slot"></span>
-                    </span>`}</div>
-                <span class="week-label">${formatWeekday(hass, day)}</span>
-            </div>`;
-        });
-        const swatch = (cls) => html`<span class="week-key-bar ${cls}"></span>`;
+        const cell = (d, place, part) => {
+            const label = `${formatWeekday(hass, d.day)} ${t(hass, part === 'morning' ? 'week_morning' : 'week_evening')}`;
+            if (place.state !== 'done') {
+                return html`<span class="week-place ${place.state}" title="${label}: ${t(hass, `week_place_${place.state}`)}">
+                    <span class="week-pill"></span><span class="week-mark-slot"></span></span>`;
+            }
+            const s = place.session;
+            const v = classifySession(s.duration, s.target, zones);
+            const fill = Math.min(1, s.duration / v.target) * 100;
+            const p = dots ? pressureVerdict(s, share) : undefined;
+            const isNew = fresh && Math.abs(s.endedAt - fresh.endedAt) <= this.constructor.RECORD_CLOCK_SLACK_MS;
+            return html`<button class="week-place done ${isNew ? 'new' : ''}" @click=${() => this._openDailySession(s)}
+                    title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
+                        : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
+                            ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
+                <span class="week-pill"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
+                    style="width: ${fill.toFixed(1)}%"></span></span>
+                <span class="week-mark-slot">${p === undefined ? '' : mark(p)}</span>
+            </button>`;
+        };
+        const sun = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
+        const moon = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
+        const rowIcon = (path, part) => html`<span class="week-row-icon" title="${t(hass, part)}">
+            <svg viewBox="0 0 24 24" aria-label="${t(hass, part)}"><path d="${path}"/></svg></span>`;
+        const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || days[0] <= coverage;
+        const rangeText = `${formatDayMonth(hass, days[0])} – ${formatDayMonth(hass, days[6])}`;
+        const swatch = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
+        const note = page !== 0 && anyUnknown && atLimit ? t(hass, 'week_no_older')
+            : fromRecorder ? t(hass, 'week_seen_only') : '';
         return html`<div class="week-panel">
-            <div class="daily-head">
-                <span class="session-label">${t(hass, 'week_title')}</span>
-                <div class="daily-sum">${inWeek.length
-                    ? html`${t(hass, 'week_count').replace('{n}', inWeek.length)} · ${t(hass, 'week_avg')
-                        .replace('{t}', this._formatTime(avg))}`
-                    : t(hass, 'week_empty')}</div>
+            <div class="week-nav">
+                <button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'week_prev')}"
+                        @click=${() => this._pageWeek(-1)}>‹</button>
+                <button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
+                        title="${page ? t(hass, 'week_back') : ''}" @click=${() => this._weekToCurrent()}>
+                    <span class="session-label">${page ? rangeText : t(hass, 'week_title')}</span>
+                </button>
+                <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'week_next')}"
+                        @click=${() => this._pageWeek(1)}>›</button>
             </div>
-            <div class="week-chart ${inWeek.length ? '' : 'empty'}" style="--week-goal: ${(1 - 1 / CAP).toFixed(3)}">
-                <div class="week-goal"></div>
-                ${columns}
+            <div class="daily-sum">${done || due
+                ? html`${t(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${done
+                    ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}`
+                : t(hass, 'week_empty')}</div>
+            <div class="week-progress"><span style="width: ${due ? Math.round(done / due * 100) : 0}%"></span></div>
+            <div class="week-grid">
+                <span></span>
+                ${week.map((d) => html`<span class="week-label ${d.day === today ? 'today' : ''}">${formatWeekday(hass, d.day)}</span>`)}
+                ${rowIcon(sun, 'week_morning')}
+                ${week.map((d) => cell(d, d.morning, 'morning'))}
+                ${rowIcon(moon, 'week_evening')}
+                ${week.map((d) => cell(d, d.evening, 'evening'))}
+                <span></span>
+                ${week.map((d) => html`<span class="week-extra">${d.extra ? `+${d.extra}` : ''}</span>`)}
             </div>
             <div class="week-key">
                 <div class="week-key-row">
                     <span>${swatch('full')}${t(hass, 'week_legend_full')}</span>
                     <span>${swatch('stopped')}${t(hass, 'week_legend_stopped')}</span>
+                    <span>${swatch('missed')}${t(hass, 'week_legend_missed')}</span>
+                    ${anyUnknown ? html`<span>${swatch('unknown')}${t(hass, 'week_legend_nodata')}</span>` : ''}
                 </div>
                 ${dots ? html`<div class="week-key-row">
                     <span>${mark('normal', true)}${t(hass, 'week_legend_ok')}</span>
@@ -3056,7 +3157,7 @@ export class ToothbrushCard extends LitElement {
                     <span>${mark(null, true)}${t(hass, 'week_legend_unknown')}</span>
                 </div>` : ''}
             </div>
-            <div class="week-note">${fromRecorder ? t(hass, 'week_seen_only') : ''}</div>
+            <div class="week-note">${note}</div>
         </div>`;
     }
 
@@ -3089,12 +3190,25 @@ export class ToothbrushCard extends LitElement {
             </button>`;
         }
         const quiet = this._holdDismissed;
+        // The verdict and its reason in words: too hard first - it is the
+        // one a full session can still earn - then stopped early with how
+        // far it got, else complete, with the pressure where it is known.
+        const p = pressureVerdict(last, this._pressureShare());
+        const high = p === 'high';
+        const pct = high && last.pressureSeconds > 0 && last.duration > 0
+            ? Math.round(last.pressureSeconds / last.duration * 100) : null;
+        const verdict = high
+            ? t(hass, 'daily_verdict_high') + (pct !== null ? ` (${pct} %)` : '')
+            : v.full ? t(hass, 'daily_verdict_full') : t(hass, 'daily_verdict_stopped');
+        const reason = high ? (v.full ? '' : zonesText(v))
+            : v.full ? (p === 'normal' ? t(hass, 'daily_pressure_ok') : '') : zonesText(v);
+        const tone = high ? 'high' : v.full ? 'full' : 'stopped';
         return html`<div class="daily-strip-wrap">
-            <button class="daily-strip ${quiet ? 'quiet' : v.full ? 'full' : 'stopped'}"
+            <button class="daily-strip ${quiet ? 'quiet' : tone}"
                     title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
                 <span class="daily-strip-text">${quiet
-                    ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${zonesText(v)}`
-                    : html`<b>${v.full ? '✓ ' : ''}${t(hass, v.full ? 'daily_done' : 'daily_stopped')}</b> · ${zonesText(v)}`}</span>
+                    ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${verdict}${reason ? ` · ${reason}` : ''}`
+                    : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>${reason ? ` · ${reason}` : ''}`}</span>
                 ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>`}
                 ${this._chevron(true)}
             </button>

@@ -189,5 +189,21 @@
   "week_legend_unknown": "ingen værdi",
   "config_idle_view_week": "Seneste 7 dage",
   "config_summary_duration": "Vis den afsluttede session i",
-  "summary_like_handle": "20 s (som på håndtaget)"
+  "summary_like_handle": "20 s (som på håndtaget)",
+  "week_morning": "morgen",
+  "week_evening": "aften",
+  "week_place_open": "endnu ikke",
+  "week_place_missed": "ikke børstet",
+  "week_place_unknown": "ingen data",
+  "week_goal": "{n} af {goal}",
+  "week_legend_missed": "ikke børstet",
+  "week_legend_nodata": "ingen data",
+  "week_no_older": "Home Assistant har ikke ældre data",
+  "week_prev": "Forrige 7 dage",
+  "week_next": "Næste 7 dage",
+  "week_back": "Tilbage til de sidste 7 dage",
+  "daily_verdict_full": "fuldført",
+  "daily_verdict_stopped": "stoppet for tidligt",
+  "daily_verdict_high": "børstet for hårdt",
+  "daily_pressure_ok": "tryk ok"
 }

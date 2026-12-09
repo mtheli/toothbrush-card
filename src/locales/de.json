@@ -189,5 +189,21 @@
   "week_legend_unknown": "kein Wert",
   "config_idle_view_week": "Letzte 7 Tage",
   "config_summary_duration": "Abgeschlossene Sitzung zeigen für",
-  "summary_like_handle": "20 s (wie am Griff)"
+  "summary_like_handle": "20 s (wie am Griff)",
+  "week_morning": "morgens",
+  "week_evening": "abends",
+  "week_place_open": "noch offen",
+  "week_place_missed": "nicht geputzt",
+  "week_place_unknown": "keine Daten",
+  "week_goal": "{n} von {goal}",
+  "week_legend_missed": "nicht geputzt",
+  "week_legend_nodata": "keine Daten",
+  "week_no_older": "Ältere Daten hat Home Assistant nicht mehr",
+  "week_prev": "7 Tage zurück",
+  "week_next": "7 Tage vor",
+  "week_back": "Zurück zu den letzten 7 Tagen",
+  "daily_verdict_full": "vollständig",
+  "daily_verdict_stopped": "zu früh beendet",
+  "daily_verdict_high": "zu fest gedrückt",
+  "daily_pressure_ok": "Druck ok"
 }

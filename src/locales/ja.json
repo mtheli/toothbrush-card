@@ -189,5 +189,21 @@
   "week_legend_unknown": "データなし",
   "config_idle_view_week": "過去7日間",
   "config_summary_duration": "終了したセッションの表示時間",
-  "summary_like_handle": "20秒（本体と同じ）"
+  "summary_like_handle": "20秒（本体と同じ）",
+  "week_morning": "朝",
+  "week_evening": "夜",
+  "week_place_open": "まだ",
+  "week_place_missed": "磨いていない",
+  "week_place_unknown": "データなし",
+  "week_goal": "{goal}回中{n}回",
+  "week_legend_missed": "磨いていない",
+  "week_legend_nodata": "データなし",
+  "week_no_older": "これより古いデータはHome Assistantにありません",
+  "week_prev": "前の7日間",
+  "week_next": "次の7日間",
+  "week_back": "直近7日間に戻る",
+  "daily_verdict_full": "完了",
+  "daily_verdict_stopped": "途中で終了",
+  "daily_verdict_high": "強く磨きすぎ",
+  "daily_pressure_ok": "圧力 OK"
 }

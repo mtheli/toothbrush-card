@@ -118,3 +118,97 @@ export function lastDays(now, count = 7) {
     }
     return days;
 }
+
+// The week has a morning and an evening place per day. Morning is from three
+// in the morning to two in the afternoon; the evening runs on past midnight
+// to three, so a session at half past twelve at night still counts for the
+// evening before it.
+export const MORNING_FROM_HOUR = 3;
+export const EVENING_FROM_HOUR = 14;
+
+/** Local time `hour` o'clock on the day starting at `dayStart`. */
+function atHour(dayStart, hour) {
+    const d = new Date(dayStart);
+    d.setHours(hour, 0, 0, 0);
+    return d.getTime();
+}
+
+/** When a session began: its own start where known, else end minus duration. */
+export function sessionStart(session) {
+    if (Number.isFinite(session?.startedAt)) return session.startedAt;
+    return session.endedAt - (Number(session.duration) || 0) * 1000;
+}
+
+/** The day (local midnight) and the place ('morning' / 'evening') a moment belongs to. */
+export function slotOf(ms) {
+    const d = new Date(ms);
+    const hour = d.getHours();
+    if (hour < MORNING_FROM_HOUR) {
+        const prev = new Date(startOfDay(ms));
+        prev.setDate(prev.getDate() - 1);
+        return { day: prev.getTime(), part: 'evening' };
+    }
+    return { day: startOfDay(ms), part: hour < EVENING_FROM_HOUR ? 'morning' : 'evening' };
+}
+
+/** Start and end of one place: morning 03:00–14:00, evening 14:00–03:00. */
+export function slotBounds(day, part) {
+    if (part === 'morning') {
+        return { start: atHour(day, MORNING_FROM_HOUR), end: atHour(day, EVENING_FROM_HOUR) };
+    }
+    const next = new Date(day);
+    next.setDate(next.getDate() + 1);
+    return { start: atHour(day, EVENING_FROM_HOUR), end: atHour(next.getTime(), MORNING_FROM_HOUR) };
+}
+
+/**
+ * The week as places: for every day in `days` (local midnights, oldest
+ * first) a morning and an evening, each one of
+ *   'done'    - a session; the longest one in it, or `prefer` (an end time)
+ *               where that one is in it, so the place the card marks as new
+ *               is the session its line describes,
+ *   'open'    - nothing yet, and the place is not over,
+ *   'missed'  - nothing, the place is over and the data reaches back to it,
+ *   'unknown' - nothing, and the data does not reach back that far
+ *               (`coverage`: the earliest moment any source answers for),
+ * and `extra`, how many more sessions the day had than it shows.
+ */
+export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000) {
+    const byPlace = new Map();
+    for (const s of sessions || []) {
+        const { day, part } = slotOf(sessionStart(s));
+        const key = `${day}|${part}`;
+        if (!byPlace.has(key)) byPlace.set(key, []);
+        byPlace.get(key).push(s);
+    }
+    const place = (day, part) => {
+        const list = byPlace.get(`${day}|${part}`) || [];
+        const bounds = slotBounds(day, part);
+        if (list.length) {
+            const preferred = prefer !== null
+                ? list.find((s) => Math.abs(s.endedAt - prefer) <= slackMs) : null;
+            const shown = preferred || list.reduce((a, b) => (b.duration > a.duration ? b : a));
+            return { state: 'done', session: shown, count: list.length, ...bounds };
+        }
+        if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };
+        if (bounds.start < coverage) return { state: 'unknown', session: null, count: 0, ...bounds };
+        return { state: 'missed', session: null, count: 0, ...bounds };
+    };
+    return days.map((day) => {
+        const morning = place(day, 'morning');
+        const evening = place(day, 'evening');
+        const extra = Math.max(0, morning.count - 1) + Math.max(0, evening.count - 1);
+        return { day, morning, evening, extra };
+    });
+}
+
+/**
+ * The days of one page of the week view: seven days ending today for page 0,
+ * the seven before that for page -1, and so on. The last day of a page is
+ * the one whose evening may still be open.
+ */
+export function pageDays(now, page = 0) {
+    const end = new Date(startOfDay(now));
+    end.setDate(end.getDate() + 7 * page);
+    return lastDays(end.getTime());
+}

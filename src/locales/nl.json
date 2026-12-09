@@ -189,5 +189,21 @@
   "week_legend_unknown": "geen waarde",
   "config_idle_view_week": "Afgelopen 7 dagen",
   "config_summary_duration": "Afgeronde sessie tonen gedurende",
-  "summary_like_handle": "20 s (zoals het handvat)"
+  "summary_like_handle": "20 s (zoals het handvat)",
+  "week_morning": "ochtend",
+  "week_evening": "avond",
+  "week_place_open": "nog open",
+  "week_place_missed": "niet gepoetst",
+  "week_place_unknown": "geen gegevens",
+  "week_goal": "{n} van {goal}",
+  "week_legend_missed": "niet gepoetst",
+  "week_legend_nodata": "geen gegevens",
+  "week_no_older": "Home Assistant bewaart geen oudere gegevens",
+  "week_prev": "Vorige 7 dagen",
+  "week_next": "Volgende 7 dagen",
+  "week_back": "Terug naar de laatste 7 dagen",
+  "daily_verdict_full": "volledig",
+  "daily_verdict_stopped": "te vroeg gestopt",
+  "daily_verdict_high": "te hard gepoetst",
+  "daily_pressure_ok": "druk ok"
 }

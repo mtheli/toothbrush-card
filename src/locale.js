@@ -80,3 +80,12 @@ export function formatWeekday(hass, timestampMs) {
         return new Date(timestampMs).toLocaleDateString(undefined, { weekday: 'short' });
     }
 }
+
+/** Day and month - "3 Dec", "3. Dez." - for the week view's paged title. */
+export function formatDayMonth(hass, timestampMs) {
+    try {
+        return new Date(timestampMs).toLocaleDateString(tag(hass), { day: 'numeric', month: 'short' });
+    } catch {
+        return new Date(timestampMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    }
+}

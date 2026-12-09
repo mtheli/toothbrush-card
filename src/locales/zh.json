@@ -189,5 +189,21 @@
   "week_legend_unknown": "无数据",
   "config_idle_view_week": "最近 7 天",
   "config_summary_duration": "完成后的显示时长",
-  "summary_like_handle": "20 秒（与牙刷一致）"
+  "summary_like_handle": "20 秒（与牙刷一致）",
+  "week_morning": "早上",
+  "week_evening": "晚上",
+  "week_place_open": "尚未到",
+  "week_place_missed": "未刷牙",
+  "week_place_unknown": "无数据",
+  "week_goal": "{n}/{goal}",
+  "week_legend_missed": "未刷牙",
+  "week_legend_nodata": "无数据",
+  "week_no_older": "Home Assistant 没有更早的数据",
+  "week_prev": "前 7 天",
+  "week_next": "后 7 天",
+  "week_back": "返回最近 7 天",
+  "daily_verdict_full": "完成",
+  "daily_verdict_stopped": "提前结束",
+  "daily_verdict_high": "用力过大",
+  "daily_pressure_ok": "压力正常"
 }

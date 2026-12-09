@@ -189,5 +189,21 @@
   "week_legend_unknown": "no reading",
   "config_idle_view_week": "Last 7 days",
   "config_summary_duration": "Show the finished session for",
-  "summary_like_handle": "20 s (like the handle)"
+  "summary_like_handle": "20 s (like the handle)",
+  "week_morning": "morning",
+  "week_evening": "evening",
+  "week_place_open": "still to come",
+  "week_place_missed": "not brushed",
+  "week_place_unknown": "no data",
+  "week_goal": "{n} of {goal}",
+  "week_legend_missed": "not brushed",
+  "week_legend_nodata": "no data",
+  "week_no_older": "Home Assistant keeps no older data",
+  "week_prev": "Previous 7 days",
+  "week_next": "Next 7 days",
+  "week_back": "Back to the last 7 days",
+  "daily_verdict_full": "complete",
+  "daily_verdict_stopped": "stopped early",
+  "daily_verdict_high": "brushed too hard",
+  "daily_pressure_ok": "pressure ok"
 }

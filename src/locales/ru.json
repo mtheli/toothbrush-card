@@ -189,5 +189,21 @@
   "week_legend_unknown": "нет данных",
   "config_idle_view_week": "Последние 7 дней",
   "config_summary_duration": "Показывать завершённую сессию",
-  "summary_like_handle": "20 с (как на ручке)"
+  "summary_like_handle": "20 с (как на ручке)",
+  "week_morning": "утром",
+  "week_evening": "вечером",
+  "week_place_open": "ещё впереди",
+  "week_place_missed": "не чистили",
+  "week_place_unknown": "нет данных",
+  "week_goal": "{n} из {goal}",
+  "week_legend_missed": "не чистили",
+  "week_legend_nodata": "нет данных",
+  "week_no_older": "Более старых данных в Home Assistant нет",
+  "week_prev": "Предыдущие 7 дней",
+  "week_next": "Следующие 7 дней",
+  "week_back": "Назад к последним 7 дням",
+  "daily_verdict_full": "полностью",
+  "daily_verdict_stopped": "завершено раньше",
+  "daily_verdict_high": "слишком сильное давление",
+  "daily_pressure_ok": "давление в норме"
 }

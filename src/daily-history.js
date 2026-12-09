@@ -9,6 +9,12 @@ import { BRUSHING_DURATION, COMPLETION_TOLERANCE } from './session-state.js';
 const rowTime = (row) => (row.lu !== undefined
     ? row.lu * 1000
     : Date.parse(row.last_updated) || 0);
+
+/** When a history row was written, in ms; null when it says nothing usable. */
+export function rowTimeMs(row) {
+    const ms = row ? rowTime(row) : 0;
+    return ms > 0 ? ms : null;
+}
 const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
 
 /**

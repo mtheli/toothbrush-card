@@ -189,5 +189,21 @@
   "week_legend_unknown": "ni podatka",
   "config_idle_view_week": "Zadnjih 7 dni",
   "config_summary_duration": "Prikaži končano sejo",
-  "summary_like_handle": "20 s (kot na ročaju)"
+  "summary_like_handle": "20 s (kot na ročaju)",
+  "week_morning": "zjutraj",
+  "week_evening": "zvečer",
+  "week_place_open": "še odprto",
+  "week_place_missed": "ni ščetkano",
+  "week_place_unknown": "ni podatkov",
+  "week_goal": "{n} od {goal}",
+  "week_legend_missed": "ni ščetkano",
+  "week_legend_nodata": "ni podatkov",
+  "week_no_older": "Home Assistant starejših podatkov nima več",
+  "week_prev": "Prejšnjih 7 dni",
+  "week_next": "Naslednjih 7 dni",
+  "week_back": "Nazaj na zadnjih 7 dni",
+  "daily_verdict_full": "v celoti",
+  "daily_verdict_stopped": "prekinjeno prezgodaj",
+  "daily_verdict_high": "premočan pritisk",
+  "daily_pressure_ok": "pritisk v redu"
 }

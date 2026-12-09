@@ -79,8 +79,10 @@ async function settle(el) {
     return markup(el.render());
 }
 
-/** Elements whose class is exactly `cls` - 'week-session' is not 'week-session empty'. */
+/** Elements whose class is exactly `cls` - 'week-mark high' is not 'week-mark high key'. */
 const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+/** Places that hold a session (marked as new or not). */
+const done = (html) => (html.match(/class="week-place done[ "]/g) || []).length;
 
 describe('the week view from the integration\'s sessions', () => {
     test('asks get_sessions for the last seven days, and the recorder beside it', async (t) => {
@@ -97,9 +99,10 @@ describe('the week view from the integration\'s sessions', () => {
         assert.equal(new Date(calls[0].service_data.start).getTime(),
             new Date(2026, 11, 2, 23, 0).getTime());
         assert.equal(new Date(calls[1].start_time).getDate(), 3);
-        assert.equal(count(html, 'week-session'), 3);
-        assert.equal((html.match(/class="week-day[ "]/g) || []).length, 7);
-        assert.ok(html.includes('Brushed 3×'));
+        assert.equal(done(html), 3);
+        assert.equal((html.match(/class="week-label[ "]/g) || []).length, 7);
+        // Seven days of two places; this evening is still to come.
+        assert.ok(html.includes('3 of 13'));
         // Kept by the integration: nothing missed while out of reach.
         assert.ok(!html.includes('May be incomplete'));
     });
@@ -133,7 +136,7 @@ describe('the week view from the integration\'s sessions', () => {
             ] },
         });
         const html = await settle(el);
-        assert.equal(count(html, 'week-bar stopped'), 1);
+        assert.equal(count(html, 'week-fill stopped'), 1);
     });
 
     test('a session only the recorder saw is added, one both have counts once', async (t) => {
@@ -144,7 +147,7 @@ describe('the week view from the integration\'s sessions', () => {
             rows: [...mountain(at(6, 19, 32), 124), ...mountain(at(8, 7, 2), 121)],
         });
         const html = await settle(el);
-        assert.equal(count(html, 'week-session'), 2);
+        assert.equal(done(html), 2);
         assert.ok(!html.includes('May be incomplete'));
     });
 
@@ -153,11 +156,11 @@ describe('the week view from the integration\'s sessions', () => {
         const { el, hass, calls } = await weekCard(t, {
             service: () => ({ status: 'ok', sessions }),
         });
-        assert.equal(count(await settle(el), 'week-session'), 1);
+        assert.equal(done(await settle(el)), 1);
         // Read back from the handle later: no live session, only the count.
         sessions = [...sessions, stored(2, iso(8, 19, 0))];
         hass.states['sensor.b_history'] = { ...hass.states['sensor.b_history'], state: '6' };
-        assert.equal(count(await settle(el), 'week-session'), 2);
+        assert.equal(done(await settle(el)), 2);
         assert.equal(calls.length, 4);
         // Unchanged: no further question.
         await settle(el);
@@ -175,7 +178,7 @@ describe('the week view from the recorder', () => {
         assert.equal(calls.length, 1);
         assert.equal(calls[0].type, 'history/history_during_period');
         assert.equal(new Date(calls[0].start_time).getDate(), 3);
-        assert.equal(count(html, 'week-session'), 2);
+        assert.equal(done(html), 2);
         // A day without a session may be a day out of reach.
         assert.ok(html.includes('May be incomplete'));
     });
@@ -187,7 +190,7 @@ describe('the week view from the recorder', () => {
         });
         const html = await settle(el);
         assert.deepEqual(calls.map((c) => c.type), ['call_service', 'history/history_during_period']);
-        assert.equal(count(html, 'week-session'), 1);
+        assert.equal(done(html), 1);
     });
 
     test('a brush without a history of its own falls back too', async (t) => {
@@ -242,7 +245,7 @@ describe('a session the card watched, folded into the week', () => {
         });
         latch(el, new Date(2026, 11, 9, 7, 2, 20).getTime());
         const html = await settle(el);
-        assert.equal(count(html, 'week-session'), 1);
+        assert.equal(done(html), 1);
         assert.equal(count(html, 'week-mark normal'), 1);
         assert.equal(count(html, 'week-mark unknown'), 0);
     });
@@ -256,7 +259,7 @@ describe('a session the card watched, folded into the week', () => {
         });
         latch(el, end * 1000 + 3000, { source: 'live', duration: 124 });
         const html = await settle(el);
-        assert.equal(count(html, 'week-session'), 1);
+        assert.equal(done(html), 1);
         assert.equal(count(html, 'week-mark high'), 1);
         assert.ok(html.includes('May be incomplete'));
     });
@@ -276,7 +279,7 @@ describe('a session the card watched, folded into the week', () => {
         answer([...mountain(morning, 124), ...mountain(evening, 124)]);
         latch(el, evening * 1000, { source: 'live' });
         const html = await settle(el);
-        assert.equal(count(html, 'week-session'), 2);
+        assert.equal(done(html), 2);
         assert.ok(calls.length >= 2);
     });
 
@@ -326,8 +329,88 @@ describe('an empty week', () => {
         const { el } = await weekCard(t, { service: { status: 'ok', sessions: [] } });
         const html = await settle(el);
         assert.ok(html.includes('No brushing data yet'));
-        assert.ok(html.includes('week-chart empty'));
+        assert.equal(count(html, 'week-place missed'), 0, 'nothing says anybody missed anything');
         assert.ok(html.includes('daily-strip quiet'));
         assert.ok(html.includes('Not brushed yet today'));
+    });
+});
+
+describe('morning and evening', () => {
+    test('a missed place is hatched, this evening is still open', async (t) => {
+        const { el } = await weekCard(t, {
+            platform: 'oralb',
+            rows: [ws(0, at(1, 0, 0)), ...mountain(at(8, 7, 2), 121), ...mountain(at(9, 7, 30), 124)],
+        });
+        const html = await settle(el);
+        assert.equal(done(html), 2);
+        assert.equal(count(html, 'week-place open'), 1);
+        assert.equal(count(html, 'week-place missed'), 11);
+    });
+
+    test('where the recorder stops, the places say no data', async (t) => {
+        // The first row comes after the window's start: older rows are gone.
+        const { el } = await weekCard(t, {
+            platform: 'oralb',
+            rows: [ws(0, at(6, 20, 0)), ...mountain(at(8, 7, 2), 121)],
+        });
+        const html = await settle(el);
+        // Thu-Sat and Sunday morning and evening began before the data.
+        assert.equal(count(html, 'week-place unknown'), 8);
+        assert.ok(html.includes('no data</span>'), 'and the key explains it');
+    });
+
+    test('a third session of a day is counted beneath it', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [
+                stored(1, iso(8, 7, 0)), stored(2, iso(8, 12, 0), { duration: 45 }), stored(3, iso(8, 21, 0)),
+            ] },
+        });
+        const html = await settle(el);
+        assert.equal(done(html), 2);
+        assert.ok(html.includes('>+1<'));
+    });
+
+    test('the session the line describes is marked until dismissed', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0)), stored(2, iso(9, 7, 0))] },
+        });
+        const html = await settle(el);
+        assert.equal((html.match(/class="week-place done new"/g) || []).length, 1);
+        el._dismissHold();
+        assert.equal((markup(el.render()).match(/week-place done new/g) || []).length, 0);
+    });
+});
+
+describe('paging', () => {
+    test('back seven days, loading as far as needed, and forward again', async (t) => {
+        const { el, calls } = await weekCard(t, {
+            service: (msg) => ({ status: 'ok', sessions: [stored(1, iso(1, 7, 0)), stored(2, iso(9, 7, 0))] }),
+        });
+        await settle(el);
+        assert.ok(markup(el.render()).includes('Last 7 days'));
+        el._pageWeek(-1);
+        const html = await settle(el);
+        assert.match(html, /Nov 26|26 Nov/, 'the range names the page');
+        assert.equal(new Date(calls.at(-1).start_time).getDate(), 26, 'loaded back to its first day');
+        assert.equal(done(html), 1, '1 Dec');
+        el._pageWeek(1);
+        assert.ok(markup(el.render()).includes('Last 7 days'));
+    });
+
+    test('goes back by itself after half a minute untouched', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(1, 7, 0))] } });
+        await settle(el);
+        el._pageWeek(-1);
+        t.mock.timers.tick(31_000);
+        assert.ok(markup(el.render()).includes('Last 7 days'));
+    });
+
+    test('stops where the data does', async (t) => {
+        const { el } = await weekCard(t, {
+            platform: 'oralb',
+            rows: [ws(0, at(6, 20, 0)), ...mountain(at(8, 7, 2), 121)],
+        });
+        const html = await settle(el);
+        assert.match(html, /class="week-arrow" \?disabled=true aria-label="Previous/, 'no older page to go to');
     });
 });

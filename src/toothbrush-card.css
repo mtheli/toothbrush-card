@@ -888,80 +888,141 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     color: var(--secondary-text-color, #888);
     font-variant-numeric: tabular-nums;
 }
-/* ---- Week view (idle_view: week) ----
-   Same place and height as the daily view. A column per day; the bars
-   stand in a box of --week-h, the dashed line at the routine's end. */
+/* ---- Week view (idle_view: week, the default) ----
+   Same place and height as the daily view. Seven days, each with a
+   morning and an evening place; a place is a small pill filled as far as
+   its session ran, a pressure mark beside it. */
 .week-panel {
-    --week-h: calc(92px * var(--tb-scale, 1));
     width: 100%;
     min-height: calc(210px * var(--tb-scale, 1));
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    align-items: center;
-    padding: 8px 12px 0;
+    align-content: center;
+    padding: 4px 12px 0;
     box-sizing: border-box;
 }
-.week-chart {
-    position: relative;
+.week-nav {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-    align-items: start;
-    margin-top: 6px;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
 }
-.week-goal {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(var(--week-h) * var(--week-goal));
-    border-top: 1px dashed var(--secondary-text-color, #888);
-    opacity: 0.5;
-    pointer-events: none;
-}
-.week-day {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    min-width: 0;
-}
-.week-bars {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 2px;
-    min-height: var(--week-h);
-}
-.week-session {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
+.week-arrow,
+.week-title {
     background: none;
     border: 0;
-    padding: 0 1px;
-    border-radius: 4px;
     font: inherit;
-    color: inherit;
+    color: var(--primary-text-color);
     cursor: pointer;
+    border-radius: 8px;
 }
-.week-session:active { background: rgba(127, 127, 127, 0.12); }
-.week-session:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
-.week-bar-slot {
-    display: flex;
-    align-items: flex-end;
-    height: var(--week-h);
+.week-arrow {
+    width: calc(36px * var(--tb-scale, 1));
+    height: calc(30px * var(--tb-scale, 1));
+    font-size: calc(22px * var(--tb-scale, 1));
+    line-height: 1;
+    padding: 0;
 }
-.week-bar {
+.week-arrow:disabled { opacity: 0.25; cursor: default; }
+.week-title { padding: 2px 8px; }
+.week-title:disabled { cursor: default; }
+.week-title.paged .session-label { color: var(--primary-color, #03a9f4); }
+.week-panel > .daily-sum { text-align: center; }
+.week-avg {
+    font-size: 0.7em;
+    color: var(--secondary-text-color, #888);
+}
+.week-progress {
+    height: 4px;
+    margin: 6px 18px 0;
+    border-radius: 2px;
+    background: var(--divider-color, #e5e7eb);
+    overflow: hidden;
+}
+.week-progress > span {
     display: block;
-    width: calc(9px * var(--tb-scale, 1));
-    min-height: 3px;
-    border-radius: 3px 3px 1px 1px;
+    height: 100%;
     background: #16a34a;
 }
-.week-bar.stopped { background: #d97706; }
+.week-grid {
+    display: grid;
+    grid-template-columns: calc(20px * var(--tb-scale, 1)) repeat(7, minmax(0, 1fr));
+    align-items: center;
+    row-gap: 4px;
+    margin-top: 10px;
+}
+.week-row-icon {
+    display: flex;
+    justify-content: center;
+}
+.week-row-icon svg {
+    width: calc(14px * var(--tb-scale, 1));
+    height: calc(14px * var(--tb-scale, 1));
+    fill: none;
+    stroke: var(--secondary-text-color, #888);
+    stroke-width: 2;
+}
+.week-place {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: calc(28px * var(--tb-scale, 1));
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    color: inherit;
+}
+button.week-place { cursor: pointer; }
+button.week-place:active { background: rgba(127, 127, 127, 0.12); }
+button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
+.week-pill {
+    position: relative;
+    display: block;
+    width: calc(26px * var(--tb-scale, 1));
+    height: calc(11px * var(--tb-scale, 1));
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: var(--divider-color, #e5e7eb);
+    overflow: hidden;
+}
+.week-fill {
+    display: block;
+    height: 100%;
+    background: #16a34a;
+}
+.week-fill.stopped { background: #d97706; }
+/* Nobody brushed: hatched, so it reads as a gap without colour. */
+.week-place.missed .week-pill,
+.week-key-pill.missed {
+    background: repeating-linear-gradient(135deg,
+        var(--secondary-text-color, #888) 0 1.5px, transparent 1.5px 5px);
+    opacity: 0.55;
+}
+/* Still to come: an outline. */
+.week-place.open .week-pill {
+    background: transparent;
+    border: 1.5px dashed var(--secondary-text-color, #888);
+    opacity: 0.7;
+}
+/* No data that far back: plain and faint, not a gap. */
+.week-place.unknown .week-pill { opacity: 0.5; }
+/* The session the line below describes. */
+.week-place.new { background: rgba(22, 163, 74, 0.1); }
+.week-place.new .week-pill {
+    box-shadow: 0 0 0 2px var(--ha-card-background, var(--card-background-color, #fff)), 0 0 0 4px #86efac;
+}
+.week-extra {
+    text-align: center;
+    min-height: calc(12px * var(--tb-scale, 1));
+    font-size: calc(10px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+}
 .week-mark-slot {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: calc(9px * var(--tb-scale, 1));
     height: calc(9px * var(--tb-scale, 1));
 }
 .week-mark {
@@ -983,12 +1044,11 @@ svg.week-mark.high {
     border-radius: 0;
     fill: #dc2626;
 }
-.week-chart.empty .week-goal { display: none; }
 .week-key {
     display: grid;
     justify-items: center;
     gap: 2px;
-    margin-top: 8px;
+    margin-top: 6px;
     font-size: calc(11px * var(--tb-scale, 1));
     color: var(--secondary-text-color, #888);
 }
@@ -1003,23 +1063,21 @@ svg.week-mark.high {
     align-items: center;
     gap: 4px;
 }
-.week-key-bar {
+.week-key-pill {
     display: inline-block;
-    width: calc(5px * var(--tb-scale, 1));
-    height: calc(10px * var(--tb-scale, 1));
-    border-radius: 2px 2px 1px 1px;
+    width: calc(14px * var(--tb-scale, 1));
+    height: calc(7px * var(--tb-scale, 1));
+    border-radius: 4px;
     background: #16a34a;
 }
-.week-key-bar.stopped { background: #d97706; }
-.week-none {
-    color: var(--secondary-text-color, #888);
-    line-height: 1;
-}
+.week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, var(--divider-color, #e5e7eb) 55%); }
+.week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
 .week-label {
+    text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));
     color: var(--secondary-text-color, #888);
 }
-.week-day.today .week-label {
+.week-label.today {
     color: var(--primary-text-color);
     font-weight: 600;
 }
@@ -1049,6 +1107,30 @@ svg.week-mark.high {
     cursor: pointer;
 }
 .daily-strip.stopped { border-top-color: #fde68a; color: #b45309; }
+.daily-strip.high { border-top-color: #fecaca; color: #b91c1c; }
+/* The end screen of the day views running down. */
+.done-countdown {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 4px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--divider-color, #e5e7eb);
+    overflow: hidden;
+}
+.done-countdown > span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: currentColor;
+    opacity: 0.6;
+    transform-origin: left;
+    animation-name: done-countdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+@keyframes done-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .daily-strip.quiet {
     border-top-color: var(--divider-color, #e5e7eb);
     color: var(--secondary-text-color, #888);

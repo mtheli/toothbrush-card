@@ -126,7 +126,7 @@ describe('the daily view', () => {
         });
         const html = await settle(el);
         assert.ok(html.includes('daily-ring stopped'));
-        assert.ok(html.includes('Stopped early'));
+        assert.ok(html.includes('2:27 · stopped early'), 'the line says so, with how long');
     });
 });
 
@@ -258,5 +258,23 @@ describe('the line before anybody brushed today', () => {
         const html = await settle(el);
         assert.ok(!html.includes('yesterday'));
         assert.ok(html.includes('Nov'));
+    });
+});
+
+describe('the line names the verdict and its reason', () => {
+    test('complete, and the pressure where it is known', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
+        const html = await settle(el);
+        assert.match(html, /daily-strip full/);
+        assert.ok(html.includes('2:04 · complete'));
+    });
+
+    test('too hard is red and says how much', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
+        await settle(el);
+        el._daily.sessions = el._daily.sessions.map((s) => ({ ...s, pressureSeconds: 32 }));
+        const html = markup(el.render());
+        assert.match(html, /daily-strip high/);
+        assert.ok(html.includes('brushed too hard (26 %)'));
     });
 });
