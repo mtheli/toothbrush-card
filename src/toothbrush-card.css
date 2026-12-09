@@ -640,6 +640,13 @@ ha-card {
     flex: 0 0 auto;
 }
 .done-smiley { width: 34px; height: 34px; }
+/* With a face or a score, both go to the left edge: centred, the pair
+   left the text too little width and a reason such as "brushed too hard
+   (16 %)" broke onto a third line. */
+.done-body:not(.text-only) {
+    justify-content: flex-start;
+    padding-left: 2px;
+}
 /* Ranged against a face or a score, so the lines start on one edge beside
    it rather than drifting around it. */
 .done-text { text-align: left; }
@@ -1186,4 +1193,4 @@ svg.week-mark.high {
 
 
 /* The reason a finished session was marked down: as red as its mark in the week. */
-.done-high { color: #dc2626; font-weight: 600; }
+.done-badge .done-high { color: #dc2626; font-weight: 600; white-space: nowrap; }
