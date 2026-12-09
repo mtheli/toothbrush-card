@@ -173,5 +173,12 @@
   "daily_back": "今日に戻る",
   "config_idle_view": "磨いていないときの表示",
   "config_idle_view_teeth": "歯",
-  "config_idle_view_today": "今日のセッション"
+  "config_idle_view_today": "今日のセッション",
+  "week_title": "過去7日間",
+  "week_count": "セッション: {n}",
+  "week_pressure_high": "強く磨きすぎ",
+  "week_pressure_ok": "圧力は適正",
+  "week_pressure_unknown": "圧力データなし",
+  "week_seen_only": "Home Assistant が記録したセッションのみ",
+  "config_idle_view_week": "過去7日間"
 }

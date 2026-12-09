@@ -173,5 +173,12 @@
   "daily_back": "Terug naar vandaag",
   "config_idle_view": "Tonen als er niet gepoetst wordt",
   "config_idle_view_teeth": "Gebit",
-  "config_idle_view_today": "Sessies van vandaag"
+  "config_idle_view_today": "Sessies van vandaag",
+  "week_title": "Afgelopen 7 dagen",
+  "week_count": "Sessies: {n}",
+  "week_pressure_high": "te hard gepoetst",
+  "week_pressure_ok": "druk in orde",
+  "week_pressure_unknown": "geen drukgegevens",
+  "week_seen_only": "Alleen sessies die Home Assistant heeft gezien",
+  "config_idle_view_week": "Afgelopen 7 dagen"
 }

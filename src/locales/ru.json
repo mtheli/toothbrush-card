@@ -173,5 +173,12 @@
   "daily_back": "Назад к сегодня",
   "config_idle_view": "Когда не чистят, показывать",
   "config_idle_view_teeth": "Зубы",
-  "config_idle_view_today": "Сеансы за сегодня"
+  "config_idle_view_today": "Сеансы за сегодня",
+  "week_title": "Последние 7 дней",
+  "week_count": "Сеансы: {n}",
+  "week_pressure_high": "слишком сильный нажим",
+  "week_pressure_ok": "нажим в норме",
+  "week_pressure_unknown": "нет данных о нажиме",
+  "week_seen_only": "Только сеансы, которые видел Home Assistant",
+  "config_idle_view_week": "Последние 7 дней"
 }

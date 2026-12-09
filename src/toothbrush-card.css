@@ -888,6 +888,105 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     color: var(--secondary-text-color, #888);
     font-variant-numeric: tabular-nums;
 }
+/* ---- Week view (idle_view: week) ----
+   Same place and height as the daily view. A column per day; the bars
+   stand in a box of --week-h, the dashed line at the routine's end. */
+.week-panel {
+    --week-h: calc(92px * var(--tb-scale, 1));
+    width: 100%;
+    min-height: calc(210px * var(--tb-scale, 1));
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    padding: 8px 12px 0;
+    box-sizing: border-box;
+}
+.week-chart {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    align-items: start;
+    margin-top: 6px;
+}
+.week-goal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--week-h) * var(--week-goal));
+    border-top: 1px dashed var(--secondary-text-color, #888);
+    opacity: 0.5;
+    pointer-events: none;
+}
+.week-day {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.week-bars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+    min-height: var(--week-h);
+}
+.week-session {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    background: none;
+    border: 0;
+    padding: 0 1px;
+    border-radius: 4px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.week-session:active { background: rgba(127, 127, 127, 0.12); }
+.week-session:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
+.week-bar-slot {
+    display: flex;
+    align-items: flex-end;
+    height: var(--week-h);
+}
+.week-bar {
+    display: block;
+    width: calc(9px * var(--tb-scale, 1));
+    min-height: 3px;
+    border-radius: 3px 3px 1px 1px;
+    background: #16a34a;
+}
+.week-bar.stopped { background: #d97706; }
+.week-dot {
+    width: calc(7px * var(--tb-scale, 1));
+    height: calc(7px * var(--tb-scale, 1));
+    border-radius: 50%;
+    background: #16a34a;
+}
+.week-dot.high { background: #dc2626; }
+.week-dot.unknown { background: var(--tb-tooth-color, var(--divider-color, #d1d5db)); }
+.week-session.empty { cursor: default; }
+.week-dot.blank { visibility: hidden; }
+.week-none {
+    color: var(--secondary-text-color, #888);
+    line-height: 1;
+}
+.week-label {
+    font-size: calc(12px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+}
+.week-day.today .week-label {
+    color: var(--primary-text-color);
+    font-weight: 600;
+}
+.week-note {
+    margin-top: 4px;
+    text-align: center;
+    font-size: calc(11px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+}
+
 .daily-strip-wrap { position: relative; }
 .daily-strip {
     display: flex;

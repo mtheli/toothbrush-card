@@ -173,5 +173,12 @@
   "daily_back": "Zurück zu heute",
   "config_idle_view": "Wenn nicht geputzt wird, zeigen",
   "config_idle_view_teeth": "Gebiss",
-  "config_idle_view_today": "Heutige Sitzungen"
+  "config_idle_view_today": "Heutige Sitzungen",
+  "week_title": "Letzte 7 Tage",
+  "week_count": "Sitzungen: {n}",
+  "week_pressure_high": "zu fest geputzt",
+  "week_pressure_ok": "Druck in Ordnung",
+  "week_pressure_unknown": "keine Druckdaten",
+  "week_seen_only": "Nur Sitzungen, die Home Assistant gesehen hat",
+  "config_idle_view_week": "Letzte 7 Tage"
 }

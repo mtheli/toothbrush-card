@@ -173,5 +173,12 @@
   "daily_back": "返回今天",
   "config_idle_view": "未刷牙时显示",
   "config_idle_view_teeth": "牙齿",
-  "config_idle_view_today": "今天的刷牙记录"
+  "config_idle_view_today": "今天的刷牙记录",
+  "week_title": "最近 7 天",
+  "week_count": "次数：{n}",
+  "week_pressure_high": "用力过大",
+  "week_pressure_ok": "力度正常",
+  "week_pressure_unknown": "无压力数据",
+  "week_seen_only": "仅显示 Home Assistant 记录到的刷牙",
+  "config_idle_view_week": "最近 7 天"
 }

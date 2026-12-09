@@ -173,5 +173,12 @@
   "daily_back": "Tilbage til i dag",
   "config_idle_view": "Når der ikke børstes, vis",
   "config_idle_view_teeth": "Tænder",
-  "config_idle_view_today": "Dagens sessioner"
+  "config_idle_view_today": "Dagens sessioner",
+  "week_title": "Seneste 7 dage",
+  "week_count": "Sessioner: {n}",
+  "week_pressure_high": "børstet for hårdt",
+  "week_pressure_ok": "tryk i orden",
+  "week_pressure_unknown": "ingen trykdata",
+  "week_seen_only": "Kun sessioner, som Home Assistant har set",
+  "config_idle_view_week": "Seneste 7 dage"
 }

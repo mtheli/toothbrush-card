@@ -173,5 +173,12 @@
   "daily_back": "Back to today",
   "config_idle_view": "When not brushing, show",
   "config_idle_view_teeth": "Teeth",
-  "config_idle_view_today": "Today's sessions"
+  "config_idle_view_today": "Today's sessions",
+  "week_title": "Last 7 days",
+  "week_count": "Sessions: {n}",
+  "week_pressure_high": "brushed too hard",
+  "week_pressure_ok": "pressure fine",
+  "week_pressure_unknown": "no pressure data",
+  "week_seen_only": "Only sessions Home Assistant saw",
+  "config_idle_view_week": "Last 7 days"
 }

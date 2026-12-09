@@ -173,5 +173,12 @@
   "daily_back": "Nazaj na danes",
   "config_idle_view": "Ko se ne ščetka, prikaži",
   "config_idle_view_teeth": "Zobje",
-  "config_idle_view_today": "Današnje seje"
+  "config_idle_view_today": "Današnje seje",
+  "week_title": "Zadnjih 7 dni",
+  "week_count": "Seje: {n}",
+  "week_pressure_high": "premočno ščetkanje",
+  "week_pressure_ok": "pritisk v redu",
+  "week_pressure_unknown": "ni podatkov o pritisku",
+  "week_seen_only": "Samo seje, ki jih je zaznal Home Assistant",
+  "config_idle_view_week": "Zadnjih 7 dni"
 }

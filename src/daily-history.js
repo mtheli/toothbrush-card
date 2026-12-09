@@ -89,13 +89,27 @@ export function classifySession(duration, target, zones) {
  * high; the list stays sorted by end time.
  */
 const SOURCE_RANK = { history: 0, reading: 1, live: 2, device: 3 };
+// What one account of a session may know and the other not: the winner
+// keeps its own, and takes these from the other where it has none.
+const CARRIED = ['pressureSeconds', 'pressure', 'startedAt'];
 export function mergeSession(list, session, slackMs) {
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
+    const combine = (winner, other) => {
+        const out = { ...winner };
+        for (const key of CARRIED) {
+            if ((out[key] === undefined || out[key] === null)
+                    && other[key] !== undefined && other[key] !== null) {
+                out[key] = other[key];
+            }
+        }
+        return out;
+    };
     const out = [];
     let placed = false;
     for (const existing of list || []) {
         if (!placed && Math.abs(existing.endedAt - session.endedAt) <= slackMs) {
-            out.push(rank(session) >= rank(existing) ? session : existing);
+            out.push(rank(session) >= rank(existing)
+                ? combine(session, existing) : combine(existing, session));
             placed = true;
         } else {
             out.push(existing);

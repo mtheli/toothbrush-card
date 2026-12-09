@@ -3,9 +3,11 @@ import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { t } from './translations.js';
-import { formatDateTime, formatClock } from './locale.js';
+import { formatDateTime, formatClock, formatWeekday } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession,
-    sessionsOnDay } from './daily-history.js';
+    sessionsOnDay, nextDay } from './daily-history.js';
+import { SESSION_SERVICES, sessionsFromService, pressureFromHistory, pressureVerdict,
+    lastDays, PRESSURE_SHARE } from './week-history.js';
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
@@ -357,7 +359,7 @@ export function findDeviceEntities(hass, deviceId) {
         mode_select: null, esp_bridge_alive: null, gateway_online: null,
         ble_connected: null, score: null, pacer_30s: null,
         smiley: null, last_session: null, last_session_duration: null,
-        ring_color: null
+        ring_color: null, session_history: null
     };
 
     const allEntities = hass.entities;
@@ -498,6 +500,11 @@ export function findDeviceEntities(hass, deviceId) {
             entityKeys.last_session = entity.entity_id;
         } else if (entity.translation_key === 'last_session_duration') {
             entityKeys.last_session_duration = entity.entity_id;
+        } else if (entity.translation_key === 'session_history') {
+            // The sessions the integration keeps itself. Its state moves when
+            // one is added - also one read back from the handle later, which
+            // the card never saw happen - so a change means: load again.
+            entityKeys.session_history = entity.entity_id;
         } else if (entity.translation_key === 'ring_color') {
             // The colour the handle's own light ring is set to, which the card
             // can adopt as its accent. Only the selected device's is read: a
@@ -1126,7 +1133,7 @@ export class ToothbrushCard extends LitElement {
     _resetDailyHistory() {
         // The sessions behind the idle view. `day` is the local midnight the
         // list was loaded for, so a page left open overnight loads again.
-        this._daily = { state: null, retryAt: 0, day: 0, sessions: null };
+        this._daily = { state: null, retryAt: 0, day: 0, mark: '', source: null, sessions: null };
         // A session opened from the daily view ({session, until}), and the
         // latched recap the viewer put away (its end time). Neither is kept
         // anywhere but in this card: another screen decides for itself.
@@ -1172,7 +1179,9 @@ export class ToothbrushCard extends LitElement {
             source: session.source || 'history',
             face: null,
             score: null,
-            pressure: null,
+            // The handle's seconds too hard, where the session carries them:
+            // the recap then judges it as the week view's dot does.
+            pressure: session.pressureSeconds ?? null,
         };
     }
 
@@ -1191,6 +1200,7 @@ export class ToothbrushCard extends LitElement {
             endedAt: this._completedAt,
             target: this._completedTarget || BRUSHING_DURATION,
             source: this._completedSource || 'live',
+            pressureSeconds: this._completedPressure ?? null,
         }, this.constructor.RECORD_CLOCK_SLACK_MS);
     }
 
@@ -1219,16 +1229,40 @@ export class ToothbrushCard extends LitElement {
     async _maybeLoadDailyHistory(hass, config, entityIds, routineFromEntity) {
         const daily = this._daily;
         const today = startOfDay(Date.now());
+        // A session the integration added later - read back from the handle
+        // after it was out of reach - shows here, not as a live session.
+        // And every session the card watched end: the list it merges in
+        // holds only the newest, so an earlier one watched on the same page
+        // would drop out of the day unless the list is loaded again.
+        const mark = `${entityIds.session_history
+            ? hass.states[entityIds.session_history]?.state ?? '' : ''}|${this._completedAt || 0}`;
         if (daily.state === 'pending') return;
-        if (daily.state === 'done' && daily.day === today) return;
+        if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
         if (!entityIds.duration) return;
         daily.state = 'pending';
         const forDevice = config.device_id;
-        // From yesterday's midnight: today's sessions, and yesterday's last
-        // one for the line shown before anybody has brushed today.
-        const start = new Date(today);
-        start.setDate(start.getDate() - 1);
+        const week = config.idle_view === 'week';
+        // The week: the last seven days. Today: from yesterday's midnight,
+        // for yesterday's last session in the line shown before anybody has
+        // brushed today.
+        const start = new Date(week ? lastDays(today)[0] : today);
+        if (!week) start.setDate(start.getDate() - 1);
+        const end = new Date(nextDay(today));
+
+        const fromService = await this._sessionsFromService(hass, entityIds, start, end);
+        if (this._daily !== daily || this.config?.device_id !== forDevice) return;
+        if (fromService) {
+            daily.day = today;
+            daily.mark = mark;
+            daily.state = 'done';
+            daily.source = 'service';
+            daily.sessions = fromService;
+            this.requestUpdate();
+            return;
+        }
+
+        const pressureEntity = entityIds.pressure_state || entityIds.pressure;
         let resp;
         try {
             resp = await hass.callWS({
@@ -1236,7 +1270,8 @@ export class ToothbrushCard extends LitElement {
                 start_time: start.toISOString(),
                 end_time: new Date().toISOString(),
                 entity_ids: [entityIds.duration, entityIds.routine_length,
-                    entityIds.routine_length_number].filter(Boolean),
+                    entityIds.routine_length_number,
+                    week ? pressureEntity : null].filter(Boolean),
                 minimal_response: true,
                 no_attributes: true,
                 significant_changes_only: false,
@@ -1257,8 +1292,11 @@ export class ToothbrushCard extends LitElement {
             ? resp?.[entityIds.routine_length] || [] : [];
         const routineNumberRows = entityIds.routine_length_number
             ? resp?.[entityIds.routine_length_number] || [] : [];
+        const pressureRows = week && pressureEntity ? resp?.[pressureEntity] || [] : null;
         daily.day = today;
+        daily.mark = mark;
         daily.state = 'done';
+        daily.source = 'recorder';
         // No rows at all: the duration entity is not recorded (excluded from
         // the recorder, or brand new). That is "no data", not "no sessions" -
         // the card keeps its teeth rather than claiming nobody brushed.
@@ -1277,8 +1315,43 @@ export class ToothbrushCard extends LitElement {
                 || routineAt(routineNumberRows, s.endedAt, true)
                 || Math.round(routineFromEntity)
                 || BRUSHING_DURATION,
+            ...(pressureRows ? {
+                pressure: pressureFromHistory(pressureRows,
+                    s.endedAt - s.duration * 1000, s.endedAt),
+            } : {}),
         }));
         this.requestUpdate();
+    }
+
+    /**
+     * The sessions an integration keeps itself, where it answers for them -
+     * complete even for the days the brush was out of reach, which the
+     * recorder never saw. null when it does not, or not for this brush, and
+     * the recorder has to do. Asked through the socket rather than as a
+     * service call so that an integration too old for the question raises
+     * no error on screen.
+     */
+    async _sessionsFromService(hass, entityIds, start, end) {
+        const domain = entityIds.integration;
+        const service = SESSION_SERVICES[domain];
+        if (!service || !hass.services?.[domain]?.[service]) return null;
+        try {
+            const result = await hass.callWS({
+                type: 'call_service',
+                domain,
+                service,
+                service_data: {
+                    entity_id: entityIds.session_history || entityIds.duration,
+                    start: start.toISOString(),
+                    end: end.toISOString(),
+                },
+                return_response: true,
+            });
+            return sessionsFromService(result?.response);
+        } catch (e) {
+            console.debug('toothbrush-card: get_sessions not answered, using history', e);
+            return null;
+        }
     }
 
     _lastSessionFromHistory(rows, minDuration) {
@@ -2338,7 +2411,7 @@ export class ToothbrushCard extends LitElement {
                 if (ran < 0.9) return 'fair';
                 if (!Number.isFinite(rec.pressure)) return 'good';
                 const pressed = rec.pressure / rec.duration;
-                return pressed > 0.1 ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
+                return pressed > PRESSURE_SHARE ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
             })()
             : null;
         const recapFace = showVerdict
@@ -2694,7 +2767,10 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView ? this._renderDailyPanel(hass, dailySessions, sectorOrder.length)
+                    ${dailyView ? (config.idle_view === 'week'
+                        ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length,
+                            !!(entityIds.pressure_state || entityIds.pressure))
+                        : this._renderDailyPanel(hass, dailySessions, sectorOrder.length))
                     : showTeeth ? html`
                     <div class="tooth-wrap">
                         ${ToothSVG(sectorClassData, numSectors)}
@@ -2849,6 +2925,70 @@ export class ToothbrushCard extends LitElement {
                     ? html` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${items}</div>
+        </div>`;
+    }
+
+    /**
+     * The week view in place of the teeth (idle_view: week): a column per
+     * day for the last seven, a bar per session measured against the
+     * routine that session ran (green complete, amber stopped early, the
+     * dashed line its end), and below each bar a dot for how hard it was
+     * brushed - red too hard, green not, grey where nothing says.
+     *
+     * The dots only where the brush reads pressure at all. Sessions rebuilt
+     * from the recorder are the ones Home Assistant saw; a day without any
+     * may be a day out of reach, which the footnote says.
+     */
+    _renderWeekPanel(hass, sessions, zones, readsPressure) {
+        const days = lastDays(Date.now());
+        const inWeek = (sessions || []).filter((s) => s.endedAt >= days[0]);
+        const share = this.config?.pressure_limit !== undefined
+            && Number.isFinite(Number(this.config.pressure_limit))
+            ? Number(this.config.pressure_limit) / 100 : PRESSURE_SHARE;
+        const dots = readsPressure || inWeek.some((s) => pressureVerdict(s, share) !== null);
+        // Said by where the list came from, not by its sessions: one the
+        // card watched itself joins either list.
+        const fromRecorder = this._daily?.source === 'recorder';
+        const total = inWeek.reduce((sum, s) => sum + s.duration, 0);
+        const avg = inWeek.length ? Math.round(total / inWeek.length) : 0;
+        // Bars reach 125 % of the routine at most, so the line sits at 80 %.
+        const CAP = 1.25;
+        const today = days[days.length - 1];
+        const columns = days.map((day) => {
+            const list = sessionsOnDay(inWeek, day);
+            const bars = list.map((s) => {
+                const v = classifySession(s.duration, s.target, zones);
+                const h = Math.min(CAP, s.duration / v.target) / CAP * 100;
+                const p = dots ? pressureVerdict(s, share) : undefined;
+                return html`<button class="week-session" @click=${() => this._openDailySession(s)}
+                        title="${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
+                            : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
+                                ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
+                    <span class="week-bar-slot"><span class="week-bar ${v.full ? 'full' : 'stopped'}"
+                        style="height: ${h.toFixed(1)}%"></span></span>
+                    ${p === undefined ? '' : html`<span class="week-dot ${p || 'unknown'}"></span>`}
+                </button>`;
+            });
+            return html`<div class="week-day ${day === today ? 'today' : ''}">
+                <div class="week-bars">${bars.length ? bars
+                    : html`<span class="week-session empty">
+                        <span class="week-bar-slot"><span class="week-none">–</span></span>
+                        ${dots ? html`<span class="week-dot blank"></span>` : ''}
+                    </span>`}</div>
+                <span class="week-label">${formatWeekday(hass, day)}</span>
+            </div>`;
+        });
+        return html`<div class="week-panel">
+            <div class="daily-head">
+                <span class="session-label">${t(hass, 'week_title')}</span>
+                <div class="daily-sum">${t(hass, 'week_count').replace('{n}', inWeek.length)}${inWeek.length
+                    ? html` · ⌀ ${this._formatTime(avg)}` : ''}</div>
+            </div>
+            <div class="week-chart" style="--week-goal: ${(1 - 1 / CAP).toFixed(3)}">
+                <div class="week-goal"></div>
+                ${columns}
+            </div>
+            ${fromRecorder ? html`<div class="week-note">${t(hass, 'week_seen_only')}</div>` : ''}
         </div>`;
     }
 

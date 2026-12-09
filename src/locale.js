@@ -71,3 +71,12 @@ export function formatClock(hass, timestampMs) {
     }
 }
 
+
+/** A short day name - "Mo", "Tue" - for the week view's columns. */
+export function formatWeekday(hass, timestampMs) {
+    try {
+        return new Date(timestampMs).toLocaleDateString(tag(hass), { weekday: 'short' });
+    } catch {
+        return new Date(timestampMs).toLocaleDateString(undefined, { weekday: 'short' });
+    }
+}

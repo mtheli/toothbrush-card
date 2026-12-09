@@ -173,5 +173,12 @@
   "daily_back": "Volver a hoy",
   "config_idle_view": "Cuando no se cepilla, mostrar",
   "config_idle_view_teeth": "Dientes",
-  "config_idle_view_today": "Sesiones de hoy"
+  "config_idle_view_today": "Sesiones de hoy",
+  "week_title": "Últimos 7 días",
+  "week_count": "Sesiones: {n}",
+  "week_pressure_high": "cepillado demasiado fuerte",
+  "week_pressure_ok": "presión correcta",
+  "week_pressure_unknown": "sin datos de presión",
+  "week_seen_only": "Solo las sesiones que vio Home Assistant",
+  "config_idle_view_week": "Últimos 7 días"
 }

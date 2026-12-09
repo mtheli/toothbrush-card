@@ -761,11 +761,13 @@ export class ToothbrushCardEditor extends LitElement {
                             .selector=${{ select: { mode: 'dropdown', options: [
                                 { value: 'teeth', label: t(this.hass, 'config_idle_view_teeth') },
                                 { value: 'today', label: t(this.hass, 'config_idle_view_today') },
+                                { value: 'week', label: t(this.hass, 'config_idle_view_week') },
                             ] } }}
                             .label=${t(this.hass, 'config_idle_view')}
-                            .value=${this._config.idle_view === 'teeth' ? 'teeth' : 'today'}
+                            .value=${['teeth', 'week'].includes(this._config.idle_view)
+                                ? this._config.idle_view : 'today'}
                             @value-changed=${(ev) => this._valueChanged('idle_view',
-                                ev.detail.value === 'teeth' ? 'teeth' : '')}
+                                ['teeth', 'week'].includes(ev.detail.value) ? ev.detail.value : '')}
                         ></ha-selector>
                     </div>
                 ` : ''}
