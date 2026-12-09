@@ -6,7 +6,7 @@ import { t } from './translations.js';
 import { formatDateTime, formatClock, formatWeekday } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession,
     sessionsOnDay, nextDay } from './daily-history.js';
-import { SESSION_SERVICES, sessionsFromService, pressureFromHistory, pressureVerdict,
+import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict,
     lastDays, PRESSURE_SHARE } from './week-history.js';
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
@@ -1250,20 +1250,17 @@ export class ToothbrushCard extends LitElement {
         if (!week) start.setDate(start.getDate() - 1);
         const end = new Date(nextDay(today));
 
-        const fromService = await this._sessionsFromService(hass, entityIds, start, end);
+        // The integration filters by start, the card files by end: an hour
+        // earlier keeps a session that ran over the first midnight.
+        const fromService = await this._sessionsFromService(hass, entityIds,
+            new Date(start.getTime() - 3600000), end);
         if (this._daily !== daily || this.config?.device_id !== forDevice) return;
-        if (fromService) {
-            daily.day = today;
-            daily.mark = mark;
-            daily.state = 'done';
-            daily.source = 'service';
-            daily.sessions = fromService;
-            this.requestUpdate();
-            return;
-        }
 
+        // The recorder too, also beside the integration's list: right after
+        // an update that list may not reach back far yet, and sessions it
+        // could not date are not in it. What both have counts once.
         const pressureEntity = entityIds.pressure_state || entityIds.pressure;
-        let resp;
+        let resp = null;
         try {
             resp = await hass.callWS({
                 type: 'history/history_during_period',
@@ -1278,11 +1275,13 @@ export class ToothbrushCard extends LitElement {
             });
         } catch (e) {
             console.warn('toothbrush-card: daily history query failed', e);
-            if (this._daily === daily) {
-                daily.state = null;
-                daily.retryAt = Date.now() + 30000;
+            if (!fromService) {
+                if (this._daily === daily) {
+                    daily.state = null;
+                    daily.retryAt = Date.now() + 30000;
+                }
+                return;
             }
-            return;
         }
         // A device switch or a config change while the query ran replaced
         // the state object; this result belongs to neither.
@@ -1293,33 +1292,38 @@ export class ToothbrushCard extends LitElement {
         const routineNumberRows = entityIds.routine_length_number
             ? resp?.[entityIds.routine_length_number] || [] : [];
         const pressureRows = week && pressureEntity ? resp?.[pressureEntity] || [] : null;
+        // Same order as the recap: configured, then what history says was in
+        // force at the time, then today's reading, then the default.
+        const fromRecorder = Array.isArray(rows) && rows.length
+            ? sessionsFromHistory(rows, MIN_RECAP_SECONDS, start.getTime()).map((s) => ({
+                ...s,
+                source: 'history',
+                target: Number(config.routine_length)
+                    || routineAt(routineRows, s.endedAt, entityIds.routine_length_minutes)
+                    || routineAt(routineNumberRows, s.endedAt, true)
+                    || Math.round(routineFromEntity)
+                    || BRUSHING_DURATION,
+                ...(pressureRows ? {
+                    pressureSeconds: pressureSecondsFromHistory(pressureRows,
+                        s.endedAt - s.duration * 1000, s.endedAt),
+                } : {}),
+            }))
+            : null;
         daily.day = today;
         daily.mark = mark;
         daily.state = 'done';
-        daily.source = 'recorder';
-        // No rows at all: the duration entity is not recorded (excluded from
-        // the recorder, or brand new). That is "no data", not "no sessions" -
-        // the card keeps its teeth rather than claiming nobody brushed.
-        if (!Array.isArray(rows) || rows.length === 0) {
-            daily.sessions = null;
-            this.requestUpdate();
-            return;
+        if (fromService) {
+            daily.source = 'service';
+            daily.sessions = (fromRecorder || []).reduce((list, s) =>
+                mergeSession(list, s, this.constructor.RECORD_CLOCK_SLACK_MS), fromService);
+        } else {
+            daily.source = 'recorder';
+            // No rows at all: the duration entity is not recorded (excluded
+            // from the recorder, or brand new). That is "no data", not "no
+            // sessions" - the card keeps its teeth rather than claiming
+            // nobody brushed.
+            daily.sessions = fromRecorder;
         }
-        // Same order as the recap: configured, then what history says was in
-        // force at the time, then today's reading, then the default.
-        daily.sessions = sessionsFromHistory(rows, MIN_RECAP_SECONDS).map((s) => ({
-            ...s,
-            source: 'history',
-            target: Number(config.routine_length)
-                || routineAt(routineRows, s.endedAt, entityIds.routine_length_minutes)
-                || routineAt(routineNumberRows, s.endedAt, true)
-                || Math.round(routineFromEntity)
-                || BRUSHING_DURATION,
-            ...(pressureRows ? {
-                pressure: pressureFromHistory(pressureRows,
-                    s.endedAt - s.duration * 1000, s.endedAt),
-            } : {}),
-        }));
         this.requestUpdate();
     }
 
@@ -2411,7 +2415,7 @@ export class ToothbrushCard extends LitElement {
                 if (ran < 0.9) return 'fair';
                 if (!Number.isFinite(rec.pressure)) return 'good';
                 const pressed = rec.pressure / rec.duration;
-                return pressed > PRESSURE_SHARE ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
+                return pressed > this._pressureShare() ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
             })()
             : null;
         const recapFace = showVerdict
@@ -2929,6 +2933,17 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
+     * The share of a session brushed too hard above which it counts as too
+     * hard: pressure_limit (percent) where set, else the card's default.
+     * One rule for the week's dots and the recap's verdict.
+     */
+    _pressureShare() {
+        const limit = Number(this.config?.pressure_limit);
+        return this.config?.pressure_limit !== undefined && this.config.pressure_limit !== ''
+            && Number.isFinite(limit) && limit >= 0 ? limit / 100 : PRESSURE_SHARE;
+    }
+
+    /**
      * The week view in place of the teeth (idle_view: week): a column per
      * day for the last seven, a bar per session measured against the
      * routine that session ran (green complete, amber stopped early, the
@@ -2942,9 +2957,7 @@ export class ToothbrushCard extends LitElement {
     _renderWeekPanel(hass, sessions, zones, readsPressure) {
         const days = lastDays(Date.now());
         const inWeek = (sessions || []).filter((s) => s.endedAt >= days[0]);
-        const share = this.config?.pressure_limit !== undefined
-            && Number.isFinite(Number(this.config.pressure_limit))
-            ? Number(this.config.pressure_limit) / 100 : PRESSURE_SHARE;
+        const share = this._pressureShare();
         const dots = readsPressure || inWeek.some((s) => pressureVerdict(s, share) !== null);
         // Said by where the list came from, not by its sessions: one the
         // card watched itself joins either list.
@@ -2954,6 +2967,12 @@ export class ToothbrushCard extends LitElement {
         // Bars reach 125 % of the routine at most, so the line sits at 80 %.
         const CAP = 1.25;
         const today = days[days.length - 1];
+        // The pressure marks differ in shape as well as colour: a triangle
+        // for too hard, a ring for no reading - told apart without colour,
+        // and the ring stays visible on a dark card.
+        const mark = (p, key = false) => (p === 'high'
+            ? html`<svg class="week-mark high${key ? ' key' : ''}" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 L9.3 9 H0.7 Z"/></svg>`
+            : html`<span class="week-mark ${p === 'normal' ? 'normal' : 'unknown'}${key ? ' key' : ''}"></span>`);
         const columns = days.map((day) => {
             const list = sessionsOnDay(inWeek, day);
             const bars = list.map((s) => {
@@ -2966,29 +2985,43 @@ export class ToothbrushCard extends LitElement {
                                 ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
                     <span class="week-bar-slot"><span class="week-bar ${v.full ? 'full' : 'stopped'}"
                         style="height: ${h.toFixed(1)}%"></span></span>
-                    ${p === undefined ? '' : html`<span class="week-dot ${p || 'unknown'}"></span>`}
+                    <span class="week-mark-slot">${p === undefined ? '' : mark(p)}</span>
                 </button>`;
             });
             return html`<div class="week-day ${day === today ? 'today' : ''}">
                 <div class="week-bars">${bars.length ? bars
                     : html`<span class="week-session empty">
                         <span class="week-bar-slot"><span class="week-none">–</span></span>
-                        ${dots ? html`<span class="week-dot blank"></span>` : ''}
+                        <span class="week-mark-slot"></span>
                     </span>`}</div>
                 <span class="week-label">${formatWeekday(hass, day)}</span>
             </div>`;
         });
+        const swatch = (cls) => html`<span class="week-key-bar ${cls}"></span>`;
         return html`<div class="week-panel">
             <div class="daily-head">
                 <span class="session-label">${t(hass, 'week_title')}</span>
-                <div class="daily-sum">${t(hass, 'week_count').replace('{n}', inWeek.length)}${inWeek.length
-                    ? html` · ⌀ ${this._formatTime(avg)}` : ''}</div>
+                <div class="daily-sum">${inWeek.length
+                    ? html`${t(hass, 'week_count').replace('{n}', inWeek.length)} · ${t(hass, 'week_avg')
+                        .replace('{t}', this._formatTime(avg))}`
+                    : t(hass, 'week_empty')}</div>
             </div>
-            <div class="week-chart" style="--week-goal: ${(1 - 1 / CAP).toFixed(3)}">
+            <div class="week-chart ${inWeek.length ? '' : 'empty'}" style="--week-goal: ${(1 - 1 / CAP).toFixed(3)}">
                 <div class="week-goal"></div>
                 ${columns}
             </div>
-            ${fromRecorder ? html`<div class="week-note">${t(hass, 'week_seen_only')}</div>` : ''}
+            <div class="week-key">
+                <div class="week-key-row">
+                    <span>${swatch('full')}${t(hass, 'week_legend_full')}</span>
+                    <span>${swatch('stopped')}${t(hass, 'week_legend_stopped')}</span>
+                </div>
+                ${dots ? html`<div class="week-key-row">
+                    <span>${mark('normal', true)}${t(hass, 'week_legend_ok')}</span>
+                    <span>${mark('high', true)}${t(hass, 'week_legend_high')}</span>
+                    <span>${mark(null, true)}${t(hass, 'week_legend_unknown')}</span>
+                </div>` : ''}
+            </div>
+            <div class="week-note">${fromRecorder ? t(hass, 'week_seen_only') : ''}</div>
         </div>`;
     }
 
@@ -3000,7 +3033,12 @@ export class ToothbrushCard extends LitElement {
     _renderDailyStrip(hass, sessions, zones) {
         const today = sessionsOnDay(sessions, startOfDay(Date.now()));
         const last = sessions.length ? sessions[sessions.length - 1] : null;
-        if (!last) return html``;
+        // Nothing yet at all: the line still stands, so the card keeps its
+        // height, and says so without a session to open.
+        if (!last) {
+            return html`<div class="daily-strip quiet">
+                <span class="daily-strip-text">${t(hass, 'daily_not_yet')}</span></div>`;
+        }
         const zonesText = (v) => v.full
             ? t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants')
             : t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')

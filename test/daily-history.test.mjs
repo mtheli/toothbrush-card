@@ -24,6 +24,14 @@ describe('every session in the history', () => {
         ]);
     });
 
+    test('the state a recorder window opens with is no session', () => {
+        // Left standing at 120 since last night; the window opens at 500.
+        const rows = [ws(120, 500), ...mountain(9000, 124)];
+        assert.deepEqual(sessionsFromHistory(rows, 10, 500 * 1000).map((s) => s.duration), [124]);
+        // Without the window start it would read as a session at 500.
+        assert.equal(sessionsFromHistory(rows, 10).length, 2);
+    });
+
     test('a button fumble between them is left out', () => {
         const rows = [...mountain(1000, 130), ...mountain(2000, 4), ...mountain(9000, 124)];
         assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [130, 124]);

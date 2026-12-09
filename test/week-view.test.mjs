@@ -83,7 +83,7 @@ async function settle(el) {
 const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
 
 describe('the week view from the integration\'s sessions', () => {
-    test('asks get_sessions for the last seven days, and not the recorder', async (t) => {
+    test('asks get_sessions for the last seven days, and the recorder beside it', async (t) => {
         const { el, calls } = await weekCard(t, {
             service: { status: 'ok', sessions: [
                 stored(1, iso(3, 7, 10)), stored(2, iso(5, 19, 0)), stored(3, iso(9, 7, 5)),
@@ -91,15 +91,17 @@ describe('the week view from the integration\'s sessions', () => {
         });
         const html = await settle(el);
         assert.ok(html.includes('week-panel'));
-        assert.equal(calls.length, 1);
-        assert.equal(calls[0].type, 'call_service');
+        assert.deepEqual(calls.map((c) => c.type), ['call_service', 'history/history_during_period']);
         assert.equal(calls[0].service_data.entity_id, 'sensor.b_history');
-        assert.equal(new Date(calls[0].service_data.start).getDate(), 3);
+        // An hour before the first midnight: a session over it still counts.
+        assert.equal(new Date(calls[0].service_data.start).getTime(),
+            new Date(2026, 11, 2, 23, 0).getTime());
+        assert.equal(new Date(calls[1].start_time).getDate(), 3);
         assert.equal(count(html, 'week-session'), 3);
         assert.equal((html.match(/class="week-day[ "]/g) || []).length, 7);
-        assert.ok(html.includes('Sessions: 3'));
+        assert.ok(html.includes('Brushed 3×'));
         // Kept by the integration: nothing missed while out of reach.
-        assert.ok(!html.includes('week-note'));
+        assert.ok(!html.includes('May be incomplete'));
     });
 
     test('a dot for how hard each session was brushed, grey where unknown', async (t) => {
@@ -111,9 +113,9 @@ describe('the week view from the integration\'s sessions', () => {
             ] },
         });
         const html = await settle(el);
-        assert.equal(count(html, 'week-dot high'), 1);
-        assert.equal(count(html, 'week-dot normal'), 1);
-        assert.equal(count(html, 'week-dot unknown'), 1);
+        assert.equal(count(html, 'week-mark high'), 1);
+        assert.equal(count(html, 'week-mark normal'), 1);
+        assert.equal(count(html, 'week-mark unknown'), 1);
     });
 
     test('the limit for too hard is a card option', async (t) => {
@@ -121,7 +123,7 @@ describe('the week view from the integration\'s sessions', () => {
             config: { pressure_limit: 30 },
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 31.7 })] },
         });
-        assert.equal(count(await settle(el), 'week-dot normal'), 1);
+        assert.equal(count(await settle(el), 'week-mark normal'), 1);
     });
 
     test('a session stopped early is amber against its own routine', async (t) => {
@@ -134,6 +136,18 @@ describe('the week view from the integration\'s sessions', () => {
         assert.equal(count(html, 'week-bar stopped'), 1);
     });
 
+    test('a session only the recorder saw is added, one both have counts once', async (t) => {
+        // 8 Dec 07:00 stored and seen; 6 Dec 19:30 seen only (the store does
+        // not reach back that far yet, or could not date it).
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 0 })] },
+            rows: [...mountain(at(6, 19, 32), 124), ...mountain(at(8, 7, 2), 121)],
+        });
+        const html = await settle(el);
+        assert.equal(count(html, 'week-session'), 2);
+        assert.ok(!html.includes('May be incomplete'));
+    });
+
     test('loads again when the integration adds a session', async (t) => {
         let sessions = [stored(1, iso(8, 7, 0))];
         const { el, hass, calls } = await weekCard(t, {
@@ -144,10 +158,10 @@ describe('the week view from the integration\'s sessions', () => {
         sessions = [...sessions, stored(2, iso(8, 19, 0))];
         hass.states['sensor.b_history'] = { ...hass.states['sensor.b_history'], state: '6' };
         assert.equal(count(await settle(el), 'week-session'), 2);
-        assert.equal(calls.length, 2);
+        assert.equal(calls.length, 4);
         // Unchanged: no further question.
         await settle(el);
-        assert.equal(calls.length, 2);
+        assert.equal(calls.length, 4);
     });
 });
 
@@ -163,7 +177,7 @@ describe('the week view from the recorder', () => {
         assert.equal(new Date(calls[0].start_time).getDate(), 3);
         assert.equal(count(html, 'week-session'), 2);
         // A day without a session may be a day out of reach.
-        assert.ok(html.includes('week-note'));
+        assert.ok(html.includes('May be incomplete'));
     });
 
     test('an integration that cannot answer falls back without a fuss', async (t) => {
@@ -195,13 +209,16 @@ describe('the week view from the recorder', () => {
         });
         const html = await settle(el);
         assert.ok(calls[0].entity_ids.includes('sensor.b_pressure'));
-        assert.equal(count(html, 'week-dot high'), 1);
-        assert.equal(count(html, 'week-dot normal'), 1);
+        assert.equal(count(html, 'week-mark high'), 1);
+        assert.equal(count(html, 'week-mark normal'), 1);
     });
 
     test('no dots for a brush that reads no pressure', async (t) => {
         const { el } = await weekCard(t, { platform: 'oralb', rows: mountain(at(9, 7, 30), 124) });
-        assert.ok(!(await settle(el)).includes('week-dot'));
+        const html = await settle(el);
+        assert.ok(!html.includes('class="week-mark '));
+        // The key leaves the pressure out too.
+        assert.ok(html.includes('week-key'));
     });
 });
 
@@ -226,8 +243,8 @@ describe('a session the card watched, folded into the week', () => {
         latch(el, new Date(2026, 11, 9, 7, 2, 20).getTime());
         const html = await settle(el);
         assert.equal(count(html, 'week-session'), 1);
-        assert.equal(count(html, 'week-dot normal'), 1);
-        assert.equal(count(html, 'week-dot unknown'), 0);
+        assert.equal(count(html, 'week-mark normal'), 1);
+        assert.equal(count(html, 'week-mark unknown'), 0);
     });
 
     test('keeps the verdict the recorder gave, and its note', async (t) => {
@@ -240,8 +257,8 @@ describe('a session the card watched, folded into the week', () => {
         latch(el, end * 1000 + 3000, { source: 'live', duration: 124 });
         const html = await settle(el);
         assert.equal(count(html, 'week-session'), 1);
-        assert.equal(count(html, 'week-dot high'), 1);
-        assert.ok(html.includes('week-note'));
+        assert.equal(count(html, 'week-mark high'), 1);
+        assert.ok(html.includes('May be incomplete'));
     });
 
     test('an earlier session watched on the same page stays', async (t) => {
@@ -270,5 +287,47 @@ describe('a session the card watched, folded into the week', () => {
         await settle(el);
         const [s] = el._daily.sessions;
         assert.equal(el._recFor(s, 4).pressure, 31.7);
+    });
+});
+
+describe('one limit for too hard', () => {
+    test('the recap of an opened session follows pressure_limit like the dot', async (t) => {
+        const { el } = await weekCard(t, {
+            config: { pressure_limit: 20 },
+            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 18 })] },
+        });
+        const html = await settle(el);
+        // 15 %: under the configured 20 %.
+        assert.equal(count(html, 'week-mark normal'), 1);
+        el._openDailySession(el._daily.sessions[0]);
+        const opened = markup(el.render());
+        // The face agrees with the dot: green, not the amber "fair".
+        assert.ok(opened.includes('done-smiley green'), 'green face');
+        assert.ok(!opened.includes('done-smiley amber'));
+    });
+
+    test('over the limit, dot and recap both say so', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 18 })] },
+        });
+        assert.equal(count(await settle(el), 'week-mark high'), 1);
+        el._openDailySession(el._daily.sessions[0]);
+        assert.ok(markup(el.render()).includes('done-smiley amber'));
+    });
+
+    test('without the option it is ten percent', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [] } });
+        assert.equal(el._pressureShare(), 0.1);
+    });
+});
+
+describe('an empty week', () => {
+    test('says so, without the goal line, and keeps its bottom line', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [] } });
+        const html = await settle(el);
+        assert.ok(html.includes('No brushing data yet'));
+        assert.ok(html.includes('week-chart empty'));
+        assert.ok(html.includes('daily-strip quiet'));
+        assert.ok(html.includes('Not brushed yet today'));
     });
 });

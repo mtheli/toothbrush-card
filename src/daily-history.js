@@ -20,8 +20,11 @@ const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
  * positive (two sessions without an observed wipe in between), starts a new
  * one; its peak is the duration, and the moment of the peak is when it ended.
  * Mountains below minDuration are button fumbles and are left out.
+ *
+ * windowStart (ms), when the rows are a recorder window from that moment:
+ * rows up to it are the state the window opened with, not a session.
  */
-export function sessionsFromHistory(rows, minDuration) {
+export function sessionsFromHistory(rows, minDuration, windowStart = null) {
     const sessions = [];
     let peak = 0;
     let peakTs = 0;
@@ -30,6 +33,13 @@ export function sessionsFromHistory(rows, minDuration) {
         const v = rowValue(row);
         if (!Number.isFinite(v)) continue;
         const ts = rowTime(row);
+        // The recorder opens a window with the state in force at its start,
+        // stamped with the start: a reading left standing from the last
+        // session, not a new one. It only sets where the run begins.
+        if (windowStart !== null && ts <= windowStart) {
+            prev = v;
+            continue;
+        }
         if (v > 0 && (prev <= 0 || v < prev - 60)) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;

@@ -60,29 +60,35 @@ const rowTime = (row) => (row.lu !== undefined
 const rowState = (row) => (row.s !== undefined ? row.s : row.state);
 
 /**
- * What the pressure entity's history says about one session: 'high' when
- * it read too hard at any point from start to end, 'normal' when it gave a
- * reading in that time and none was too hard, null when it gave none - no
+ * How long the pressure entity read too hard between start and end, in
+ * seconds - the same measure the handle's own record gives, so both are
+ * judged by one rule. null when it gave no reading in that time at all: no
  * entity, not recorded, or unavailable throughout.
  *
- * The reading in force at the start counts: it is the last row before it.
+ * The reading in force at the start counts from the start, so one left
+ * standing from the session before is cut off at the next reading.
  */
-export function pressureFromHistory(rows, startMs, endMs) {
-    let before = null;
+export function pressureSecondsFromHistory(rows, startMs, endMs) {
+    let current = null;
     let known = false;
+    let since = startMs;
+    let high = 0;
     for (const row of rows || []) {
         const ts = rowTime(row);
         if (ts > endMs) break;
         const p = normalizePressure(rowState(row));
-        if (ts < startMs) {
-            before = p;
+        if (ts <= startMs) {
+            current = p;
             continue;
         }
-        if (p === 'high') return 'high';
-        if (p !== null) known = true;
+        if (current === 'high') high += ts - since;
+        if (current !== null) known = true;
+        current = p;
+        since = ts;
     }
-    if (before === 'high') return 'high';
-    return known || before !== null ? 'normal' : null;
+    if (current === 'high') high += endMs - since;
+    if (current !== null) known = true;
+    return known ? Math.round(high / 100) / 10 : null;
 }
 
 /**

@@ -4,7 +4,7 @@
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    sessionsFromService, pressureFromHistory, pressureVerdict, normalizePressure, lastDays,
+    sessionsFromService, pressureSecondsFromHistory, pressureVerdict, normalizePressure, lastDays,
 } from '../src/week-history.js';
 import { mergeSession } from '../src/daily-history.js';
 
@@ -94,29 +94,42 @@ describe('pressure from the recorder', () => {
     // A session from 1000 to 1120 (epoch seconds).
     const START = 1000 * 1000;
     const END = 1120 * 1000;
+    const secs = (rows) => pressureSecondsFromHistory(rows, START, END);
 
-    test('too hard at any point in the session', () => {
-        const rows = [ws('ok', 900), ws('too_high', 1050), ws('ok', 1060)];
-        assert.equal(pressureFromHistory(rows, START, END), 'high');
+    test('the time it read too hard in the session', () => {
+        assert.equal(secs([ws('ok', 900), ws('too_high', 1050), ws('ok', 1060)]), 10);
     });
 
-    test('a reading without too hard is normal', () => {
-        assert.equal(pressureFromHistory([ws('ok', 1010), ws('optimal', 1030)], START, END), 'normal');
+    test('too hard to the end of the session counts to its end', () => {
+        assert.equal(secs([ws('ok', 900), ws('high', 1100)]), 20);
     });
 
-    test('the reading in force at the start counts', () => {
-        assert.equal(pressureFromHistory([ws('off', 500)], START, END), 'normal');
-        assert.equal(pressureFromHistory([ws('on', 990), ws('off', 1005)], START, END), 'high');
+    test('a reading without too hard is none', () => {
+        assert.equal(secs([ws('ok', 1010), ws('optimal', 1030)]), 0);
+        assert.equal(secs([ws('off', 500)]), 0);
+    });
+
+    test('too hard left standing from before is cut off at the next reading', () => {
+        // The last session ended on "too hard"; this one reads ok a second in.
+        assert.equal(secs([ws('on', 990), ws('off', 1001)]), 1);
+        assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs([ws('on', 990), ws('off', 1001)]) }),
+            'normal');
     });
 
     test('too hard only after the session does not count', () => {
-        assert.equal(pressureFromHistory([ws('ok', 900), ws('too_high', 1200)], START, END), 'normal');
+        assert.equal(secs([ws('ok', 900), ws('too_high', 1200)]), 0);
     });
 
     test('no readings, or only unavailable ones, are no data', () => {
-        assert.equal(pressureFromHistory([], START, END), null);
-        assert.equal(pressureFromHistory(undefined, START, END), null);
-        assert.equal(pressureFromHistory([ws('unavailable', 900), ws('unknown', 1010)], START, END), null);
+        assert.equal(secs([]), null);
+        assert.equal(secs(undefined), null);
+        assert.equal(secs([ws('unavailable', 900), ws('unknown', 1010)]), null);
+    });
+
+    test('judged by the same share as the handle\'s own seconds', () => {
+        const rows = [ws('ok', 900), ws('too_high', 1050), ws('ok', 1065)];
+        assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs(rows) }), 'high');
+        assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs(rows) }, 0.2), 'normal');
     });
 
     test('the readings the card knows', () => {
