@@ -561,6 +561,9 @@ ha-card {
     border-top: 1px solid #bbf7d0;
     padding: 10px 14px;
     text-align: center;
+    /* The card does not clip (its menus reach outside it), so the banner,
+       last in it and with a ground of its own, rounds the corners itself. */
+    border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px);
 }
 .done-dismiss {
     position: absolute;
@@ -1156,7 +1159,7 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 
 
 /* The reason a finished session was marked down, in the badge's own colour. */
-.done-badge span.done-high { color: #d97706; font-weight: 600; white-space: nowrap; }
+.done-badge span.done-high { color: inherit; font-weight: 600; white-space: nowrap; }
 /* The banner under the day views once its session's place is over, and
    while nothing was brushed today: history, in grey. */
 .done-badge.quiet { border-top-color: var(--divider-color, #e5e7eb); }
@@ -1164,3 +1167,28 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .done-badge.quiet span,
 .done-badge.quiet .done-smiley { color: var(--secondary-text-color, #888); }
 .done-badge.quiet p { font-weight: 500; }
+/* The arrow that opens a session: the banner's one way into its detail. */
+.done-open {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.done-open:hover { background: rgba(127, 127, 127, 0.12); }
+.done-open .daily-chevron { position: static; }
+/* The session picked in the week or the day: a soft ground behind it,
+   not another frame. */
+.week-place.picked,
+.daily-slot.picked {
+    background: rgba(127, 127, 127, 0.16);
+}
+.week-place.picked { border-radius: 9px; }
+.daily-slot.picked { border-radius: 14px; background: rgba(127, 127, 127, 0.10); }

@@ -156,7 +156,7 @@ describe('the recap and the daily view', () => {
         const html = await settle(el);
         assert.ok(html.includes('daily-panel'));
         assert.equal((html.match(/done-badge show/g) || []).length, 1, 'only the banner under the day');
-        assert.match(html, /done-badge show day "/, 'coloured while its evening lasts');
+        assert.match(html, /done-badge show day ?"/, 'coloured while its evening lasts');
         assert.ok(!html.includes('done-dismiss'), 'nothing to put away by hand');
     });
 
@@ -378,5 +378,77 @@ describe('an older session opened from the day', () => {
         el._openDailySession(el._dailySessionList()[0]);
         const html = markup(el.render());
         assert.match(html, /done-age[^>]*>\(yesterday 07:10\)/);
+    });
+});
+
+describe('picking a session in the day', () => {
+    const rows = () => [...mountain(at(7, 12), 64), ...mountain(at(17, 30), 124)];
+
+    test('a tap changes the banner and marks the ring, without opening it', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: rows() });
+        await settle(el);
+        const [morning] = el._dailySessionList();
+        el._pickSession(morning);
+        const html = markup(el.render());
+        assert.ok(html.includes('daily-panel'), 'the day stays');
+        assert.equal(el._dailyOpen, null);
+        assert.ok(html.includes('Brushing stopped early'), 'the banner is the morning\'s');
+        assert.ok(html.includes('1:04 · 2 of 4 quadrants finished'));
+        assert.equal((html.match(/daily-slot picked/g) || []).length, 1, 'one ring marked');
+        assert.ok(html.includes('done-open'), 'the arrow opens it');
+    });
+
+    test('a second tap, or half a minute, goes back to the newest', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: rows() });
+        await settle(el);
+        const [morning] = el._dailySessionList();
+        el._pickSession(morning);
+        el._pickSession(morning);
+        let html = markup(el.render());
+        assert.ok(!html.includes('picked'));
+        assert.ok(html.includes('Brushing complete!'));
+        el._pickSession(morning);
+        t.mock.timers.tick(31_000);
+        html = markup(el.render());
+        assert.ok(!html.includes('picked'));
+    });
+
+    test('the arrow opens the picked session', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: rows() });
+        await settle(el);
+        const [morning] = el._dailySessionList();
+        el._pickSession(morning);
+        el._openDailySession(morning);
+        assert.ok(markup(el.render()).includes('tooth-wrap'));
+    });
+});
+
+describe('an older session opened from the day', () => {
+    test('shows its own zones, not those of the newest', async (t) => {
+        // The handle's last session was complete; a 0:20 from the morning
+        // opened over it showed the whole ring green.
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: [...mountain(at(7, 12), 20), ...mountain(at(17, 30), 124)],
+        });
+        await settle(el);
+        el._completed = true;
+        el._completedAt = el._dailySessionList()[1].endedAt;
+        el._completedDuration = 124;
+        el._completedTarget = 120;
+        el._completedIsFull = true;
+        el._completedSource = 'live';
+        const seen = [];
+        const orig = el._getSectorData.bind(el);
+        el._getSectorData = (...a) => { seen.push(a); return orig(...a); };
+        el._openDailySession(el._dailySessionList()[0]);
+        const html = markup(el.render());
+        const [sector, , , done] = seen.at(-1);
+        assert.notEqual(sector, 'success');
+        assert.equal(done, 0, 'none of four zones in 20 seconds');
+        assert.ok(html.includes('done-badge show severe'));
+        el._openDailySession(el._dailySessionList()[1]);
+        markup(el.render());
+        assert.equal(seen.at(-1)[3] ?? 4, 4, 'the newest still full');
     });
 });

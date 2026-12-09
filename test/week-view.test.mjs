@@ -381,7 +381,7 @@ describe('morning and evening', () => {
             service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0)), stored(2, iso(9, 17, 0))] },
         });
         const html = await settle(el);
-        assert.match(html, /done-badge show day "/);
+        assert.match(html, /done-badge show day ?"/);
     });
 
     test('a morning session is history once the morning is over', async (t) => {

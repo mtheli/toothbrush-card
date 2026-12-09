@@ -1143,6 +1143,9 @@ export class ToothbrushCard extends LitElement {
         // The today view's page: 0 = today, -1 yesterday.
         this._dayPage = 0;
         this._dayPagedAt = 0;
+        // A session picked in the week or the day ({at, t}): the banner
+        // below shows it until it goes back by itself.
+        this._pick = null;
         // A session opened from the daily view ({session, until}), and the
         // latched recap the viewer put away (its end time). Neither is kept
         // anywhere but in this card: another screen decides for itself.
@@ -1214,6 +1217,28 @@ export class ToothbrushCard extends LitElement {
     }
 
     /** A small chevron: up = "opens", down = "closes" (the daily view's hints). */
+    /**
+     * Pick a session in the week or the day: the banner below changes to
+     * it and its place is marked; the arrow in the banner opens it. A
+     * second tap on the same one picks the newest again.
+     */
+    _pickSession(session) {
+        this._pick = this._isPicked(session) ? null : { at: session.endedAt, t: Date.now() };
+        this.requestUpdate();
+    }
+
+    _isPicked(session) {
+        return !!this._pick && !!session && Math.abs(session.endedAt - this._pick.at)
+            <= this.constructor.RECORD_CLOCK_SLACK_MS;
+    }
+
+    /** The arrow that opens a session: the one way into its detail. */
+    _openButton(hass, session) {
+        return html`<button class="done-open" title="${t(hass, 'daily_open')}"
+                aria-label="${t(hass, 'daily_open')}"
+                @click=${(e) => { e.stopPropagation(); this._openDailySession(session); }}>${this._chevron(true)}</button>`;
+    }
+
     _chevron(up) {
         return html`<svg class="daily-chevron" viewBox="0 0 24 24" aria-hidden="true">
             <path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
@@ -2046,6 +2071,10 @@ export class ToothbrushCard extends LitElement {
             this._dayPage = 0;
             this._weekReach = 0;
             this._summaryFor = 0;
+            this._pick = null;
+        }
+        if (this._pick && Date.now() - this._pick.t > this.constructor.WEEK_PAGE_MS) {
+            this._pick = null;
         }
         // A page of older days goes back by itself: a wall panel has nobody
         // to page it back.
@@ -2312,15 +2341,28 @@ export class ToothbrushCard extends LitElement {
         // from `sector`, so clearing the sector alone left every zone marked.
         // The two cases cannot overlap - `showAborted` needs a recap on
         // screen, `sessionWithheld` needs none.
+        // A session opened from the week or the day that is not the one the
+        // handle last reported: the zones and "complete" the live reading
+        // holds belong to that other session. A 0:20 from days ago showed
+        // the whole ring green because the newest session was complete.
+        // Its own zones come from its length, as for any unwatched session.
+        const foreignRec = !!opened && !(this._completed
+            && Math.abs(opened.session.endedAt - this._completedAt)
+                <= this.constructor.RECORD_CLOCK_SLACK_MS);
+        const shownSector = foreignRec ? (rec.isFull ? 'success' : null) : sector;
         const doneCount = sessionWithheld
             ? 0
+            : foreignRec
+                ? (rec.isFull ? sectorOrder.length : Math.min(sectorOrder.length,
+                    Math.floor(displayDuration / (recapTarget / sectorOrder.length))))
             : showAborted && !resolved.doneCount
                 ? Math.min(sectorOrder.length,
                     Math.floor(displayDuration / (recapTarget / sectorOrder.length)))
                 : resolved.doneCount;
-        const sectorClassData = this._getSectorData(sector, correctedIndex, sectorOrder, doneCount);
-        const sectorLabel = this._getSectorLabel(sector, correctedIndex, sectorOrder);
-        const isSuccess = sector === 'success';
+        const shownIndex = foreignRec ? -1 : correctedIndex;
+        const sectorClassData = this._getSectorData(shownSector, shownIndex, sectorOrder, doneCount);
+        const sectorLabel = this._getSectorLabel(shownSector, shownIndex, sectorOrder);
+        const isSuccess = shownSector === 'success';
         const batteryColor = batteryUnavailable ? 'muted' : this._getBatteryChipColor(batteryLevel);
         const batteryIsCharging = status === 'charging' || status === 'charge';
         const batteryIconName = batteryUnavailable ? 'mdi:battery-unknown' : this._getBatteryIcon(batteryLevel, batteryIsCharging);
@@ -2943,8 +2985,8 @@ export class ToothbrushCard extends LitElement {
         for (let i = 0; i < slots; i++) {
             const s = today[i] || null;
             items.push(s
-                ? html`<button class="daily-slot" title="${t(hass, 'daily_open')}"
-                        @click=${() => this._openDailySession(s)}>
+                ? html`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
+                        @click=${() => this._pickSession(s)}>
                         ${ring(s)}<span class="daily-when">${formatClock(hass, s.endedAt)}</span></button>`
                 : html`<div class="daily-slot">${ring(null)}<span class="daily-when">&nbsp;</span></div>`);
         }
@@ -2984,8 +3026,8 @@ export class ToothbrushCard extends LitElement {
                 return html`<div class="daily-slot ${p.state}" title="${t(hass, part)}">${ring(null)}${label}</div>`;
             }
             const s = p.session;
-            return html`<button class="daily-slot" title="${t(hass, 'daily_open')}"
-                    @click=${() => this._openDailySession(s)}>${ring(s)}${label}</button>`;
+            return html`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
+                    @click=${() => this._pickSession(s)}>${ring(s)}${label}</button>`;
         };
         return html`<div class="daily-panel">
             <div class="daily-head">
@@ -3280,7 +3322,7 @@ export class ToothbrushCard extends LitElement {
             const v = classifySession(s.duration, s.target, zones);
             const fill = Math.min(1, s.duration / v.target) * 100;
             const p = dots ? pressureVerdict(s, share) : undefined;
-            return html`<button class="week-place done" @click=${() => this._openDailySession(s)}
+            return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}" @click=${() => this._pickSession(s)}
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
@@ -3348,39 +3390,40 @@ export class ToothbrushCard extends LitElement {
      * brings that session's teeth back.
      */
     _renderDailyStrip(hass, sessions, zones) {
-        // The banner the teeth view shows after brushing, for the newest
-        // session: one bottom for every view. Coloured while the session's
-        // place (morning to 14:00, evening to 3:00) is the current one, grey
-        // after; a tap opens it.
+        // The banner the teeth view shows after brushing: for the session
+        // picked in the week or the day, else the newest. The newest is
+        // coloured while its place (morning to 14:00, evening to 3:00) is the
+        // current one, grey after; a picked one keeps its colour. Only the
+        // arrow opens it.
         const now = Date.now();
-        const last = sessions.length ? sessions[sessions.length - 1] : null;
+        const newest = sessions.length ? sessions[sessions.length - 1] : null;
+        const picked = this._pick ? sessions.find((x) => this._isPicked(x)) || null : null;
         const today = sessionsOnDay(sessions, startOfDay(now));
         const plain = (title, sub, open) => html`<div class="done-badge show day quiet">
-            <div class="done-body text-only ${open ? 'tap' : ''}" title="${open ? t(hass, 'daily_open') : ''}"
-                 @click=${open || null}>
+            <div class="done-body text-only">
                 <div class="done-text"><p>${title}</p>${sub ? html`<span>${sub}</span>` : ''}</div>
-                ${open ? this._chevron(true) : ''}
+                ${open ? this._openButton(hass, open) : ''}
             </div></div>`;
-        if (!last) return plain(t(hass, 'daily_not_yet'), '', null);
-        if (!today.length) {
+        if (!newest) return plain(t(hass, 'daily_not_yet'), '', null);
+        if (!picked && !today.length) {
             return plain(t(hass, 'daily_not_yet'),
-                t(hass, 'daily_last').replace('{when}', this._ageText(hass, last.endedAt)),
-                () => this._openDailySession(last));
+                t(hass, 'daily_last').replace('{when}', this._ageText(hass, newest.endedAt)), newest);
         }
+        const last = picked || newest;
         const rec = this._recFor(last, zones);
         const aborted = !rec.isFull;
         const { recapFace, recapScore, recapHigh, badgeToneClass } = this._verdictOf(
             hass, rec, rec.target || last.target, this.config?.show_verdict !== false, aborted);
-        const quiet = !this._placeOpen(last, now);
+        const quiet = !picked && !this._placeOpen(last, now);
         const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
         const zonesText = aborted
             ? t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
                 .replace('{x}', v.zonesDone).replace('{y}', v.zones)
             : t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
-        return html`<div class="done-badge show day ${quiet ? 'quiet' : badgeToneClass}">
-            <div class="done-body tap ${recapFace || recapScore ? '' : 'text-only'}"
-                 title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
+        return html`<div class="${['done-badge show day', quiet ? 'quiet' : badgeToneClass, picked ? 'picked' : '']
+            .filter(Boolean).join(' ')}">
+            <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">
                 ${recapFace ? html`<div class="done-face">
                     <svg class="done-smiley ${recapFace.color}" viewBox="0 0 24 24" fill="currentColor">
                         ${recapFace.computed ? html`<title>${t(hass, 'verdict_computed')}</title>` : ''}
@@ -3394,7 +3437,7 @@ export class ToothbrushCard extends LitElement {
                     <span>${this._formatTime(last.duration)} · ${zonesText}${recapHigh
                         || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}</span>
                 </div>
-                ${this._chevron(true)}
+                ${this._openButton(hass, last)}
             </div>
         </div>`;
     }
