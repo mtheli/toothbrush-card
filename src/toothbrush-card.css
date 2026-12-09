@@ -1086,8 +1086,10 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
    the same size and the rows keep their rhythm; the pill inside still says
    how far the session got. */
 .week-pill.high {
-    border: 1.5px solid #dc2626;
-    padding: 1.5px;
+    /* Whole pixels: a 1.5px frame lands on the screen's pixel grid
+       differently at top and bottom and reads thicker on one side. */
+    border: 1px solid #dc2626;
+    padding: 2px;
     background-clip: content-box;
 }
 .week-pill.high .week-fill { border-radius: 3px; }
