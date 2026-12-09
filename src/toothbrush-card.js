@@ -2971,7 +2971,7 @@ export class ToothbrushCard extends LitElement {
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._formatTime(s.duration)}${high ? ` · ${t(hass, 'week_pressure_high')}` : ''}">
                 ${isLast ? svg`<circle cx="60" cy="60" r="58" class="daily-halo"/>` : ''}
-                ${high ? svg`<circle cx="60" cy="60" r="52.5" class="daily-high"/>` : ''}
+                ${high ? svg`<circle cx="60" cy="60" r="51.5" class="daily-high"/>` : ''}
                 <circle cx="60" cy="60" r="${r}" class="daily-track"/>
                 <circle cx="60" cy="60" r="${r}" class="daily-arc"
                     stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"

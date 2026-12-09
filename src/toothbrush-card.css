@@ -886,7 +886,8 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .daily-high {
     fill: none;
     stroke: #dc2626;
-    stroke-width: 2;
+    /* One screen pixel, as the week's frame: the ring is 104px for 120 units. */
+    stroke-width: 1.15;
 }
 .daily-ring-text {
     font-size: 24px;
