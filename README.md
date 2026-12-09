@@ -128,6 +128,8 @@ The card automatically detects the language configured in your Home Assistant in
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
 - Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
+- The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places are hatched, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration offers it (Philips Sonicare BLE), otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
+- After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with the session marked and a line naming the verdict and its reason ("2:04 · brushed too hard (26 %)") until it is dismissed
 - Session recap banner: green when the routine was completed, amber with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
 - A verdict on the finished session: the Oral-B display face or the Xiaomi score where the handle reports one — and on a handle that reports neither but records its own sessions, one the card works out from how far the session got and how much of it was brushed too hard ([icon reference](docs/ICONS.md#done-badge))
 - Automatic entity discovery — no manual YAML required
@@ -271,15 +273,26 @@ integration side would be corrected twice.
 | head_display  | string   | `remaining` | What the brush-head reading shows: `remaining` (% left), `used` (% worn), or `sessions` (estimated sessions left — needs the integration's Sessions Left sensor, falls back to `remaining` without it). |
 | layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`) freely: up to four chips in the top row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
 
+### While nobody brushes
+
+| Option        | Type     | Default | Description                                  |
+|---------------|----------|---------|----------------------------------------------|
+| idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
+| summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The line at the bottom keeps the session until it is dismissed or the next one starts. |
+| pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it counts as too hard — for the week's marks, the line and the recap's verdict alike. |
+| daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
+
+The week reads the sessions the brush itself keeps where the integration answers for them (`philips_sonicare_ble`'s `get_sessions`), so days out of Bluetooth range fill in once the brush is back; every other brush is rebuilt from the recorder, which only knows what Home Assistant saw — the note under the week says so. Places older than the data (the recorder keeps 10 days by default) are drawn plain rather than hatched: unknown, not missed. A page of older days goes back to the last seven days after 30 seconds untouched.
+
 ### Session recap
 
-After a session ends the card keeps showing it as a banner: green "Brushing complete!" for a (nearly) full routine, amber "Brushing stopped early — x of y quadrants finished" for an aborted one. The × on the banner dismisses it in the current browser until the next session.
+With `idle_view: teeth`, after a session ends the card keeps showing it as a banner: green "Brushing complete!" for a (nearly) full routine, amber "Brushing stopped early — x of y quadrants finished" for an aborted one. The × on the banner dismisses it in the current browser until the next session.
 
 Where the recap comes from, in that order: the handle's own record of its last session, if the integration exposes one (a Last Session sensor) — it is the device's own account, it survives a Home Assistant restart, and it covers a session brushed while Home Assistant was off; otherwise a rebuild from recorder history, which works on any browser or device; otherwise the session the card watched end. Hovering the banner title says which one it was.
 
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
-| hold_duration | number   | 0.5     | How long to keep showing the recap banner, in hours: `0.25`–`24`, or `0` = until the next brushing session starts. |
+| hold_duration | number   | 0.5     | With `idle_view: teeth`: how long to keep showing the recap banner, in hours: `0.25`–`24`, or `0` = until the next brushing session starts. The week and today views use `summary_duration` instead. |
 | hold_completed | boolean | true    | Whether the summary is shown at all: `false` turns the banner off, and with it everything below. |
 | device_recap  | boolean  | true    | Use the handle's own record of the session, where the integration exposes one (a Last Session sensor). `false` ignores it and leaves the card with what it watched or can rebuild. |
 | history_recap | boolean | true    | Rebuild the summary from recorder history when the card loads with nothing else to show (fresh browser or other device, sensor values already cleared by the brush). Uses one history query for the duration sensor; `false` disables it. Independent of `device_recap`: turning the reconstruction off does not refuse the handle's own account of itself. |
