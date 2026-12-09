@@ -3260,8 +3260,7 @@ export class ToothbrushCard extends LitElement {
             const v = classifySession(s.duration, s.target, zones);
             const fill = Math.min(1, s.duration / v.target) * 100;
             const p = dots ? pressureVerdict(s, share) : undefined;
-            const isNew = fresh && Math.abs(s.endedAt - fresh.endedAt) <= this.constructor.RECORD_CLOCK_SLACK_MS;
-            return html`<button class="week-place done ${isNew ? 'new' : ''}" @click=${() => this._openDailySession(s)}
+            return html`<button class="week-place done" @click=${() => this._openDailySession(s)}
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">

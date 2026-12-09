@@ -375,13 +375,12 @@ describe('morning and evening', () => {
         assert.ok(html.includes('>+1<'));
     });
 
-    test('the session the line describes is marked while its place lasts', async (t) => {
+    test('the line is coloured while the session\'s place lasts', async (t) => {
         // 18:00: this evening's session is the current place's.
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0)), stored(2, iso(9, 17, 0))] },
         });
         const html = await settle(el);
-        assert.equal((html.match(/class="week-place done new"/g) || []).length, 1);
         assert.match(html, /daily-strip full/);
     });
 
@@ -390,7 +389,6 @@ describe('morning and evening', () => {
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0)), stored(2, iso(9, 7, 0))] },
         });
         const html = await settle(el);
-        assert.equal((html.match(/week-place done new/g) || []).length, 0);
         assert.match(html, /daily-strip quiet/);
         assert.ok(!html.includes('done-dismiss'));
     });

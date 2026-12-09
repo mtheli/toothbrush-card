@@ -1040,11 +1040,6 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 /* No data that far back: plain and faint, not a gap. */
 .week-place.unknown .week-pill { opacity: 0.8; }
-/* The session the line below describes. */
-.week-place.new { background: rgba(22, 163, 74, 0.1); }
-.week-place.new .week-pill {
-    box-shadow: 0 0 0 2px var(--ha-card-background, var(--card-background-color, #fff)), 0 0 0 4px #86efac;
-}
 .week-extra {
     text-align: center;
     min-height: calc(12px * var(--tb-scale, 1));
