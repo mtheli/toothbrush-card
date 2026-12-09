@@ -1329,7 +1329,15 @@ export class ToothbrushCard extends LitElement {
             covered.push(first !== null && first > start.getTime() + 1000 ? first : start.getTime());
         }
         if (fromService && fromService.length) {
-            covered.push(Math.min(...fromService.map((s) => sessionStart(s))));
+            // The handle answers for the window it was asked about. Where it
+            // holds more sessions than it returned, it has older ones too and
+            // covers the whole window; otherwise its first session is where
+            // its memory begins.
+            const total = Number(entityIds.session_history
+                ? hass.states[entityIds.session_history]?.state : NaN);
+            covered.push(Number.isFinite(total) && total > fromService.length
+                ? start.getTime()
+                : Math.min(...fromService.map((s) => sessionStart(s))));
         }
         daily.from = start.getTime();
         // Neither says anything: no place can be called missed.
@@ -3116,7 +3124,10 @@ export class ToothbrushCard extends LitElement {
         const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || days[0] <= coverage;
         const rangeText = `${formatDayMonth(hass, days[0])} – ${formatDayMonth(hass, days[6])}`;
         const swatch = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
-        const note = page !== 0 && anyUnknown && atLimit ? t(hass, 'week_no_older')
+        // One line, always there so the card keeps its height: where the
+        // data stops first (the plain places need saying), else that the
+        // recorder only saw what was in range.
+        const note = anyUnknown ? t(hass, 'week_no_older')
             : fromRecorder ? t(hass, 'week_seen_only') : '';
         return html`<div class="week-panel">
             <div class="week-nav">
@@ -3149,7 +3160,6 @@ export class ToothbrushCard extends LitElement {
                     <span>${swatch('full')}${t(hass, 'week_legend_full')}</span>
                     <span>${swatch('stopped')}${t(hass, 'week_legend_stopped')}</span>
                     <span>${swatch('missed')}${t(hass, 'week_legend_missed')}</span>
-                    ${anyUnknown ? html`<span>${swatch('unknown')}${t(hass, 'week_legend_nodata')}</span>` : ''}
                 </div>
                 ${dots ? html`<div class="week-key-row">
                     <span>${mark('normal', true)}${t(hass, 'week_legend_ok')}</span>

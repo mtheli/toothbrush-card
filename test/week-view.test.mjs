@@ -172,7 +172,8 @@ describe('the week view from the recorder', () => {
     test('an integration without get_sessions is rebuilt from history', async (t) => {
         const { el, calls } = await weekCard(t, {
             platform: 'oralb',
-            rows: [...mountain(at(4, 7, 12), 130), ...mountain(at(9, 7, 30), 124)],
+            // The first row at the window's start: the recorder reaches back.
+            rows: [ws(0, at(3, 0, 0)), ...mountain(at(4, 7, 12), 130), ...mountain(at(9, 7, 30), 124)],
         });
         const html = await settle(el);
         assert.equal(calls.length, 1);
@@ -254,7 +255,7 @@ describe('a session the card watched, folded into the week', () => {
         const end = at(9, 7, 30);
         const { el } = await weekCard(t, {
             platform: 'oralb', withPressure: true,
-            rows: mountain(end, 124),
+            rows: [ws(0, at(3, 0, 0)), ...mountain(end, 124)],
             pressureRows: [ws('ok', end - 200), ws('too_high', end - 60), ws('ok', end - 40)],
         });
         latch(el, end * 1000 + 3000, { source: 'live', duration: 124 });
@@ -356,7 +357,7 @@ describe('morning and evening', () => {
         const html = await settle(el);
         // Thu-Sat and Sunday morning and evening began before the data.
         assert.equal(count(html, 'week-place unknown'), 8);
-        assert.ok(html.includes('no data</span>'), 'and the key explains it');
+        assert.ok(html.includes('Grey: no data that far back'), 'and the note explains it');
     });
 
     test('a third session of a day is counted beneath it', async (t) => {
@@ -412,5 +413,25 @@ describe('paging', () => {
         });
         const html = await settle(el);
         assert.match(html, /class="week-arrow" \?disabled=true aria-label="Previous/, 'no older page to go to');
+    });
+});
+
+describe('how far the handle answers', () => {
+    test('a handle that holds older sessions covers the whole week', async (t) => {
+        // The counter says 5 sessions, the week holds 2: there are older ones.
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(4, iso(8, 7, 0)), stored(5, iso(9, 7, 0))] },
+        });
+        const html = await settle(el);
+        assert.equal(count(html, 'week-place unknown'), 0);
+    });
+
+    test('a new handle answers from its first session on', async (t) => {
+        const { el, hass } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(0, iso(8, 7, 0)), stored(1, iso(9, 7, 0))] },
+        });
+        hass.states['sensor.b_history'] = { ...hass.states['sensor.b_history'], state: '2' };
+        const html = await settle(el);
+        assert.equal(count(html, 'week-place unknown'), 10, 'Thursday to Monday');
     });
 });
