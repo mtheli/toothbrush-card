@@ -883,6 +883,20 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     font-variant-numeric: tabular-nums;
 }
 .daily-ring.empty .daily-ring-text { fill: var(--secondary-text-color, #888); }
+.daily-part {
+    width: calc(13px * var(--tb-scale, 1));
+    height: calc(13px * var(--tb-scale, 1));
+    margin-right: 4px;
+    vertical-align: -2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+.daily-extra { font-size: 0.9em; }
+/* A morning gone by unbrushed: the ring hatched like the week's place. */
+.daily-slot.missed .daily-track { stroke-dasharray: 2 4; }
+.daily-slot.missed .daily-when { color: var(--primary-text-color); }
+.daily-slot.unknown .daily-ring { opacity: 0.5; }
 .daily-when {
     font-size: calc(12px * var(--tb-scale, 1));
     color: var(--secondary-text-color, #888);

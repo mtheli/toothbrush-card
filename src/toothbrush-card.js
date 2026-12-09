@@ -7,7 +7,11 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './lo
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict,
-    PRESSURE_SHARE, weekSlots, pageDays, sessionStart } from './week-history.js';
+    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf } from './week-history.js';
+
+// Morning and evening, in the week's rows and under today's rings.
+const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
+const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
@@ -2951,7 +2955,7 @@ export class ToothbrushCard extends LitElement {
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const last = today.length ? today[today.length - 1] : null;
         const total = today.reduce((sum, s) => sum + s.duration, 0);
-        const ring = (s) => {
+        const ring = (s, halo = null) => {
             const r = 44;
             const c = 2 * Math.PI * r;
             if (!s) {
@@ -2961,7 +2965,7 @@ export class ToothbrushCard extends LitElement {
             }
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
-            const isLast = s === last && !this._holdDismissed;
+            const isLast = halo ?? (s === last && !this._holdDismissed);
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._formatTime(s.duration)}">
                 ${isLast ? html`<circle cx="60" cy="60" r="57" class="daily-halo"/>` : ''}
@@ -2971,6 +2975,11 @@ export class ToothbrushCard extends LitElement {
                     transform="rotate(-90 60 60)"/>
                 <text x="60" y="69" class="daily-ring-text">${this._formatTime(s.duration)}</text></svg>`;
         };
+        // Twice a day - the default - is a morning and an evening, the same
+        // places the week has: a session goes where it was brushed, and a
+        // morning gone by unbrushed says so. Any other goal keeps the rings
+        // in the order brushed.
+        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring);
         const slots = Math.max(goal, today.length);
         const items = [];
         for (let i = 0; i < slots; i++) {
@@ -2989,6 +2998,44 @@ export class ToothbrushCard extends LitElement {
                     ? html` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${items}</div>
+        </div>`;
+    }
+
+    /** Today as the week has it: a morning and an evening ring. */
+    _renderDailyPlaces(hass, sessions, ring) {
+        const now = Date.now();
+        // The day still being brushed: until 3 o'clock that is yesterday's
+        // evening.
+        const day = slotOf(now).day;
+        const list = (sessions || []).filter((s) => slotOf(sessionStart(s)).day === day);
+        const last = list.length ? list.reduce((a, b) => (b.endedAt > a.endedAt ? b : a)) : null;
+        const fresh = last && !this._holdDismissed ? last : null;
+        const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
+            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
+        const done = [today.morning, today.evening].filter((p) => p.state === 'done').length;
+        const total = list.reduce((sum, s) => sum + s.duration, 0);
+        const icon = (path) => html`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+        const item = (p, path, part) => {
+            const label = html`<span class="daily-when">${icon(path)}${p.session
+                ? formatClock(hass, p.session.endedAt)
+                : t(hass, p.state === 'open' ? 'week_place_open'
+                    : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1
+                ? html` <span class="daily-extra">+${p.count - 1}</span>` : ''}</span>`;
+            if (!p.session) {
+                return html`<div class="daily-slot ${p.state}" title="${t(hass, part)}">${ring(null)}${label}</div>`;
+            }
+            const s = p.session;
+            return html`<button class="daily-slot" title="${t(hass, 'daily_open')}"
+                    @click=${() => this._openDailySession(s)}>${ring(s, s === fresh)}${label}</button>`;
+        };
+        return html`<div class="daily-panel">
+            <div class="daily-head">
+                <span class="session-label">${t(hass, 'daily_today')}</span>
+                <div class="daily-sum">${t(hass, 'daily_count')
+                    .replace('{n}', done).replace('{goal}', 2)}${list.length
+                    ? html` · ${this._formatTime(total)}` : ''}</div>
+            </div>
+            <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
         </div>`;
     }
 
@@ -3150,8 +3197,8 @@ export class ToothbrushCard extends LitElement {
                 <span class="week-mark-slot">${p === undefined ? '' : mark(p)}</span>
             </button>`;
         };
-        const sun = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
-        const moon = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
+        const sun = SUN_PATH;
+        const moon = MOON_PATH;
         const rowIcon = (path, part) => html`<span class="week-row-icon" title="${t(hass, part)}">
             <svg viewBox="0 0 24 24" aria-label="${t(hass, part)}"><path d="${path}"/></svg></span>`;
         // Older pages only where the data may reach them: it starts inside

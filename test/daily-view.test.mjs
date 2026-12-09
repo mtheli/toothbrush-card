@@ -227,8 +227,28 @@ describe('the recap and the daily view', () => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 19), 124) });
         latch(el, 40);
         const html = await settle(el);
-        assert.equal((html.match(/class="daily-slot"/g) || []).length, 2, 'one session and one empty slot');
+        assert.equal((html.match(/class="daily-slot[ "]/g) || []).length, 2, 'a morning and an evening');
+        assert.equal((html.match(/<button class="daily-slot"/g) || []).length, 1, 'one session');
         assert.ok(html.includes('1 of 2'));
+    });
+
+    test('morning and evening: a session goes where it was brushed', async (t) => {
+        // Brushed only in the evening: the morning has gone by unbrushed. The
+        // recorder reaches back past it (first row at the window's start).
+        const { el } = await idleCard(t, { config: { idle_view: 'today' },
+            rows: [ws(0, new Date(2026, 10, 25).getTime() / 1000), ...mountain(at(17, 19), 124)] });
+        const html = await settle(el);
+        assert.match(html, /class="daily-slot missed"/);
+        assert.ok(html.includes('not brushed'));
+        assert.equal((html.match(/class="daily-part"/g) || []).length, 2, 'a sun and a moon');
+    });
+
+    test('another daily goal keeps the rings in the order brushed', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today', daily_sessions: 3 },
+            rows: mountain(at(17, 19), 124) });
+        const html = await settle(el);
+        assert.ok(!html.includes('daily-part'));
+        assert.ok(html.includes('1 of 3'));
     });
 });
 
