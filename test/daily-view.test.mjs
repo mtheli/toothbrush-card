@@ -84,7 +84,7 @@ describe('the daily view', () => {
         assert.ok(html.includes('daily-panel'));
         assert.ok(!html.includes('tooth-wrap'));
         assert.equal((html.match(/class="daily-slot"/g) || []).length, 2);
-        assert.ok(html.includes('daily-strip'));
+        assert.ok(html.includes('done-badge show day'), 'the banner below');
         // One query, from yesterday's midnight.
         assert.equal(calls.length, 1);
         assert.equal(new Date(calls[0].start_time).getDate(), 30);
@@ -126,7 +126,8 @@ describe('the daily view', () => {
         });
         const html = await settle(el);
         assert.ok(html.includes('daily-ring stopped'));
-        assert.ok(html.includes('2:27 · stopped early'), 'the line says so, with how long');
+        assert.ok(html.includes('Brushing stopped early'), 'the banner says so');
+        assert.ok(html.includes('2:27 · 3 of 4 quadrants finished'), 'with how long and how far');
     });
 });
 
@@ -154,8 +155,8 @@ describe('the recap and the daily view', () => {
         latch(el, 21 / 60);
         const html = await settle(el);
         assert.ok(html.includes('daily-panel'));
-        assert.ok(!html.includes('done-badge show'));
-        assert.match(html, /daily-strip full/, 'coloured while its evening lasts');
+        assert.equal((html.match(/done-badge show/g) || []).length, 1, 'only the banner under the day');
+        assert.match(html, /done-badge show day "/, 'coloured while its evening lasts');
         assert.ok(!html.includes('done-dismiss'), 'nothing to put away by hand');
     });
 
@@ -186,7 +187,7 @@ describe('the recap and the daily view', () => {
         el._completedAt = NOW.getTime() - 5000;
         const html = markup(el.render());
         assert.ok(html.includes('daily-panel'), 'still the day');
-        assert.ok(!html.includes('done-badge show'));
+        assert.equal((html.match(/done-badge show/g) || []).length, 1, 'only the banner under the day');
     });
 
     test('put away stays put away when the record shifts the ending', async (t) => {
@@ -312,21 +313,21 @@ describe('the line before anybody brushed today', () => {
     });
 });
 
-describe('the line names the verdict and its reason', () => {
-    test('complete, and the pressure where it is known', async (t) => {
+describe('the banner under the day views', () => {
+    test('the same banner as after brushing, for the newest session', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
         const html = await settle(el);
-        assert.match(html, /daily-strip full/);
-        assert.ok(html.includes('2:04 · complete'));
+        assert.ok(html.includes('Brushing complete!'));
+        assert.ok(html.includes('2:04 · All 4 quadrants finished'));
+        assert.ok(!html.includes('done-dismiss'), 'nothing to put away');
     });
 
-    test('too hard is red and says how much', async (t) => {
+    test('too hard is named, with how much', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
         await settle(el);
         el._daily.sessions = el._daily.sessions.map((s) => ({ ...s, pressureSeconds: 32 }));
         const html = markup(el.render());
-        assert.match(html, /daily-strip high/);
-        assert.ok(html.includes('brushed too hard (26 %)'));
+        assert.match(html, /<span class="done-high">too hard \(26 %\)/);
     });
 });
 
@@ -341,7 +342,7 @@ describe('paging the today view', () => {
         el._pageDay(-1);
         const html = markup(el.render());
         assert.ok(html.includes('Yesterday'));
-        const rings = html.slice(html.indexOf('daily-rings'), html.indexOf('daily-strip'));
+        const rings = html.slice(html.indexOf('daily-rings'), html.indexOf('done-badge show day'));
         assert.ok(rings.includes('2:05'), "yesterday's morning");
         assert.ok(!rings.includes('2:04'), "not today's - the line below still names it");
         assert.ok(!html.includes('daily-halo'));

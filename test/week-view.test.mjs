@@ -335,7 +335,7 @@ describe('an empty week', () => {
         const html = await settle(el);
         assert.ok(html.includes('No brushing data yet'));
         assert.equal(count(html, 'week-place missed'), 0, 'nothing says anybody missed anything');
-        assert.ok(html.includes('daily-strip quiet'));
+        assert.ok(html.includes('done-badge show day quiet'));
         assert.ok(html.includes('Not brushed yet today'));
     });
 });
@@ -381,7 +381,7 @@ describe('morning and evening', () => {
             service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0)), stored(2, iso(9, 17, 0))] },
         });
         const html = await settle(el);
-        assert.match(html, /daily-strip full/);
+        assert.match(html, /done-badge show day "/);
     });
 
     test('a morning session is history once the morning is over', async (t) => {
@@ -389,7 +389,7 @@ describe('morning and evening', () => {
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0)), stored(2, iso(9, 7, 0))] },
         });
         const html = await settle(el);
-        assert.match(html, /daily-strip quiet/);
+        assert.match(html, /done-badge show day quiet/);
         assert.ok(!html.includes('done-dismiss'));
     });
 });

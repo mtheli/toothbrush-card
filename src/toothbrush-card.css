@@ -1111,25 +1111,6 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     opacity: 0.85;
 }
 
-.daily-strip-wrap { position: relative; }
-.daily-strip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    background: none;
-    border: 0;
-    border-top: 1px solid #bbf7d0;
-    /* The arrow at the right edge, where the banner keeps its own. */
-    padding: 10px 10px 10px 14px;
-    font: inherit;
-    font-size: 13px;
-    color: #15803d;
-    text-align: left;
-    cursor: pointer;
-}
-.daily-strip.stopped { border-top-color: #fecaca; color: #b91c1c; }
-.daily-strip.high { border-top-color: #fde68a; color: #b45309; }
 /* The end screen of the day views running down. */
 .done-countdown {
     position: absolute;
@@ -1153,32 +1134,9 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     animation-fill-mode: forwards;
 }
 @keyframes done-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.daily-strip.quiet {
-    border-top-color: var(--divider-color, #e5e7eb);
-    color: var(--secondary-text-color, #888);
-}
-.daily-strip-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.daily-strip-main,
-.daily-strip-sub {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.daily-strip-sub { font-size: 11px; }
 /* One height for the bottom of the card: the banner and the line below the
    day views stand in the same place and take turns. */
 .done-badge.show,
-.daily-strip {
-    min-height: 61px;
-    box-sizing: border-box;
-}
-.daily-strip-wrap .done-dismiss { top: 50%; transform: translateY(-50%); }
 .done-body.tap { cursor: pointer; }
 .daily-chevron {
     flex: none;
@@ -1195,9 +1153,14 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     right: 12px;
     bottom: 10px;
 }
-.daily-strip-gap { flex: none; width: 22px; }
-.daily-strip-wrap .done-dismiss { right: 32px; }
 
 
 /* The reason a finished session was marked down, in the badge's own colour. */
 .done-badge span.done-high { color: #d97706; font-weight: 600; white-space: nowrap; }
+/* The banner under the day views once its session's place is over, and
+   while nothing was brushed today: history, in grey. */
+.done-badge.quiet { border-top-color: var(--divider-color, #e5e7eb); }
+.done-badge.quiet p,
+.done-badge.quiet span,
+.done-badge.quiet .done-smiley { color: var(--secondary-text-color, #888); }
+.done-badge.quiet p { font-weight: 500; }

@@ -2379,23 +2379,7 @@ export class ToothbrushCard extends LitElement {
         // Age line under the done badge ("2 h ago") — a held recap must not
         // read as a just-finished session the next morning. Ticks via the
         // existing 1 s interval.
-        let completedAgo = '';
-        if (showRecap && rec.at > 0) {
-            const mins = Math.floor((Date.now() - rec.at) / 60000);
-            if (mins < 1) {
-                completedAgo = t(hass, 'completed_just_now');
-            } else if (mins < 60) {
-                completedAgo = t(hass, 'completed_ago_minutes').replace('{n}', mins);
-            } else {
-                // Past the hour, "160 h ago" is a sum nobody does: the
-                // time today, "yesterday" with the time, else the date.
-                const today = startOfDay(Date.now());
-                completedAgo = rec.at >= today ? formatClock(hass, rec.at)
-                    : rec.at >= startOfDay(today - 1)
-                        ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, rec.at))
-                        : `${formatDayMonth(hass, rec.at)} ${formatClock(hass, rec.at)}`;
-            }
-        }
+        const completedAgo = showRecap && rec.at > 0 ? this._ageText(hass, rec.at) : '';
 
         // The relative time answers "recently or not", which is what the
         // badge is for. When that is not enough - was it this morning or
@@ -2469,61 +2453,8 @@ export class ToothbrushCard extends LitElement {
         // the card gives the best its data supports rather than the best
         // there is - and never praises a session brushed hard throughout for
         // having lasted, which is what a duration-only top mark would do.
-        const ownVerdict = showVerdict && rec.source === 'device'
-                && !rec.face
-                && !Number.isFinite(parseFloat(rec.score))
-                && rec.duration > 0
-            ? (() => {
-                // The routine this session ran, where the recap carries it:
-                // measuring a three-minute session against whatever the
-                // handle is set to now would judge the wrong routine.
-                const ran = rec.duration / (rec.target || targetDuration);
-                if (ran < 0.5) return 'poor';
-                if (ran < 0.9) return 'fair';
-                if (!Number.isFinite(rec.pressure)) return 'good';
-                const pressed = rec.pressure / rec.duration;
-                return pressed > this._pressureShare() ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
-            })()
-            : null;
-        const recapFace = showVerdict
-            ? (smileyTier(rec.face)
-                || (ownVerdict ? { ...SMILEY_TIERS[ownVerdict], computed: true } : null))
-            : null;
-        const recapScoreNum = showVerdict && !recapFace ? parseFloat(rec.score) : NaN;
-        const recapScore = Number.isFinite(recapScoreNum) ? {
-            value: rec.score,
-            icon: ['mdi:star-outline', 'mdi:star-half-full', 'mdi:star'][
-                recapScoreNum >= 85 ? 2 : recapScoreNum >= 60 ? 1 : 0],
-            color: ['red', 'amber', 'gold'][
-                recapScoreNum >= 85 ? 2 : recapScoreNum >= 60 ? 1 : 0],
-        } : null;
-
-        // What the badge is coloured by: the harsher of what happened and how
-        // it was judged. A session cut short is amber whatever face it wears,
-        // and one judged badly is red even where the words only say it ended
-        // early - "1 of 6 sextants" beside a red face reads as one verdict,
-        // an amber sentence beside a red face as two that disagree.
-        //
-        // Only ever harsher: a friendly face must not paint an aborted
-        // session green, because what the badge says first is what happened,
-        // and that did not change.
-        // Brushed too hard: the one thing a full session can still be marked
-        // down for, so the banner names it - an amber face beside "all
-        // finished" would otherwise leave the reader guessing why.
-        const recapHighPct = Number.isFinite(rec.pressure) && rec.duration > 0
-                && rec.pressure / rec.duration > this._pressureShare()
-            ? Math.round(rec.pressure / rec.duration * 100) : null;
-        // Short, as in the week's key: the line already says how far it got.
-        const recapHigh = recapHighPct !== null ? html` · <span class="done-high">${
-            t(hass, 'week_legend_high')} (${recapHighPct} %)</span>` : '';
-        const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
-        const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
-        // Stopped early is red, as in the week and the day; amber is left
-        // for a session brushed too hard.
-        const badgeTone = Math.max(
-            showAborted ? 2 : 0, TONE_RANK[verdictTone] ?? 0,
-        );
-        const badgeToneClass = ['', 'aborted', 'severe'][badgeTone];
+        const { recapFace, recapScore, recapHigh, badgeToneClass } =
+            this._verdictOf(hass, rec, targetDuration, showVerdict, showAborted);
 
         // Brush head type (issue #13): the type sensor carries the short
         // family name and the family letter (the A in "A3") as attributes —
@@ -2911,7 +2842,7 @@ export class ToothbrushCard extends LitElement {
                     ${dailyView ? '' : topCornerEls}
                 </div>
 
-                <!-- Daily view: the last session in one line -->
+                <!-- Day views: the newest session's banner -->
                 ${dailyView ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
 
                 <!-- Done badge -->
@@ -3147,6 +3078,86 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
+     * When a session ended, for the banner: "just now" and minutes within
+     * the hour; past it - "160 h ago" is a sum nobody does - the time today,
+     * "yesterday" with the time, else the date.
+     */
+    _ageText(hass, at) {
+        const mins = Math.floor((Date.now() - at) / 60000);
+        if (mins < 1) return t(hass, 'completed_just_now');
+        if (mins < 60) return t(hass, 'completed_ago_minutes').replace('{n}', mins);
+        const today = startOfDay(Date.now());
+        return at >= today ? formatClock(hass, at)
+            : at >= startOfDay(today - 1)
+                ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, at))
+                : `${formatDayMonth(hass, at)} ${formatClock(hass, at)}`;
+    }
+
+    /**
+     * The verdict a recap carries and the colour it gives the banner: the
+     * handle's face or score where it reports one, else one worked out from
+     * the session; too hard named as the reason; stopped early in red.
+     */
+    _verdictOf(hass, rec, targetDuration, showVerdict, showAborted) {
+        const ownVerdict = showVerdict && rec.source === 'device'
+                && !rec.face
+                && !Number.isFinite(parseFloat(rec.score))
+                && rec.duration > 0
+            ? (() => {
+                // The routine this session ran, where the recap carries it:
+                // measuring a three-minute session against whatever the
+                // handle is set to now would judge the wrong routine.
+                const ran = rec.duration / (rec.target || targetDuration);
+                if (ran < 0.5) return 'poor';
+                if (ran < 0.9) return 'fair';
+                if (!Number.isFinite(rec.pressure)) return 'good';
+                const pressed = rec.pressure / rec.duration;
+                return pressed > this._pressureShare() ? 'fair' : pressed > 0.02 ? 'good' : 'excellent';
+            })()
+            : null;
+        const recapFace = showVerdict
+            ? (smileyTier(rec.face)
+                || (ownVerdict ? { ...SMILEY_TIERS[ownVerdict], computed: true } : null))
+            : null;
+        const recapScoreNum = showVerdict && !recapFace ? parseFloat(rec.score) : NaN;
+        const recapScore = Number.isFinite(recapScoreNum) ? {
+            value: rec.score,
+            icon: ['mdi:star-outline', 'mdi:star-half-full', 'mdi:star'][
+                recapScoreNum >= 85 ? 2 : recapScoreNum >= 60 ? 1 : 0],
+            color: ['red', 'amber', 'gold'][
+                recapScoreNum >= 85 ? 2 : recapScoreNum >= 60 ? 1 : 0],
+        } : null;
+
+        // What the badge is coloured by: the harsher of what happened and how
+        // it was judged. A session cut short is amber whatever face it wears,
+        // and one judged badly is red even where the words only say it ended
+        // early - "1 of 6 sextants" beside a red face reads as one verdict,
+        // an amber sentence beside a red face as two that disagree.
+        //
+        // Only ever harsher: a friendly face must not paint an aborted
+        // session green, because what the badge says first is what happened,
+        // and that did not change.
+        // Brushed too hard: the one thing a full session can still be marked
+        // down for, so the banner names it - an amber face beside "all
+        // finished" would otherwise leave the reader guessing why.
+        const recapHighPct = Number.isFinite(rec.pressure) && rec.duration > 0
+                && rec.pressure / rec.duration > this._pressureShare()
+            ? Math.round(rec.pressure / rec.duration * 100) : null;
+        // Short, as in the week's key: the line already says how far it got.
+        const recapHigh = recapHighPct !== null ? html` · <span class="done-high">${
+            t(hass, 'week_legend_high')} (${recapHighPct} %)</span>` : '';
+        const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
+        const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
+        // Stopped early is red, as in the week and the day; amber is left
+        // for a session brushed too hard.
+        const badgeTone = Math.max(
+            showAborted ? 2 : 0, TONE_RANK[verdictTone] ?? 0,
+        );
+        const badgeToneClass = ['', 'aborted', 'severe'][badgeTone];
+        return { recapFace, recapScore, recapHigh, badgeToneClass };
+    }
+
+    /**
      * Whether a session's place - its morning or its evening - is still the
      * current one. Until then the day views mark it as just brushed; after,
      * it is history, and nobody has to put it away by hand.
@@ -3337,60 +3348,54 @@ export class ToothbrushCard extends LitElement {
      * brings that session's teeth back.
      */
     _renderDailyStrip(hass, sessions, zones) {
-        const today = sessionsOnDay(sessions, startOfDay(Date.now()));
+        // The banner the teeth view shows after brushing, for the newest
+        // session: one bottom for every view. Coloured while the session's
+        // place (morning to 14:00, evening to 3:00) is the current one, grey
+        // after; a tap opens it.
+        const now = Date.now();
         const last = sessions.length ? sessions[sessions.length - 1] : null;
-        // Nothing yet at all: the line still stands, so the card keeps its
-        // height, and says so without a session to open.
-        if (!last) {
-            return html`<div class="daily-strip quiet">
-                <span class="daily-strip-text"><span class="daily-strip-main">${t(hass, 'daily_not_yet')}</span></span></div>`;
-        }
-        const zonesText = (v) => v.full
-            ? t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants')
-            : t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
-                .replace('{x}', v.zonesDone).replace('{y}', v.zones);
-        const v = classifySession(last.duration, last.target, zones);
+        const today = sessionsOnDay(sessions, startOfDay(now));
+        const plain = (title, sub, open) => html`<div class="done-badge show day quiet">
+            <div class="done-body text-only ${open ? 'tap' : ''}" title="${open ? t(hass, 'daily_open') : ''}"
+                 @click=${open || null}>
+                <div class="done-text"><p>${title}</p>${sub ? html`<span>${sub}</span>` : ''}</div>
+                ${open ? this._chevron(true) : ''}
+            </div></div>`;
+        if (!last) return plain(t(hass, 'daily_not_yet'), '', null);
         if (!today.length) {
-            return html`<button class="daily-strip quiet" @click=${() => this._openDailySession(last)}>
-                <span class="daily-strip-text">
-                    <span class="daily-strip-main">${t(hass, 'daily_not_yet')}</span>
-                    <span class="daily-strip-sub">${t(hass, 'daily_last').replace('{when}',
-                        last.endedAt >= startOfDay(startOfDay(Date.now()) - 1)
-                            ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, last.endedAt))
-                            : `${formatDayMonth(hass, last.endedAt)} ${formatClock(hass, last.endedAt)}`)}</span>
-                </span>
-                ${this._chevron(true)}
-            </button>`;
+            return plain(t(hass, 'daily_not_yet'),
+                t(hass, 'daily_last').replace('{when}', this._ageText(hass, last.endedAt)),
+                () => this._openDailySession(last));
         }
-        // Coloured while the session's place is still the current one
-        // (morning until 14:00, evening until 3:00); then it is history.
-        const quiet = !this._placeOpen(last);
-        // The verdict and its reason in words: too hard first - it is the
-        // one a full session can still earn - then stopped early with how
-        // far it got, else complete, with the pressure where it is known.
+        const rec = this._recFor(last, zones);
+        const aborted = !rec.isFull;
+        const { recapFace, recapScore, recapHigh, badgeToneClass } = this._verdictOf(
+            hass, rec, rec.target || last.target, this.config?.show_verdict !== false, aborted);
+        const quiet = !this._placeOpen(last, now);
+        const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
-        const high = p === 'high';
-        const pct = high && last.pressureSeconds > 0 && last.duration > 0
-            ? Math.round(last.pressureSeconds / last.duration * 100) : null;
-        const verdict = high
-            ? t(hass, 'daily_verdict_high') + (pct !== null ? ` (${pct} %)` : '')
-            : v.full ? t(hass, 'daily_verdict_full') : t(hass, 'daily_verdict_stopped');
-        const reason = high ? (v.full ? '' : zonesText(v))
-            : v.full ? (p === 'normal' ? t(hass, 'daily_pressure_ok') : '') : zonesText(v);
-        const tone = high ? 'high' : v.full ? 'full' : 'stopped';
-        return html`<div class="daily-strip-wrap">
-            <button class="daily-strip ${quiet ? 'quiet' : tone}"
-                    title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
-                <!-- Two lines, as the banner has them, so the bottom of the card
-                     keeps one height whichever of them it shows. -->
-                <span class="daily-strip-text">
-                    <span class="daily-strip-main">${quiet
-                        ? html`${this._formatTime(last.duration)} · ${verdict}`
-                        : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>`}</span>
-                    <span class="daily-strip-sub">${[reason, formatClock(hass, last.endedAt)].filter(Boolean).join(' · ')}</span>
-                </span>
+        const zonesText = aborted
+            ? t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
+                .replace('{x}', v.zonesDone).replace('{y}', v.zones)
+            : t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
+        return html`<div class="done-badge show day ${quiet ? 'quiet' : badgeToneClass}">
+            <div class="done-body tap ${recapFace || recapScore ? '' : 'text-only'}"
+                 title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
+                ${recapFace ? html`<div class="done-face">
+                    <svg class="done-smiley ${recapFace.color}" viewBox="0 0 24 24" fill="currentColor">
+                        ${recapFace.computed ? html`<title>${t(hass, 'verdict_computed')}</title>` : ''}
+                        <path d="${recapFace.path}"/></svg></div>`
+                : recapScore ? html`<div class="done-face">
+                    <ha-icon class="done-score ${recapScore.color}" icon="${recapScore.icon}"></ha-icon>
+                    <span class="done-face-value ${recapScore.color}">${recapScore.value}</span></div>` : ''}
+                <div class="done-text">
+                    <p><span>${aborted ? t(hass, 'aborted_title') : html`&#10003; ${t(hass, 'done_title')}`}</span>
+                        <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
+                    <span>${this._formatTime(last.duration)} · ${zonesText}${recapHigh
+                        || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}</span>
+                </div>
                 ${this._chevron(true)}
-            </button>
+            </div>
         </div>`;
     }
 
