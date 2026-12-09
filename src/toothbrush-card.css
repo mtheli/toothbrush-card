@@ -878,12 +878,6 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     stroke-width: 9;
     stroke-linecap: round;
 }
-.daily-halo {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    opacity: 0.55;
-}
 .daily-high {
     fill: none;
     stroke: #dc2626;

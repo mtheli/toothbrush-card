@@ -2968,9 +2968,8 @@ export class ToothbrushCard extends LitElement {
         const shown = this._shiftDay(startOfDay(Date.now()), page);
         const today = sessionsOnDay(sessions, shown);
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
-        const last = today.length ? today[today.length - 1] : null;
         const total = today.reduce((sum, s) => sum + s.duration, 0);
-        const ring = (s, halo = null) => {
+        const ring = (s) => {
             const r = 44;
             const c = 2 * Math.PI * r;
             if (!s) {
@@ -2980,12 +2979,13 @@ export class ToothbrushCard extends LitElement {
             }
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
-            const isLast = halo ?? (s === last && !page && this._placeOpen(s));
             // Brushed too hard: framed red, as the week frames its pill.
             const high = pressureVerdict(s, this._pressureShare()) === 'high';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._formatTime(s.duration)}${high ? ` · ${t(hass, 'week_pressure_high')}` : ''}">
-                ${isLast ? svg`<circle cx="60" cy="60" r="58" class="daily-halo"/>` : ''}
+                <!-- No mark for the newest: two rings and the line below say
+                     which it is, and a second circle beside the red one read
+                     as a double frame. -->
                 ${high ? svg`<circle cx="60" cy="60" r="51.5" class="daily-high"/>` : ''}
                 <circle cx="60" cy="60" r="${r}" class="daily-track"/>
                 <circle cx="60" cy="60" r="${r}" class="daily-arc"
@@ -3045,7 +3045,7 @@ export class ToothbrushCard extends LitElement {
             }
             const s = p.session;
             return html`<button class="daily-slot" title="${t(hass, 'daily_open')}"
-                    @click=${() => this._openDailySession(s)}>${ring(s, s === fresh)}${label}</button>`;
+                    @click=${() => this._openDailySession(s)}>${ring(s)}${label}</button>`;
         };
         return html`<div class="daily-panel">
             <div class="daily-head">
