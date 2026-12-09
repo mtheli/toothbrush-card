@@ -169,6 +169,7 @@
   "day_back": "Вернуться к сегодня",
   "daily_count": "{n} из {goal}",
   "daily_not_yet": "Сегодня ещё не чистили",
+  "daily_last": "последний раз {when}",
   "daily_yesterday": "вчера {time}",
   "daily_done": "Завершено",
   "daily_stopped": "Прервано",

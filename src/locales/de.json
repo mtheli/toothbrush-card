@@ -169,6 +169,7 @@
   "day_back": "Zurück zu heute",
   "daily_count": "{n} von {goal}",
   "daily_not_yet": "Heute noch nicht geputzt",
+  "daily_last": "zuletzt {when}",
   "daily_yesterday": "gestern {time}",
   "daily_done": "Abgeschlossen",
   "daily_stopped": "Vorzeitig beendet",

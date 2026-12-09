@@ -169,6 +169,7 @@
   "day_back": "Tilbage til i dag",
   "daily_count": "{n} af {goal}",
   "daily_not_yet": "Ikke børstet endnu i dag",
+  "daily_last": "sidst {when}",
   "daily_yesterday": "i går {time}",
   "daily_done": "Fuldført",
   "daily_stopped": "Stoppet før tid",

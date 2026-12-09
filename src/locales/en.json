@@ -169,6 +169,7 @@
   "day_back": "Back to today",
   "daily_count": "{n} of {goal}",
   "daily_not_yet": "Not brushed yet today",
+  "daily_last": "last brushed {when}",
   "daily_yesterday": "yesterday {time}",
   "daily_done": "Complete",
   "daily_stopped": "Stopped early",

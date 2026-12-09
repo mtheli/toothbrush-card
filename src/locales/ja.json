@@ -169,6 +169,7 @@
   "day_back": "今日に戻る",
   "daily_count": "{n} / {goal}",
   "daily_not_yet": "今日はまだ磨いていません",
+  "daily_last": "前回 {when}",
   "daily_yesterday": "昨日 {time}",
   "daily_done": "完了",
   "daily_stopped": "途中で終了",

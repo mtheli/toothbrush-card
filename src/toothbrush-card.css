@@ -1160,14 +1160,23 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .daily-strip-text {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.daily-strip-main,
+.daily-strip-sub {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.daily-strip-age {
-    font-size: 11px;
-    color: var(--secondary-text-color, #888);
-    white-space: nowrap;
+.daily-strip-sub { font-size: 11px; }
+/* One height for the bottom of the card: the banner and the line below the
+   day views stand in the same place and take turns. */
+.done-badge.show,
+.daily-strip {
+    min-height: 61px;
+    box-sizing: border-box;
 }
 .daily-strip-wrap .done-dismiss { top: 50%; transform: translateY(-50%); }
 .done-body.tap { cursor: pointer; }

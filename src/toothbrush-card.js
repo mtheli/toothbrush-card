@@ -3343,7 +3343,7 @@ export class ToothbrushCard extends LitElement {
         // height, and says so without a session to open.
         if (!last) {
             return html`<div class="daily-strip quiet">
-                <span class="daily-strip-text">${t(hass, 'daily_not_yet')}</span></div>`;
+                <span class="daily-strip-text"><span class="daily-strip-main">${t(hass, 'daily_not_yet')}</span></span></div>`;
         }
         const zonesText = (v) => v.full
             ? t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants')
@@ -3352,10 +3352,13 @@ export class ToothbrushCard extends LitElement {
         const v = classifySession(last.duration, last.target, zones);
         if (!today.length) {
             return html`<button class="daily-strip quiet" @click=${() => this._openDailySession(last)}>
-                <span class="daily-strip-text">${t(hass, 'daily_not_yet')}</span>
-                <span class="daily-strip-age">${last.endedAt >= startOfDay(startOfDay(Date.now()) - 1)
-                    ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, last.endedAt))
-                    : formatDateTime(hass, last.endedAt)}</span>
+                <span class="daily-strip-text">
+                    <span class="daily-strip-main">${t(hass, 'daily_not_yet')}</span>
+                    <span class="daily-strip-sub">${t(hass, 'daily_last').replace('{when}',
+                        last.endedAt >= startOfDay(startOfDay(Date.now()) - 1)
+                            ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, last.endedAt))
+                            : `${formatDayMonth(hass, last.endedAt)} ${formatClock(hass, last.endedAt)}`)}</span>
+                </span>
                 ${this._chevron(true)}
             </button>`;
         }
@@ -3378,10 +3381,14 @@ export class ToothbrushCard extends LitElement {
         return html`<div class="daily-strip-wrap">
             <button class="daily-strip ${quiet ? 'quiet' : tone}"
                     title="${t(hass, 'daily_open')}" @click=${() => this._openDailySession(last)}>
-                <span class="daily-strip-text">${quiet
-                    ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${verdict}${reason ? ` · ${reason}` : ''}`
-                    : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>${reason ? ` · ${reason}` : ''}`}</span>
-                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>`}
+                <!-- Two lines, as the banner has them, so the bottom of the card
+                     keeps one height whichever of them it shows. -->
+                <span class="daily-strip-text">
+                    <span class="daily-strip-main">${quiet
+                        ? html`${this._formatTime(last.duration)} · ${verdict}`
+                        : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>`}</span>
+                    <span class="daily-strip-sub">${[reason, formatClock(hass, last.endedAt)].filter(Boolean).join(' · ')}</span>
+                </span>
                 ${this._chevron(true)}
             </button>
         </div>`;

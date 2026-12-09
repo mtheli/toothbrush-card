@@ -169,6 +169,7 @@
   "day_back": "返回今天",
   "daily_count": "{n} / {goal}",
   "daily_not_yet": "今天还没有刷牙",
+  "daily_last": "上次 {when}",
   "daily_yesterday": "昨天 {time}",
   "daily_done": "已完成",
   "daily_stopped": "提前结束",

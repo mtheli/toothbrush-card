@@ -169,6 +169,7 @@
   "day_back": "Nazaj na danes",
   "daily_count": "{n} od {goal}",
   "daily_not_yet": "Danes še niste ščetkali",
+  "daily_last": "nazadnje {when}",
   "daily_yesterday": "včeraj {time}",
   "daily_done": "Končano",
   "daily_stopped": "Predčasno ustavljeno",

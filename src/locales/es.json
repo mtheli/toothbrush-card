@@ -169,6 +169,7 @@
   "day_back": "Volver a hoy",
   "daily_count": "{n} de {goal}",
   "daily_not_yet": "Hoy todavía sin cepillar",
+  "daily_last": "última vez {when}",
   "daily_yesterday": "ayer {time}",
   "daily_done": "Completado",
   "daily_stopped": "Terminado antes",

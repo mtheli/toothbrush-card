@@ -169,6 +169,7 @@
   "day_back": "Terug naar vandaag",
   "daily_count": "{n} van {goal}",
   "daily_not_yet": "Vandaag nog niet gepoetst",
+  "daily_last": "laatst {when}",
   "daily_yesterday": "gisteren {time}",
   "daily_done": "Voltooid",
   "daily_stopped": "Vroegtijdig gestopt",
