@@ -113,7 +113,6 @@
   "hold_until_next_session": "Hasta la siguiente sesión",
   "completed_just_now": "ahora mismo",
   "completed_ago_minutes": "hace {n} min",
-  "completed_ago_hours": "hace {n} h",
   "config_accent_color": "Color de acento",
   "config_accent_color_ring": "Dejar vacío para seguir el propio color del anillo del cepillo:",
   "config_tooth_color": "Color del diente",

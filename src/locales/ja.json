@@ -113,7 +113,6 @@
   "hold_until_next_session": "次のセッションまで",
   "completed_just_now": "たった今",
   "completed_ago_minutes": "{n} 分前",
-  "completed_ago_hours": "{n} 時間前",
   "config_accent_color": "アクセントカラー",
   "config_accent_color_ring": "空欄にすると、ブラシ本体のリングの色に合わせます：",
   "config_tooth_color": "歯の色",

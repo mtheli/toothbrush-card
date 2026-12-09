@@ -2387,7 +2387,13 @@ export class ToothbrushCard extends LitElement {
             } else if (mins < 60) {
                 completedAgo = t(hass, 'completed_ago_minutes').replace('{n}', mins);
             } else {
-                completedAgo = t(hass, 'completed_ago_hours').replace('{n}', Math.floor(mins / 60));
+                // Past the hour, "160 h ago" is a sum nobody does: the
+                // time today, "yesterday" with the time, else the date.
+                const today = startOfDay(Date.now());
+                completedAgo = rec.at >= today ? formatClock(hass, rec.at)
+                    : rec.at >= startOfDay(today - 1)
+                        ? t(hass, 'daily_yesterday').replace('{time}', formatClock(hass, rec.at))
+                        : formatDateTime(hass, rec.at);
             }
         }
 

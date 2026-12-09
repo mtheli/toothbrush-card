@@ -113,7 +113,6 @@
   "hold_until_next_session": "До следующего сеанса",
   "completed_just_now": "только что",
   "completed_ago_minutes": "{n} мин назад",
-  "completed_ago_hours": "{n} ч назад",
   "config_accent_color": "Акцентный цвет",
   "config_accent_color_ring": "Оставьте пустым, чтобы использовать цвет кольца щётки:",
   "config_tooth_color": "Цвет зубов",

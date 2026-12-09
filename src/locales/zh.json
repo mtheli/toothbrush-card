@@ -113,7 +113,6 @@
   "hold_until_next_session": "保留至下次刷牙",
   "completed_just_now": "刚刚",
   "completed_ago_minutes": "{n} 分钟前",
-  "completed_ago_hours": "{n} 小时前",
   "config_accent_color": "强调色",
   "config_accent_color_ring": "留空时跟随牙刷灯环颜色：",
   "config_tooth_color": "牙齿颜色",

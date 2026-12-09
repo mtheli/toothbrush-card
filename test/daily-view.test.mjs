@@ -272,6 +272,8 @@ describe('opening a session from the daily view', () => {
         let html = markup(el.render());
         assert.ok(html.includes('tooth-wrap'));
         assert.ok(html.includes('done-badge show aborted'), 'a 1:04 session stopped early');
+        assert.match(html, /done-age[^>]*>\(07:1\d\)/, 'this morning by its time, not "10 h ago"');
+        assert.ok(!html.includes(' h ago'));
         // An older session is not the latched one: no dismiss on it.
         assert.ok(!html.includes('done-dismiss'));
         t.mock.timers.tick(31_000);
@@ -361,5 +363,19 @@ describe('paging the today view', () => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(7, 20), 124) });
         const html = await settle(el);
         assert.match(html, /<button class="week-arrow"[^>]*\?disabled=true[^>]*aria-label="Previous day"/);
+    });
+});
+
+describe('an older session opened from the day', () => {
+    test('is dated, not counted in hours', async (t) => {
+        const y = (h, m) => new Date(2026, 10, 30, h, m, 0).getTime() / 1000;
+        const { el } = await idleCard(t, { config: { idle_view: 'today' },
+            rows: [ws(0, new Date(2026, 10, 25).getTime() / 1000), ...mountain(y(7, 10), 125)] });
+        await settle(el);
+        el._pageDay(-1);
+        markup(el.render());
+        el._openDailySession(el._dailySessionList()[0]);
+        const html = markup(el.render());
+        assert.match(html, /done-age[^>]*>\(yesterday 07:10\)/);
     });
 });
