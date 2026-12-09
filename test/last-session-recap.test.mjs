@@ -999,11 +999,17 @@ describe('a verdict the card works out itself', () => {
     });
 
     test('a session that ran its course but was brushed hard is not green', async () => {
-        // Nothing in the wording carries this one: the session was complete,
-        // so it says "done". The colour is where the pressure shows.
+        // The session was complete, so it says "done" - and names why it
+        // was marked down, or the amber face beside it is a riddle.
         const { text } = await verdict({ duration: 120, routine: 120, pressure: 30 });
         assert.match(text, /done-badge[^"]*aborted/,
             'amber, the tone of the verdict, on a session the words call finished');
+        assert.match(text, /All 4 quadrants finished · <span class="done-high">brushed too hard \(25 %\)/);
+    });
+
+    test('pressure within the limit is not mentioned', async () => {
+        const { text } = await verdict({ duration: 120, routine: 120, pressure: 6 });
+        assert.ok(!text.includes('done-high'));
     });
 
     test('the badge says the verdict is the card\'s own', async () => {

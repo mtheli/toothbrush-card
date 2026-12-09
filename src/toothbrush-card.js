@@ -2484,6 +2484,14 @@ export class ToothbrushCard extends LitElement {
         // Only ever harsher: a friendly face must not paint an aborted
         // session green, because what the badge says first is what happened,
         // and that did not change.
+        // Brushed too hard: the one thing a full session can still be marked
+        // down for, so the banner names it - an amber face beside "all
+        // finished" would otherwise leave the reader guessing why.
+        const recapHighPct = Number.isFinite(rec.pressure) && rec.duration > 0
+                && rec.pressure / rec.duration > this._pressureShare()
+            ? Math.round(rec.pressure / rec.duration * 100) : null;
+        const recapHigh = recapHighPct !== null ? html` · <span class="done-high">${
+            t(hass, 'daily_verdict_high')} (${recapHighPct} %)</span>` : '';
         const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
         const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
         const badgeTone = Math.max(
@@ -2922,10 +2930,10 @@ export class ToothbrushCard extends LitElement {
                             <span>${t(hass, numSectors === 6 ? 'aborted_sextants' : 'aborted_quadrants')
                                 .replace('{x}', Math.min(numSectors || 4, Math.floor(
                                     displayDuration / (recapTarget / (numSectors || 4)))))
-                                .replace('{y}', numSectors || 4)}</span>` : html`
+                                .replace('{y}', numSectors || 4)}${recapHigh}</span>` : html`
                             <p><span title="${completedSourceLabel}">&#10003; ${t(hass, 'done_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}</span>`}
+                            <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapHigh}</span>`}
                         </div>
                     </div>
                 </div>

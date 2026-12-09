@@ -1170,3 +1170,6 @@ svg.week-mark.high {
 .daily-strip-wrap .daily-strip { padding-right: 40px; }
 .daily-strip-wrap .done-dismiss { right: 8px; }
 
+
+/* The reason a finished session was marked down: as red as its mark in the week. */
+.done-high { color: #dc2626; font-weight: 600; }
