@@ -182,6 +182,7 @@
   "week_seen_only": "Kan være ufuldstændig – kun registreret inden for rækkevidde",
   "week_avg": "⌀ {t} min",
   "week_empty": "Ingen børstedata endnu",
+  "week_empty_range": "Ingen data for disse dage",
   "week_legend_full": "fuldført",
   "week_legend_stopped": "stoppet for tidligt",
   "week_legend_ok": "tryk ok",

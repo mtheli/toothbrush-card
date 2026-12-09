@@ -182,6 +182,7 @@
   "week_seen_only": "可能不完整——仅在信号范围内记录",
   "week_avg": "⌀ {t} 分钟",
   "week_empty": "暂无刷牙数据",
+  "week_empty_range": "这段时间没有数据",
   "week_legend_full": "完成",
   "week_legend_stopped": "提前结束",
   "week_legend_ok": "力度正常",

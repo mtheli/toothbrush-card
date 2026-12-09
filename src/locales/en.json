@@ -182,6 +182,7 @@
   "week_seen_only": "May be incomplete – only recorded while in range",
   "week_avg": "⌀ {t} min",
   "week_empty": "No brushing data yet",
+  "week_empty_range": "No data for these days",
   "week_legend_full": "complete",
   "week_legend_stopped": "stopped early",
   "week_legend_ok": "pressure ok",

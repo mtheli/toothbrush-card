@@ -182,6 +182,7 @@
   "week_seen_only": "Mogelijk onvolledig – alleen binnen bereik vastgelegd",
   "week_avg": "⌀ {t} min",
   "week_empty": "Nog geen poetsgegevens",
+  "week_empty_range": "Geen gegevens voor deze dagen",
   "week_legend_full": "volledig",
   "week_legend_stopped": "te vroeg gestopt",
   "week_legend_ok": "druk ok",

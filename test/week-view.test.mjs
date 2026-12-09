@@ -435,3 +435,34 @@ describe('how far the handle answers', () => {
         assert.equal(count(html, 'week-place unknown'), 10, 'Thursday to Monday');
     });
 });
+
+describe('paging back', () => {
+    const prev = (html) => {
+        const m = html.match(/<button class="week-arrow"([^>]*)aria-label="Previous/);
+        assert.ok(m, 'the arrow is there');
+        return /\?disabled=true/.test(m[1]) ? 'true' : 'false';
+    };
+
+    test('is open where the data reaches the start of the week', async (t) => {
+        // The handle answers only for the window it is asked about, and holds
+        // more than that: older days may well be there.
+        const all = [stored(1, iso(1, 7, 0)), stored(2, iso(2, 7, 0)), stored(4, iso(8, 7, 0)), stored(5, iso(9, 7, 0))];
+        const { el } = await weekCard(t, { service: (msg) => ({ status: 'ok',
+            sessions: all.filter((s) => s.started_at >= new Date(msg.service_data.start).toISOString()) }) });
+        assert.equal(prev(await settle(el)), 'false');
+    });
+
+    test('is open where the recorder keeps the whole window', async (t) => {
+        const { el } = await weekCard(t, { platform: 'oralb',
+            rows: [ws(0, at(3, 0, 0)), ...mountain(at(8, 7, 2), 121)] });
+        assert.equal(prev(await settle(el)), 'false');
+    });
+
+    test('is closed where the data starts inside the week', async (t) => {
+        const { el, hass } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(0, iso(8, 7, 0)), stored(1, iso(9, 7, 0))] },
+        });
+        hass.states['sensor.b_history'] = { ...hass.states['sensor.b_history'], state: '2' };
+        assert.equal(prev(await settle(el)), 'true');
+    });
+});

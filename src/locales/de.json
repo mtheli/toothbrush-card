@@ -182,6 +182,7 @@
   "week_seen_only": "Evtl. unvollständig – nur in Funkreichweite erfasst",
   "week_avg": "⌀ {t} min",
   "week_empty": "Noch keine Putzdaten",
+  "week_empty_range": "Keine Daten für diesen Zeitraum",
   "week_legend_full": "vollständig",
   "week_legend_stopped": "zu früh beendet",
   "week_legend_ok": "Druck ok",

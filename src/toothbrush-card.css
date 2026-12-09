@@ -964,7 +964,8 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    /* The mark hugs its own pill, so a row reads as pairs, not a chain. */
+    gap: 1px;
     height: calc(28px * var(--tb-scale, 1));
     padding: 0;
     background: none;
@@ -996,8 +997,9 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-place.missed .week-pill,
 .week-key-pill.missed {
     background: repeating-linear-gradient(135deg,
-        var(--secondary-text-color, #888) 0 1.5px, transparent 1.5px 5px);
-    opacity: 0.55;
+        var(--secondary-text-color, #888) 0 2px, transparent 2px 5px);
+    border: 1px solid var(--secondary-text-color, #888);
+    opacity: 0.75;
 }
 /* Still to come: an outline. */
 .week-place.open .week-pill {
@@ -1006,7 +1008,7 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     opacity: 0.7;
 }
 /* No data that far back: plain and faint, not a gap. */
-.week-place.unknown .week-pill { opacity: 0.5; }
+.week-place.unknown .week-pill { opacity: 0.8; }
 /* The session the line below describes. */
 .week-place.new { background: rgba(22, 163, 74, 0.1); }
 .week-place.new .week-pill {
@@ -1028,8 +1030,8 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-mark {
     display: inline-block;
     flex: none;
-    width: calc(6px * var(--tb-scale, 1));
-    height: calc(6px * var(--tb-scale, 1));
+    width: calc(7px * var(--tb-scale, 1));
+    height: calc(7px * var(--tb-scale, 1));
     border-radius: 50%;
     box-sizing: border-box;
 }

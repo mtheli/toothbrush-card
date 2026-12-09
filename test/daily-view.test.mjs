@@ -178,6 +178,27 @@ describe('the recap and the daily view', () => {
         assert.ok(html.includes('daily-panel'));
     });
 
+    test('a record of the same session, dated anew, does not start the end screen over', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
+        latch(el, 25 / 60);
+        assert.ok((await settle(el)).includes('daily-panel'));
+        // The handle's record arrives and works the ending out a little later.
+        el._completedAt = NOW.getTime() - 5000;
+        const html = markup(el.render());
+        assert.ok(html.includes('daily-panel'), 'still the day');
+        assert.ok(!html.includes('done-badge show'));
+    });
+
+    test('put away stays put away when the record shifts the ending', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 50), 124) });
+        latch(el, 5 / 60);
+        await settle(el);
+        el._closeDailySession();
+        el._completedAt += 3000;
+        const html = markup(el.render());
+        assert.ok(html.includes('daily-panel'));
+    });
+
     test('hold_duration belongs to the teeth view and leaves the day views alone', async (t) => {
         for (const hold of [0, 4]) {
             const { el } = await idleCard(t, {

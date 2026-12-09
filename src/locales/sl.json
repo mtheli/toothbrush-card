@@ -182,6 +182,7 @@
   "week_seen_only": "Morda nepopolno – zabeleženo le v dosegu",
   "week_avg": "⌀ {t} min",
   "week_empty": "Še ni podatkov o ščetkanju",
+  "week_empty_range": "Ni podatkov za te dni",
   "week_legend_full": "dokončano",
   "week_legend_stopped": "prekinjeno",
   "week_legend_ok": "pritisk v redu",

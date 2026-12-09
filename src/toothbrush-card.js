@@ -2036,11 +2036,14 @@ export class ToothbrushCard extends LitElement {
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
             this._weekPage = 0;
+            this._weekReach = 0;
+            this._summaryFor = 0;
         }
         // A page of older days goes back by itself: a wall panel has nobody
         // to page it back.
         if (this._weekPage && Date.now() - this._weekPagedAt > this.constructor.WEEK_PAGE_MS) {
             this._weekPage = 0;
+            this._weekReach = 0;
         }
         // How long the finished session's teeth stay. With the teeth view
         // that is hold_duration in hours (absent = half an hour, 0 = until the
@@ -2054,7 +2057,7 @@ export class ToothbrushCard extends LitElement {
         // 0 with the teeth view: no limit at all.
         const holdUnlimited = !dailyEnabled && holdMs <= 0;
         const holdExpired = !holdUnlimited && this._completedAt > 0
-            && Date.now() - this._completedAt > holdMs;
+            && Date.now() - (dailyEnabled ? this._summaryAnchor() : this._completedAt) > holdMs;
         const latchedRecap = holdCompleted && this._completed && !active && !holdExpired;
         const dailySessions = dailyEnabled ? this._dailySessionList() : null;
         // A session opened from the daily view: shown with its teeth until it
@@ -2064,7 +2067,11 @@ export class ToothbrushCard extends LitElement {
             ? this._dailyOpen : null;
         if (this._dailyOpen && !opened) this._dailyOpen = null;
         // The recap still in its hold time stays, unless it was put away.
-        const recapPutAway = latchedRecap && this._dailyClosedFor === this._completedAt;
+        // Matched with the same slack as a record of the session, which can
+        // shift its ending once more after it was put away.
+        const recapPutAway = latchedRecap && this._dailyClosedFor > 0
+            && Math.abs(this._dailyClosedFor - this._completedAt)
+                <= this.constructor.RECORD_CLOCK_SLACK_MS;
         const dailyView = dailyEnabled && !active && !opened && dailySessions !== null
             && (!latchedRecap || recapPutAway);
         // The session on screen: the latched one, or the one opened from a
@@ -2904,7 +2911,7 @@ export class ToothbrushCard extends LitElement {
                             // How long the end screen still stands: a bar
                             // running down to the day view.
                             const total = this._summaryMs(config) / 1000;
-                            const gone = Math.max(0, (Date.now() - this._completedAt) / 1000);
+                            const gone = Math.max(0, (Date.now() - this._summaryAnchor()) / 1000);
                             return total > 0 ? html`<span class="done-countdown" title="${t(hass, 'daily_back')}">
                                 <span style="animation-duration: ${total}s; animation-delay: -${Math.min(gone, total).toFixed(1)}s"></span></span>` : '';
                         })() : ''}
@@ -3030,6 +3037,23 @@ export class ToothbrushCard extends LitElement {
     static WEEK_PAGE_MS = 30_000;
     static WEEK_MAX_PAGES = 8;
 
+    /**
+     * When the end screen of the day views started counting: the first time
+     * the card saw this session end. A record of the same session filed a
+     * minute later dates its ending anew - a minute off either way - and must
+     * not start the 20 seconds over, nor a clock ahead of the browser's
+     * stretch them.
+     */
+    _summaryAnchor() {
+        const end = this._completedAt;
+        if (!(end > 0)) return 0;
+        const same = this._summaryFor > 0
+            && Math.abs(this._summaryFor - end) <= this.constructor.RECORD_CLOCK_SLACK_MS;
+        if (!same) this._summaryAt = Math.min(end, Date.now());
+        this._summaryFor = end;
+        return this._summaryAt;
+    }
+
     /** Page the week view: -1 back, +1 forward; touching it restarts its clock. */
     _pageWeek(delta) {
         const page = Math.max(-this.constructor.WEEK_MAX_PAGES, Math.min(0, (this._weekPage || 0) + delta));
@@ -3042,6 +3066,7 @@ export class ToothbrushCard extends LitElement {
     /** Back to the last seven days. */
     _weekToCurrent() {
         this._weekPage = 0;
+        this._weekReach = 0;
         this._weekPagedAt = 0;
         this.requestUpdate();
     }
@@ -3121,7 +3146,9 @@ export class ToothbrushCard extends LitElement {
         const moon = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
         const rowIcon = (path, part) => html`<span class="week-row-icon" title="${t(hass, part)}">
             <svg viewBox="0 0 24 24" aria-label="${t(hass, part)}"><path d="${path}"/></svg></span>`;
-        const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || days[0] <= coverage;
+        // Older pages only where the data may reach them: it starts inside
+        // this page (or nowhere), so there is nothing before it.
+        const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || coverage > days[0];
         const rangeText = `${formatDayMonth(hass, days[0])} – ${formatDayMonth(hass, days[6])}`;
         const swatch = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
         // One line, always there so the card keeps its height: where the
@@ -3143,7 +3170,7 @@ export class ToothbrushCard extends LitElement {
             <div class="daily-sum">${done || due
                 ? html`${t(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${done
                     ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}`
-                : t(hass, 'week_empty')}</div>
+                : t(hass, page ? 'week_empty_range' : 'week_empty')}</div>
             <div class="week-progress"><span style="width: ${due ? Math.round(done / due * 100) : 0}%"></span></div>
             <div class="week-grid">
                 <span></span>

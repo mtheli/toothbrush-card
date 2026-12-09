@@ -182,6 +182,7 @@
   "week_seen_only": "Puede estar incompleto: solo se registra dentro del alcance",
   "week_avg": "⌀ {t} min",
   "week_empty": "Aún no hay datos de cepillado",
+  "week_empty_range": "No hay datos para estos días",
   "week_legend_full": "completa",
   "week_legend_stopped": "detenida antes",
   "week_legend_ok": "presión ok",

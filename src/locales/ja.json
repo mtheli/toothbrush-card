@@ -182,6 +182,7 @@
   "week_seen_only": "不完全な場合があります(通信範囲内のみ記録)",
   "week_avg": "⌀ {t} 分",
   "week_empty": "まだ歯みがきデータがありません",
+  "week_empty_range": "この期間のデータなし",
   "week_legend_full": "完了",
   "week_legend_stopped": "途中で終了",
   "week_legend_ok": "圧力OK",

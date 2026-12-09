@@ -182,6 +182,7 @@
   "week_seen_only": "Может быть неполным — записывается только в зоне связи",
   "week_avg": "⌀ {t} мин",
   "week_empty": "Пока нет данных о чистке",
+  "week_empty_range": "Нет данных за эти дни",
   "week_legend_full": "полностью",
   "week_legend_stopped": "прервано",
   "week_legend_ok": "нажим в норме",
