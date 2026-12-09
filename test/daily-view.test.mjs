@@ -155,8 +155,8 @@ describe('the recap and the daily view', () => {
         const html = await settle(el);
         assert.ok(html.includes('daily-panel'));
         assert.ok(!html.includes('done-badge show'));
-        assert.match(html, /daily-strip full/, 'coloured until dismissed');
-        assert.ok(html.includes('done-dismiss'), 'with its ×');
+        assert.match(html, /daily-strip full/, 'coloured while its evening lasts');
+        assert.ok(!html.includes('done-dismiss'), 'nothing to put away by hand');
     });
 
     test('summary_duration sets the end screen', async (t) => {

@@ -7,7 +7,7 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './lo
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict,
-    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf } from './week-history.js';
+    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds } from './week-history.js';
 
 // Morning and evening, in the week's rows and under today's rings.
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
@@ -2086,6 +2086,11 @@ export class ToothbrushCard extends LitElement {
                 <= this.constructor.RECORD_CLOCK_SLACK_MS;
         const dailyView = dailyEnabled && !active && !opened && dailySessions !== null
             && (!latchedRecap || recapPutAway);
+        // In the day views a brush at rest says nothing the view does not:
+        // "ready", "off", "charging" go. What is out of the ordinary -
+        // unavailable, connecting, transport mode - still shows.
+        const restingStatus = dailyView && ['idle', 'standby', 'off', 'sleeping', 'sleep',
+            'charging', 'charge', 'shutdown'].includes(String(statusSlug).toLowerCase());
         // The session on screen: the latched one, or the one opened from a
         // ring. Everything below reads it from here.
         const rec = opened ? this._recFor(opened.session, numSectors) : this._latchedRec();
@@ -2857,14 +2862,14 @@ export class ToothbrushCard extends LitElement {
                         </div>
                     </div>`}
 
-                    <div class="status-row">
+                    ${restingStatus && !bottomLeftEl && !bottomRightEl ? '' : html`<div class="status-row">
                         <div>${bottomLeftEl}</div>
-                        <div class="status-text-wrap" @click="${() => this._showMoreInfo(entityIds.base_entity)}">
+                        ${restingStatus ? html`<div></div>` : html`<div class="status-text-wrap" @click="${() => this._showMoreInfo(entityIds.base_entity)}">
                             <div class="status-main ${active ? 'active' : ''}">${displayStatus}</div>
                             ${sectorLabel ? html`<div class="status-sub">${sectorLabel}</div>` : ''}
-                        </div>
+                        </div>`}
                         <div>${bottomRightEl}</div>
-                    </div>
+                    </div>`}
 
                     <div class="progress-wrap ${active || isSuccess || showAborted ? 'visible' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
                         <div class="progress-track">
@@ -2975,7 +2980,7 @@ export class ToothbrushCard extends LitElement {
             }
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
-            const isLast = halo ?? (s === last && !page && !this._holdDismissed);
+            const isLast = halo ?? (s === last && !page && this._placeOpen(s));
             // Brushed too hard: framed red, as the week frames its pill.
             const high = pressureVerdict(s, this._pressureShare()) === 'high';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
@@ -3023,7 +3028,7 @@ export class ToothbrushCard extends LitElement {
         const day = this._shiftDay(slotOf(now).day, page);
         const list = (sessions || []).filter((s) => slotOf(sessionStart(s)).day === day);
         const last = list.length ? list.reduce((a, b) => (b.endedAt > a.endedAt ? b : a)) : null;
-        const fresh = last && !page && !this._holdDismissed ? last : null;
+        const fresh = last && !page && this._placeOpen(last) ? last : null;
         const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
         const done = [today.morning, today.evening].filter((p) => p.state === 'done').length;
@@ -3132,6 +3137,17 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /**
+     * Whether a session's place - its morning or its evening - is still the
+     * current one. Until then the day views mark it as just brushed; after,
+     * it is history, and nobody has to put it away by hand.
+     */
+    _placeOpen(s, now = Date.now()) {
+        if (!s) return false;
+        const { day, part } = slotOf(sessionStart(s));
+        return now < slotBounds(day, part).end;
+    }
+
     /** As far back as the week view pages: eight weeks of days. */
     static DAY_MAX_PAGES = 7 * 8 - 1;
 
@@ -3218,7 +3234,7 @@ export class ToothbrushCard extends LitElement {
         // The session the line below describes is the one marked as new.
         const last = sessions && sessions.length ? sessions[sessions.length - 1] : null;
         // As the line does: a session of today's, until it is dismissed.
-        const fresh = last && !this._holdDismissed && last.endedAt >= startOfDay(now) ? last : null;
+        const fresh = last && this._placeOpen(last) ? last : null;
         const week = weekSlots(list, days, now, coverage,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
         let done = 0;
@@ -3335,7 +3351,9 @@ export class ToothbrushCard extends LitElement {
                 ${this._chevron(true)}
             </button>`;
         }
-        const quiet = this._holdDismissed;
+        // Coloured while the session's place is still the current one
+        // (morning until 14:00, evening until 3:00); then it is history.
+        const quiet = !this._placeOpen(last);
         // The verdict and its reason in words: too hard first - it is the
         // one a full session can still earn - then stopped early with how
         // far it got, else complete, with the pressure where it is known.
@@ -3355,11 +3373,9 @@ export class ToothbrushCard extends LitElement {
                 <span class="daily-strip-text">${quiet
                     ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${verdict}${reason ? ` · ${reason}` : ''}`
                     : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>${reason ? ` · ${reason}` : ''}`}</span>
-                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>
-                <span class="daily-strip-gap" aria-hidden="true"></span>`}
+                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>`}
                 ${this._chevron(true)}
             </button>
-            ${quiet ? '' : html`<button class="done-dismiss" @click=${() => this._dismissHold()}>&times;</button>`}
         </div>`;
     }
 

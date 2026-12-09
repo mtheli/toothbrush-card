@@ -375,14 +375,24 @@ describe('morning and evening', () => {
         assert.ok(html.includes('>+1<'));
     });
 
-    test('the session the line describes is marked until dismissed', async (t) => {
+    test('the session the line describes is marked while its place lasts', async (t) => {
+        // 18:00: this evening's session is the current place's.
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0)), stored(2, iso(9, 17, 0))] },
+        });
+        const html = await settle(el);
+        assert.equal((html.match(/class="week-place done new"/g) || []).length, 1);
+        assert.match(html, /daily-strip full/);
+    });
+
+    test('a morning session is history once the morning is over', async (t) => {
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0)), stored(2, iso(9, 7, 0))] },
         });
         const html = await settle(el);
-        assert.equal((html.match(/class="week-place done new"/g) || []).length, 1);
-        el._dismissHold();
-        assert.equal((markup(el.render()).match(/week-place done new/g) || []).length, 0);
+        assert.equal((html.match(/week-place done new/g) || []).length, 0);
+        assert.match(html, /daily-strip quiet/);
+        assert.ok(!html.includes('done-dismiss'));
     });
 });
 
@@ -468,5 +478,23 @@ describe('paging back', () => {
         });
         hass.states['sensor.b_history'] = { ...hass.states['sensor.b_history'], state: '2' };
         assert.equal(prev(await settle(el)), 'true');
+    });
+});
+
+describe('the status line under the day views', () => {
+    test('a brush at rest is not announced', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0))] } });
+        assert.ok(!(await settle(el)).includes('status-main'));
+    });
+
+    test('what is out of the ordinary still shows', async (t) => {
+        const { el, hass } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0))] } });
+        hass.states['sensor.b_state'] = { ...hass.states['sensor.b_state'], state: 'transport' };
+        assert.ok((await settle(el)).includes('status-main'));
+    });
+
+    test('the teeth view keeps it', async (t) => {
+        const { el } = await weekCard(t, { config: { idle_view: 'teeth' } });
+        assert.ok((await settle(el)).includes('status-main'));
     });
 });
