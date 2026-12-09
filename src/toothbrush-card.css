@@ -646,17 +646,15 @@ ha-card {
 /* With a face or a score, both go to the left edge: centred, the pair
    left the text too little width and a reason such as "brushed too hard
    (16 %)" broke onto a third line. */
-.done-body:not(.text-only) {
+.done-body {
     justify-content: flex-start;
     padding-left: 2px;
 }
 /* Ranged against a face or a score, so the lines start on one edge beside
    it rather than drifting around it. */
 .done-text { text-align: left; }
-/* Alone, there is nothing to range against: the text carries the middle
-   itself, and its shorter second line sits under the first instead of
-   hanging off to one side. */
-.done-body.text-only .done-text { text-align: center; }
+/* Without a face the text starts where the face would: the banner under
+   the week and the day changes between the two, and must not jump. */
 /* Raw sensor value under an undecoded face, so it can be reported. */
 .done-face-code {
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
