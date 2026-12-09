@@ -3301,7 +3301,8 @@ export class ToothbrushCard extends LitElement {
                 <span class="daily-strip-text">${quiet
                     ? html`${formatClock(hass, last.endedAt)} · ${this._formatTime(last.duration)} · ${verdict}${reason ? ` · ${reason}` : ''}`
                     : html`<b>${!high && v.full ? '✓ ' : ''}${this._formatTime(last.duration)} · ${verdict}</b>${reason ? ` · ${reason}` : ''}`}</span>
-                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>`}
+                ${quiet ? '' : html`<span class="daily-strip-age">${formatClock(hass, last.endedAt)}</span>
+                <span class="daily-strip-gap" aria-hidden="true"></span>`}
                 ${this._chevron(true)}
             </button>
             ${quiet ? '' : html`<button class="done-dismiss" @click=${() => this._dismissHold()}>&times;</button>`}

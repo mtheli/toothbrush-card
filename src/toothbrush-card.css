@@ -1128,7 +1128,8 @@ svg.week-mark.high {
     background: none;
     border: 0;
     border-top: 1px solid #bbf7d0;
-    padding: 10px 36px 10px 14px;
+    /* The arrow at the right edge, where the banner keeps its own. */
+    padding: 10px 10px 10px 14px;
     font: inherit;
     font-size: 13px;
     color: #15803d;
@@ -1163,7 +1164,6 @@ svg.week-mark.high {
 .daily-strip.quiet {
     border-top-color: var(--divider-color, #e5e7eb);
     color: var(--secondary-text-color, #888);
-    padding-right: 14px;
 }
 .daily-strip-text {
     flex: 1;
@@ -1194,8 +1194,8 @@ svg.week-mark.high {
     right: 12px;
     bottom: 10px;
 }
-.daily-strip-wrap .daily-strip { padding-right: 40px; }
-.daily-strip-wrap .done-dismiss { right: 8px; }
+.daily-strip-gap { flex: none; width: 22px; }
+.daily-strip-wrap .done-dismiss { right: 32px; }
 
 
 /* The reason a finished session was marked down: as red as its mark in the week. */
