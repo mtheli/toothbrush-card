@@ -243,6 +243,14 @@ describe('the recap and the daily view', () => {
         assert.equal((html.match(/class="daily-part"/g) || []).length, 2, 'a sun and a moon');
     });
 
+    test('a session brushed too hard is framed red', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 19), 124) });
+        await settle(el);
+        el._daily.sessions[0].pressureSeconds = 30;
+        const html = markup(el.render());
+        assert.equal((html.match(/class="daily-high"/g) || []).length, 1);
+    });
+
     test('another daily goal keeps the rings in the order brushed', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today', daily_sessions: 3 },
             rows: mountain(at(17, 19), 124) });

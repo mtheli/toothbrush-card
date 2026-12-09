@@ -883,6 +883,11 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     stroke-width: 1.5;
     opacity: 0.55;
 }
+.daily-high {
+    fill: none;
+    stroke: #dc2626;
+    stroke-width: 2;
+}
 .daily-ring-text {
     font-size: 24px;
     text-anchor: middle;
@@ -1047,32 +1052,6 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     font-size: calc(10px * var(--tb-scale, 1));
     color: var(--secondary-text-color, #888);
 }
-.week-mark-slot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(9px * var(--tb-scale, 1));
-    height: calc(9px * var(--tb-scale, 1));
-}
-.week-mark {
-    display: inline-block;
-    flex: none;
-    width: calc(7px * var(--tb-scale, 1));
-    height: calc(7px * var(--tb-scale, 1));
-    border-radius: 50%;
-    box-sizing: border-box;
-}
-.week-mark.normal { background: #16a34a; }
-.week-mark.unknown {
-    border: 1.5px solid var(--secondary-text-color, #888);
-    background: transparent;
-}
-svg.week-mark.high {
-    width: calc(9px * var(--tb-scale, 1));
-    height: calc(9px * var(--tb-scale, 1));
-    border-radius: 0;
-    fill: #dc2626;
-}
 .week-key {
     display: grid;
     justify-items: center;
@@ -1101,6 +1080,17 @@ svg.week-mark.high {
 }
 .week-key-pill.stopped { background: linear-gradient(90deg, #d97706 55%, var(--divider-color, #e5e7eb) 55%); }
 .week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
+/* Brushed too hard: a red frame round the pill, in the key as in the week -
+   the pill keeps saying how far the session got. Drawn over the fill. */
+.week-pill.high::after,
+.week-key-pill.high::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid #dc2626;
+    border-radius: inherit;
+}
+.week-key-pill { position: relative; box-sizing: border-box; }
 .week-label {
     text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));

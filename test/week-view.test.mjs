@@ -79,8 +79,12 @@ async function settle(el) {
     return markup(el.render());
 }
 
-/** Elements whose class is exactly `cls` - 'week-mark high' is not 'week-mark high key'. */
+/** Elements whose class is exactly `cls` - 'week-pill high' is not 'week-key-pill full high'. */
 const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
+/** Sessions by their pressure: framed red, or named in the place's title. */
+const pressure = (html, kind) => kind === 'high'
+    ? (html.match(/class="week-pill high"/g) || []).length
+    : (html.match(new RegExp(` · ${kind === 'normal' ? 'pressure fine' : 'no pressure data'}"`, 'g')) || []).length;
 /** Places that hold a session (marked as new or not). */
 const done = (html) => (html.match(/class="week-place done[ "]/g) || []).length;
 
@@ -116,9 +120,9 @@ describe('the week view from the integration\'s sessions', () => {
             ] },
         });
         const html = await settle(el);
-        assert.equal(count(html, 'week-mark high'), 1);
-        assert.equal(count(html, 'week-mark normal'), 1);
-        assert.equal(count(html, 'week-mark unknown'), 1);
+        assert.equal(pressure(html, 'high'), 1);
+        assert.equal(pressure(html, 'normal'), 1);
+        assert.equal(pressure(html, 'unknown'), 1);
     });
 
     test('the limit for too hard is a card option', async (t) => {
@@ -126,7 +130,7 @@ describe('the week view from the integration\'s sessions', () => {
             config: { pressure_limit: 30 },
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 31.7 })] },
         });
-        assert.equal(count(await settle(el), 'week-mark normal'), 1);
+        assert.equal(pressure(await settle(el), 'normal'), 1);
     });
 
     test('a session stopped early is amber against its own routine', async (t) => {
@@ -213,14 +217,14 @@ describe('the week view from the recorder', () => {
         });
         const html = await settle(el);
         assert.ok(calls[0].entity_ids.includes('sensor.b_pressure'));
-        assert.equal(count(html, 'week-mark high'), 1);
-        assert.equal(count(html, 'week-mark normal'), 1);
+        assert.equal(pressure(html, 'high'), 1);
+        assert.equal(pressure(html, 'normal'), 1);
     });
 
     test('no dots for a brush that reads no pressure', async (t) => {
         const { el } = await weekCard(t, { platform: 'oralb', rows: mountain(at(9, 7, 30), 124) });
         const html = await settle(el);
-        assert.ok(!html.includes('class="week-mark '));
+        assert.ok(!html.includes('week-pill high') && !html.includes('pressure fine'));
         // The key leaves the pressure out too.
         assert.ok(html.includes('week-key'));
     });
@@ -247,8 +251,8 @@ describe('a session the card watched, folded into the week', () => {
         latch(el, new Date(2026, 11, 9, 7, 2, 20).getTime());
         const html = await settle(el);
         assert.equal(done(html), 1);
-        assert.equal(count(html, 'week-mark normal'), 1);
-        assert.equal(count(html, 'week-mark unknown'), 0);
+        assert.equal(pressure(html, 'normal'), 1);
+        assert.equal(pressure(html, 'unknown'), 0);
     });
 
     test('keeps the verdict the recorder gave, and its note', async (t) => {
@@ -261,7 +265,7 @@ describe('a session the card watched, folded into the week', () => {
         latch(el, end * 1000 + 3000, { source: 'live', duration: 124 });
         const html = await settle(el);
         assert.equal(done(html), 1);
-        assert.equal(count(html, 'week-mark high'), 1);
+        assert.equal(pressure(html, 'high'), 1);
         assert.ok(html.includes('May be incomplete'));
     });
 
@@ -302,7 +306,7 @@ describe('one limit for too hard', () => {
         });
         const html = await settle(el);
         // 15 %: under the configured 20 %.
-        assert.equal(count(html, 'week-mark normal'), 1);
+        assert.equal(pressure(html, 'normal'), 1);
         el._openDailySession(el._daily.sessions[0]);
         const opened = markup(el.render());
         // The face agrees with the dot: green, not the amber "fair".
@@ -314,7 +318,7 @@ describe('one limit for too hard', () => {
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 18 })] },
         });
-        assert.equal(count(await settle(el), 'week-mark high'), 1);
+        assert.equal(pressure(await settle(el), 'high'), 1);
         el._openDailySession(el._daily.sessions[0]);
         assert.ok(markup(el.render()).includes('done-smiley amber'));
     });

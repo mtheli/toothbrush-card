@@ -1,4 +1,4 @@
-import { LitElement, html, css, unsafeCSS } from 'lit';
+import { LitElement, html, svg, css, unsafeCSS } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
@@ -2966,9 +2966,12 @@ export class ToothbrushCard extends LitElement {
             const v = classifySession(s.duration, s.target, zones);
             const frac = Math.min(1, s.duration / v.target);
             const isLast = halo ?? (s === last && !this._holdDismissed);
+            // Brushed too hard: framed red, as the week frames its pill.
+            const high = pressureVerdict(s, this._pressureShare()) === 'high';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
-                    role="img" aria-label="${this._formatTime(s.duration)}">
-                ${isLast ? html`<circle cx="60" cy="60" r="57" class="daily-halo"/>` : ''}
+                    role="img" aria-label="${this._formatTime(s.duration)}${high ? ` · ${t(hass, 'week_pressure_high')}` : ''}">
+                ${isLast ? svg`<circle cx="60" cy="60" r="58" class="daily-halo"/>` : ''}
+                ${high ? svg`<circle cx="60" cy="60" r="52.5" class="daily-high"/>` : ''}
                 <circle cx="60" cy="60" r="${r}" class="daily-track"/>
                 <circle cx="60" cy="60" r="${r}" class="daily-arc"
                     stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
@@ -3172,16 +3175,11 @@ export class ToothbrushCard extends LitElement {
         }
         const avg = done ? Math.round(total / done) : 0;
         const today = startOfDay(now);
-        // The pressure marks differ in shape as well as colour: a triangle
-        // for too hard, a ring for no reading.
-        const mark = (p, key = false) => (p === 'high'
-            ? html`<svg class="week-mark high${key ? ' key' : ''}" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 L9.3 9 H0.7 Z"/></svg>`
-            : html`<span class="week-mark ${p === 'normal' ? 'normal' : 'unknown'}${key ? ' key' : ''}"></span>`);
         const cell = (d, place, part) => {
             const label = `${formatWeekday(hass, d.day)} ${t(hass, part === 'morning' ? 'week_morning' : 'week_evening')}`;
             if (place.state !== 'done') {
                 return html`<span class="week-place ${place.state}" title="${label}: ${t(hass, `week_place_${place.state}`)}">
-                    <span class="week-pill"></span><span class="week-mark-slot"></span></span>`;
+                    <span class="week-pill"></span></span>`;
             }
             const s = place.session;
             const v = classifySession(s.duration, s.target, zones);
@@ -3192,9 +3190,8 @@ export class ToothbrushCard extends LitElement {
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
-                <span class="week-pill"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
+                <span class="week-pill ${p === 'high' ? 'high' : ''}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
                     style="width: ${fill.toFixed(1)}%"></span></span>
-                <span class="week-mark-slot">${p === undefined ? '' : mark(p)}</span>
             </button>`;
         };
         const sun = SUN_PATH;
@@ -3244,9 +3241,7 @@ export class ToothbrushCard extends LitElement {
                     <span>${swatch('missed')}${t(hass, 'week_legend_missed')}</span>
                 </div>
                 ${dots ? html`<div class="week-key-row">
-                    <span>${mark('normal', true)}${t(hass, 'week_legend_ok')}</span>
-                    <span>${mark('high', true)}${t(hass, 'week_legend_high')}</span>
-                    <span>${mark(null, true)}${t(hass, 'week_legend_unknown')}</span>
+                    <span>${swatch('full high')}${t(hass, 'week_legend_high')}</span>
                 </div>` : ''}
             </div>
             <div class="week-note">${note}</div>
