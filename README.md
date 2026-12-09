@@ -94,7 +94,7 @@ During a session — sectors fill in as you brush, the pressure chip turns red w
 | :---: | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="199"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="199"></a> | <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme" width="199"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="199"></a> |
 
-After a session — the [recap](#session-recap) banner, green for a full routine and amber when brushing stopped early:
+After a session — the [recap](#session-recap) banner, green for a full routine and red when brushing stopped early:
 
 | Complete | Stopped early | Oral-B |
 | :---: | :---: | :---: |
@@ -130,7 +130,7 @@ The card automatically detects the language configured in your Home Assistant in
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
 - The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places are hatched, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration offers it (Philips Sonicare BLE), otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
 - After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · brushed too hard (26 %)") while its morning or evening lasts
-- Session recap banner: green when the routine was completed, amber with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
+- Session recap banner: green when the routine was completed, red with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
 - A verdict on the finished session: the Oral-B display face or the Xiaomi score where the handle reports one — and on a handle that reports neither but records its own sessions, one the card works out from how far the session got and how much of it was brushed too hard ([icon reference](docs/ICONS.md#done-badge))
 - Automatic entity discovery — no manual YAML required
 - Sector tracking: device-reported (Oral-B), integration-derived (Sonicare) or time-based calculation (Xiaomi, Laifen)
@@ -282,11 +282,11 @@ integration side would be corrected twice.
 | pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it counts as too hard — for the week's marks, the line and the recap's verdict alike. |
 | daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
 
-The week reads the sessions the brush itself keeps where the integration answers for them (`philips_sonicare_ble`'s `get_sessions`), so days out of Bluetooth range fill in once the brush is back; every other brush is rebuilt from the recorder, which only knows what Home Assistant saw — the note under the week says so. Places older than the data (the recorder keeps 10 days by default) are drawn plain rather than hatched: unknown, not missed. Both views page back with ‹ › - the week seven days, today a day at a time - and return by themselves after 30 seconds untouched. A session stopped early is red, one brushed too hard is framed in amber. While nobody brushes, the status line under them is left out unless it says something out of the ordinary (unavailable, connecting, transport mode).
+The week reads the sessions the brush itself keeps where the integration answers for them (`philips_sonicare_ble`'s `get_sessions`), so days out of Bluetooth range fill in once the brush is back; every other brush is rebuilt from the recorder, which only knows what Home Assistant saw — the note under the week says so. Places older than the data (the recorder keeps 10 days by default) are drawn plain rather than hatched: unknown, not missed. Both views page back with ‹ › - the week seven days, today a day at a time - and return by themselves after 30 seconds untouched. A session stopped early is red, one brushed too hard is framed in amber. Below both views stands the same banner as after brushing, for the newest session; a tap on a pill or a ring shows that session there instead (marked by a soft ground, back to the newest on a second tap or after 30 seconds), and the arrow in the banner opens it with its teeth. While nobody brushes, the status line under them is left out unless it says something out of the ordinary (unavailable, connecting, transport mode).
 
 ### Session recap
 
-With `idle_view: teeth`, after a session ends the card keeps showing it as a banner: green "Brushing complete!" for a (nearly) full routine, amber "Brushing stopped early — x of y quadrants finished" for an aborted one. The × on the banner dismisses it in the current browser until the next session.
+With `idle_view: teeth`, after a session ends the card keeps showing it as a banner: green "Brushing complete!" for a (nearly) full routine, red "Brushing stopped early — x of y quadrants finished" for an aborted one; a session brushed too hard says so, with its share. The × on the banner dismisses it in the current browser until the next session.
 
 Where the recap comes from, in that order: the handle's own record of its last session, if the integration exposes one (a Last Session sensor) — it is the device's own account, it survives a Home Assistant restart, and it covers a session brushed while Home Assistant was off; otherwise a rebuild from recorder history, which works on any browser or device; otherwise the session the card watched end. Hovering the banner title says which one it was.
 
