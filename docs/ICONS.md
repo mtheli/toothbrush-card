@@ -177,7 +177,7 @@ The face's values:
 Six notes on the table above:
 
 **No gold in the face.** Gold belongs to the score, and a third accent colour
-clashes with a badge that is already green (complete) or amber (aborted).
+clashes with a badge that is already green (complete) or red (stopped early).
 `special_11` and `special_10` therefore share green and are told apart by
 shape, which carries at 34 px. The score does bring gold into the same slot,
 but never alongside a face — one handle, one verdict.
