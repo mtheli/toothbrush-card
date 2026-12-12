@@ -1816,7 +1816,7 @@ const $de15c9db4b7b9358$export$17b81730949de002 = "2026-12-12T18:20Z";
 // Morning and evening, in the week's rows and under today's rings.
 const $930552a63f9e9686$var$SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const $930552a63f9e9686$var$MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
-const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.41.0-beta.1";
+const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.41.0-beta.2";
 const $930552a63f9e9686$export$1a6ef95039f86f17 = {
     oralb: {
         translationKey: 'toothbrush_state',
