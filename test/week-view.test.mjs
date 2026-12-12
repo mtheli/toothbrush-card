@@ -82,8 +82,8 @@ async function settle(el) {
 /** Elements whose class is exactly `cls` - 'week-pill high' is not 'week-key-pill full high'. */
 const count = (html, cls) => (html.match(new RegExp(`class="${cls}"`, 'g')) || []).length;
 /** Sessions by their pressure: framed red, or named in the place's title. */
-const pressure = (html, kind) => kind === 'high'
-    ? (html.match(/class="week-pill(?: stopped)? high"/g) || []).length
+const pressure = (html, kind) => kind === 'high' || kind === 'firm'
+    ? (html.match(new RegExp(`class="week-pill(?: stopped)? ${kind}"`, 'g')) || []).length
     : (html.match(new RegExp(` · ${kind === 'normal' ? 'pressure fine' : 'no pressure data'}"`, 'g')) || []).length;
 /** Places that hold a session (marked as new or not). */
 const done = (html) => (html.match(/class="week-place done[ "]/g) || []).length;
@@ -114,13 +114,15 @@ describe('the week view from the integration\'s sessions', () => {
     test('a dot for how hard each session was brushed, grey where unknown', async (t) => {
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [
-                stored(1, iso(8, 7, 0), { pressure_seconds: 31.7 }),
+                stored(1, iso(8, 7, 0), { pressure_seconds: 61.7 }),
                 stored(2, iso(8, 19, 0), { pressure_seconds: 0 }),
                 stored(3, iso(9, 7, 0)),
+                stored(4, iso(9, 19, 0), { pressure_seconds: 31.7 }),
             ] },
         });
         const html = await settle(el);
         assert.equal(pressure(html, 'high'), 1);
+        assert.equal(pressure(html, 'firm'), 1);
         assert.equal(pressure(html, 'normal'), 1);
         assert.equal(pressure(html, 'unknown'), 1);
     });
@@ -217,7 +219,8 @@ describe('the week view from the recorder', () => {
         });
         const html = await settle(el);
         assert.ok(calls[0].entity_ids.includes('sensor.b_pressure'));
-        assert.equal(pressure(html, 'high'), 1);
+        // 20 s of 124: a little firm.
+        assert.equal(pressure(html, 'firm'), 1);
         assert.equal(pressure(html, 'normal'), 1);
     });
 
@@ -265,7 +268,7 @@ describe('a session the card watched, folded into the week', () => {
         latch(el, end * 1000 + 3000, { source: 'live', duration: 124 });
         const html = await settle(el);
         assert.equal(done(html), 1);
-        assert.equal(pressure(html, 'high'), 1);
+        assert.equal(pressure(html, 'firm'), 1);
         assert.ok(html.includes('May be incomplete'));
     });
 
@@ -316,7 +319,7 @@ describe('one limit for too hard', () => {
 
     test('over the limit, dot and recap both say so', async (t) => {
         const { el } = await weekCard(t, {
-            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 18 })] },
+            service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0), { pressure_seconds: 60 })] },
         });
         assert.equal(pressure(await settle(el), 'high'), 1);
         el._openDailySession(el._daily.sessions[0]);

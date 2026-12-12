@@ -73,13 +73,17 @@ describe('how hard a session was brushed', () => {
     test('the seconds too hard count against the share', () => {
         assert.equal(pressureVerdict(s(0)), 'normal');
         assert.equal(pressureVerdict(s(12)), 'normal');
-        assert.equal(pressureVerdict(s(12.1)), 'high');
+        assert.equal(pressureVerdict(s(12.1)), 'firm');
+        assert.equal(pressureVerdict(s(48)), 'firm');
+        assert.equal(pressureVerdict(s(48.1)), 'high');
         assert.equal(pressureVerdict(s(8.9, 20)), 'high');
     });
 
     test('the share is the card\'s choice', () => {
         assert.equal(pressureVerdict(s(30), 0.3), 'normal');
-        assert.equal(pressureVerdict(s(1), 0), 'high');
+        assert.equal(pressureVerdict(s(1), 0), 'firm');
+        assert.equal(pressureVerdict(s(60), 0.5), 'normal');
+        assert.equal(pressureVerdict(s(61), 0.5), 'high');
         assert.equal(pressureVerdict(s(0), 0), 'normal');
     });
 
@@ -128,7 +132,7 @@ describe('pressure from the recorder', () => {
 
     test('judged by the same share as the handle\'s own seconds', () => {
         const rows = [ws('ok', 900), ws('too_high', 1050), ws('ok', 1065)];
-        assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs(rows) }), 'high');
+        assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs(rows) }), 'firm');
         assert.equal(pressureVerdict({ duration: 120, pressureSeconds: secs(rows) }, 0.2), 'normal');
     });
 
