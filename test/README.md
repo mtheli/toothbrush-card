@@ -65,6 +65,15 @@ matched by suffix. There is no capture behind it: the card consumes plain
 entity states here and compensates for nothing at the advertisement level, so
 a raw capture would mostly restate what the registry already says.
 
+`quip-entities.test.mjs` covers the one integration with no live reading at
+all. quip_ble files each session after it ends, so the card works from the
+handle's record: the main entity is that record, the duration is the last
+session's, and none of its six duration sensors may be taken for a timer.
+Its registry is built in `helpers/quip-integration.mjs` from the
+integration's sources. The render tests render twice, because the latch
+rebuilds a recap from the standing reading on every render and the record
+has to survive that.
+
 `entity-mapping.test.mjs` calls `findDeviceEntities` directly — it is pure, and
 it is the seam every integration passes through. The integration-shaped cases
 live in the helpers next to it; this file covers the mapping rules themselves,

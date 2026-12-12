@@ -36,6 +36,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 | Philips Sonicare | [`philips_sonicare_ble`](https://github.com/mtheli/philips_sonicare_ble) (custom component) | ✅ |
 | Xiaomi | [`xiaomi_ble`](https://www.home-assistant.io/integrations/xiaomi_ble/) (built into HA Core) | ✅ |
 | Laifen | [`laifen_ble`](https://github.com/UrbanTechIO/Laifen) (custom component) | ✅ |
+| quip | [`quip_ble`](https://github.com/ciaran-png/ha-quip-ble) (custom component) | ✅ |
 | Oclean | [`oclean_ble`](https://github.com/deniskie/ha-oclean-integration) (custom component) | ⏸️ |
 | Playbrush | — | ⏸️ |
 
@@ -43,18 +44,18 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 
 The readings the card can show depend on what each integration provides:
 
-| Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen |
-|---|:-:|:-:|:-:|:-:|
-| Live timer | ✓ | ✓ | ○ ¹ | ✓ |
-| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² |
-| Battery | ✓ | ✓ | ✓ | ✓ |
-| Pressure | ✓ | ✓ | — | ✓ ³ |
-| Intensity | — | ✓ | — | — |
-| Mode | ✓ | ✓ + select | — | ✓ + select |
-| Score | — | — | ✓ | — |
-| Brush head | days · brushing hours left ⁷ | wear · type · sessions | wear | — |
-| Ring color | ✓ ⁶ | — | — | — |
-| Connection | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ |
+| Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Live timer | ✓ | ✓ | ○ ¹ | ✓ | — |
+| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | — |
+| Battery | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pressure | ✓ | ✓ | — | ✓ ³ | — |
+| Intensity | — | ✓ | — | — | — |
+| Mode | ✓ | ✓ + select | — | ✓ + select | — |
+| Score | — | — | ✓ | — | — |
+| Brush head | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — |
+| Ring color | ✓ ⁶ | — | — | — | — |
+| Connection | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ |
 
 ¹ the Xiaomi broadcast has no live timer/sectors — the card synthesizes a session timer with time-based quadrants\
 ² aligned with the handle's 30s pacer when enabled; the routine length comes from the Brushing Duration sensor (Wave Pro; Wave with laifen_ble 3.0.5+), on older Wave releases from the number entity (3.0.3+)\
@@ -62,7 +63,8 @@ The readings the card can show depend on what each integration provides:
 ⁴ anatomical sectors provided by the integration's sector sensor, including revisit modes (e.g. White+); the card falls back to its own time-based calculation if the sensor is absent. Where the integration also publishes how the routine paces itself, the progress bar is divided into one segment per pacing step rather than per zone — a mode that revisits takes more steps than it has zones (Gum Health: ten over six), so a segment per zone would put every boundary in the wrong place\
 ⁵ applies to both `oralb` and `oralb_live` — the latter mirrors the built-in integration's entities, so the card reads it identically. Its smiley sensor is shown in the done badge as the handle's own verdict on the finished session ([icon reference](docs/ICONS.md#done-badge)); values that are not decoded yet display their raw name so they can be reported in [#20](https://github.com/mtheli/toothbrush-card/issues/20). Its battery time remaining is not shown yet, same issue\
 ⁶ `oralb_live` 0.7.22+ only — the color the handle's own light ring is set to; the card paints it as the accent when no accent color is configured (see [Header](#header))\
-⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))
+⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
+⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth
 
 **Tested devices**
 
@@ -70,6 +72,7 @@ The readings the card can show depend on what each integration provides:
 - **Sonicare:** DiamondClean 9000 (HX992x), Prestige 9900 (HX999x), 7400 series (HX742x), HX960x, HX993x, Sonicare for Kids
 - **Xiaomi:** T700 · T500 uses the same integration and is expected to work — test reports welcome!
 - **Laifen:** Wave / Wave Pro
+- **quip:** Rev Smart (firmware 2.6.4.0)
 
 #### Not yet sensible
 
@@ -282,7 +285,7 @@ integration side would be corrected twice.
 | pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it counts as too hard — for the week's marks, the line and the recap's verdict alike. |
 | daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
 
-The week reads the sessions the brush itself keeps where the integration answers for them (`philips_sonicare_ble`'s `get_sessions`), so days out of Bluetooth range fill in once the brush is back; every other brush is rebuilt from the recorder, which only knows what Home Assistant saw — the note under the week says so. Places older than the data (the recorder keeps 10 days by default) are drawn plain rather than hatched: unknown, not missed. Both views page back with ‹ › - the week seven days, today a day at a time - and return by themselves after 30 seconds untouched. A session stopped early is red, one brushed too hard is framed in amber. Below both views stands the same banner as after brushing, for the newest session; a tap on a pill or a ring shows that session there instead (marked by a soft ground, back to the newest on a second tap or after 30 seconds), and the arrow in the banner opens it with its teeth. While nobody brushes, the status line under them is left out unless it says something out of the ordinary (unavailable, connecting, transport mode).
+The week reads the sessions the brush itself keeps where the integration answers for them (`philips_sonicare_ble`'s and `quip_ble`'s `get_sessions`), so days out of Bluetooth range fill in once the brush is back; every other brush is rebuilt from the recorder, which only knows what Home Assistant saw — the note under the week says so. A quip is the exception: its readings cannot be split into sessions, so without its integration's list it keeps the teeth. Places older than the data (the recorder keeps 10 days by default) are drawn plain rather than hatched: unknown, not missed. Both views page back with ‹ › - the week seven days, today a day at a time - and return by themselves after 30 seconds untouched. A session stopped early is red, one brushed too hard is framed in amber. Below both views stands the same banner as after brushing, for the newest session; a tap on a pill or a ring shows that session there instead (marked by a soft ground, back to the newest on a second tap or after 30 seconds), and the arrow in the banner opens it with its teeth. While nobody brushes, the status line under them is left out unless it says something out of the ordinary (unavailable, connecting, transport mode).
 
 ### Session recap
 
@@ -382,7 +385,7 @@ Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Disclaimer
 
-This is an independent community project and is not affiliated with, endorsed by, or sponsored by Philips or Oral-B. All product names, trademarks, and registered trademarks are property of their respective owners.
+This is an independent community project and is not affiliated with, endorsed by, or sponsored by Philips, Oral-B or quip. All product names, trademarks, and registered trademarks are property of their respective owners.
 
 ## License
 

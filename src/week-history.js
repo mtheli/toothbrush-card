@@ -9,7 +9,11 @@ import { BRUSHING_DURATION } from './session-state.js';
 import { startOfDay } from './daily-history.js';
 
 /** Integrations that answer get_sessions, by platform. */
-export const SESSION_SERVICES = { philips_sonicare_ble: 'get_sessions' };
+export const SESSION_SERVICES = {
+    philips_sonicare_ble: 'get_sessions',
+    // Same request and answer; it holds the runs it read back from the handle.
+    quip_ble: 'get_sessions',
+};
 
 /**
  * A pressure reading as the card shows it: 'high', 'normal', or the raw
