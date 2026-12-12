@@ -47,6 +47,10 @@ export { BUILD_DATE } from './build-info.js';
 // of going unavailable, so "the state is readable" says nothing about whether
 // the brush is still there. Those handles are judged by when they were last
 // heard from instead — see BROADCAST_SILENCE_SECONDS.
+// `live: false` marks an integration with no live brushing state at all:
+// the handle files each session and the integration reads it back afterwards.
+// Its main entity is that record, the card never sees it running, and it does
+// not rebuild sessions from the recorder - see findDeviceEntities.
 export const SUPPORTED_INTEGRATIONS = {
     oralb: { translationKey: 'toothbrush_state', broadcast: true },
     // Oral-B Live (custom integration) mirrors the built-in oralb translation
@@ -57,6 +61,11 @@ export const SUPPORTED_INTEGRATIONS = {
     philips_sonicare_ble: { translationKey: 'handle_state' },
     xiaomi_ble: { idSuffix: '_toothbrush', broadcast: true },
     laifen_ble: { translationKey: 'status', idSuffix: '_status' },
+    // quip_ble (quip Rev Smart): the handle advertises only around a session
+    // and the integration connects briefly afterwards to read the runs it
+    // stored, so its entities keep their values between sessions like a
+    // broadcasting handle's - and nothing moves while somebody brushes.
+    quip_ble: { translationKey: 'last_session', broadcast: true, live: false },
 };
 
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -467,6 +476,35 @@ export function findDeviceEntities(hass, deviceId) {
                 // The handle's own 30-second pacer — used to align the
                 // card's time-based sectors with the device's buzz rhythm.
                 entityKeys.pacer_30s = entityId;
+            } else if (entityKeys.battery === null && deviceClass === 'battery') {
+                entityKeys.battery = entityId;
+            }
+            continue;
+        }
+
+        // quip_ble: handled entirely here (note the continue). The Rev Smart
+        // reports a session only after it ends, so the device offers a record
+        // of its last session and nothing live: no state, sector, pressure or
+        // timer. Its zone and pressure-or-idle times are duration sensors too,
+        // which the generic fallback below would take for the live timer, and
+        // its zones are orientation buckets from an accelerometer, not places
+        // in the mouth, so they are left unmapped. So is its intensity: a
+        // setting from 1 to 4, which the gauge would grade on Laifen's 1-10.
+        if (entity.platform === 'quip_ble') {
+            const tk = entity.translation_key;
+            if (tk === 'last_session') {
+                // The main entity, and the record: its state is when the
+                // session began.
+                entityKeys.status = entityId;
+                entityKeys.last_session = entityId;
+            } else if (tk === 'last_session_duration') {
+                // Stands until the next session is read, like the values an
+                // Oral-B leaves behind - so it is also the reading the latch
+                // builds a recap from.
+                entityKeys.last_session_duration = entityId;
+                entityKeys.duration = entityId;
+            } else if (tk === 'session_history') {
+                entityKeys.session_history = entityId;
             } else if (entityKeys.battery === null && deviceClass === 'battery') {
                 entityKeys.battery = entityId;
             }
@@ -1297,9 +1335,14 @@ export class ToothbrushCard extends LitElement {
         // an update that list may not reach back far yet, and sessions it
         // could not date are not in it. What both have counts once.
         const pressureEntity = entityIds.pressure_state || entityIds.pressure;
+        // Except for a handle with no live state (`live: false`): its duration
+        // reading is the last session's, standing until the next one, with no
+        // zero in between to split two sessions at. Its own list is all there
+        // is; without one the teeth stay.
+        const noLiveState = SUPPORTED_INTEGRATIONS[entityIds.integration]?.live === false;
         let resp = null;
         try {
-            resp = await hass.callWS({
+            resp = noLiveState ? null : await hass.callWS({
                 type: 'history/history_during_period',
                 start_time: start.toISOString(),
                 end_time: new Date().toISOString(),
@@ -1845,9 +1888,14 @@ export class ToothbrushCard extends LitElement {
             : null;
         let numSectors = config.num_sectors || numSectorsFromEntity || 4;
         const statusEntityId = entityIds.base_entity;
+        // A handle with no live state (`live: false`) has no state to read:
+        // its main entity holds a time. It is idle unless the entity itself is gone.
+        const noLiveState = SUPPORTED_INTEGRATIONS[entityIds.integration]?.live === false;
         // Lowercased: laifen_ble capitalizes its states (Running/Idle/Unknown).
-        const rawStatus = (statusEntityId ? hass.states[statusEntityId]?.state || 'unknown' : 'unknown')
-            .toLowerCase();
+        const rawStatus = noLiveState
+            ? (hass.states[statusEntityId]?.state === 'unavailable' ? 'unavailable' : 'idle')
+            : (statusEntityId ? hass.states[statusEntityId]?.state || 'unknown' : 'unknown')
+                .toLowerCase();
         // Binary main state entities (xiaomi_ble) report plain on/off.
         const status = rawStatus === 'on' ? 'running' : rawStatus === 'off' ? 'idle' : rawStatus;
         // The built-in oralb integration reports its states with spaces
@@ -2028,7 +2076,9 @@ export class ToothbrushCard extends LitElement {
             // in hand - the badge appears at once - and the query below
             // settles which of the two sessions is the more recent when it
             // returns.
-            if (config.history_recap !== false) {
+            // Not for a handle with no live state: its duration reading never
+            // returns to zero, so the recorder cannot tell its sessions apart.
+            if (config.history_recap !== false && !noLiveState) {
                 this._maybeLoadRecapFromHistory(hass, config, entityIds, target);
             }
         } else if (this._completed && config.device_recap !== false
