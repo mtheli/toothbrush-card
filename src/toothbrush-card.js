@@ -1,7 +1,7 @@
 import { LitElement, html, svg, css, unsafeCSS } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
-import { MODE_ICONS, CONN_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
+import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { t } from './translations.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
@@ -1227,6 +1227,51 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /** Every session of one day, from a tap on its weekday or its "+N". */
+    _showDayAll(day) {
+        this._dayAll = { day, t: Date.now() };
+        this._pick = null;
+        this.requestUpdate();
+    }
+
+    _closeDayAll() {
+        this._dayAll = null;
+        this._pick = null;
+        this.requestUpdate();
+    }
+
+    /**
+     * One day with all its sessions, in the order brushed: the week shows a
+     * morning and an evening and counts the rest as "+N". A day belongs to
+     * its sessions as in the week - an evening past midnight to the day
+     * before. Smaller rings where there are many.
+     */
+    _renderDayAll(hass, sessions, zones) {
+        const day = this._dayAll.day;
+        const list = (sessions || []).filter((s) => slotOf(sessionStart(s)).day === day)
+            .sort((a, b) => sessionStart(a) - sessionStart(b));
+        const total = list.reduce((sum, s) => sum + s.duration, 0);
+        const back = t(hass, this._idleView() === 'week' ? 'week_back' : 'daily_back');
+        return html`<div class="daily-panel day-all">
+            <div class="daily-head">
+                <div class="week-nav">
+                    <button class="week-arrow day-all-back" title="${back}" aria-label="${back}"
+                        @click=${() => this._closeDayAll()}>${this._navIcon(
+                            this._idleView() === 'week' ? NAV_ICONS.week : NAV_ICONS.today)}</button>
+                    <span class="week-title"><span class="session-label">${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}</span></span>
+                    <span class="week-arrow"></span>
+                </div>
+                <div class="daily-sum">${t(hass, 'day_all_count').replace('{n}', list.length)}${list.length
+                    ? html` · ${this._formatTime(total)}` : ''}</div>
+            </div>
+            <div class="daily-rings ${list.length > 3 ? 'many' : ''}">${list.length ? list.map((s) => html`<button
+                    class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
+                    @click=${() => this._pickSession(s)}>${this._dayRing(hass, s, zones)}<span
+                    class="daily-when">${formatClock(hass, sessionStart(s))}</span></button>`)
+                : html`<div class="daily-when">${t(hass, 'week_empty_range')}</div>`}</div>
+        </div>`;
+    }
+
     _isPicked(session) {
         return !!this._pick && !!session && Math.abs(session.endedAt - this._pick.at)
             <= this.constructor.RECORD_CLOCK_SLACK_MS;
@@ -1236,7 +1281,13 @@ export class ToothbrushCard extends LitElement {
     _openButton(hass, session) {
         return html`<button class="done-open" title="${t(hass, 'daily_open')}"
                 aria-label="${t(hass, 'daily_open')}"
-                @click=${(e) => { e.stopPropagation(); this._openDailySession(session); }}>${this._chevron(true)}</button>`;
+                @click=${(e) => { e.stopPropagation(); this._openDailySession(session); }}>${this._navIcon(NAV_ICONS.open)}</button>`;
+    }
+
+    /** The picture of where a banner button leads. */
+    _navIcon(path, title = '') {
+        return html`<svg class="daily-nav" viewBox="0 0 24 24" aria-hidden="true">${
+            title ? svg`<title>${title}</title>` : ''}<path d="${path}"/></svg>`;
     }
 
     _chevron(up) {
@@ -2083,6 +2134,10 @@ export class ToothbrushCard extends LitElement {
         if (this._pick && Date.now() - this._pick.t > this.constructor.WEEK_PAGE_MS) {
             this._pick = null;
         }
+        if (this._dayAll && Date.now() - Math.max(this._dayAll.t, this._pick?.t || 0)
+                > this.constructor.WEEK_PAGE_MS) {
+            this._dayAll = null;
+        }
         // A page of older days goes back by itself: a wall panel has nobody
         // to page it back.
         if (this._weekPage && Date.now() - this._weekPagedAt > this.constructor.WEEK_PAGE_MS) {
@@ -2844,7 +2899,8 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView ? (this._idleView(config) === 'week'
+                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length)
+                    : dailyView ? (this._idleView(config) === 'week'
                         ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length,
                             !!(entityIds.pressure_state || entityIds.pressure))
                         : this._renderDailyPanel(hass, dailySessions, sectorOrder.length))
@@ -2915,7 +2971,7 @@ export class ToothbrushCard extends LitElement {
                     <button class="done-dismiss"
                             @click=${() => this._dismissHold()}>&times;</button>` : ''}
                     <div class="done-body ${recapFace || recapScore ? '' : 'text-only'} ${dailyEnabled && showRecap ? 'tap' : ''}"
-                         title="${dailyEnabled && showRecap ? t(hass, 'daily_back') : ''}"
+                         title="${dailyEnabled && showRecap ? t(hass, this._idleView(config) === 'week' ? 'week_back' : 'daily_back') : ''}"
                          @click=${dailyEnabled && showRecap ? () => this._closeDailySession() : null}>
                         ${recapFace ? html`
                         <div class="done-face">
@@ -2935,7 +2991,8 @@ export class ToothbrushCard extends LitElement {
                                      icon="${recapScore.icon}"></ha-icon>
                             <span class="done-face-value ${recapScore.color}">${recapScore.value}</span>
                         </div>` : ''}
-                        ${dailyEnabled && showRecap ? this._chevron(false) : ''}
+                        ${dailyEnabled && showRecap ? this._navIcon(
+                            this._idleView(config) === 'week' ? NAV_ICONS.week : NAV_ICONS.today) : ''}
                         ${dailyEnabled && showRecap && !opened && this._completedAt > 0 ? (() => {
                             // How long the end screen still stands: a bar
                             // running down to the day view.
@@ -2973,7 +3030,13 @@ export class ToothbrushCard extends LitElement {
         const today = sessionsOnDay(sessions, shown);
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const total = today.reduce((sum, s) => sum + s.duration, 0);
-        const ring = (s) => {
+        const ring = (s) => this._dayRing(hass, s, zones);
+        return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page);
+    }
+
+    /** One session as a ring, filled as far as it ran; an empty one dashed. */
+    _dayRing(hass, s, zones) {
+        {
             const r = 44;
             const c = 2 * Math.PI * r;
             if (!s) {
@@ -2997,7 +3060,10 @@ export class ToothbrushCard extends LitElement {
                     stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
                     transform="rotate(-90 60 60)"/>
                 <text x="60" y="69" class="daily-ring-text">${this._formatTime(s.duration)}</text></svg>`;
-        };
+        }
+    }
+
+    _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page) {
         // Twice a day - the default - is a morning and an evening, the same
         // places the week has: a session goes where it was brushed, and a
         // morning gone by unbrushed says so. Any other goal keeps the rings
@@ -3044,7 +3110,8 @@ export class ToothbrushCard extends LitElement {
                 ? formatClock(hass, p.session.endedAt)
                 : t(hass, p.state === 'open' ? 'week_place_open'
                     : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1
-                ? html` <span class="daily-extra">+${p.count - 1}</span>` : ''}</span>`;
+                ? html` <span class="daily-extra" role="button" title="${t(hass, 'day_all_open')}"
+                    @click=${(e) => { e.stopPropagation(); this._showDayAll(day); }}>+${p.count - 1}</span>` : ''}</span>`;
             if (!p.session) {
                 return html`<div class="daily-slot ${p.state}" title="${t(hass, part)}">${ring(null)}${label}</div>`;
             }
@@ -3390,13 +3457,17 @@ export class ToothbrushCard extends LitElement {
             <div class="week-progress"><span style="width: ${due ? Math.round(done / due * 100) : 0}%"></span></div>
             <div class="week-grid">
                 <span></span>
-                ${week.map((d) => html`<span class="week-label ${d.day === today ? 'today' : ''}">${formatWeekday(hass, d.day)}</span>`)}
+                ${week.map((d) => html`<button class="week-label ${d.day === today ? 'today' : ''}"
+                        title="${t(hass, 'day_all_open')}" @click=${() => this._showDayAll(d.day)}>${formatWeekday(hass, d.day)}</button>`)}
                 ${rowIcon(sun, 'week_morning')}
                 ${week.map((d) => cell(d, d.morning, 'morning'))}
                 ${rowIcon(moon, 'week_evening')}
                 ${week.map((d) => cell(d, d.evening, 'evening'))}
                 <span></span>
-                ${week.map((d) => html`<span class="week-extra">${d.extra ? `+${d.extra}` : ''}</span>`)}
+                ${week.map((d) => d.extra
+                    ? html`<button class="week-extra" title="${t(hass, 'day_all_open')}"
+                        @click=${() => this._showDayAll(d.day)}>+${d.extra}</button>`
+                    : html`<span class="week-extra"></span>`)}
             </div>
             <div class="week-key">
                 <div class="week-key-row">

@@ -170,6 +170,8 @@
   "day_next": "Следующий день",
   "day_back": "Вернуться к сегодня",
   "daily_count": "{n} из {goal}",
+  "day_all_open": "Показать все сеансы этого дня",
+  "day_all_count": "Сеансов: {n}",
   "daily_not_yet": "Сегодня ещё не чистили",
   "daily_last": "последний раз {when}",
   "daily_yesterday": "вчера {time}",

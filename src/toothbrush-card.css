@@ -1219,8 +1219,25 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 50%;
     cursor: pointer;
 }
-.done-open:hover { background: rgba(127, 127, 127, 0.12); }
+/* No ground on hover: a circle that size runs into the card's rounded
+   corner. The picture lightens instead, as the banner's calendar does. */
+.done-open:hover .daily-nav,
+.done-open:focus-visible .daily-nav,
+.done-body.tap:hover .daily-nav { fill: var(--primary-text-color, #fff); }
+.done-open:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
 .done-open .daily-chevron { position: static; }
+/* Where the banner's buttons lead: the teeth, or back to the calendar. */
+.daily-nav {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: var(--secondary-text-color, #888);
+}
+.done-body .daily-nav {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+}
 /* The session picked in the week or the day: a soft ground behind it,
    not another frame. */
 .week-place.picked,
@@ -1229,3 +1246,27 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .week-place.picked { border-radius: 9px; }
 .daily-slot.picked { border-radius: 14px; background: rgba(127, 127, 127, 0.10); }
+
+/* A weekday and its "+N" open the day with all its sessions. */
+button.week-label,
+button.week-extra {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+button.week-label { font-size: calc(12px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+button.week-label.today { color: var(--primary-text-color); }
+button.week-label:hover,
+button.week-extra:hover,
+.daily-extra:hover { color: var(--primary-text-color); text-decoration: underline; }
+button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+.daily-extra { cursor: pointer; }
+.day-all-back { display: grid; place-items: center; }
+.day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
+.daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }
+.daily-rings.many .daily-ring {
+    width: calc(64px * var(--tb-scale, 1));
+    height: calc(64px * var(--tb-scale, 1));
+}

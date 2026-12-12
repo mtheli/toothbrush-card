@@ -170,6 +170,8 @@
   "day_next": "Día siguiente",
   "day_back": "Volver a hoy",
   "daily_count": "{n} de {goal}",
+  "day_all_open": "Mostrar todas las sesiones de este día",
+  "day_all_count": "{n} sesiones",
   "daily_not_yet": "Hoy todavía sin cepillar",
   "daily_last": "última vez {when}",
   "daily_yesterday": "ayer {time}",

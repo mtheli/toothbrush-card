@@ -170,6 +170,8 @@
   "day_next": "Next day",
   "day_back": "Back to today",
   "daily_count": "{n} of {goal}",
+  "day_all_open": "Show all sessions of this day",
+  "day_all_count": "{n} sessions",
   "daily_not_yet": "Not brushed yet today",
   "daily_last": "last brushed {when}",
   "daily_yesterday": "yesterday {time}",

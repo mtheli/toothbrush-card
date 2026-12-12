@@ -501,3 +501,38 @@ describe('the status line under the day views', () => {
         assert.ok((await settle(el)).includes('status-main'));
     });
 });
+
+describe('a day with all its sessions', () => {
+    test('a tap on "+N" or the weekday shows every session of that day', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [
+                stored(1, iso(8, 7, 0)),
+                stored(2, iso(8, 7, 5), { duration: 40 }),
+                stored(3, iso(8, 19, 0)),
+                stored(4, iso(8, 19, 10), { duration: 30 }),
+            ] },
+        });
+        let html = await settle(el);
+        assert.ok(html.includes('<button class="week-extra"') && html.includes('>+2</button>'));
+        const day = el._daily.sessions.length && new Date(2026, 11, 8).getTime();
+        el._showDayAll(day);
+        html = markup(el.render());
+        assert.ok(html.includes('day-all'));
+        assert.ok(html.includes('4 sessions'));
+        assert.equal((html.match(/class="daily-slot"/g) || []).length, 4);
+        assert.ok(html.includes('daily-rings many'), 'smaller rings for many');
+        el._closeDayAll();
+        html = markup(el.render());
+        assert.ok(!html.includes('day-all'));
+        assert.ok(html.includes('week-grid'));
+    });
+
+    test('goes back to the week by itself', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
+        await settle(el);
+        el._showDayAll(new Date(2026, 11, 8).getTime());
+        t.mock.timers.tick(31_000);
+        el.render();
+        assert.equal(el._dayAll, null);
+    });
+});
