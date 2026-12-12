@@ -103,11 +103,17 @@ export function pressureSecondsFromHistory(rows, startMs, endMs) {
  * is the card's choice, not the handle's.
  */
 export const PRESSURE_SHARE = 0.1;
-export function pressureVerdict(session, share = PRESSURE_SHARE) {
+// Above this share it is too hard, between the two a little firm - the
+// steps of the manufacturer's app (up to 10 % great, up to 40 % good, above
+// that fair), so 23 % and 69 % no longer look the same.
+export const PRESSURE_HARD_SHARE = 0.4;
+export function pressureVerdict(session, share = PRESSURE_SHARE, hard = PRESSURE_HARD_SHARE) {
     if (!session) return null;
     if (session.pressureSeconds !== undefined && session.pressureSeconds !== null) {
         if (!(session.duration > 0)) return null;
-        return session.pressureSeconds / session.duration > share ? 'high' : 'normal';
+        const pressed = session.pressureSeconds / session.duration;
+        if (pressed > Math.max(share, hard)) return 'high';
+        return pressed > share ? 'firm' : 'normal';
     }
     return session.pressure ?? null;
 }

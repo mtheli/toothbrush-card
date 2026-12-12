@@ -134,10 +134,14 @@ the second is optional:
 
 | Session | Face | Tier |
 | --- | --- | --- |
-| ran its course, brushed gently (< 2 % of it too hard) | star eyes | `excellent` |
-| ran its course, pressure unknown or ordinary (< 10 %) | full smile | `good` |
-| ran 50–90 % of its routine, **or** ran fully but pressed hard | neutral | `fair` |
+| ran its course, at most 10 % of it too hard | star eyes | `excellent` |
+| ran its course, pressure unknown or a little firm (up to 40 %) | full smile | `good` |
+| ran 50–90 % of its routine, **or** ran fully but more than 40 % too hard | neutral | `fair` |
 | ran less than half its routine | sad | `poor` |
+
+The pressure steps are the manufacturer's app's: up to 10 % great, up to 40 %
+good, above that fair. `pressure_limit` moves the lower one; the week frames
+the same two steps, amber and red.
 
 Measured against the routine **that session** was running, which the record
 carries — measuring a three-minute session against whatever the handle is set

@@ -957,15 +957,14 @@ describe('a verdict the card works out itself', () => {
     });
 
     test('pressure lowers it', async () => {
-        // The two ends are measured, not chosen: counted off the pressure
-        // trace of two two-minute sessions on one handle, one pressed hard
-        // through the opening segment (19.7 s) and one brushed deliberately
-        // lightly (none at all). They have to land on different faces, and
-        // the light one on the best.
-        assert.equal((await verdict({ pressure: 19.7 })).tier, 'fair');
+        // The steps of the manufacturer's app: up to 10 % of the session
+        // too hard is great, up to 40 % good, above that fair.
+        assert.equal((await verdict({ pressure: 60 })).tier, 'fair');
         assert.equal((await verdict({ pressure: 0 })).tier, 'excellent');
-        // Between them, where an ordinary session sits.
-        assert.equal((await verdict({ pressure: 6 })).tier, 'good');
+        assert.equal((await verdict({ pressure: 6 })).tier, 'excellent');
+        // A two-minute session pressed hard through its opening segment
+        // (19.7 s, measured): pressure applied, not a bad session.
+        assert.equal((await verdict({ pressure: 19.7 })).tier, 'good');
     });
 
     test('a session cut short reads worse than a full one', async () => {
@@ -1001,10 +1000,16 @@ describe('a verdict the card works out itself', () => {
     test('a session that ran its course but was brushed hard is not green', async () => {
         // The session was complete, so it says "done" - and names why it
         // was marked down, or the amber face beside it is a riddle.
-        const { text } = await verdict({ duration: 120, routine: 120, pressure: 30 });
+        const { text } = await verdict({ duration: 120, routine: 120, pressure: 60 });
         assert.match(text, /done-badge[^"]*aborted/,
             'amber, the tone of the verdict, on a session the words call finished');
-        assert.match(text, /All 4 quadrants finished · <span class="done-high">too hard \(25 %\)/);
+        assert.match(text, /All 4 quadrants finished · <span class="done-high">too hard \(50 %\)/);
+    });
+
+    test('a little firm is named, the badge stays green', async () => {
+        const { text } = await verdict({ duration: 120, routine: 120, pressure: 30 });
+        assert.ok(!/done-badge[^"]*aborted/.test(text));
+        assert.match(text, /<span class="done-high">a little firm \(25 %\)/);
     });
 
     test('pressure within the limit is not mentioned', async () => {
@@ -1261,9 +1266,9 @@ describe('pressure that arrives after the session', () => {
         const { el, hass } = await withRecord(base);
         assert.equal(el._completedPressure, null, 'nothing measured yet');
 
-        const renders = file(el, hass, { ...base, pressure_seconds: 31.7 });
+        const renders = file(el, hass, { ...base, pressure_seconds: 71.7 });
 
-        assert.equal(el._completedPressure, 31.7);
+        assert.equal(el._completedPressure, 71.7);
         assert.equal(renders, 1, 'and the badge is drawn again');
         assert.ok(markup(el.render()).includes(SMILEY_TIERS.fair.path),
             'with the verdict the reading earns');

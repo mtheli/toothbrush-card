@@ -85,9 +85,10 @@ describe('the daily view', () => {
         assert.ok(!html.includes('tooth-wrap'));
         assert.equal((html.match(/class="daily-slot"/g) || []).length, 2);
         assert.ok(html.includes('done-badge show day'), 'the banner below');
-        // One query, from yesterday's midnight.
+        // One query, for the week the day paging reaches and the day before
+        // it: the last session of that day stands in the line.
         assert.equal(calls.length, 1);
-        assert.equal(new Date(calls[0].start_time).getDate(), 30);
+        assert.equal(new Date(calls[0].start_time).getDate(), 24);
     });
 
     test('leaves out the corner markers', async (t) => {
@@ -247,9 +248,18 @@ describe('the recap and the daily view', () => {
     test('a session brushed too hard is framed red', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 19), 124) });
         await settle(el);
+        el._daily.sessions[0].pressureSeconds = 60;
+        const html = markup(el.render());
+        assert.equal((html.match(/class="daily-high "/g) || []).length, 1);
+    });
+
+    test('a little firm is framed faintly', async (t) => {
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 19), 124) });
+        await settle(el);
         el._daily.sessions[0].pressureSeconds = 30;
         const html = markup(el.render());
-        assert.equal((html.match(/class="daily-high"/g) || []).length, 1);
+        assert.equal((html.match(/class="daily-high firm"/g) || []).length, 1);
+        assert.ok(html.includes('brushed a little firmly'));
     });
 
     test('another daily goal keeps the rings in the order brushed', async (t) => {
@@ -325,9 +335,13 @@ describe('the banner under the day views', () => {
     test('too hard is named, with how much', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
         await settle(el);
+        el._daily.sessions = el._daily.sessions.map((s) => ({ ...s, pressureSeconds: 62 }));
+        let html = markup(el.render());
+        assert.match(html, /<span class="done-high">too hard \(50 %\)/);
+        // Between the steps, as the manufacturer's app: a little firm.
         el._daily.sessions = el._daily.sessions.map((s) => ({ ...s, pressureSeconds: 32 }));
-        const html = markup(el.render());
-        assert.match(html, /<span class="done-high">too hard \(26 %\)/);
+        html = markup(el.render());
+        assert.match(html, /<span class="done-high">a little firm \(26 %\)/);
     });
 });
 
@@ -357,6 +371,22 @@ describe('paging the today view', () => {
         const html = markup(el.render());
         assert.ok(html.includes('Today'));
         assert.ok(html.includes('2:04'));
+    });
+
+    test('pages back past the day before yesterday', async (t) => {
+        // The day view loads the days its paging reaches, not only
+        // yesterday and today.
+        const d = (day, h, m) => new Date(2026, 10, day, h, m, 0).getTime() / 1000;
+        const { el } = await idleCard(t, { config: { idle_view: 'today' },
+            rows: [ws(0, d(20, 0, 0)), ...mountain(d(27, 7, 10), 133), ...mountain(at(7, 20), 124)] });
+        await settle(el);
+        for (let i = 0; i < 4; i++) el._pageDay(-1);
+        const html = await settle(el);
+        assert.ok(html.includes('27.11') || html.includes('11/27') || html.includes('Nov 27') || html.includes('27 Nov'),
+            'the day paged to');
+        const rings = html.slice(html.indexOf('daily-rings'), html.indexOf('done-badge show day'));
+        assert.ok(rings.includes('2:13'), 'its session');
+        assert.ok(!/\?disabled=true[^>]*aria-label="Previous day"/.test(html), 'and further back still');
     });
 
     test('stops where the data starts', async (t) => {
