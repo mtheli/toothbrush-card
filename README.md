@@ -81,7 +81,7 @@ The readings the card can show depend on what each integration provides:
 
 These entries are only as current as the version they were read against, so each one says which that was. A newer release may well have added what is missing here — if you are looking at one, please say so in an issue rather than assuming the table is still right.
 
-Want support for another brush? [Open an issue](https://github.com/mtheli/toothbrush-card/issues) — an integration with a live brushing state is the main requirement.
+Want support for another brush? [Open an issue](https://github.com/mtheli/toothbrush-card/issues) — an integration with a live brushing state, or one that hands over the sessions the brush stored (a `get_sessions` service, as `philips_sonicare_ble` and `quip_ble` offer), is what the card needs.
 
 ## Screenshots
 
