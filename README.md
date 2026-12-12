@@ -47,7 +47,7 @@ The readings the card can show depend on what each integration provides:
 | Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Live timer | ✓ | ✓ | ○ ¹ | ✓ | — |
-| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | — |
+| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based |
 | Battery | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Pressure | ✓ | ✓ | — | ✓ ³ | — |
 | Intensity | — | ✓ | — | — | — |
@@ -64,7 +64,7 @@ The readings the card can show depend on what each integration provides:
 ⁵ applies to both `oralb` and `oralb_live` — the latter mirrors the built-in integration's entities, so the card reads it identically. Its smiley sensor is shown in the done badge as the handle's own verdict on the finished session ([icon reference](docs/ICONS.md#done-badge)); values that are not decoded yet display their raw name so they can be reported in [#20](https://github.com/mtheli/toothbrush-card/issues/20). Its battery time remaining is not shown yet, same issue\
 ⁶ `oralb_live` 0.7.22+ only — the color the handle's own light ring is set to; the card paints it as the accent when no accent color is configured (see [Header](#header))\
 ⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
-⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth
+⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth
 
 **Tested devices**
 

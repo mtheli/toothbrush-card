@@ -491,6 +491,11 @@ export function findDeviceEntities(hass, deviceId) {
         // in the mouth, so they are left unmapped. So is its intensity: a
         // setting from 1 to 4, which the gauge would grade on Laifen's 1-10.
         if (entity.platform === 'quip_ble') {
+            // Named here rather than left to whichever entity of the device
+            // came first: another integration can hang an entity on the same
+            // device, and the handle has to be read as the one with no live
+            // state whatever else is attached to it.
+            entityKeys.integration = 'quip_ble';
             const tk = entity.translation_key;
             if (tk === 'last_session') {
                 // The main entity, and the record: its state is when the
@@ -498,9 +503,9 @@ export function findDeviceEntities(hass, deviceId) {
                 entityKeys.status = entityId;
                 entityKeys.last_session = entityId;
             } else if (tk === 'last_session_duration') {
-                // Stands until the next session is read, like the values an
-                // Oral-B leaves behind - so it is also the reading the latch
-                // builds a recap from.
+                // Stands until the next session is read. Mapped as the
+                // duration for the week and the editor; the recap does not
+                // read it (see `live: false`).
                 entityKeys.last_session_duration = entityId;
                 entityKeys.duration = entityId;
             } else if (tk === 'session_history') {
@@ -752,7 +757,21 @@ export class ToothbrushCard extends LitElement {
         }
     }
 
+    // When the session that was put away ended - 0 where that is not known.
+    // A handle with no live state never starts a session the card could see,
+    // which is what otherwise lifts a dismissal; there a newer record does.
+    _loadDismissedAt(deviceId) {
+        try {
+            const raw = localStorage.getItem(this._holdStorageKey(deviceId));
+            return Number(raw && JSON.parse(raw)?.at) || 0;
+        } catch (e) {
+            return 0;
+        }
+    }
+
     _dismissHold() {
+        const dismissedAt = this._completedAt || 0;
+        this._dismissedAt = dismissedAt;
         this._completed = false;
         this._completedAt = 0;
         this._completedDuration = 0;
@@ -768,7 +787,7 @@ export class ToothbrushCard extends LitElement {
             try {
                 localStorage.setItem(
                     this._holdStorageKey(deviceId),
-                    JSON.stringify({ dismissed: true })
+                    JSON.stringify({ dismissed: true, at: dismissedAt })
                 );
             } catch (e) { /* ignore */ }
         }
@@ -828,6 +847,30 @@ export class ToothbrushCard extends LitElement {
         if (raw === null || raw === undefined || raw === '') return null;
         const n = Number(raw);
         return Number.isFinite(n) ? n : null;
+    }
+
+    /**
+     * The recap of a handle with no live state, which the latch never sees a
+     * session of: the newest record is the recap, read on every render (an
+     * unchanged one is let through at once). The hold window decides when it
+     * goes, as for any other recap - an old record is adopted and simply not
+     * shown. A dismissal stands until a later record arrives, because no
+     * session start will ever lift it.
+     */
+    _recapFromRecordOnly(hass, config, entityIds, routineFromEntity) {
+        if (this._holdDismissed) {
+            const stateObj = entityIds.last_session
+                ? hass.states[entityIds.last_session] : null;
+            const attrs = stateObj?.attributes || {};
+            const duration = Number(attrs.duration_seconds ?? (entityIds.last_session_duration
+                ? hass.states[entityIds.last_session_duration]?.state : NaN));
+            const endedAt = Date.parse(stateObj?.state) + duration * 1000;
+            if (!Number.isFinite(endedAt) || endedAt <= (this._dismissedAt || 0)) return;
+            this._holdDismissed = false;
+            this._dismissedAt = 0;
+            this._clearDismissed(config.device_id);
+        }
+        this._recapFromLastSession(hass, config, entityIds, routineFromEntity);
     }
 
     _recapFromLastSession(hass, config, entityIds, routineFromEntity, notBefore = 0) {
@@ -1388,6 +1431,17 @@ export class ToothbrushCard extends LitElement {
         const fromService = await this._sessionsFromService(hass, entityIds,
             new Date(start.getTime() - 3600000), end);
         if (this._daily !== daily || this.config?.device_id !== forDevice) return;
+        const noLiveState = SUPPORTED_INTEGRATIONS[entityIds.integration]?.live === false;
+        // A handle with no live state has nothing in the recorder to fall
+        // back on, so a list its integration offers but did not hand over
+        // this time is asked for again rather than left at the teeth.
+        const service = SESSION_SERVICES[entityIds.integration];
+        if (noLiveState && !fromService && service
+                && hass.services?.[entityIds.integration]?.[service]) {
+            daily.state = null;
+            daily.retryAt = Date.now() + 30000;
+            return;
+        }
 
         // The recorder too, also beside the integration's list: right after
         // an update that list may not reach back far yet, and sessions it
@@ -1397,7 +1451,6 @@ export class ToothbrushCard extends LitElement {
         // reading is the last session's, standing until the next one, with no
         // zero in between to split two sessions at. Its own list is all there
         // is; without one the teeth stay.
-        const noLiveState = SUPPORTED_INTEGRATIONS[entityIds.integration]?.live === false;
         let resp = null;
         try {
             resp = noLiveState ? null : await hass.callWS({
@@ -1569,6 +1622,7 @@ export class ToothbrushCard extends LitElement {
                 ...initialSessionState(),
                 holdDismissed: this._loadDismissed(config.device_id),
             });
+            this._dismissedAt = this._loadDismissedAt(config.device_id);
         }
         if (this._hass && !this._entityIds) {
             this._entityIds = this._findAndMapEntitiesInConfig(this._hass, config.device_id);
@@ -2065,14 +2119,21 @@ export class ToothbrushCard extends LitElement {
         // The 0.9 tolerance covers Sonicare powering off a beat before the
         // last duration sample lands exactly on the routine length.
         const holdCompleted = config.hold_completed !== false;
+        // A handle with no live state never shows the latch a session: its
+        // duration reading is the last session's, standing until the next
+        // one, and it changes whenever the integration writes it again - a
+        // restart, or a record read hours after the session. A recap worked
+        // out from that reading would be dated by the write and announce an
+        // old session as just now. So the latch is not given it, and the
+        // recap comes from the handle's record alone (below).
         const latch = nextSessionState(this._sessionState(), {
             active,
-            duration,
+            duration: noLiveState ? 0 : duration,
             routineLength,
             now: Date.now(),
             holdCompleted,
             hasRoutineEntity: !!entityIds.routine_length,
-            hasDurationEntity: !!entityIds.duration,
+            hasDurationEntity: !noLiveState && !!entityIds.duration,
             durationLastChanged: entityIds.duration
                 ? hass.states[entityIds.duration]?.last_changed
                 : null,
@@ -2110,7 +2171,12 @@ export class ToothbrushCard extends LitElement {
                     : null,
             );
         }
-        if (latch.needsRecap) {
+        if (noLiveState) {
+            if (holdCompleted && config.device_recap !== false) {
+                this._recapFromRecordOnly(hass, config, entityIds,
+                    Math.round(routineFromEntity));
+            }
+        } else if (latch.needsRecap) {
             // Deliberately the raw entity reading, not `routineLength`: its
             // defaults must not paper over a routine sensor that is currently
             // unreadable — the rebuild declines in that case (a Sonicare's

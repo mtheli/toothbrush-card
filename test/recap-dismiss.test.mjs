@@ -85,8 +85,11 @@ describe('dismissing the recap', () => {
         const { el } = await afterASession();
         assert.equal(localStorage.getItem(KEY), null, 'nothing stored before');
 
+        const endedAt = el._completedAt;
         el._dismissHold();
-        assert.deepEqual(JSON.parse(localStorage.getItem(KEY)), { dismissed: true });
+        // With the end of the session put away: a handle with no live state
+        // lifts the dismissal by a later record rather than a session start.
+        assert.deepEqual(JSON.parse(localStorage.getItem(KEY)), { dismissed: true, at: endedAt });
     });
 
     test('is remembered by a card built fresh for the same device', async (t) => {
