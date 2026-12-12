@@ -6,18 +6,18 @@ function $parcel$interopDefault(a) {
  * @license
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $7196f8f461296504$var$t = globalThis, $7196f8f461296504$export$b4d10f6001c083c2 = $7196f8f461296504$var$t.ShadowRoot && (void 0 === $7196f8f461296504$var$t.ShadyCSS || $7196f8f461296504$var$t.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, $7196f8f461296504$var$s = Symbol(), $7196f8f461296504$var$o = new WeakMap;
-class $7196f8f461296504$export$505d1e8739bad805 {
+ */ const $06bdd16cbb4a41b3$var$t = globalThis, $06bdd16cbb4a41b3$export$b4d10f6001c083c2 = $06bdd16cbb4a41b3$var$t.ShadowRoot && (void 0 === $06bdd16cbb4a41b3$var$t.ShadyCSS || $06bdd16cbb4a41b3$var$t.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, $06bdd16cbb4a41b3$var$s = Symbol(), $06bdd16cbb4a41b3$var$o = new WeakMap;
+class $06bdd16cbb4a41b3$export$505d1e8739bad805 {
     constructor(t, e, o){
-        if (this._$cssResult$ = !0, o !== $7196f8f461296504$var$s) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+        if (this._$cssResult$ = !0, o !== $06bdd16cbb4a41b3$var$s) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
         this.cssText = t, this.t = e;
     }
     get styleSheet() {
         let t = this.o;
         const s = this.t;
-        if ($7196f8f461296504$export$b4d10f6001c083c2 && void 0 === t) {
+        if ($06bdd16cbb4a41b3$export$b4d10f6001c083c2 && void 0 === t) {
             const e = void 0 !== s && 1 === s.length;
-            e && (t = $7196f8f461296504$var$o.get(s)), void 0 === t && ((this.o = t = new CSSStyleSheet).replaceSync(this.cssText), e && $7196f8f461296504$var$o.set(s, t));
+            e && (t = $06bdd16cbb4a41b3$var$o.get(s)), void 0 === t && ((this.o = t = new CSSStyleSheet).replaceSync(this.cssText), e && $06bdd16cbb4a41b3$var$o.set(s, t));
         }
         return t;
     }
@@ -25,23 +25,23 @@ class $7196f8f461296504$export$505d1e8739bad805 {
         return this.cssText;
     }
 }
-const $7196f8f461296504$export$8d80f9cac07cdb3 = (t)=>new $7196f8f461296504$export$505d1e8739bad805("string" == typeof t ? t : t + "", void 0, $7196f8f461296504$var$s), $7196f8f461296504$export$dbf350e5966cf602 = (t, ...e)=>{
+const $06bdd16cbb4a41b3$export$8d80f9cac07cdb3 = (t)=>new $06bdd16cbb4a41b3$export$505d1e8739bad805("string" == typeof t ? t : t + "", void 0, $06bdd16cbb4a41b3$var$s), $06bdd16cbb4a41b3$export$dbf350e5966cf602 = (t, ...e)=>{
     const o = 1 === t.length ? t[0] : e.reduce((e, s, o)=>e + ((t)=>{
             if (!0 === t._$cssResult$) return t.cssText;
             if ("number" == typeof t) return t;
             throw Error("Value passed to 'css' function must be a 'css' function result: " + t + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
         })(s) + t[o + 1], t[0]);
-    return new $7196f8f461296504$export$505d1e8739bad805(o, t, $7196f8f461296504$var$s);
-}, $7196f8f461296504$export$2ca4a66ec4cecb90 = (s, o)=>{
-    if ($7196f8f461296504$export$b4d10f6001c083c2) s.adoptedStyleSheets = o.map((t)=>t instanceof CSSStyleSheet ? t : t.styleSheet);
+    return new $06bdd16cbb4a41b3$export$505d1e8739bad805(o, t, $06bdd16cbb4a41b3$var$s);
+}, $06bdd16cbb4a41b3$export$2ca4a66ec4cecb90 = (s, o)=>{
+    if ($06bdd16cbb4a41b3$export$b4d10f6001c083c2) s.adoptedStyleSheets = o.map((t)=>t instanceof CSSStyleSheet ? t : t.styleSheet);
     else for (const e of o){
-        const o = document.createElement("style"), n = $7196f8f461296504$var$t.litNonce;
+        const o = document.createElement("style"), n = $06bdd16cbb4a41b3$var$t.litNonce;
         void 0 !== n && o.setAttribute("nonce", n), o.textContent = e.cssText, s.appendChild(o);
     }
-}, $7196f8f461296504$export$ee69dfd951e24778 = $7196f8f461296504$export$b4d10f6001c083c2 ? (t)=>t : (t)=>t instanceof CSSStyleSheet ? ((t)=>{
+}, $06bdd16cbb4a41b3$export$ee69dfd951e24778 = $06bdd16cbb4a41b3$export$b4d10f6001c083c2 ? (t)=>t : (t)=>t instanceof CSSStyleSheet ? ((t)=>{
         let e = "";
         for (const s of t.cssRules)e += s.cssText;
-        return $7196f8f461296504$export$8d80f9cac07cdb3(e);
+        return $06bdd16cbb4a41b3$export$8d80f9cac07cdb3(e);
     })(t) : t;
 
 
@@ -49,11 +49,11 @@ const $7196f8f461296504$export$8d80f9cac07cdb3 = (t)=>new $7196f8f461296504$expo
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const { is: $0bc3f516c3a5af9a$var$i, defineProperty: $0bc3f516c3a5af9a$var$e, getOwnPropertyDescriptor: $0bc3f516c3a5af9a$var$h, getOwnPropertyNames: $0bc3f516c3a5af9a$var$r, getOwnPropertySymbols: $0bc3f516c3a5af9a$var$o, getPrototypeOf: $0bc3f516c3a5af9a$var$n } = Object, $0bc3f516c3a5af9a$var$a = globalThis, $0bc3f516c3a5af9a$var$c = $0bc3f516c3a5af9a$var$a.trustedTypes, $0bc3f516c3a5af9a$var$l = $0bc3f516c3a5af9a$var$c ? $0bc3f516c3a5af9a$var$c.emptyScript : "", $0bc3f516c3a5af9a$var$p = $0bc3f516c3a5af9a$var$a.reactiveElementPolyfillSupport, $0bc3f516c3a5af9a$var$d = (t, s)=>t, $0bc3f516c3a5af9a$export$7312b35fbf521afb = {
+ */ const { is: $375b48187e686ca2$var$i, defineProperty: $375b48187e686ca2$var$e, getOwnPropertyDescriptor: $375b48187e686ca2$var$h, getOwnPropertyNames: $375b48187e686ca2$var$r, getOwnPropertySymbols: $375b48187e686ca2$var$o, getPrototypeOf: $375b48187e686ca2$var$n } = Object, $375b48187e686ca2$var$a = globalThis, $375b48187e686ca2$var$c = $375b48187e686ca2$var$a.trustedTypes, $375b48187e686ca2$var$l = $375b48187e686ca2$var$c ? $375b48187e686ca2$var$c.emptyScript : "", $375b48187e686ca2$var$p = $375b48187e686ca2$var$a.reactiveElementPolyfillSupport, $375b48187e686ca2$var$d = (t, s)=>t, $375b48187e686ca2$export$7312b35fbf521afb = {
     toAttribute (t, s) {
         switch(s){
             case Boolean:
-                t = t ? $0bc3f516c3a5af9a$var$l : null;
+                t = t ? $375b48187e686ca2$var$l : null;
                 break;
             case Object:
             case Array:
@@ -80,16 +80,16 @@ const $7196f8f461296504$export$8d80f9cac07cdb3 = (t)=>new $7196f8f461296504$expo
         }
         return i;
     }
-}, $0bc3f516c3a5af9a$export$53a6892c50694894 = (t, s)=>!$0bc3f516c3a5af9a$var$i(t, s), $0bc3f516c3a5af9a$var$b = {
+}, $375b48187e686ca2$export$53a6892c50694894 = (t, s)=>!$375b48187e686ca2$var$i(t, s), $375b48187e686ca2$var$b = {
     attribute: !0,
     type: String,
-    converter: $0bc3f516c3a5af9a$export$7312b35fbf521afb,
+    converter: $375b48187e686ca2$export$7312b35fbf521afb,
     reflect: !1,
     useDefault: !1,
-    hasChanged: $0bc3f516c3a5af9a$export$53a6892c50694894
+    hasChanged: $375b48187e686ca2$export$53a6892c50694894
 };
-Symbol.metadata ??= Symbol("metadata"), $0bc3f516c3a5af9a$var$a.litPropertyMetadata ??= new WeakMap;
-class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
+Symbol.metadata ??= Symbol("metadata"), $375b48187e686ca2$var$a.litPropertyMetadata ??= new WeakMap;
+class $375b48187e686ca2$export$c7c07a37856565d extends HTMLElement {
     static addInitializer(t) {
         this._$Ei(), (this.l ??= []).push(t);
     }
@@ -98,14 +98,14 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
             ...this._$Eh.keys()
         ];
     }
-    static createProperty(t, s = $0bc3f516c3a5af9a$var$b) {
+    static createProperty(t, s = $375b48187e686ca2$var$b) {
         if (s.state && (s.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((s = Object.create(s)).wrapped = !0), this.elementProperties.set(t, s), !s.noAccessor) {
             const i = Symbol(), h = this.getPropertyDescriptor(t, i, s);
-            void 0 !== h && $0bc3f516c3a5af9a$var$e(this.prototype, t, h);
+            void 0 !== h && $375b48187e686ca2$var$e(this.prototype, t, h);
         }
     }
     static getPropertyDescriptor(t, s, i) {
-        const { get: e, set: r } = $0bc3f516c3a5af9a$var$h(this.prototype, t) ?? {
+        const { get: e, set: r } = $375b48187e686ca2$var$h(this.prototype, t) ?? {
             get () {
                 return this[s];
             },
@@ -124,21 +124,21 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
         };
     }
     static getPropertyOptions(t) {
-        return this.elementProperties.get(t) ?? $0bc3f516c3a5af9a$var$b;
+        return this.elementProperties.get(t) ?? $375b48187e686ca2$var$b;
     }
     static _$Ei() {
-        if (this.hasOwnProperty($0bc3f516c3a5af9a$var$d("elementProperties"))) return;
-        const t = $0bc3f516c3a5af9a$var$n(this);
+        if (this.hasOwnProperty($375b48187e686ca2$var$d("elementProperties"))) return;
+        const t = $375b48187e686ca2$var$n(this);
         t.finalize(), void 0 !== t.l && (this.l = [
             ...t.l
         ]), this.elementProperties = new Map(t.elementProperties);
     }
     static finalize() {
-        if (this.hasOwnProperty($0bc3f516c3a5af9a$var$d("finalized"))) return;
-        if (this.finalized = !0, this._$Ei(), this.hasOwnProperty($0bc3f516c3a5af9a$var$d("properties"))) {
+        if (this.hasOwnProperty($375b48187e686ca2$var$d("finalized"))) return;
+        if (this.finalized = !0, this._$Ei(), this.hasOwnProperty($375b48187e686ca2$var$d("properties"))) {
             const t = this.properties, s = [
-                ...$0bc3f516c3a5af9a$var$r(t),
-                ...$0bc3f516c3a5af9a$var$o(t)
+                ...$375b48187e686ca2$var$r(t),
+                ...$375b48187e686ca2$var$o(t)
             ];
             for (const i of s)this.createProperty(i, t[i]);
         }
@@ -158,8 +158,8 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
         const i = [];
         if (Array.isArray(s)) {
             const e = new Set(s.flat(1 / 0).reverse());
-            for (const s of e)i.unshift((0, $7196f8f461296504$export$ee69dfd951e24778)(s));
-        } else void 0 !== s && i.push((0, $7196f8f461296504$export$ee69dfd951e24778)(s));
+            for (const s of e)i.unshift((0, $06bdd16cbb4a41b3$export$ee69dfd951e24778)(s));
+        } else void 0 !== s && i.push((0, $06bdd16cbb4a41b3$export$ee69dfd951e24778)(s));
         return i;
     }
     static _$Eu(t, s) {
@@ -185,7 +185,7 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
     }
     createRenderRoot() {
         const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-        return (0, $7196f8f461296504$export$2ca4a66ec4cecb90)(t, this.constructor.elementStyles), t;
+        return (0, $06bdd16cbb4a41b3$export$2ca4a66ec4cecb90)(t, this.constructor.elementStyles), t;
     }
     connectedCallback() {
         this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t)=>t.hostConnected?.());
@@ -200,7 +200,7 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
     _$ET(t, s) {
         const i = this.constructor.elementProperties.get(t), e = this.constructor._$Eu(t, i);
         if (void 0 !== e && !0 === i.reflect) {
-            const h = (void 0 !== i.converter?.toAttribute ? i.converter : $0bc3f516c3a5af9a$export$7312b35fbf521afb).toAttribute(s, i.type);
+            const h = (void 0 !== i.converter?.toAttribute ? i.converter : $375b48187e686ca2$export$7312b35fbf521afb).toAttribute(s, i.type);
             this._$Em = t, null == h ? this.removeAttribute(e) : this.setAttribute(e, h), this._$Em = null;
         }
     }
@@ -209,7 +209,7 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
         if (void 0 !== e && this._$Em !== e) {
             const t = i.getPropertyOptions(e), h = "function" == typeof t.converter ? {
                 fromAttribute: t.converter
-            } : void 0 !== t.converter?.fromAttribute ? t.converter : $0bc3f516c3a5af9a$export$7312b35fbf521afb;
+            } : void 0 !== t.converter?.fromAttribute ? t.converter : $375b48187e686ca2$export$7312b35fbf521afb;
             this._$Em = e;
             const r = h.fromAttribute(s, t.type);
             this[e] = r ?? this._$Ej?.get(e) ?? r, this._$Em = null;
@@ -218,7 +218,7 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
     requestUpdate(t, s, i) {
         if (void 0 !== t) {
             const e = this.constructor, h = this[t];
-            if (i ??= e.getPropertyOptions(t), !((i.hasChanged ?? $0bc3f516c3a5af9a$export$53a6892c50694894)(h, s) || i.useDefault && i.reflect && h === this._$Ej?.get(t) && !this.hasAttribute(e._$Eu(t, i)))) return;
+            if (i ??= e.getPropertyOptions(t), !((i.hasChanged ?? $375b48187e686ca2$export$53a6892c50694894)(h, s) || i.useDefault && i.reflect && h === this._$Ej?.get(t) && !this.hasAttribute(e._$Eu(t, i)))) return;
             this.C(t, s, i);
         }
         !1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -283,107 +283,107 @@ class $0bc3f516c3a5af9a$export$c7c07a37856565d extends HTMLElement {
     updated(t) {}
     firstUpdated(t) {}
 }
-$0bc3f516c3a5af9a$export$c7c07a37856565d.elementStyles = [], $0bc3f516c3a5af9a$export$c7c07a37856565d.shadowRootOptions = {
+$375b48187e686ca2$export$c7c07a37856565d.elementStyles = [], $375b48187e686ca2$export$c7c07a37856565d.shadowRootOptions = {
     mode: "open"
-}, $0bc3f516c3a5af9a$export$c7c07a37856565d[$0bc3f516c3a5af9a$var$d("elementProperties")] = new Map, $0bc3f516c3a5af9a$export$c7c07a37856565d[$0bc3f516c3a5af9a$var$d("finalized")] = new Map, $0bc3f516c3a5af9a$var$p?.({
-    ReactiveElement: $0bc3f516c3a5af9a$export$c7c07a37856565d
-}), ($0bc3f516c3a5af9a$var$a.reactiveElementVersions ??= []).push("2.1.1");
+}, $375b48187e686ca2$export$c7c07a37856565d[$375b48187e686ca2$var$d("elementProperties")] = new Map, $375b48187e686ca2$export$c7c07a37856565d[$375b48187e686ca2$var$d("finalized")] = new Map, $375b48187e686ca2$var$p?.({
+    ReactiveElement: $375b48187e686ca2$export$c7c07a37856565d
+}), ($375b48187e686ca2$var$a.reactiveElementVersions ??= []).push("2.1.1");
 
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $31da526ed6c1a4b9$var$t = globalThis, $31da526ed6c1a4b9$var$i = $31da526ed6c1a4b9$var$t.trustedTypes, $31da526ed6c1a4b9$var$s = $31da526ed6c1a4b9$var$i ? $31da526ed6c1a4b9$var$i.createPolicy("lit-html", {
+ */ const $d33ef1320595a3ac$var$t = globalThis, $d33ef1320595a3ac$var$i = $d33ef1320595a3ac$var$t.trustedTypes, $d33ef1320595a3ac$var$s = $d33ef1320595a3ac$var$i ? $d33ef1320595a3ac$var$i.createPolicy("lit-html", {
     createHTML: (t)=>t
-}) : void 0, $31da526ed6c1a4b9$var$e = "$lit$", $31da526ed6c1a4b9$var$h = `lit$${Math.random().toFixed(9).slice(2)}$`, $31da526ed6c1a4b9$var$o = "?" + $31da526ed6c1a4b9$var$h, $31da526ed6c1a4b9$var$n = `<${$31da526ed6c1a4b9$var$o}>`, $31da526ed6c1a4b9$var$r = document, $31da526ed6c1a4b9$var$l = ()=>$31da526ed6c1a4b9$var$r.createComment(""), $31da526ed6c1a4b9$var$c = (t)=>null === t || "object" != typeof t && "function" != typeof t, $31da526ed6c1a4b9$var$a = Array.isArray, $31da526ed6c1a4b9$var$u = (t)=>$31da526ed6c1a4b9$var$a(t) || "function" == typeof t?.[Symbol.iterator], $31da526ed6c1a4b9$var$d = "[ \t\n\f\r]", $31da526ed6c1a4b9$var$f = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, $31da526ed6c1a4b9$var$v = /-->/g, $31da526ed6c1a4b9$var$_ = />/g, $31da526ed6c1a4b9$var$m = RegExp(`>|${$31da526ed6c1a4b9$var$d}(?:([^\\s"'>=/]+)(${$31da526ed6c1a4b9$var$d}*=${$31da526ed6c1a4b9$var$d}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), $31da526ed6c1a4b9$var$p = /'/g, $31da526ed6c1a4b9$var$g = /"/g, $31da526ed6c1a4b9$var$$ = /^(?:script|style|textarea|title)$/i, $31da526ed6c1a4b9$var$y = (t)=>(i, ...s)=>({
+}) : void 0, $d33ef1320595a3ac$var$e = "$lit$", $d33ef1320595a3ac$var$h = `lit$${Math.random().toFixed(9).slice(2)}$`, $d33ef1320595a3ac$var$o = "?" + $d33ef1320595a3ac$var$h, $d33ef1320595a3ac$var$n = `<${$d33ef1320595a3ac$var$o}>`, $d33ef1320595a3ac$var$r = document, $d33ef1320595a3ac$var$l = ()=>$d33ef1320595a3ac$var$r.createComment(""), $d33ef1320595a3ac$var$c = (t)=>null === t || "object" != typeof t && "function" != typeof t, $d33ef1320595a3ac$var$a = Array.isArray, $d33ef1320595a3ac$var$u = (t)=>$d33ef1320595a3ac$var$a(t) || "function" == typeof t?.[Symbol.iterator], $d33ef1320595a3ac$var$d = "[ \t\n\f\r]", $d33ef1320595a3ac$var$f = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, $d33ef1320595a3ac$var$v = /-->/g, $d33ef1320595a3ac$var$_ = />/g, $d33ef1320595a3ac$var$m = RegExp(`>|${$d33ef1320595a3ac$var$d}(?:([^\\s"'>=/]+)(${$d33ef1320595a3ac$var$d}*=${$d33ef1320595a3ac$var$d}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), $d33ef1320595a3ac$var$p = /'/g, $d33ef1320595a3ac$var$g = /"/g, $d33ef1320595a3ac$var$$ = /^(?:script|style|textarea|title)$/i, $d33ef1320595a3ac$var$y = (t)=>(i, ...s)=>({
             _$litType$: t,
             strings: i,
             values: s
-        }), $31da526ed6c1a4b9$export$c0bb0b647f701bb5 = $31da526ed6c1a4b9$var$y(1), $31da526ed6c1a4b9$export$7ed1367e7fa1ad68 = $31da526ed6c1a4b9$var$y(2), $31da526ed6c1a4b9$export$47d5b44d225be5b4 = $31da526ed6c1a4b9$var$y(3), $31da526ed6c1a4b9$export$9c068ae9cc5db4e8 = Symbol.for("lit-noChange"), $31da526ed6c1a4b9$export$45b790e32b2810ee = Symbol.for("lit-nothing"), $31da526ed6c1a4b9$var$A = new WeakMap, $31da526ed6c1a4b9$var$C = $31da526ed6c1a4b9$var$r.createTreeWalker($31da526ed6c1a4b9$var$r, 129);
-function $31da526ed6c1a4b9$var$P(t, i) {
-    if (!$31da526ed6c1a4b9$var$a(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
-    return void 0 !== $31da526ed6c1a4b9$var$s ? $31da526ed6c1a4b9$var$s.createHTML(i) : i;
+        }), $d33ef1320595a3ac$export$c0bb0b647f701bb5 = $d33ef1320595a3ac$var$y(1), $d33ef1320595a3ac$export$7ed1367e7fa1ad68 = $d33ef1320595a3ac$var$y(2), $d33ef1320595a3ac$export$47d5b44d225be5b4 = $d33ef1320595a3ac$var$y(3), $d33ef1320595a3ac$export$9c068ae9cc5db4e8 = Symbol.for("lit-noChange"), $d33ef1320595a3ac$export$45b790e32b2810ee = Symbol.for("lit-nothing"), $d33ef1320595a3ac$var$A = new WeakMap, $d33ef1320595a3ac$var$C = $d33ef1320595a3ac$var$r.createTreeWalker($d33ef1320595a3ac$var$r, 129);
+function $d33ef1320595a3ac$var$P(t, i) {
+    if (!$d33ef1320595a3ac$var$a(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
+    return void 0 !== $d33ef1320595a3ac$var$s ? $d33ef1320595a3ac$var$s.createHTML(i) : i;
 }
-const $31da526ed6c1a4b9$var$V = (t, i)=>{
+const $d33ef1320595a3ac$var$V = (t, i)=>{
     const s = t.length - 1, o = [];
-    let r, l = 2 === i ? "<svg>" : 3 === i ? "<math>" : "", c = $31da526ed6c1a4b9$var$f;
+    let r, l = 2 === i ? "<svg>" : 3 === i ? "<math>" : "", c = $d33ef1320595a3ac$var$f;
     for(let i = 0; i < s; i++){
         const s = t[i];
         let a, u, d = -1, y = 0;
-        for(; y < s.length && (c.lastIndex = y, u = c.exec(s), null !== u);)y = c.lastIndex, c === $31da526ed6c1a4b9$var$f ? "!--" === u[1] ? c = $31da526ed6c1a4b9$var$v : void 0 !== u[1] ? c = $31da526ed6c1a4b9$var$_ : void 0 !== u[2] ? ($31da526ed6c1a4b9$var$$.test(u[2]) && (r = RegExp("</" + u[2], "g")), c = $31da526ed6c1a4b9$var$m) : void 0 !== u[3] && (c = $31da526ed6c1a4b9$var$m) : c === $31da526ed6c1a4b9$var$m ? ">" === u[0] ? (c = r ?? $31da526ed6c1a4b9$var$f, d = -1) : void 0 === u[1] ? d = -2 : (d = c.lastIndex - u[2].length, a = u[1], c = void 0 === u[3] ? $31da526ed6c1a4b9$var$m : '"' === u[3] ? $31da526ed6c1a4b9$var$g : $31da526ed6c1a4b9$var$p) : c === $31da526ed6c1a4b9$var$g || c === $31da526ed6c1a4b9$var$p ? c = $31da526ed6c1a4b9$var$m : c === $31da526ed6c1a4b9$var$v || c === $31da526ed6c1a4b9$var$_ ? c = $31da526ed6c1a4b9$var$f : (c = $31da526ed6c1a4b9$var$m, r = void 0);
-        const x = c === $31da526ed6c1a4b9$var$m && t[i + 1].startsWith("/>") ? " " : "";
-        l += c === $31da526ed6c1a4b9$var$f ? s + $31da526ed6c1a4b9$var$n : d >= 0 ? (o.push(a), s.slice(0, d) + $31da526ed6c1a4b9$var$e + s.slice(d) + $31da526ed6c1a4b9$var$h + x) : s + $31da526ed6c1a4b9$var$h + (-2 === d ? i : x);
+        for(; y < s.length && (c.lastIndex = y, u = c.exec(s), null !== u);)y = c.lastIndex, c === $d33ef1320595a3ac$var$f ? "!--" === u[1] ? c = $d33ef1320595a3ac$var$v : void 0 !== u[1] ? c = $d33ef1320595a3ac$var$_ : void 0 !== u[2] ? ($d33ef1320595a3ac$var$$.test(u[2]) && (r = RegExp("</" + u[2], "g")), c = $d33ef1320595a3ac$var$m) : void 0 !== u[3] && (c = $d33ef1320595a3ac$var$m) : c === $d33ef1320595a3ac$var$m ? ">" === u[0] ? (c = r ?? $d33ef1320595a3ac$var$f, d = -1) : void 0 === u[1] ? d = -2 : (d = c.lastIndex - u[2].length, a = u[1], c = void 0 === u[3] ? $d33ef1320595a3ac$var$m : '"' === u[3] ? $d33ef1320595a3ac$var$g : $d33ef1320595a3ac$var$p) : c === $d33ef1320595a3ac$var$g || c === $d33ef1320595a3ac$var$p ? c = $d33ef1320595a3ac$var$m : c === $d33ef1320595a3ac$var$v || c === $d33ef1320595a3ac$var$_ ? c = $d33ef1320595a3ac$var$f : (c = $d33ef1320595a3ac$var$m, r = void 0);
+        const x = c === $d33ef1320595a3ac$var$m && t[i + 1].startsWith("/>") ? " " : "";
+        l += c === $d33ef1320595a3ac$var$f ? s + $d33ef1320595a3ac$var$n : d >= 0 ? (o.push(a), s.slice(0, d) + $d33ef1320595a3ac$var$e + s.slice(d) + $d33ef1320595a3ac$var$h + x) : s + $d33ef1320595a3ac$var$h + (-2 === d ? i : x);
     }
     return [
-        $31da526ed6c1a4b9$var$P(t, l + (t[s] || "<?>") + (2 === i ? "</svg>" : 3 === i ? "</math>" : "")),
+        $d33ef1320595a3ac$var$P(t, l + (t[s] || "<?>") + (2 === i ? "</svg>" : 3 === i ? "</math>" : "")),
         o
     ];
 };
-class $31da526ed6c1a4b9$var$N {
+class $d33ef1320595a3ac$var$N {
     constructor({ strings: t, _$litType$: s }, n){
         let r;
         this.parts = [];
         let c = 0, a = 0;
-        const u = t.length - 1, d = this.parts, [f, v] = $31da526ed6c1a4b9$var$V(t, s);
-        if (this.el = $31da526ed6c1a4b9$var$N.createElement(f, n), $31da526ed6c1a4b9$var$C.currentNode = this.el.content, 2 === s || 3 === s) {
+        const u = t.length - 1, d = this.parts, [f, v] = $d33ef1320595a3ac$var$V(t, s);
+        if (this.el = $d33ef1320595a3ac$var$N.createElement(f, n), $d33ef1320595a3ac$var$C.currentNode = this.el.content, 2 === s || 3 === s) {
             const t = this.el.content.firstChild;
             t.replaceWith(...t.childNodes);
         }
-        for(; null !== (r = $31da526ed6c1a4b9$var$C.nextNode()) && d.length < u;){
+        for(; null !== (r = $d33ef1320595a3ac$var$C.nextNode()) && d.length < u;){
             if (1 === r.nodeType) {
-                if (r.hasAttributes()) for (const t of r.getAttributeNames())if (t.endsWith($31da526ed6c1a4b9$var$e)) {
-                    const i = v[a++], s = r.getAttribute(t).split($31da526ed6c1a4b9$var$h), e = /([.?@])?(.*)/.exec(i);
+                if (r.hasAttributes()) for (const t of r.getAttributeNames())if (t.endsWith($d33ef1320595a3ac$var$e)) {
+                    const i = v[a++], s = r.getAttribute(t).split($d33ef1320595a3ac$var$h), e = /([.?@])?(.*)/.exec(i);
                     d.push({
                         type: 1,
                         index: c,
                         name: e[2],
                         strings: s,
-                        ctor: "." === e[1] ? $31da526ed6c1a4b9$var$H : "?" === e[1] ? $31da526ed6c1a4b9$var$I : "@" === e[1] ? $31da526ed6c1a4b9$var$L : $31da526ed6c1a4b9$var$k
+                        ctor: "." === e[1] ? $d33ef1320595a3ac$var$H : "?" === e[1] ? $d33ef1320595a3ac$var$I : "@" === e[1] ? $d33ef1320595a3ac$var$L : $d33ef1320595a3ac$var$k
                     }), r.removeAttribute(t);
-                } else t.startsWith($31da526ed6c1a4b9$var$h) && (d.push({
+                } else t.startsWith($d33ef1320595a3ac$var$h) && (d.push({
                     type: 6,
                     index: c
                 }), r.removeAttribute(t));
-                if ($31da526ed6c1a4b9$var$$.test(r.tagName)) {
-                    const t = r.textContent.split($31da526ed6c1a4b9$var$h), s = t.length - 1;
+                if ($d33ef1320595a3ac$var$$.test(r.tagName)) {
+                    const t = r.textContent.split($d33ef1320595a3ac$var$h), s = t.length - 1;
                     if (s > 0) {
-                        r.textContent = $31da526ed6c1a4b9$var$i ? $31da526ed6c1a4b9$var$i.emptyScript : "";
-                        for(let i = 0; i < s; i++)r.append(t[i], $31da526ed6c1a4b9$var$l()), $31da526ed6c1a4b9$var$C.nextNode(), d.push({
+                        r.textContent = $d33ef1320595a3ac$var$i ? $d33ef1320595a3ac$var$i.emptyScript : "";
+                        for(let i = 0; i < s; i++)r.append(t[i], $d33ef1320595a3ac$var$l()), $d33ef1320595a3ac$var$C.nextNode(), d.push({
                             type: 2,
                             index: ++c
                         });
-                        r.append(t[s], $31da526ed6c1a4b9$var$l());
+                        r.append(t[s], $d33ef1320595a3ac$var$l());
                     }
                 }
             } else if (8 === r.nodeType) {
-                if (r.data === $31da526ed6c1a4b9$var$o) d.push({
+                if (r.data === $d33ef1320595a3ac$var$o) d.push({
                     type: 2,
                     index: c
                 });
                 else {
                     let t = -1;
-                    for(; -1 !== (t = r.data.indexOf($31da526ed6c1a4b9$var$h, t + 1));)d.push({
+                    for(; -1 !== (t = r.data.indexOf($d33ef1320595a3ac$var$h, t + 1));)d.push({
                         type: 7,
                         index: c
-                    }), t += $31da526ed6c1a4b9$var$h.length - 1;
+                    }), t += $d33ef1320595a3ac$var$h.length - 1;
                 }
             }
             c++;
         }
     }
     static createElement(t, i) {
-        const s = $31da526ed6c1a4b9$var$r.createElement("template");
+        const s = $d33ef1320595a3ac$var$r.createElement("template");
         return s.innerHTML = t, s;
     }
 }
-function $31da526ed6c1a4b9$var$S(t, i, s = t, e) {
-    if (i === $31da526ed6c1a4b9$export$9c068ae9cc5db4e8) return i;
+function $d33ef1320595a3ac$var$S(t, i, s = t, e) {
+    if (i === $d33ef1320595a3ac$export$9c068ae9cc5db4e8) return i;
     let h = void 0 !== e ? s._$Co?.[e] : s._$Cl;
-    const o = $31da526ed6c1a4b9$var$c(i) ? void 0 : i._$litDirective$;
-    return h?.constructor !== o && (h?._$AO?.(!1), void 0 === o ? h = void 0 : (h = new o(t), h._$AT(t, s, e)), void 0 !== e ? (s._$Co ??= [])[e] = h : s._$Cl = h), void 0 !== h && (i = $31da526ed6c1a4b9$var$S(t, h._$AS(t, i.values), h, e)), i;
+    const o = $d33ef1320595a3ac$var$c(i) ? void 0 : i._$litDirective$;
+    return h?.constructor !== o && (h?._$AO?.(!1), void 0 === o ? h = void 0 : (h = new o(t), h._$AT(t, s, e)), void 0 !== e ? (s._$Co ??= [])[e] = h : s._$Cl = h), void 0 !== h && (i = $d33ef1320595a3ac$var$S(t, h._$AS(t, i.values), h, e)), i;
 }
-class $31da526ed6c1a4b9$var$M {
+class $d33ef1320595a3ac$var$M {
     constructor(t, i){
         this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
     }
@@ -394,29 +394,29 @@ class $31da526ed6c1a4b9$var$M {
         return this._$AM._$AU;
     }
     u(t) {
-        const { el: { content: i }, parts: s } = this._$AD, e = (t?.creationScope ?? $31da526ed6c1a4b9$var$r).importNode(i, !0);
-        $31da526ed6c1a4b9$var$C.currentNode = e;
-        let h = $31da526ed6c1a4b9$var$C.nextNode(), o = 0, n = 0, l = s[0];
+        const { el: { content: i }, parts: s } = this._$AD, e = (t?.creationScope ?? $d33ef1320595a3ac$var$r).importNode(i, !0);
+        $d33ef1320595a3ac$var$C.currentNode = e;
+        let h = $d33ef1320595a3ac$var$C.nextNode(), o = 0, n = 0, l = s[0];
         for(; void 0 !== l;){
             if (o === l.index) {
                 let i;
-                2 === l.type ? i = new $31da526ed6c1a4b9$var$R(h, h.nextSibling, this, t) : 1 === l.type ? i = new l.ctor(h, l.name, l.strings, this, t) : 6 === l.type && (i = new $31da526ed6c1a4b9$var$z(h, this, t)), this._$AV.push(i), l = s[++n];
+                2 === l.type ? i = new $d33ef1320595a3ac$var$R(h, h.nextSibling, this, t) : 1 === l.type ? i = new l.ctor(h, l.name, l.strings, this, t) : 6 === l.type && (i = new $d33ef1320595a3ac$var$z(h, this, t)), this._$AV.push(i), l = s[++n];
             }
-            o !== l?.index && (h = $31da526ed6c1a4b9$var$C.nextNode(), o++);
+            o !== l?.index && (h = $d33ef1320595a3ac$var$C.nextNode(), o++);
         }
-        return $31da526ed6c1a4b9$var$C.currentNode = $31da526ed6c1a4b9$var$r, e;
+        return $d33ef1320595a3ac$var$C.currentNode = $d33ef1320595a3ac$var$r, e;
     }
     p(t) {
         let i = 0;
         for (const s of this._$AV)void 0 !== s && (void 0 !== s.strings ? (s._$AI(t, s, i), i += s.strings.length - 2) : s._$AI(t[i])), i++;
     }
 }
-class $31da526ed6c1a4b9$var$R {
+class $d33ef1320595a3ac$var$R {
     get _$AU() {
         return this._$AM?._$AU ?? this._$Cv;
     }
     constructor(t, i, s, e){
-        this.type = 2, this._$AH = $31da526ed6c1a4b9$export$45b790e32b2810ee, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = e, this._$Cv = e?.isConnected ?? !0;
+        this.type = 2, this._$AH = $d33ef1320595a3ac$export$45b790e32b2810ee, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = e, this._$Cv = e?.isConnected ?? !0;
     }
     get parentNode() {
         let t = this._$AA.parentNode;
@@ -430,7 +430,7 @@ class $31da526ed6c1a4b9$var$R {
         return this._$AB;
     }
     _$AI(t, i = this) {
-        t = $31da526ed6c1a4b9$var$S(this, t, i), $31da526ed6c1a4b9$var$c(t) ? t === $31da526ed6c1a4b9$export$45b790e32b2810ee || null == t || "" === t ? (this._$AH !== $31da526ed6c1a4b9$export$45b790e32b2810ee && this._$AR(), this._$AH = $31da526ed6c1a4b9$export$45b790e32b2810ee) : t !== this._$AH && t !== $31da526ed6c1a4b9$export$9c068ae9cc5db4e8 && this._(t) : void 0 !== t._$litType$ ? this.$(t) : void 0 !== t.nodeType ? this.T(t) : $31da526ed6c1a4b9$var$u(t) ? this.k(t) : this._(t);
+        t = $d33ef1320595a3ac$var$S(this, t, i), $d33ef1320595a3ac$var$c(t) ? t === $d33ef1320595a3ac$export$45b790e32b2810ee || null == t || "" === t ? (this._$AH !== $d33ef1320595a3ac$export$45b790e32b2810ee && this._$AR(), this._$AH = $d33ef1320595a3ac$export$45b790e32b2810ee) : t !== this._$AH && t !== $d33ef1320595a3ac$export$9c068ae9cc5db4e8 && this._(t) : void 0 !== t._$litType$ ? this.$(t) : void 0 !== t.nodeType ? this.T(t) : $d33ef1320595a3ac$var$u(t) ? this.k(t) : this._(t);
     }
     O(t) {
         return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -439,25 +439,25 @@ class $31da526ed6c1a4b9$var$R {
         this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
     }
     _(t) {
-        this._$AH !== $31da526ed6c1a4b9$export$45b790e32b2810ee && $31da526ed6c1a4b9$var$c(this._$AH) ? this._$AA.nextSibling.data = t : this.T($31da526ed6c1a4b9$var$r.createTextNode(t)), this._$AH = t;
+        this._$AH !== $d33ef1320595a3ac$export$45b790e32b2810ee && $d33ef1320595a3ac$var$c(this._$AH) ? this._$AA.nextSibling.data = t : this.T($d33ef1320595a3ac$var$r.createTextNode(t)), this._$AH = t;
     }
     $(t) {
-        const { values: i, _$litType$: s } = t, e = "number" == typeof s ? this._$AC(t) : (void 0 === s.el && (s.el = $31da526ed6c1a4b9$var$N.createElement($31da526ed6c1a4b9$var$P(s.h, s.h[0]), this.options)), s);
+        const { values: i, _$litType$: s } = t, e = "number" == typeof s ? this._$AC(t) : (void 0 === s.el && (s.el = $d33ef1320595a3ac$var$N.createElement($d33ef1320595a3ac$var$P(s.h, s.h[0]), this.options)), s);
         if (this._$AH?._$AD === e) this._$AH.p(i);
         else {
-            const t = new $31da526ed6c1a4b9$var$M(e, this), s = t.u(this.options);
+            const t = new $d33ef1320595a3ac$var$M(e, this), s = t.u(this.options);
             t.p(i), this.T(s), this._$AH = t;
         }
     }
     _$AC(t) {
-        let i = $31da526ed6c1a4b9$var$A.get(t.strings);
-        return void 0 === i && $31da526ed6c1a4b9$var$A.set(t.strings, i = new $31da526ed6c1a4b9$var$N(t)), i;
+        let i = $d33ef1320595a3ac$var$A.get(t.strings);
+        return void 0 === i && $d33ef1320595a3ac$var$A.set(t.strings, i = new $d33ef1320595a3ac$var$N(t)), i;
     }
     k(t) {
-        $31da526ed6c1a4b9$var$a(this._$AH) || (this._$AH = [], this._$AR());
+        $d33ef1320595a3ac$var$a(this._$AH) || (this._$AH = [], this._$AR());
         const i = this._$AH;
         let s, e = 0;
-        for (const h of t)e === i.length ? i.push(s = new $31da526ed6c1a4b9$var$R(this.O($31da526ed6c1a4b9$var$l()), this.O($31da526ed6c1a4b9$var$l()), this, this.options)) : s = i[e], s._$AI(h), e++;
+        for (const h of t)e === i.length ? i.push(s = new $d33ef1320595a3ac$var$R(this.O($d33ef1320595a3ac$var$l()), this.O($d33ef1320595a3ac$var$l()), this, this.options)) : s = i[e], s._$AI(h), e++;
         e < i.length && (this._$AR(s && s._$AB.nextSibling, e), i.length = e);
     }
     _$AR(t = this._$AA.nextSibling, i) {
@@ -470,7 +470,7 @@ class $31da526ed6c1a4b9$var$R {
         void 0 === this._$AM && (this._$Cv = t, this._$AP?.(t));
     }
 }
-class $31da526ed6c1a4b9$var$k {
+class $d33ef1320595a3ac$var$k {
     get tagName() {
         return this.element.tagName;
     }
@@ -478,53 +478,53 @@ class $31da526ed6c1a4b9$var$k {
         return this._$AM._$AU;
     }
     constructor(t, i, s, e, h){
-        this.type = 1, this._$AH = $31da526ed6c1a4b9$export$45b790e32b2810ee, this._$AN = void 0, this.element = t, this.name = i, this._$AM = e, this.options = h, s.length > 2 || "" !== s[0] || "" !== s[1] ? (this._$AH = Array(s.length - 1).fill(new String), this.strings = s) : this._$AH = $31da526ed6c1a4b9$export$45b790e32b2810ee;
+        this.type = 1, this._$AH = $d33ef1320595a3ac$export$45b790e32b2810ee, this._$AN = void 0, this.element = t, this.name = i, this._$AM = e, this.options = h, s.length > 2 || "" !== s[0] || "" !== s[1] ? (this._$AH = Array(s.length - 1).fill(new String), this.strings = s) : this._$AH = $d33ef1320595a3ac$export$45b790e32b2810ee;
     }
     _$AI(t, i = this, s, e) {
         const h = this.strings;
         let o = !1;
-        if (void 0 === h) t = $31da526ed6c1a4b9$var$S(this, t, i, 0), o = !$31da526ed6c1a4b9$var$c(t) || t !== this._$AH && t !== $31da526ed6c1a4b9$export$9c068ae9cc5db4e8, o && (this._$AH = t);
+        if (void 0 === h) t = $d33ef1320595a3ac$var$S(this, t, i, 0), o = !$d33ef1320595a3ac$var$c(t) || t !== this._$AH && t !== $d33ef1320595a3ac$export$9c068ae9cc5db4e8, o && (this._$AH = t);
         else {
             const e = t;
             let n, r;
-            for(t = h[0], n = 0; n < h.length - 1; n++)r = $31da526ed6c1a4b9$var$S(this, e[s + n], i, n), r === $31da526ed6c1a4b9$export$9c068ae9cc5db4e8 && (r = this._$AH[n]), o ||= !$31da526ed6c1a4b9$var$c(r) || r !== this._$AH[n], r === $31da526ed6c1a4b9$export$45b790e32b2810ee ? t = $31da526ed6c1a4b9$export$45b790e32b2810ee : t !== $31da526ed6c1a4b9$export$45b790e32b2810ee && (t += (r ?? "") + h[n + 1]), this._$AH[n] = r;
+            for(t = h[0], n = 0; n < h.length - 1; n++)r = $d33ef1320595a3ac$var$S(this, e[s + n], i, n), r === $d33ef1320595a3ac$export$9c068ae9cc5db4e8 && (r = this._$AH[n]), o ||= !$d33ef1320595a3ac$var$c(r) || r !== this._$AH[n], r === $d33ef1320595a3ac$export$45b790e32b2810ee ? t = $d33ef1320595a3ac$export$45b790e32b2810ee : t !== $d33ef1320595a3ac$export$45b790e32b2810ee && (t += (r ?? "") + h[n + 1]), this._$AH[n] = r;
         }
         o && !e && this.j(t);
     }
     j(t) {
-        t === $31da526ed6c1a4b9$export$45b790e32b2810ee ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+        t === $d33ef1320595a3ac$export$45b790e32b2810ee ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
     }
 }
-class $31da526ed6c1a4b9$var$H extends $31da526ed6c1a4b9$var$k {
+class $d33ef1320595a3ac$var$H extends $d33ef1320595a3ac$var$k {
     constructor(){
         super(...arguments), this.type = 3;
     }
     j(t) {
-        this.element[this.name] = t === $31da526ed6c1a4b9$export$45b790e32b2810ee ? void 0 : t;
+        this.element[this.name] = t === $d33ef1320595a3ac$export$45b790e32b2810ee ? void 0 : t;
     }
 }
-class $31da526ed6c1a4b9$var$I extends $31da526ed6c1a4b9$var$k {
+class $d33ef1320595a3ac$var$I extends $d33ef1320595a3ac$var$k {
     constructor(){
         super(...arguments), this.type = 4;
     }
     j(t) {
-        this.element.toggleAttribute(this.name, !!t && t !== $31da526ed6c1a4b9$export$45b790e32b2810ee);
+        this.element.toggleAttribute(this.name, !!t && t !== $d33ef1320595a3ac$export$45b790e32b2810ee);
     }
 }
-class $31da526ed6c1a4b9$var$L extends $31da526ed6c1a4b9$var$k {
+class $d33ef1320595a3ac$var$L extends $d33ef1320595a3ac$var$k {
     constructor(t, i, s, e, h){
         super(t, i, s, e, h), this.type = 5;
     }
     _$AI(t, i = this) {
-        if ((t = $31da526ed6c1a4b9$var$S(this, t, i, 0) ?? $31da526ed6c1a4b9$export$45b790e32b2810ee) === $31da526ed6c1a4b9$export$9c068ae9cc5db4e8) return;
-        const s = this._$AH, e = t === $31da526ed6c1a4b9$export$45b790e32b2810ee && s !== $31da526ed6c1a4b9$export$45b790e32b2810ee || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, h = t !== $31da526ed6c1a4b9$export$45b790e32b2810ee && (s === $31da526ed6c1a4b9$export$45b790e32b2810ee || e);
+        if ((t = $d33ef1320595a3ac$var$S(this, t, i, 0) ?? $d33ef1320595a3ac$export$45b790e32b2810ee) === $d33ef1320595a3ac$export$9c068ae9cc5db4e8) return;
+        const s = this._$AH, e = t === $d33ef1320595a3ac$export$45b790e32b2810ee && s !== $d33ef1320595a3ac$export$45b790e32b2810ee || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, h = t !== $d33ef1320595a3ac$export$45b790e32b2810ee && (s === $d33ef1320595a3ac$export$45b790e32b2810ee || e);
         e && this.element.removeEventListener(this.name, this, s), h && this.element.addEventListener(this.name, this, t), this._$AH = t;
     }
     handleEvent(t) {
         "function" == typeof this._$AH ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
     }
 }
-class $31da526ed6c1a4b9$var$z {
+class $d33ef1320595a3ac$var$z {
     constructor(t, i, s){
         this.element = t, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = s;
     }
@@ -532,32 +532,32 @@ class $31da526ed6c1a4b9$var$z {
         return this._$AM._$AU;
     }
     _$AI(t) {
-        $31da526ed6c1a4b9$var$S(this, t);
+        $d33ef1320595a3ac$var$S(this, t);
     }
 }
-const $31da526ed6c1a4b9$export$8613d1ca9052b22e = {
-    M: $31da526ed6c1a4b9$var$e,
-    P: $31da526ed6c1a4b9$var$h,
-    A: $31da526ed6c1a4b9$var$o,
+const $d33ef1320595a3ac$export$8613d1ca9052b22e = {
+    M: $d33ef1320595a3ac$var$e,
+    P: $d33ef1320595a3ac$var$h,
+    A: $d33ef1320595a3ac$var$o,
     C: 1,
-    L: $31da526ed6c1a4b9$var$V,
-    R: $31da526ed6c1a4b9$var$M,
-    D: $31da526ed6c1a4b9$var$u,
-    V: $31da526ed6c1a4b9$var$S,
-    I: $31da526ed6c1a4b9$var$R,
-    H: $31da526ed6c1a4b9$var$k,
-    N: $31da526ed6c1a4b9$var$I,
-    U: $31da526ed6c1a4b9$var$L,
-    B: $31da526ed6c1a4b9$var$H,
-    F: $31da526ed6c1a4b9$var$z
-}, $31da526ed6c1a4b9$var$j = $31da526ed6c1a4b9$var$t.litHtmlPolyfillSupport;
-$31da526ed6c1a4b9$var$j?.($31da526ed6c1a4b9$var$N, $31da526ed6c1a4b9$var$R), ($31da526ed6c1a4b9$var$t.litHtmlVersions ??= []).push("3.3.1");
-const $31da526ed6c1a4b9$export$b3890eb0ae9dca99 = (t, i, s)=>{
+    L: $d33ef1320595a3ac$var$V,
+    R: $d33ef1320595a3ac$var$M,
+    D: $d33ef1320595a3ac$var$u,
+    V: $d33ef1320595a3ac$var$S,
+    I: $d33ef1320595a3ac$var$R,
+    H: $d33ef1320595a3ac$var$k,
+    N: $d33ef1320595a3ac$var$I,
+    U: $d33ef1320595a3ac$var$L,
+    B: $d33ef1320595a3ac$var$H,
+    F: $d33ef1320595a3ac$var$z
+}, $d33ef1320595a3ac$var$j = $d33ef1320595a3ac$var$t.litHtmlPolyfillSupport;
+$d33ef1320595a3ac$var$j?.($d33ef1320595a3ac$var$N, $d33ef1320595a3ac$var$R), ($d33ef1320595a3ac$var$t.litHtmlVersions ??= []).push("3.3.1");
+const $d33ef1320595a3ac$export$b3890eb0ae9dca99 = (t, i, s)=>{
     const e = s?.renderBefore ?? i;
     let h = e._$litPart$;
     if (void 0 === h) {
         const t = s?.renderBefore ?? null;
-        e._$litPart$ = h = new $31da526ed6c1a4b9$var$R(i.insertBefore($31da526ed6c1a4b9$var$l(), t), t, void 0, s ?? {});
+        e._$litPart$ = h = new $d33ef1320595a3ac$var$R(i.insertBefore($d33ef1320595a3ac$var$l(), t), t, void 0, s ?? {});
     }
     return h._$AI(t), h;
 };
@@ -569,8 +569,8 @@ const $31da526ed6c1a4b9$export$b3890eb0ae9dca99 = (t, i, s)=>{
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $e89bd179aac61174$var$s = globalThis;
-class $e89bd179aac61174$export$3f2f9f5909897157 extends (0, $0bc3f516c3a5af9a$export$c7c07a37856565d) {
+ */ const $528e4332d1e3099e$var$s = globalThis;
+class $528e4332d1e3099e$export$3f2f9f5909897157 extends (0, $375b48187e686ca2$export$c7c07a37856565d) {
     constructor(){
         super(...arguments), this.renderOptions = {
             host: this
@@ -582,7 +582,7 @@ class $e89bd179aac61174$export$3f2f9f5909897157 extends (0, $0bc3f516c3a5af9a$ex
     }
     update(t) {
         const r = this.render();
-        this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = (0, $31da526ed6c1a4b9$export$b3890eb0ae9dca99)(r, this.renderRoot, this.renderOptions);
+        this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = (0, $d33ef1320595a3ac$export$b3890eb0ae9dca99)(r, this.renderRoot, this.renderOptions);
     }
     connectedCallback() {
         super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -591,30 +591,30 @@ class $e89bd179aac61174$export$3f2f9f5909897157 extends (0, $0bc3f516c3a5af9a$ex
         super.disconnectedCallback(), this._$Do?.setConnected(!1);
     }
     render() {
-        return 0, $31da526ed6c1a4b9$export$9c068ae9cc5db4e8;
+        return 0, $d33ef1320595a3ac$export$9c068ae9cc5db4e8;
     }
 }
-$e89bd179aac61174$export$3f2f9f5909897157._$litElement$ = !0, $e89bd179aac61174$export$3f2f9f5909897157["finalized"] = !0, $e89bd179aac61174$var$s.litElementHydrateSupport?.({
-    LitElement: $e89bd179aac61174$export$3f2f9f5909897157
+$528e4332d1e3099e$export$3f2f9f5909897157._$litElement$ = !0, $528e4332d1e3099e$export$3f2f9f5909897157["finalized"] = !0, $528e4332d1e3099e$var$s.litElementHydrateSupport?.({
+    LitElement: $528e4332d1e3099e$export$3f2f9f5909897157
 });
-const $e89bd179aac61174$var$o = $e89bd179aac61174$var$s.litElementPolyfillSupport;
-$e89bd179aac61174$var$o?.({
-    LitElement: $e89bd179aac61174$export$3f2f9f5909897157
+const $528e4332d1e3099e$var$o = $528e4332d1e3099e$var$s.litElementPolyfillSupport;
+$528e4332d1e3099e$var$o?.({
+    LitElement: $528e4332d1e3099e$export$3f2f9f5909897157
 });
-const $e89bd179aac61174$export$f5c524615a7708d6 = {
+const $528e4332d1e3099e$export$f5c524615a7708d6 = {
     _$AK: (t, e, r)=>{
         t._$AK(e, r);
     },
     _$AL: (t)=>t._$AL
 };
-($e89bd179aac61174$var$s.litElementVersions ??= []).push("4.2.1");
+($528e4332d1e3099e$var$s.litElementVersions ??= []).push("4.2.1");
 
 
 /**
  * @license
  * Copyright 2022 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $3d8085f5a1b3f460$export$6acf61af03e62db = !1;
+ */ const $56239b0c931b817c$export$6acf61af03e62db = !1;
 
 
 
@@ -624,18 +624,18 @@ const $e89bd179aac61174$export$f5c524615a7708d6 = {
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $2d84707df8ef1d74$export$9ba3b3f20a85bfa = {
+ */ const $f62b4c9bce56f3ae$export$9ba3b3f20a85bfa = {
     ATTRIBUTE: 1,
     CHILD: 2,
     PROPERTY: 3,
     BOOLEAN_ATTRIBUTE: 4,
     EVENT: 5,
     ELEMENT: 6
-}, $2d84707df8ef1d74$export$99b43ad1ed32e735 = (t)=>(...e)=>({
+}, $f62b4c9bce56f3ae$export$99b43ad1ed32e735 = (t)=>(...e)=>({
             _$litDirective$: t,
             values: e
         });
-class $2d84707df8ef1d74$export$befdefbdce210f91 {
+class $f62b4c9bce56f3ae$export$befdefbdce210f91 {
     constructor(t){}
     get _$AU() {
         return this._$AM._$AU;
@@ -656,9 +656,9 @@ class $2d84707df8ef1d74$export$befdefbdce210f91 {
  * @license
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */ const $b167b6509deb4460$export$56cc687933817664 = (0, $2d84707df8ef1d74$export$99b43ad1ed32e735)(class extends (0, $2d84707df8ef1d74$export$befdefbdce210f91) {
+ */ const $da98d0425d3716de$export$56cc687933817664 = (0, $f62b4c9bce56f3ae$export$99b43ad1ed32e735)(class extends (0, $f62b4c9bce56f3ae$export$befdefbdce210f91) {
     constructor(t){
-        if (super(t), t.type !== (0, $2d84707df8ef1d74$export$9ba3b3f20a85bfa).ATTRIBUTE || "class" !== t.name || t.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
+        if (super(t), t.type !== (0, $f62b4c9bce56f3ae$export$9ba3b3f20a85bfa).ATTRIBUTE || "class" !== t.name || t.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
     }
     render(t) {
         return " " + Object.keys(t).filter((s)=>t[s]).join(" ") + " ";
@@ -675,7 +675,7 @@ class $2d84707df8ef1d74$export$befdefbdce210f91 {
             const s = !!i[t];
             s === this.st.has(t) || this.nt?.has(t) || (s ? (r.add(t), this.st.add(t)) : (r.remove(t), this.st.delete(t)));
         }
-        return 0, $31da526ed6c1a4b9$export$9c068ae9cc5db4e8;
+        return 0, $d33ef1320595a3ac$export$9c068ae9cc5db4e8;
     }
 });
 
@@ -684,17 +684,17 @@ class $2d84707df8ef1d74$export$befdefbdce210f91 {
 
 
 
-const $84db147239ed44e7$var$OUTLINES = (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+const $84db147239ed44e7$var$OUTLINES = (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
     <!-- Outlines -->
     <path fill="none" stroke="var(--secondary-text-color, #9ca3af)" stroke-width="8" d="m 1962,3484 c 6,19 6,16 7,-7 1,-36 16,-64 42,-78 12,-6 94,-13 189,-16 160,-5 169,-4 181,15 12,19 14,18 55,-13 58,-44 218,-95 298,-95 28,0 36,-4 36,-18 0,-30 110,-154 157,-176 36,-17 42,-25 46,-60 6,-44 33,-86 64,-100 11,-5 27,-31 37,-59 18,-50 84,-132 114,-142 14,-4 17,-19 18,-72 1,-74 25,-156 55,-189 17,-18 18,-25 8,-53 -17,-47 -4,-147 26,-204 14,-28 25,-66 25,-88 0,-65 65,-175 120,-204 39,-20 77,-19 130,7 34,16 66,21 129,22 l 85,1 19,34 c 29,49 37,215 12,262 -13,26 -17,54 -16,116 3,93 -11,155 -43,198 -17,22 -24,49 -28,100 -7,93 -37,168 -96,241 -43,53 -49,67 -55,123 -12,115 -59,182 -148,210 -32,10 -38,18 -48,58 -17,68 -45,115 -90,156 -42,38 -109,62 -146,53 -19,-5 -25,1 -43,43 -27,65 -91,134 -155,166 -58,29 -84,31 -133,10 l -34,-14 -42,45 c -73,79 -152,107 -228,79 -25,-9 -53,-19 -63,-22 -12,-4 -35,11 -72,46 -30,29 -72,59 -92,68 -55,23 -138,20 -201,-7 -50,-22 -112,-78 -112,-102"/>
     <path fill="none" stroke="var(--secondary-text-color, #9ca3af)" stroke-width="8" d="m 1961,3822 c -5,5 -12,14 -20,24 -56,75 -189,122 -272,95 -44,-15 -72,-33 -125,-83 l -52,-49 -51,21 c -29,11 -66,20 -84,20 -50,0 -129,-42 -173,-93 -38,-43 -41,-44 -64,-31 -88,48 -247,-44 -296,-173 -16,-41 -19,-43 -58,-43 -58,-1 -116,-30 -159,-81 -31,-36 -51,-81 -72,-165 -2,-5 -23,-16 -46,-23 -83,-25 -129,-94 -145,-220 -6,-43 -17,-67 -54,-117 -57,-75 -89,-154 -97,-243 -4,-44 -14,-78 -29,-101 -33,-51 -48,-121 -41,-198 6,-56 3,-74 -15,-110 -18,-38 -20,-55 -15,-127 3,-46 12,-98 20,-116 23,-55 38,-62 115,-55 60,6 74,4 126,-20 69,-31 110,-27 159,16 44,38 91,133 92,185 0,22 11,60 25,85 27,52 40,183 21,218 -9,17 -8,23 5,30 25,14 64,136 64,201 0,56 2,60 38,87 51,39 68,61 89,114 10,25 34,61 54,80 32,31 59,88 59,128 0,6 10,12 21,12 27,0 146,119 165,166 11,27 20,34 42,34 15,0 71,11 125,25 96,24 170,57 197,90 12,14 15,14 32,-5 19,-20 27,-21 166,-15 222,9 229,11 250,85"/>
     <path fill="none" stroke="var(--secondary-text-color, #9ca3af)" stroke-width="8" d="M 1959,437 C 1946,436 1925,438 1905,442 c -28,5 -102,11 -165,13 -92,2 -123,6 -155,22 -49,25 -130,43 -194,43 -41,0 -50,4 -69,30 -40,53 -122,112 -153,108 -22,-2 -36,6 -63,35 -19,21 -47,40 -65,43 -21,5 -31,12 -30,23 6,66 -48,155 -110,181 -19,8 -31,20 -31,31 0,11 -26,49 -57,84 -32,36 -73,83 -92,105 -24,29 -43,42 -71,46 -36,6 -38,8 -43,54 -8,64 -41,141 -76,174 -27,26 -28,31 -23,96 4,54 1,75 -12,94 -9,14 -16,34 -16,45 0,11 -12,33 -26,50 -53,64 -210,79 -320,32 -61,-26 -97,-61 -119,-115 -20,-48 -15,-86 28,-181 22,-50 31,-90 34,-140 2,-38 13,-101 24,-139 18,-60 29,-78 78,-125 49,-47 59,-63 64,-100 7,-52 53,-144 109,-219 40,-54 116,-102 163,-102 16,0 26,-16 48,-73 36,-94 46,-106 109,-128 48,-16 54,-21 67,-61 19,-60 55,-104 95,-118 40,-13 114,1 162,31 l 31,19 7,-32 c 10,-51 63,-124 103,-143 31,-15 44,-16 87,-6 27,6 64,23 82,36 l 32,25 21,-33 C 1430,32 1524,12 1605,96 l 41,42 18,-33 c 32,-59 70,-87 123,-92 65,-6 106,21 138,90 14,28 25,62 25,75"/>
     <path fill="none" stroke="var(--secondary-text-color, #9ca3af)" stroke-width="8" d="m 1954,195 c 2,3 4,5 6,5 6,0 10,-10 10,-22 1,-33 33,-99 63,-127 34,-31 103,-39 146,-16 18,9 46,38 63,65 l 30,48 31,-35 c 80,-91 165,-77 254,40 l 21,27 53,-27 c 36,-19 68,-28 101,-28 41,0 52,5 83,35 20,20 46,61 58,92 22,52 24,55 42,41 32,-23 123,-45 155,-38 44,10 87,58 106,120 16,50 20,54 55,60 21,4 49,15 62,26 21,16 60,94 81,162 3,9 15,17 28,17 99,1 239,167 270,318 12,54 18,64 55,91 67,48 113,163 113,281 0,42 9,77 35,137 63,145 40,230 -79,288 -59,29 -181,42 -241,26 -66,-17 -114,-57 -115,-94 0,-10 -8,-32 -17,-50 -12,-22 -16,-53 -15,-100 2,-65 0,-71 -33,-109 -39,-46 -65,-114 -65,-170 0,-32 -3,-38 -20,-38 -41,0 -87,-28 -110,-66 -13,-22 -47,-62 -77,-91 -36,-35 -53,-60 -53,-77 0,-17 -7,-27 -22,-31 -56,-17 -133,-124 -126,-174 4,-26 1,-30 -25,-35 -16,-3 -46,-23 -65,-43 -24,-26 -42,-37 -58,-35 -34,5 -76,-21 -132,-83 -47,-51 -54,-55 -96,-55 -70,0 -146,-19 -203,-51 -30,-17 -55,-25 -58,-19 -3,6 -27,10 -53,10 -63,0 -223,-20 -242,-30"/>
 `;
-const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
 <svg class="tooth-svg" viewBox="0 0 392 395" xmlns="http://www.w3.org/2000/svg">
   <g transform="translate(0,395) scale(0.1,-0.1)" fill="none" stroke="var(--divider-color, #d1d5db)" stroke-width="4">
-    <g id="zone-ur" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.upper_right)}">
+    <g id="zone-ur" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.upper_right)}">
       <path class="zone" d="m 3816,2201 c 10,-49 -10,-185 -31,-217 -16,-25 -19,-26 -90,-19 -63,6 -79,4 -114,-14 -53,-27 -120,-28 -154,-1 -37,30 -87,122 -90,167 l -2,38 75,5 c 63,4 84,10 126,37 47,30 53,32 119,27 64,-5 72,-3 100,20 27,23 31,23 42,9 7,-9 16,-32 19,-52"/>
       <path class="zone" d="m 3767,2512 c 13,-33 18,-72 17,-131 -1,-84 -1,-84 -38,-118 -37,-34 -38,-34 -106,-27 -66,6 -70,5 -113,-26 -37,-26 -58,-33 -110,-37 -61,-5 -67,-4 -90,21 -30,32 -50,100 -50,171 0,59 14,85 45,85 10,0 57,16 104,35 55,23 100,35 132,35 59,0 114,15 144,39 29,24 41,15 65,-47"/>
       <path class="zone" d="m 3664,2829 c 33,-60 59,-163 52,-204 -11,-56 -42,-75 -152,-89 -59,-8 -116,-22 -141,-34 -22,-12 -60,-26 -83,-31 -38,-8 -45,-7 -65,14 -30,29 -55,113 -55,182 v 53 h 45 c 40,0 47,4 77,41 l 33,40 57,-6 c 86,-10 106,8 145,135 5,19 50,-33 87,-101"/>
@@ -704,7 +704,7 @@ const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $31da526ed6c1a4b9
       <path class="zone" d="m 2672,3794 c 23,-16 55,-46 72,-67 l 31,-39 v -183 c 0,-134 -3,-187 -13,-197 -17,-17 -182,21 -268,61 -96,45 -97,48 -84,248 7,92 13,168 13,169 89,40 106,44 155,41 38,-3 64,-12 94,-33"/>
       <path class="zone" d="m 2262,3918 c 21,-6 63,-34 93,-62 l 55,-51 -14,-193 c -8,-116 -19,-198 -26,-207 -10,-12 -38,-14 -164,-9 -167,6 -203,15 -217,53 -6,14 -13,93 -16,176 -5,132 -4,155 12,188 42,89 170,137 277,105"/>
     </g>
-    <g id="zone-ul" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.upper_left)}">
+    <g id="zone-ul" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.upper_left)}">
       <path class="zone" d="m 177,2244 c 35,-24 44,-25 104,-20 57,6 69,4 92,-14 43,-34 93,-50 157,-50 h 60 v -32 c -1,-46 -58,-148 -99,-175 -42,-29 -78,-29 -142,-2 -40,18 -62,21 -115,16 -77,-6 -100,8 -114,68 -18,77 -8,235 14,235 3,0 22,-12 43,-26"/>
       <path class="zone" d="m 235,2556 c 27,-19 55,-26 120,-31 62,-5 101,-15 145,-36 33,-15 76,-31 96,-35 45,-8 58,-38 51,-117 -7,-83 -43,-149 -86,-160 -48,-12 -125,8 -177,45 -43,31 -45,31 -95,20 -45,-11 -57,-10 -88,5 -20,10 -41,29 -48,43 -16,32 -17,166 -1,211 11,33 37,79 44,79 2,0 19,-11 39,-24"/>
       <path class="zone" d="m 360,2893 c 5,-22 23,-55 39,-72 29,-31 31,-32 93,-25 l 63,6 33,-41 c 28,-35 38,-41 71,-41 33,0 40,-4 45,-26 12,-48 -26,-186 -59,-214 -20,-17 -71,-8 -143,25 -35,16 -82,28 -122,31 -85,7 -144,28 -160,59 -21,39 -8,143 27,213 31,62 96,150 100,135"/>
@@ -714,7 +714,7 @@ const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $31da526ed6c1a4b9
       <path class="zone" d="m 1447,3812 c 61,-20 59,-12 69,-230 8,-163 7,-165 -78,-208 -67,-34 -245,-76 -268,-64 -25,14 -35,134 -23,276 8,99 13,116 37,149 49,64 139,110 191,98 11,-3 43,-12 72,-21"/>
       <path class="zone" d="m 1815,3919 c 25,-7 58,-29 89,-60 l 48,-48 -4,-173 c -2,-110 -8,-181 -16,-195 -18,-32 -67,-41 -230,-45 -111,-2 -145,0 -151,11 -9,13 -16,94 -27,291 l -7,115 47,43 c 26,24 61,50 79,57 39,17 118,19 172,4"/>
     </g>
-    <g id="zone-ll" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.lower_left)}">
+    <g id="zone-ll" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.lower_left)}">
       <path class="zone" d="m 1795,439 c 60,-6 120,-15 133,-20 l 25,-10 -6,-107 C 1937,128 1904,51 1831,29 1757,7 1679,73 1649,184 c -16,59 -8,244 11,256 19,12 6,12 135,-1"/>
       <path class="zone" d="m 1476,495 c 43,-8 93,-25 113,-38 l 35,-24 2,-144 c 2,-129 0,-146 -18,-171 -23,-34 -67,-58 -103,-58 -64,0 -139,76 -162,163 -13,53 -18,268 -6,280 10,11 55,8 139,-8"/>
       <path class="zone" d="m 1237,611 c 77,-56 83,-70 76,-179 -3,-53 -1,-128 5,-166 13,-80 9,-89 -53,-117 -91,-42 -161,-10 -205,93 -20,47 -22,63 -16,144 8,115 27,180 65,222 38,41 74,42 128,3"/>
@@ -724,7 +724,7 @@ const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $31da526ed6c1a4b9
       <path class="zone" d="m 280,1454 c 33,-14 45,-14 70,-4 20,8 49,10 87,5 48,-6 63,-13 89,-41 34,-35 62,-105 66,-164 3,-35 3,-35 -37,-34 -22,1 -72,5 -111,9 l -71,8 -40,-36 c -37,-33 -56,-67 -83,-140 -9,-27 -10,-27 -39,-13 -64,34 -109,133 -118,261 -5,73 -3,83 17,109 25,31 72,55 107,56 13,0 41,-7 63,-16"/>
       <path class="zone" d="m 337,1759 c 72,-13 123,-47 123,-83 0,-12 6,-30 14,-41 20,-31 28,-73 20,-122 l -7,-45 -54,7 c -35,4 -65,2 -84,-5 -23,-10 -36,-10 -60,0 -66,28 -170,3 -198,-48 -7,-13 -15,-4 -36,43 -15,33 -29,76 -32,96 -14,98 63,176 197,199 25,4 47,8 49,9 2,0 33,-4 68,-10"/>
     </g>
-    <g id="zone-lr" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.lower_right)}">
+    <g id="zone-lr" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.lower_right)}">
       <path class="zone" d="m 2256,446 c 17,-13 19,-27 19,-133 0,-116 -1,-119 -35,-182 -45,-82 -90,-110 -150,-92 -78,23 -110,95 -117,267 l -6,122 41,7 c 48,8 166,22 203,24 14,0 34,-5 45,-13"/>
       <path class="zone" d="m 2581,498 c 17,-31 6,-242 -14,-290 C 2517,90 2431,42 2353,90 c -62,37 -68,58 -64,209 2,104 6,140 18,153 20,23 88,48 154,58 93,13 107,12 120,-12"/>
       <path class="zone" d="m 2803,623 c 39,-42 56,-92 67,-200 13,-122 -2,-183 -59,-243 -32,-34 -44,-40 -80,-40 -43,0 -107,27 -130,53 -9,12 -10,33 -1,98 7,47 8,118 5,168 l -7,87 57,52 c 68,62 105,69 148,25"/>
@@ -738,17 +738,17 @@ const $84db147239ed44e7$var$ToothSVG4 = (sectorClassData)=>(0, $31da526ed6c1a4b9
   </g>
 </svg>
 `;
-const $84db147239ed44e7$var$ToothSVG6 = (sectorClassData)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+const $84db147239ed44e7$var$ToothSVG6 = (sectorClassData)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
 <svg class="tooth-svg" viewBox="0 0 392 395" xmlns="http://www.w3.org/2000/svg">
   <g transform="translate(0,395) scale(0.1,-0.1)" fill="none" stroke="var(--divider-color, #d1d5db)" stroke-width="4">
-    <g id="zone-ur" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.upper_right)}">
+    <g id="zone-ur" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.upper_right)}">
       <path class="zone" d="m 3816,2201 c 10,-49 -10,-185 -31,-217 -16,-25 -19,-26 -90,-19 -63,6 -79,4 -114,-14 -53,-27 -120,-28 -154,-1 -37,30 -87,122 -90,167 l -2,38 75,5 c 63,4 84,10 126,37 47,30 53,32 119,27 64,-5 72,-3 100,20 27,23 31,23 42,9 7,-9 16,-32 19,-52"/>
       <path class="zone" d="m 3767,2512 c 13,-33 18,-72 17,-131 -1,-84 -1,-84 -38,-118 -37,-34 -38,-34 -106,-27 -66,6 -70,5 -113,-26 -37,-26 -58,-33 -110,-37 -61,-5 -67,-4 -90,21 -30,32 -50,100 -50,171 0,59 14,85 45,85 10,0 57,16 104,35 55,23 100,35 132,35 59,0 114,15 144,39 29,24 41,15 65,-47"/>
       <path class="zone" d="m 3664,2829 c 33,-60 59,-163 52,-204 -11,-56 -42,-75 -152,-89 -59,-8 -116,-22 -141,-34 -22,-12 -60,-26 -83,-31 -38,-8 -45,-7 -65,14 -30,29 -55,113 -55,182 v 53 h 45 c 40,0 47,4 77,41 l 33,40 57,-6 c 86,-10 106,8 145,135 5,19 50,-33 87,-101"/>
       <path class="zone" d="m 3460,3210 c 74,-38 105,-110 98,-234 -5,-89 -33,-160 -67,-171 -11,-3 -37,-1 -58,4 -53,15 -50,16 -99,-34 -47,-49 -65,-53 -122,-29 -49,20 -90,60 -113,109 -25,55 -24,62 16,80 19,9 39,23 46,31 7,9 31,14 66,14 59,0 101,18 123,53 18,30 40,115 40,160 0,44 12,47 70,17"/>
       <path class="zone" d="m 3239,3470 c 113,-57 166,-229 117,-377 -25,-74 -52,-95 -134,-102 -48,-5 -76,-13 -96,-29 -51,-39 -97,-24 -127,41 -26,59 -24,68 25,119 59,62 87,138 93,253 2,50 6,96 8,103 6,19 71,14 114,-8"/>
     </g>
-    <g id="zone-uf" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.upper_front)}">
+    <g id="zone-uf" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.upper_front)}">
       <path class="zone" d="m 2956,3694 c 68,-45 96,-77 127,-144 28,-62 29,-69 23,-153 -9,-121 -38,-207 -85,-257 -53,-56 -79,-54 -143,12 -27,28 -61,68 -74,88 -24,36 -25,39 -14,126 11,81 7,262 -6,306 -7,23 40,47 92,48 28,0 53,-8 80,-26"/>
       <path class="zone" d="m 2672,3794 c 23,-16 55,-46 72,-67 l 31,-39 v -183 c 0,-134 -3,-187 -13,-197 -17,-17 -182,21 -268,61 -96,45 -97,48 -84,248 7,92 13,168 13,169 89,40 106,44 155,41 38,-3 64,-12 94,-33"/>
       <path class="zone" d="m 2262,3918 c 21,-6 63,-34 93,-62 l 55,-51 -14,-193 c -8,-116 -19,-198 -26,-207 -10,-12 -38,-14 -164,-9 -167,6 -203,15 -217,53 -6,14 -13,93 -16,176 -5,132 -4,155 12,188 42,89 170,137 277,105"/>
@@ -756,21 +756,21 @@ const $84db147239ed44e7$var$ToothSVG6 = (sectorClassData)=>(0, $31da526ed6c1a4b9
       <path class="zone" d="m 1447,3812 c 61,-20 59,-12 69,-230 8,-163 7,-165 -78,-208 -67,-34 -245,-76 -268,-64 -25,14 -35,134 -23,276 8,99 13,116 37,149 49,64 139,110 191,98 11,-3 43,-12 72,-21"/>
       <path class="zone" d="m 1815,3919 c 25,-7 58,-29 89,-60 l 48,-48 -4,-173 c -2,-110 -8,-181 -16,-195 -18,-32 -67,-41 -230,-45 -111,-2 -145,0 -151,11 -9,13 -16,94 -27,291 l -7,115 47,43 c 26,24 61,50 79,57 39,17 118,19 172,4"/>
     </g>
-    <g id="zone-ul" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.upper_left)}">
+    <g id="zone-ul" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.upper_left)}">
       <path class="zone" d="m 177,2244 c 35,-24 44,-25 104,-20 57,6 69,4 92,-14 43,-34 93,-50 157,-50 h 60 v -32 c -1,-46 -58,-148 -99,-175 -42,-29 -78,-29 -142,-2 -40,18 -62,21 -115,16 -77,-6 -100,8 -114,68 -18,77 -8,235 14,235 3,0 22,-12 43,-26"/>
       <path class="zone" d="m 235,2556 c 27,-19 55,-26 120,-31 62,-5 101,-15 145,-36 33,-15 76,-31 96,-35 45,-8 58,-38 51,-117 -7,-83 -43,-149 -86,-160 -48,-12 -125,8 -177,45 -43,31 -45,31 -95,20 -45,-11 -57,-10 -88,5 -20,10 -41,29 -48,43 -16,32 -17,166 -1,211 11,33 37,79 44,79 2,0 19,-11 39,-24"/>
       <path class="zone" d="m 360,2893 c 5,-22 23,-55 39,-72 29,-31 31,-32 93,-25 l 63,6 33,-41 c 28,-35 38,-41 71,-41 33,0 40,-4 45,-26 12,-48 -26,-186 -59,-214 -20,-17 -71,-8 -143,25 -35,16 -82,28 -122,31 -85,7 -144,28 -160,59 -21,39 -8,143 27,213 31,62 96,150 100,135"/>
       <path class="zone" d="m 570,3050 c 25,-49 64,-70 131,-70 40,0 58,-5 81,-25 16,-14 38,-25 49,-25 16,0 19,-4 13,-22 -30,-99 -103,-167 -181,-170 -31,-1 -41,5 -69,38 -33,39 -34,39 -106,39 h -73 l -25,50 c -34,69 -36,208 -2,272 23,44 59,74 107,90 l 30,10 12,-74 c 7,-41 22,-91 33,-113"/>
       <path class="zone" d="m 800,3436 c 0,-134 34,-239 101,-311 38,-41 41,-49 36,-82 -8,-46 -36,-85 -70,-97 -20,-7 -34,-4 -71,21 -25,17 -43,33 -40,36 -29,-9 -45,-8 -81,6 -56,21 -81,69 -94,173 -7,61 -5,81 12,135 25,77 45,109 89,142 35,27 99,46 130,38 13,-3 17,-15 17,-56"/>
     </g>
-    <g id="zone-ll" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.lower_left)}">
+    <g id="zone-ll" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.lower_left)}">
       <path class="zone" d="m 1053,715 c 18,-9 40,-27 51,-41 18,-25 18,-26 -2,-47 -36,-39 -62,-112 -71,-207 -6,-50 -16,-99 -23,-107 -21,-26 -90,-53 -135,-53 -33,0 -48,6 -71,30 -42,42 -66,119 -58,185 9,78 43,180 72,214 23,27 29,29 72,24 26,-3 63,0 82,5 48,14 48,14 83,-3"/>
       <path class="zone" d="m 761,934 c 28,-10 60,-13 87,-10 53,7 80,-9 122,-72 57,-86 34,-127 -70,-124 -30,0 -63,-1 -73,-4 -32,-10 -83,-134 -102,-248 -6,-38 -7,-38 -42,-33 -47,8 -61,22 -95,92 -23,49 -28,73 -28,134 0,111 18,197 48,233 42,50 81,58 153,32"/>
       <path class="zone" d="m 555,1201 c 114,-8 133,-16 171,-69 15,-20 49,-59 75,-87 80,-86 70,-132 -23,-99 -54,19 -128,18 -156,-2 -38,-26 -62,-88 -74,-194 L 536,650 h -29 c -62,0 -137,68 -200,181 -48,86 -60,141 -43,205 33,123 97,193 166,178 14,-3 70,-9 125,-13"/>
       <path class="zone" d="m 280,1454 c 33,-14 45,-14 70,-4 20,8 49,10 87,5 48,-6 63,-13 89,-41 34,-35 62,-105 66,-164 3,-35 3,-35 -37,-34 -22,1 -72,5 -111,9 l -71,8 -40,-36 c -37,-33 -56,-67 -83,-140 -9,-27 -10,-27 -39,-13 -64,34 -109,133 -118,261 -5,73 -3,83 17,109 25,31 72,55 107,56 13,0 41,-7 63,-16"/>
       <path class="zone" d="m 337,1759 c 72,-13 123,-47 123,-83 0,-12 6,-30 14,-41 20,-31 28,-73 20,-122 l -7,-45 -54,7 c -35,4 -65,2 -84,-5 -23,-10 -36,-10 -60,0 -66,28 -170,3 -198,-48 -7,-13 -15,-4 -36,43 -15,33 -29,76 -32,96 -14,98 63,176 197,199 25,4 47,8 49,9 2,0 33,-4 68,-10"/>
     </g>
-    <g id="zone-lf" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.lower_front)}">
+    <g id="zone-lf" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.lower_front)}">
       <path class="zone" d="m 1795,439 c 60,-6 120,-15 133,-20 l 25,-10 -6,-107 C 1937,128 1904,51 1831,29 1757,7 1679,73 1649,184 c -16,59 -8,244 11,256 19,12 6,12 135,-1"/>
       <path class="zone" d="m 1476,495 c 43,-8 93,-25 113,-38 l 35,-24 2,-144 c 2,-129 0,-146 -18,-171 -23,-34 -67,-58 -103,-58 -64,0 -139,76 -162,163 -13,53 -18,268 -6,280 10,11 55,8 139,-8"/>
       <path class="zone" d="m 1237,611 c 77,-56 83,-70 76,-179 -3,-53 -1,-128 5,-166 13,-80 9,-89 -53,-117 -91,-42 -161,-10 -205,93 -20,47 -22,63 -16,144 8,115 27,180 65,222 38,41 74,42 128,3"/>
@@ -778,7 +778,7 @@ const $84db147239ed44e7$var$ToothSVG6 = (sectorClassData)=>(0, $31da526ed6c1a4b9
       <path class="zone" d="m 2581,498 c 17,-31 6,-242 -14,-290 C 2517,90 2431,42 2353,90 c -62,37 -68,58 -64,209 2,104 6,140 18,153 20,23 88,48 154,58 93,13 107,12 120,-12"/>
       <path class="zone" d="m 2803,623 c 39,-42 56,-92 67,-200 13,-122 -2,-183 -59,-243 -32,-34 -44,-40 -80,-40 -43,0 -107,27 -130,53 -9,12 -10,33 -1,98 7,47 8,118 5,168 l -7,87 57,52 c 68,62 105,69 148,25"/>
     </g>
-    <g id="zone-lr" class="${(0, $b167b6509deb4460$export$56cc687933817664)(sectorClassData.lower_right)}">
+    <g id="zone-lr" class="${(0, $da98d0425d3716de$export$56cc687933817664)(sectorClassData.lower_right)}">
       <path class="zone" d="m 3014,724 c 58,-1 73,-5 87,-23 26,-32 57,-121 70,-199 10,-60 9,-73 -11,-124 -36,-96 -93,-126 -181,-96 -76,25 -85,39 -92,130 -7,96 -28,169 -64,216 -24,31 -24,34 -8,58 21,33 73,56 105,47 14,-4 56,-8 94,-9"/>
       <path class="zone" d="m 3277,940 c 40,-24 58,-58 72,-141 18,-107 14,-171 -15,-245 -29,-71 -68,-107 -113,-102 -22,3 -26,11 -38,73 -15,73 -53,167 -80,197 -12,13 -30,17 -77,16 -90,-2 -106,5 -106,51 0,26 9,51 29,78 44,60 66,73 120,67 28,-4 61,0 86,10 55,20 84,19 122,-4"/>
       <path class="zone" d="m 3570,1201 c 40,-29 81,-120 87,-192 5,-60 2,-70 -36,-145 -65,-130 -143,-204 -215,-204 -27,0 -29,5 -41,124 -7,79 -40,153 -76,171 -37,19 -107,19 -154,0 -20,-9 -45,-13 -56,-10 -37,12 -20,56 50,126 25,25 57,61 70,79 32,43 75,60 158,61 37,1 82,5 98,9 40,11 85,4 115,-19"/>
@@ -1805,12 +1805,12 @@ function $19924b6af6e06bb0$export$fbe194d49df99db9(prev, { sector: sector, activ
 }
 
 
-var $8f9412b09dbdb6ad$exports = {};
-$8f9412b09dbdb6ad$exports = "ha-card {\n  overflow: visible;\n  container-type: inline-size;\n}\n\n.device-not-found {\n  color: var(--secondary-text-color);\n  padding: 16px 18px;\n  font-size: 13px;\n}\n\n.card-header {\n  border-bottom: 1px solid var(--divider-color, #f3f4f6);\n  border-top-left-radius: var(--ha-card-border-radius, 12px);\n  border-top-right-radius: var(--ha-card-border-radius, 12px);\n  justify-content: space-between;\n  align-items: center;\n  padding: 16px 18px 12px;\n  display: flex;\n  position: relative;\n  overflow: hidden;\n}\n\n.card-header:before {\n  content: \"\";\n  background: var(--accent-color, transparent);\n  opacity: .12;\n  pointer-events: none;\n  transition: background .5s;\n  position: absolute;\n  inset: 0;\n}\n\n.header-accent {\n  background: var(--accent-color);\n  border-radius: 3px;\n  flex-shrink: 0;\n  width: 4px;\n  height: 28px;\n  transition: background .4s;\n}\n\n.header-title {\n  align-items: center;\n  gap: 8px;\n  display: flex;\n}\n\n.header-title h2 {\n  color: var(--primary-text-color);\n  letter-spacing: -.01em;\n  margin: 0;\n  font-size: 15px;\n  font-weight: 700;\n}\n\n.header-sub {\n  color: var(--secondary-text-color);\n  font-size: 12px;\n  font-weight: 400;\n}\n\n.header-icons {\n  align-items: center;\n  gap: 10px;\n  display: flex;\n}\n\n.header-icons svg:not(.conn-icon) {\n  width: 16px;\n  height: 16px;\n}\n\n.conn-icon {\n  width: 18px;\n  height: 18px;\n  color: var(--primary-color, #3b82f6);\n  fill: currentColor;\n  cursor: pointer;\n  opacity: .55;\n  transition: color .4s, opacity .4s;\n}\n\n.conn-icon.active {\n  color: #0082fc;\n  opacity: 1;\n}\n\n.conn-icon.disconnected {\n  color: var(--disabled-text-color, #9ca3af);\n  opacity: .3;\n}\n\n.more-info-btn {\n  cursor: pointer;\n  opacity: .5;\n  transition: opacity .2s;\n  color: var(--secondary-text-color) !important;\n}\n\n.more-info-btn:hover {\n  opacity: 1;\n}\n\n.init-wrap {\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n  padding: 24px 0 32px;\n  display: flex;\n  overflow: hidden;\n}\n\n.init-rings {\n  flex-shrink: 0;\n  justify-content: center;\n  align-items: center;\n  width: 180px;\n  height: 180px;\n  display: flex;\n  position: relative;\n}\n\n.init-ring {\n  border: 2px solid var(--primary-color, #3b82f6);\n  opacity: 0;\n  border-radius: 50%;\n  animation: 3s ease-out infinite initPulse;\n  position: absolute;\n}\n\n.init-ring-1 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 0s;\n}\n\n.init-ring-2 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 1s;\n}\n\n.init-ring-3 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 2s;\n}\n\n@keyframes initPulse {\n  0% {\n    opacity: .6;\n    width: 70px;\n    height: 70px;\n  }\n\n  100% {\n    opacity: 0;\n    width: 190px;\n    height: 190px;\n  }\n}\n\n.init-bt {\n  z-index: 1;\n  width: 52px;\n  height: 52px;\n  animation: 2s ease-in-out infinite initBtPulse;\n  position: relative;\n}\n\n.init-bt svg {\n  width: 52px;\n  height: 52px;\n}\n\n@keyframes initBtPulse {\n  0%, 100% {\n    opacity: .5;\n    transform: scale(.95);\n  }\n\n  50% {\n    opacity: 1;\n    transform: scale(1.05);\n  }\n}\n\n.init-label {\n  color: var(--primary-color, #3b82f6);\n  margin-top: 6px;\n  font-size: 13px;\n  font-weight: 500;\n}\n\n.init-sync svg {\n  animation: 2s linear infinite sync-turn;\n}\n\n@keyframes sync-turn {\n  to {\n    transform: rotate(-360deg);\n  }\n}\n\n.sync-count {\n  color: var(--secondary-text-color);\n  font-variant-numeric: tabular-nums;\n  margin-top: 4px;\n  font-size: 12px;\n}\n\n.sync-bar {\n  background: var(--divider-color, #7f7f7f40);\n  border-radius: 2px;\n  width: 140px;\n  height: 4px;\n  margin-top: 8px;\n  overflow: hidden;\n}\n\n.sync-bar-fill {\n  background: var(--primary-color, #3b82f6);\n  height: 100%;\n  transition: width .6s;\n}\n\n.chips-row {\n  gap: 8px;\n  padding: 12px 14px;\n  display: flex;\n}\n\n.chips-row > * {\n  flex: 1;\n  min-width: 0;\n}\n\n.chip {\n  background: var(--card-background-color, #f9fafb);\n  border: 1px solid var(--divider-color, #e5e7eb);\n  cursor: pointer;\n  border-radius: 10px;\n  grid-template-rows: auto auto;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: center;\n  gap: 1px 8px;\n  padding: 8px 10px;\n  display: grid;\n}\n\n.chip-icon {\n  grid-row: 1 / 3;\n  justify-content: center;\n  align-items: center;\n  display: flex;\n}\n\n.chip-icon ha-icon {\n  --mdc-icon-size: 24px;\n}\n\n.head-type-letter {\n  color: var(--primary-text-color);\n  font-weight: 800;\n  display: none;\n}\n\n.chip-icon .brushhead-svg {\n  width: 19px;\n  height: 24px;\n}\n\n.chip-icon.green {\n  color: #16a34a;\n}\n\n.chip-icon.blue {\n  color: #2563eb;\n}\n\n.chip-icon.amber {\n  color: #d97706;\n}\n\n.chip-icon.red {\n  color: #dc2626;\n}\n\n.chip-icon.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.chip-icon.int-low {\n  color: #0891b2;\n}\n\n.chip-icon.int-med {\n  color: #7c3aed;\n}\n\n.chip-icon.int-high {\n  color: #db2777;\n}\n\n.chip-icon.gold {\n  color: #c47f16;\n}\n\n.chip-label {\n  color: var(--secondary-text-color);\n  text-transform: uppercase;\n  letter-spacing: .06em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n  font-size: 9px;\n  font-weight: 600;\n  overflow: hidden;\n}\n\n.chip-value {\n  color: var(--primary-text-color);\n  text-transform: capitalize;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1;\n  overflow: hidden;\n}\n\n.chip-value.green {\n  color: #16a34a;\n}\n\n.chip-value.blue {\n  color: #2563eb;\n}\n\n.chip-value.amber {\n  color: #d97706;\n}\n\n.chip-value.red {\n  color: #dc2626;\n}\n\n.chip-value.int-low {\n  color: #0891b2;\n}\n\n.chip-value.int-med {\n  color: #7c3aed;\n}\n\n.chip-value.int-high {\n  color: #db2777;\n}\n\n.chip-value.gold {\n  color: #c47f16;\n}\n\n.chip-value.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.chip-value.prose {\n  text-transform: none;\n}\n\n.chip-value.wrap {\n  white-space: normal;\n  -webkit-line-clamp: 2;\n  line-clamp: 2;\n  -webkit-box-orient: vertical;\n  font-size: 11px;\n  line-height: 1.15;\n  display: -webkit-box;\n}\n\n.pressure-bars {\n  grid-row: 1 / 3;\n  justify-content: center;\n  align-items: flex-end;\n  gap: 2px;\n  display: flex;\n}\n\n.pb {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  width: 4px;\n  transition: background .3s;\n}\n\n.pb:first-child {\n  height: 5px;\n}\n\n.pb:nth-child(2) {\n  height: 9px;\n}\n\n.pb:nth-child(3) {\n  height: 13px;\n}\n\n.pb:nth-child(4) {\n  height: 18px;\n}\n\n.p-low .pb:first-child {\n  background: #d97706;\n}\n\n.p-normal .pb:first-child, .p-normal .pb:nth-child(2) {\n  background: #16a34a;\n}\n\n.p-high .pb {\n  background: #dc2626;\n}\n\n.intensity-dial {\n  width: 24px;\n  height: 24px;\n  display: block;\n}\n\n.id-track {\n  fill: none;\n  stroke: var(--divider-color, #e5e7eb);\n  stroke-width: 2.8px;\n  stroke-linecap: round;\n}\n\n.id-arc {\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2.8px;\n  stroke-linecap: round;\n  opacity: .55;\n  transition: stroke-dasharray .3s;\n}\n\n.id-needle {\n  stroke: currentColor;\n  stroke-width: 1.8px;\n  stroke-linecap: round;\n}\n\n.id-hub {\n  fill: currentColor;\n}\n\n.mode-chip-wrap {\n  position: relative;\n}\n\n.chip.selectable {\n  cursor: pointer;\n}\n\n.mode-caret {\n  opacity: .5;\n  font-size: 10px;\n}\n\n.chip-select-hint {\n  display: none;\n}\n\n.dropdown-backdrop {\n  z-index: 9;\n  position: fixed;\n  inset: 0;\n}\n\n.mode-dropdown {\n  z-index: 10;\n  background: var(--card-background-color, #fff);\n  border: 1px solid var(--divider-color, #e5e7eb);\n  border-radius: 12px;\n  min-width: 160px;\n  animation: .15s ease-out dropdown-in;\n  position: absolute;\n  top: calc(100% + 4px);\n  right: 0;\n  overflow: hidden;\n  box-shadow: 0 4px 16px #0000001f;\n}\n\n@keyframes dropdown-in {\n  from {\n    opacity: 0;\n    transform: translateY(-4px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.mode-option {\n  cursor: pointer;\n  color: var(--primary-text-color);\n  align-items: center;\n  gap: 10px;\n  padding: 10px 14px;\n  font-size: 13px;\n  font-weight: 500;\n  transition: background .15s;\n  display: flex;\n}\n\n.mode-option:hover {\n  background: var(--secondary-background-color, #f3f4f6);\n}\n\n.mode-option.active {\n  color: #2563eb;\n  font-weight: 600;\n}\n\n.mode-option ha-icon {\n  --mdc-icon-size: 20px;\n  color: inherit;\n}\n\n.mode-option:not(:last-child) {\n  border-bottom: 1px solid var(--divider-color, #f3f4f6);\n}\n\n.visual-area {\n  flex-direction: column;\n  align-items: center;\n  padding: 4px 14px 10px;\n  display: flex;\n  position: relative;\n}\n\n.card-header + .visual-area, .visual-area:first-child {\n  padding-top: 16px;\n}\n\n.tooth-wrap {\n  width: calc(210px * var(--tb-scale, 1));\n  height: calc(210px * var(--tb-scale, 1));\n  justify-content: center;\n  align-items: center;\n  display: flex;\n  position: relative;\n}\n\n.tooth-svg {\n  width: 100%;\n  height: 100%;\n}\n\n.zone {\n  fill: var(--tb-tooth-color, var(--divider-color, #f3f4f6));\n  transition: fill .3s;\n}\n\n.brushing .zone {\n  fill: var(--tb-active-color, #93c5fd);\n  animation: .8s ease-in-out infinite alternate brush-zone;\n}\n\n@keyframes brush-zone {\n  from {\n    opacity: .6;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.done .zone {\n  fill: var(--tb-done-color, #bbf7d0) !important;\n}\n\n.center-info {\n  text-align: center;\n  pointer-events: none;\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}\n\n.session-label {\n  font-size: calc(9px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  text-transform: uppercase;\n  letter-spacing: .1em;\n  margin-bottom: 2px;\n  font-weight: 600;\n  display: block;\n}\n\n.timer-display {\n  font-size: calc(30px * var(--tb-scale, 1));\n  color: var(--primary-text-color);\n  letter-spacing: -1px;\n  font-variant-numeric: tabular-nums;\n  font-weight: 400;\n  line-height: 1;\n  transition: color .4s;\n}\n\n.timer-display.active {\n  color: var(--primary-color, #2563eb);\n}\n\n.center-info.standalone {\n  pointer-events: auto;\n  cursor: pointer;\n  padding: 10px 0 4px;\n  position: static;\n  transform: none;\n}\n\n.center-info.standalone .timer-display {\n  font-size: calc(52px * var(--tb-scale, 1));\n  letter-spacing: -2px;\n}\n\n.status-row {\n  grid-template-columns: calc(66px * var(--tb-scale, 1)) 1fr calc(66px * var(--tb-scale, 1));\n  align-items: center;\n  width: calc(100% + 8px);\n  margin: 2px -4px 10px;\n  display: grid;\n}\n\n.status-row .card-corner {\n  position: static;\n}\n\n.status-text-wrap {\n  text-align: center;\n  cursor: pointer;\n}\n\n.status-main {\n  font-size: calc(14px * var(--tb-scale, 1));\n  color: var(--primary-text-color);\n  text-transform: capitalize;\n  font-weight: 600;\n  transition: color .4s;\n}\n\n.status-main.active {\n  color: var(--primary-color, #2563eb);\n}\n\n.status-sub {\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  text-transform: capitalize;\n  margin-top: 1px;\n}\n\n.progress-wrap {\n  opacity: 0;\n  width: 100%;\n  height: 0;\n  padding: 0 14px;\n  transition: opacity .4s, height .4s;\n  overflow: hidden;\n}\n\n.progress-wrap.visible {\n  opacity: 1;\n  height: auto;\n  padding: 0 14px 10px;\n}\n\n.progress-track {\n  height: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1));\n  gap: 3px;\n  display: flex;\n}\n\n.progress-wrap.bar-bold {\n  --tb-bar-height: 8px;\n}\n\n.progress-wrap.bar-xl {\n  --tb-bar-height: 12px;\n}\n\n.progress-seg {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);\n  flex: 1;\n  overflow: hidden;\n}\n\n.progress-fill {\n  border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);\n  height: 100%;\n  transition: width .5s;\n}\n\n.progress-labels {\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  justify-content: space-between;\n  margin-top: 4px;\n  display: flex;\n}\n\n.progress-labels span:first-child {\n  text-transform: capitalize;\n}\n\n.done-badge {\n  background: var(--card-background-color, #f0fdf4);\n  text-align: center;\n  border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px);\n  border-top: 1px solid #bbf7d0;\n  padding: 10px 14px;\n  display: none;\n  position: relative;\n}\n\n.done-dismiss {\n  cursor: pointer;\n  color: var(--secondary-text-color, #888);\n  background: none;\n  border: none;\n  padding: 2px 4px;\n  font-size: 16px;\n  line-height: 1;\n  position: absolute;\n  top: 6px;\n  right: 10px;\n}\n\n.done-dismiss:hover {\n  color: var(--primary-text-color, #333);\n}\n\n.done-badge.show {\n  animation: .4s cubic-bezier(.34, 1.56, .64, 1) pop-in;\n  display: block;\n}\n\n@keyframes pop-in {\n  from {\n    opacity: 0;\n    transform: scaleY(.7);\n  }\n\n  to {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n}\n\n.done-badge p {\n  color: #15803d;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.done-badge span {\n  color: #16a34a;\n  font-size: 11px;\n}\n\n.done-age {\n  color: var(--secondary-text-color, #888);\n  font-size: 11px;\n  font-weight: 400;\n}\n\n.done-badge.aborted {\n  border-top-color: #fde68a;\n}\n\n.done-badge.aborted p {\n  color: #b45309;\n}\n\n.done-badge.aborted span {\n  color: #d97706;\n}\n\n.done-badge.severe {\n  border-top-color: #fecaca;\n}\n\n.done-badge.severe p {\n  color: #b91c1c;\n}\n\n.done-badge.severe span {\n  color: #dc2626;\n}\n\n.done-body {\n  justify-content: center;\n  align-items: center;\n  gap: 11px;\n  padding-left: 16px;\n  padding-right: 16px;\n  display: flex;\n}\n\n.done-face {\n  flex-direction: column;\n  flex: none;\n  align-items: center;\n  gap: 1px;\n  display: flex;\n}\n\n.done-smiley {\n  width: 34px;\n  height: 34px;\n}\n\n.done-body {\n  justify-content: flex-start;\n  padding-left: 2px;\n}\n\n.done-text {\n  text-align: left;\n}\n\n.done-face-code {\n  letter-spacing: -.02em;\n  color: var(--disabled-text-color, #9ca3af);\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 8.5px;\n  line-height: 1;\n}\n\n.done-smiley.green {\n  color: #16a34a;\n}\n\n.done-smiley.amber {\n  color: #d97706;\n}\n\n.done-smiley.red {\n  color: #dc2626;\n}\n\n.done-smiley.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.done-score {\n  --mdc-icon-size: 30px;\n  width: 30px;\n  height: 30px;\n}\n\n.done-face-value {\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.done-score.red, .done-face-value.red {\n  color: #dc2626;\n}\n\n.done-score.amber, .done-face-value.amber {\n  color: #d97706;\n}\n\n.done-score.gold, .done-face-value.gold {\n  color: #c47f16;\n}\n\n.card-corner {\n  width: calc(66px * var(--tb-scale, 1));\n  cursor: pointer;\n  opacity: .85;\n  z-index: 1;\n  flex-direction: column;\n  align-items: center;\n  gap: 1px;\n  transition: opacity .2s;\n  display: flex;\n  position: absolute;\n}\n\n.card-corner:hover {\n  opacity: 1;\n}\n\n.card-corner.tl {\n  top: 6px;\n  left: 10px;\n}\n\n.card-corner.tr {\n  top: 6px;\n  right: 10px;\n}\n\n.corner-ico .intensity-dial {\n  width: 100%;\n  height: 100%;\n}\n\n.corner-ico .pressure-bars {\n  width: 100%;\n  height: 100%;\n  transform: scale(var(--tb-scale, 1));\n  transform-origin: center;\n}\n\n.corner-ico {\n  --mdc-icon-size: calc(22px * var(--tb-scale, 1));\n  width: calc(22px * var(--tb-scale, 1));\n  height: calc(22px * var(--tb-scale, 1));\n}\n\n.corner-lbl {\n  font-size: calc(8px * var(--tb-scale, 1));\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  color: var(--secondary-text-color);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 100%;\n  font-weight: 700;\n  overflow: hidden;\n}\n\n.corner-val {\n  font-size: calc(11px * var(--tb-scale, 1));\n  font-variant-numeric: tabular-nums;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 100%;\n  font-weight: 800;\n  overflow: hidden;\n}\n\n.corner-val.wrap {\n  white-space: normal;\n  font-size: calc(10px * var(--tb-scale, 1));\n  text-align: center;\n  -webkit-line-clamp: 2;\n  line-clamp: 2;\n  -webkit-box-orient: vertical;\n  line-height: 1.15;\n  display: -webkit-box;\n}\n\n.corner-ico.green, .corner-val.green {\n  color: #16a34a;\n}\n\n.corner-ico.blue, .corner-val.blue {\n  color: #2563eb;\n}\n\n.corner-ico.amber, .corner-val.amber {\n  color: #d97706;\n}\n\n.corner-ico.red, .corner-val.red {\n  color: #dc2626;\n}\n\n.corner-ico.muted, .corner-val.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.corner-ico.int-low, .corner-val.int-low {\n  color: #0891b2;\n}\n\n.corner-ico.int-med, .corner-val.int-med {\n  color: #7c3aed;\n}\n\n.corner-ico.int-high, .corner-val.int-high {\n  color: #db2777;\n}\n\n.corner-ico.gold, .corner-val.gold {\n  color: #c47f16;\n}\n\n.brushhead-svg {\n  width: calc(17px * var(--tb-scale, 1));\n  height: calc(22px * var(--tb-scale, 1));\n}\n\n.brushhead-pct {\n  color: var(--secondary-text-color);\n  font-size: 9px;\n  font-weight: 600;\n}\n\n@container (width >= 351px) and (width <= 450px) {\n  .chips-row.four-chips .chip {\n    grid-template-rows: auto auto auto;\n    grid-template-columns: 1fr;\n    justify-items: center;\n    row-gap: 2px;\n    padding: 8px 4px;\n  }\n\n  .chips-row.four-chips .chip-icon, .chips-row.four-chips .pressure-bars {\n    grid-row: auto;\n  }\n\n  .chips-row.four-chips .chip-label, .chips-row.four-chips .chip-value {\n    text-align: center;\n    max-width: 100%;\n  }\n}\n\n@container (width <= 350px) {\n  .chip {\n    grid-template-columns: 1fr;\n    justify-items: center;\n    row-gap: 0;\n    padding: 8px 4px;\n    position: relative;\n  }\n\n  .chip-icon, .pressure-bars {\n    grid-row: auto;\n  }\n\n  .chip-label, .chip-value {\n    display: none;\n  }\n\n  .chip-icon.has-letter {\n    position: relative;\n  }\n\n  .chip-icon.has-letter .head-type-letter {\n    font-size: 10px;\n    line-height: 1;\n    display: block;\n    position: absolute;\n    bottom: -1px;\n    right: -4px;\n  }\n\n  .chip-select-hint {\n    --mdc-icon-size: 12px;\n    color: #2563eb;\n    opacity: .6;\n    display: block;\n    position: absolute;\n    bottom: 2px;\n    right: 2px;\n  }\n\n  .tooth-wrap {\n    width: calc(180px * var(--tb-scale, 1));\n    height: calc(180px * var(--tb-scale, 1));\n  }\n\n  .timer-display {\n    font-size: calc(26px * var(--tb-scale, 1));\n  }\n\n  .card-corner {\n    width: calc(54px * var(--tb-scale, 1));\n  }\n\n  .card-corner.tl {\n    left: 2px;\n  }\n\n  .card-corner.tr {\n    right: 2px;\n  }\n\n  .status-row {\n    grid-template-columns: calc(54px * var(--tb-scale, 1)) 1fr calc(54px * var(--tb-scale, 1));\n    width: calc(100% + 24px);\n    margin-left: -12px;\n    margin-right: -12px;\n  }\n}\n\n.daily-panel {\n  width: 100%;\n  min-height: calc(210px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  grid-template-rows: auto 1fr;\n  align-items: center;\n  padding: 8px 12px 0;\n  display: grid;\n}\n\n.daily-head {\n  text-align: center;\n}\n\n.daily-sum {\n  font-size: calc(18px * var(--tb-scale, 1));\n  font-variant-numeric: tabular-nums;\n  color: var(--primary-text-color);\n  margin-top: 2px;\n}\n\n.daily-rings {\n  justify-content: center;\n  align-items: center;\n  gap: calc(18px * var(--tb-scale, 1));\n  flex-wrap: wrap;\n  display: flex;\n}\n\n.daily-slot {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  border-radius: 14px;\n  justify-items: center;\n  gap: 2px;\n  padding: 4px 6px;\n  display: grid;\n}\n\nbutton.daily-slot {\n  cursor: pointer;\n}\n\nbutton.daily-slot:active {\n  background: #7f7f7f1f;\n}\n\nbutton.daily-slot:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n}\n\n.daily-ring {\n  width: calc(104px * var(--tb-scale, 1));\n  height: calc(104px * var(--tb-scale, 1));\n  color: #16a34a;\n}\n\n.daily-ring.stopped {\n  color: #dc2626;\n}\n\n.daily-ring.stopped .daily-track {\n  stroke: #dc262638;\n}\n\n.daily-track {\n  fill: none;\n  stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));\n  stroke-width: 9px;\n}\n\n.daily-track.dashed {\n  stroke-dasharray: 6 7;\n}\n\n.daily-arc {\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 9px;\n  stroke-linecap: round;\n}\n\n.daily-high {\n  fill: none;\n  stroke: #d97706;\n  stroke-width: 1.15px;\n}\n\n.daily-high:not(.firm) {\n  stroke: #dc2626;\n  stroke-width: 2.3px;\n}\n\n.daily-ring-text {\n  text-anchor: middle;\n  fill: var(--primary-text-color);\n  font-variant-numeric: tabular-nums;\n  font-size: 24px;\n}\n\n.daily-ring.empty .daily-ring-text {\n  fill: var(--secondary-text-color, #888);\n}\n\n.daily-part {\n  width: calc(13px * var(--tb-scale, 1));\n  height: calc(13px * var(--tb-scale, 1));\n  vertical-align: -2px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2px;\n  margin-right: 4px;\n}\n\n.daily-extra {\n  font-size: .9em;\n}\n\n.daily-slot.missed .daily-track {\n  stroke-dasharray: 2 4;\n}\n\n.daily-slot.missed .daily-when {\n  color: var(--primary-text-color);\n}\n\n.daily-slot.unknown .daily-ring {\n  opacity: .5;\n}\n\n.daily-when {\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  font-variant-numeric: tabular-nums;\n}\n\n.week-panel {\n  width: 100%;\n  min-height: calc(210px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  align-content: center;\n  padding: 4px 0 0;\n  display: grid;\n}\n\n.week-nav {\n  grid-template-columns: auto 1fr auto;\n  align-items: center;\n  display: grid;\n}\n\n.week-arrow, .week-title {\n  font: inherit;\n  color: var(--primary-text-color);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n}\n\n.week-arrow {\n  width: calc(36px * var(--tb-scale, 1));\n  height: calc(30px * var(--tb-scale, 1));\n  font-size: calc(22px * var(--tb-scale, 1));\n  padding: 0;\n  line-height: 1;\n}\n\n.week-arrow:disabled {\n  opacity: .25;\n  cursor: default;\n}\n\n.week-title {\n  padding: 2px 8px;\n}\n\n.week-title:disabled {\n  cursor: default;\n}\n\n.week-title.paged .session-label {\n  color: var(--primary-color, #03a9f4);\n}\n\n.week-panel > .daily-sum {\n  text-align: center;\n}\n\n.week-avg {\n  color: var(--secondary-text-color, #888);\n  font-size: .7em;\n}\n\n.week-progress {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  height: 4px;\n  margin: 6px 4px 0;\n  overflow: hidden;\n}\n\n.week-progress > span {\n  background: #16a34a;\n  height: 100%;\n  display: block;\n}\n\n.week-grid {\n  grid-template-columns: calc(20px * var(--tb-scale, 1)) repeat(7, minmax(0, 1fr));\n  align-items: center;\n  row-gap: 4px;\n  margin-top: 10px;\n  display: grid;\n}\n\n.week-row-icon {\n  justify-content: center;\n  display: flex;\n}\n\n.week-row-icon svg {\n  width: calc(14px * var(--tb-scale, 1));\n  height: calc(14px * var(--tb-scale, 1));\n  fill: none;\n  stroke: var(--secondary-text-color, #888);\n  stroke-width: 2px;\n}\n\n.week-place {\n  height: calc(28px * var(--tb-scale, 1));\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n  justify-content: center;\n  align-items: center;\n  gap: 1px;\n  padding: 0;\n  display: flex;\n}\n\nbutton.week-place {\n  cursor: pointer;\n}\n\nbutton.week-place:active {\n  background: #7f7f7f1f;\n}\n\nbutton.week-place:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n}\n\n.week-pill {\n  min-width: calc(20px * var(--tb-scale, 1));\n  max-width: calc(30px * var(--tb-scale, 1));\n  height: calc(14px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 7px;\n  flex: auto;\n  display: block;\n  position: relative;\n  overflow: hidden;\n}\n\n.week-fill {\n  background: #16a34a;\n  height: 100%;\n  display: block;\n}\n\n.week-fill.stopped {\n  background: #dc2626;\n}\n\n.week-pill.stopped {\n  background-color: #dc262638;\n}\n\n.week-place.missed .week-pill, .week-key-pill.missed {\n  background: repeating-linear-gradient(135deg, var(--secondary-text-color, #888) 0 2px, transparent 2px 5px);\n  border: 1px solid var(--secondary-text-color, #888);\n  opacity: .75;\n}\n\n.week-place.open .week-pill {\n  border: 1.5px dashed var(--secondary-text-color, #888);\n  opacity: .7;\n  background: none;\n}\n\n.week-place.unknown .week-pill {\n  opacity: .8;\n}\n\n.week-extra {\n  text-align: center;\n  min-height: calc(12px * var(--tb-scale, 1));\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.week-key {\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  justify-items: center;\n  gap: 2px;\n  margin-top: 6px;\n  display: grid;\n}\n\n.week-key-row {\n  flex-wrap: wrap;\n  justify-content: center;\n  gap: 2px 12px;\n  display: flex;\n}\n\n.week-key-row > span {\n  align-items: center;\n  gap: 4px;\n  display: inline-flex;\n}\n\n.week-key-pill {\n  box-sizing: border-box;\n  width: calc(16px * var(--tb-scale, 1));\n  height: calc(9px * var(--tb-scale, 1));\n  background: #16a34a;\n  border-radius: 5px;\n  display: inline-block;\n}\n\n.week-key-pill.stopped {\n  background: linear-gradient(90deg, #dc2626 55%, #dc262638 55%);\n}\n\n.week-key-pill.unknown {\n  background: var(--divider-color, #e5e7eb);\n}\n\n.week-pill.high {\n  background-clip: content-box;\n  border: 2px solid #dc2626;\n  padding: 1px;\n}\n\n.week-pill.high .week-fill {\n  border-radius: 3px;\n}\n\n.week-pill.firm {\n  background-clip: content-box;\n  border: 1px solid #d97706;\n  padding: 2px;\n}\n\n.week-pill.firm .week-fill {\n  border-radius: 3px;\n}\n\n.week-key-pill.firm {\n  background-clip: content-box;\n  border: 1px solid #d97706;\n  padding: 1px;\n  position: relative;\n}\n\n.week-key-pill.high {\n  background-clip: content-box;\n  border: 2px solid #dc2626;\n  padding: 0;\n  position: relative;\n}\n\n.week-label {\n  text-align: center;\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.week-label.today {\n  color: var(--primary-text-color);\n  font-weight: 600;\n}\n\n.week-note {\n  min-height: calc(15px * var(--tb-scale, 1));\n  text-align: center;\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  opacity: .85;\n  margin: 2px 0 6px;\n}\n\n.done-countdown {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  height: 3px;\n  position: absolute;\n  bottom: 4px;\n  left: 14px;\n  right: 14px;\n  overflow: hidden;\n}\n\n.done-countdown > span {\n  opacity: .6;\n  transform-origin: 0;\n  background: currentColor;\n  width: 100%;\n  height: 100%;\n  animation-name: done-countdown;\n  animation-timing-function: linear;\n  animation-fill-mode: forwards;\n  display: block;\n}\n\n@keyframes done-countdown {\n  from {\n    transform: scaleX(1);\n  }\n\n  to {\n    transform: scaleX(0);\n  }\n}\n\n.done-badge.show, .done-body.tap {\n  cursor: pointer;\n}\n\n.daily-chevron {\n  fill: none;\n  width: 16px;\n  height: 16px;\n  stroke: var(--secondary-text-color, #888);\n  stroke-width: 2.4px;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  flex: none;\n}\n\n.done-body .daily-chevron {\n  position: absolute;\n  bottom: 10px;\n  right: 12px;\n}\n\n.done-badge span.done-high {\n  color: inherit;\n  white-space: nowrap;\n  font-weight: 600;\n}\n\n.done-badge.quiet {\n  border-top-color: var(--divider-color, #e5e7eb);\n}\n\n.done-badge.quiet p, .done-badge.quiet span, .done-badge.quiet .done-smiley {\n  color: var(--secondary-text-color, #888);\n}\n\n.done-badge.quiet p {\n  font-weight: 500;\n}\n\n.done-open {\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 50%;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  display: grid;\n  position: absolute;\n  bottom: 2px;\n  right: 4px;\n}\n\n.done-open:hover .daily-nav, .done-open:focus-visible .daily-nav, .done-body.tap:hover .daily-nav {\n  fill: var(--primary-text-color, #fff);\n}\n\n.done-open:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n  outline-offset: -2px;\n}\n\n.done-open .daily-chevron {\n  position: static;\n}\n\n.daily-nav {\n  width: 20px;\n  height: 20px;\n  fill: var(--secondary-text-color, #888);\n  flex: none;\n}\n\n.done-body .daily-nav {\n  position: absolute;\n  bottom: 8px;\n  right: 10px;\n}\n\n.week-place.picked, .daily-slot.picked {\n  background: #7f7f7f29;\n}\n\n.week-place.picked {\n  border-radius: 9px;\n}\n\n.daily-slot.picked {\n  background: #7f7f7f1a;\n  border-radius: 14px;\n}\n\nbutton.week-label, button.week-extra {\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\nbutton.week-label {\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\nbutton.week-label.today {\n  color: var(--primary-text-color);\n}\n\nbutton.week-label:hover, button.week-extra:hover, .daily-extra:hover {\n  color: var(--primary-text-color);\n  text-decoration: underline;\n}\n\nbutton.week-extra {\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.daily-extra {\n  cursor: pointer;\n}\n\n.day-all-back {\n  place-items: center;\n  display: grid;\n}\n\n.day-all-back:hover .daily-nav {\n  fill: var(--primary-text-color, #fff);\n}\n\n.daily-rings.many {\n  gap: calc(8px * var(--tb-scale, 1));\n}\n\n.daily-rings.many .daily-ring {\n  width: calc(64px * var(--tb-scale, 1));\n  height: calc(64px * var(--tb-scale, 1));\n}\n";
+var $7bfe0f8b5ad5b7ee$exports = {};
+$7bfe0f8b5ad5b7ee$exports = "ha-card {\n  overflow: visible;\n  container-type: inline-size;\n}\n\n.device-not-found {\n  color: var(--secondary-text-color);\n  padding: 16px 18px;\n  font-size: 13px;\n}\n\n.card-header {\n  border-bottom: 1px solid var(--divider-color, #f3f4f6);\n  border-top-left-radius: var(--ha-card-border-radius, 12px);\n  border-top-right-radius: var(--ha-card-border-radius, 12px);\n  justify-content: space-between;\n  align-items: center;\n  padding: 16px 18px 12px;\n  display: flex;\n  position: relative;\n  overflow: hidden;\n}\n\n.card-header:before {\n  content: \"\";\n  background: var(--accent-color, transparent);\n  opacity: .12;\n  pointer-events: none;\n  transition: background .5s;\n  position: absolute;\n  inset: 0;\n}\n\n.header-accent {\n  background: var(--accent-color);\n  border-radius: 3px;\n  flex-shrink: 0;\n  width: 4px;\n  height: 28px;\n  transition: background .4s;\n}\n\n.header-title {\n  align-items: center;\n  gap: 8px;\n  display: flex;\n}\n\n.header-title h2 {\n  color: var(--primary-text-color);\n  letter-spacing: -.01em;\n  margin: 0;\n  font-size: 15px;\n  font-weight: 700;\n}\n\n.header-sub {\n  color: var(--secondary-text-color);\n  font-size: 12px;\n  font-weight: 400;\n}\n\n.header-icons {\n  align-items: center;\n  gap: 10px;\n  display: flex;\n}\n\n.header-icons svg:not(.conn-icon) {\n  width: 16px;\n  height: 16px;\n}\n\n.conn-icon {\n  width: 18px;\n  height: 18px;\n  color: var(--primary-color, #3b82f6);\n  fill: currentColor;\n  cursor: pointer;\n  opacity: .55;\n  transition: color .4s, opacity .4s;\n}\n\n.conn-icon.active {\n  color: #0082fc;\n  opacity: 1;\n}\n\n.conn-icon.disconnected {\n  color: var(--disabled-text-color, #9ca3af);\n  opacity: .3;\n}\n\n.more-info-btn {\n  cursor: pointer;\n  opacity: .5;\n  transition: opacity .2s;\n  color: var(--secondary-text-color) !important;\n}\n\n.more-info-btn:hover {\n  opacity: 1;\n}\n\n.init-wrap {\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n  padding: 24px 0 32px;\n  display: flex;\n  overflow: hidden;\n}\n\n.init-rings {\n  flex-shrink: 0;\n  justify-content: center;\n  align-items: center;\n  width: 180px;\n  height: 180px;\n  display: flex;\n  position: relative;\n}\n\n.init-ring {\n  border: 2px solid var(--primary-color, #3b82f6);\n  opacity: 0;\n  border-radius: 50%;\n  animation: 3s ease-out infinite initPulse;\n  position: absolute;\n}\n\n.init-ring-1 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 0s;\n}\n\n.init-ring-2 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 1s;\n}\n\n.init-ring-3 {\n  width: 70px;\n  height: 70px;\n  animation-delay: 2s;\n}\n\n@keyframes initPulse {\n  0% {\n    opacity: .6;\n    width: 70px;\n    height: 70px;\n  }\n\n  100% {\n    opacity: 0;\n    width: 190px;\n    height: 190px;\n  }\n}\n\n.init-bt {\n  z-index: 1;\n  width: 52px;\n  height: 52px;\n  animation: 2s ease-in-out infinite initBtPulse;\n  position: relative;\n}\n\n.init-bt svg {\n  width: 52px;\n  height: 52px;\n}\n\n@keyframes initBtPulse {\n  0%, 100% {\n    opacity: .5;\n    transform: scale(.95);\n  }\n\n  50% {\n    opacity: 1;\n    transform: scale(1.05);\n  }\n}\n\n.init-label {\n  color: var(--primary-color, #3b82f6);\n  margin-top: 6px;\n  font-size: 13px;\n  font-weight: 500;\n}\n\n.init-sync svg {\n  animation: 2s linear infinite sync-turn;\n}\n\n@keyframes sync-turn {\n  to {\n    transform: rotate(-360deg);\n  }\n}\n\n.sync-count {\n  color: var(--secondary-text-color);\n  font-variant-numeric: tabular-nums;\n  margin-top: 4px;\n  font-size: 12px;\n}\n\n.sync-bar {\n  background: var(--divider-color, #7f7f7f40);\n  border-radius: 2px;\n  width: 140px;\n  height: 4px;\n  margin-top: 8px;\n  overflow: hidden;\n}\n\n.sync-bar-fill {\n  background: var(--primary-color, #3b82f6);\n  height: 100%;\n  transition: width .6s;\n}\n\n.chips-row {\n  gap: 8px;\n  padding: 12px 14px;\n  display: flex;\n}\n\n.chips-row > * {\n  flex: 1;\n  min-width: 0;\n}\n\n.chip {\n  background: var(--card-background-color, #f9fafb);\n  border: 1px solid var(--divider-color, #e5e7eb);\n  cursor: pointer;\n  border-radius: 10px;\n  grid-template-rows: auto auto;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-items: center;\n  gap: 1px 8px;\n  padding: 8px 10px;\n  display: grid;\n}\n\n.chip-icon {\n  grid-row: 1 / 3;\n  justify-content: center;\n  align-items: center;\n  display: flex;\n}\n\n.chip-icon ha-icon {\n  --mdc-icon-size: 24px;\n}\n\n.head-type-letter {\n  color: var(--primary-text-color);\n  font-weight: 800;\n  display: none;\n}\n\n.chip-icon .brushhead-svg {\n  width: 19px;\n  height: 24px;\n}\n\n.chip-icon.green {\n  color: #16a34a;\n}\n\n.chip-icon.blue {\n  color: #2563eb;\n}\n\n.chip-icon.amber {\n  color: #d97706;\n}\n\n.chip-icon.red {\n  color: #dc2626;\n}\n\n.chip-icon.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.chip-icon.int-low {\n  color: #0891b2;\n}\n\n.chip-icon.int-med {\n  color: #7c3aed;\n}\n\n.chip-icon.int-high {\n  color: #db2777;\n}\n\n.chip-icon.gold {\n  color: #c47f16;\n}\n\n.chip-label {\n  color: var(--secondary-text-color);\n  text-transform: uppercase;\n  letter-spacing: .06em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n  font-size: 9px;\n  font-weight: 600;\n  overflow: hidden;\n}\n\n.chip-value {\n  color: var(--primary-text-color);\n  text-transform: capitalize;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1;\n  overflow: hidden;\n}\n\n.chip-value.green {\n  color: #16a34a;\n}\n\n.chip-value.blue {\n  color: #2563eb;\n}\n\n.chip-value.amber {\n  color: #d97706;\n}\n\n.chip-value.red {\n  color: #dc2626;\n}\n\n.chip-value.int-low {\n  color: #0891b2;\n}\n\n.chip-value.int-med {\n  color: #7c3aed;\n}\n\n.chip-value.int-high {\n  color: #db2777;\n}\n\n.chip-value.gold {\n  color: #c47f16;\n}\n\n.chip-value.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.chip-value.prose {\n  text-transform: none;\n}\n\n.chip-value.wrap {\n  white-space: normal;\n  -webkit-line-clamp: 2;\n  line-clamp: 2;\n  -webkit-box-orient: vertical;\n  font-size: 11px;\n  line-height: 1.15;\n  display: -webkit-box;\n}\n\n.pressure-bars {\n  grid-row: 1 / 3;\n  justify-content: center;\n  align-items: flex-end;\n  gap: 2px;\n  display: flex;\n}\n\n.pb {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  width: 4px;\n  transition: background .3s;\n}\n\n.pb:first-child {\n  height: 5px;\n}\n\n.pb:nth-child(2) {\n  height: 9px;\n}\n\n.pb:nth-child(3) {\n  height: 13px;\n}\n\n.pb:nth-child(4) {\n  height: 18px;\n}\n\n.p-low .pb:first-child {\n  background: #d97706;\n}\n\n.p-normal .pb:first-child, .p-normal .pb:nth-child(2) {\n  background: #16a34a;\n}\n\n.p-high .pb {\n  background: #dc2626;\n}\n\n.intensity-dial {\n  width: 24px;\n  height: 24px;\n  display: block;\n}\n\n.id-track {\n  fill: none;\n  stroke: var(--divider-color, #e5e7eb);\n  stroke-width: 2.8px;\n  stroke-linecap: round;\n}\n\n.id-arc {\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2.8px;\n  stroke-linecap: round;\n  opacity: .55;\n  transition: stroke-dasharray .3s;\n}\n\n.id-needle {\n  stroke: currentColor;\n  stroke-width: 1.8px;\n  stroke-linecap: round;\n}\n\n.id-hub {\n  fill: currentColor;\n}\n\n.mode-chip-wrap {\n  position: relative;\n}\n\n.chip.selectable {\n  cursor: pointer;\n}\n\n.mode-caret {\n  opacity: .5;\n  font-size: 10px;\n}\n\n.chip-select-hint {\n  display: none;\n}\n\n.dropdown-backdrop {\n  z-index: 9;\n  position: fixed;\n  inset: 0;\n}\n\n.mode-dropdown {\n  z-index: 10;\n  background: var(--card-background-color, #fff);\n  border: 1px solid var(--divider-color, #e5e7eb);\n  border-radius: 12px;\n  min-width: 160px;\n  animation: .15s ease-out dropdown-in;\n  position: absolute;\n  top: calc(100% + 4px);\n  right: 0;\n  overflow: hidden;\n  box-shadow: 0 4px 16px #0000001f;\n}\n\n@keyframes dropdown-in {\n  from {\n    opacity: 0;\n    transform: translateY(-4px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.mode-option {\n  cursor: pointer;\n  color: var(--primary-text-color);\n  align-items: center;\n  gap: 10px;\n  padding: 10px 14px;\n  font-size: 13px;\n  font-weight: 500;\n  transition: background .15s;\n  display: flex;\n}\n\n.mode-option:hover {\n  background: var(--secondary-background-color, #f3f4f6);\n}\n\n.mode-option.active {\n  color: #2563eb;\n  font-weight: 600;\n}\n\n.mode-option ha-icon {\n  --mdc-icon-size: 20px;\n  color: inherit;\n}\n\n.mode-option:not(:last-child) {\n  border-bottom: 1px solid var(--divider-color, #f3f4f6);\n}\n\n.visual-area {\n  flex-direction: column;\n  align-items: center;\n  padding: 4px 14px 10px;\n  display: flex;\n  position: relative;\n}\n\n.card-header + .visual-area, .visual-area:first-child {\n  padding-top: 16px;\n}\n\n.tooth-wrap {\n  width: calc(210px * var(--tb-scale, 1));\n  height: calc(210px * var(--tb-scale, 1));\n  justify-content: center;\n  align-items: center;\n  display: flex;\n  position: relative;\n}\n\n.tooth-svg {\n  width: 100%;\n  height: 100%;\n}\n\n.zone {\n  fill: var(--tb-tooth-color, var(--divider-color, #f3f4f6));\n  transition: fill .3s;\n}\n\n.brushing .zone {\n  fill: var(--tb-active-color, #93c5fd);\n  animation: .8s ease-in-out infinite alternate brush-zone;\n}\n\n@keyframes brush-zone {\n  from {\n    opacity: .6;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n.done .zone {\n  fill: var(--tb-done-color, #bbf7d0) !important;\n}\n\n.center-info {\n  text-align: center;\n  pointer-events: none;\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}\n\n.session-label {\n  font-size: calc(9px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  text-transform: uppercase;\n  letter-spacing: .1em;\n  margin-bottom: 2px;\n  font-weight: 600;\n  display: block;\n}\n\n.timer-display {\n  font-size: calc(30px * var(--tb-scale, 1));\n  color: var(--primary-text-color);\n  letter-spacing: -1px;\n  font-variant-numeric: tabular-nums;\n  font-weight: 400;\n  line-height: 1;\n  transition: color .4s;\n}\n\n.timer-display.active {\n  color: var(--primary-color, #2563eb);\n}\n\n.center-info.standalone {\n  pointer-events: auto;\n  cursor: pointer;\n  padding: 10px 0 4px;\n  position: static;\n  transform: none;\n}\n\n.center-info.standalone .timer-display {\n  font-size: calc(52px * var(--tb-scale, 1));\n  letter-spacing: -2px;\n}\n\n.status-row {\n  grid-template-columns: calc(66px * var(--tb-scale, 1)) 1fr calc(66px * var(--tb-scale, 1));\n  align-items: center;\n  width: calc(100% + 8px);\n  margin: 2px -4px 10px;\n  display: grid;\n}\n\n.status-row .card-corner {\n  position: static;\n}\n\n.status-text-wrap {\n  text-align: center;\n  cursor: pointer;\n}\n\n.status-main {\n  font-size: calc(14px * var(--tb-scale, 1));\n  color: var(--primary-text-color);\n  text-transform: capitalize;\n  font-weight: 600;\n  transition: color .4s;\n}\n\n.status-main.active {\n  color: var(--primary-color, #2563eb);\n}\n\n.status-sub {\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  text-transform: capitalize;\n  margin-top: 1px;\n}\n\n.progress-wrap {\n  opacity: 0;\n  width: 100%;\n  height: 0;\n  padding: 0 14px;\n  transition: opacity .4s, height .4s;\n  overflow: hidden;\n}\n\n.progress-wrap.visible {\n  opacity: 1;\n  height: auto;\n  padding: 0 14px 10px;\n}\n\n.progress-track {\n  height: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1));\n  gap: 3px;\n  display: flex;\n}\n\n.progress-wrap.bar-bold {\n  --tb-bar-height: 8px;\n}\n\n.progress-wrap.bar-xl {\n  --tb-bar-height: 12px;\n}\n\n.progress-seg {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);\n  flex: 1;\n  overflow: hidden;\n}\n\n.progress-fill {\n  border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);\n  height: 100%;\n  transition: width .5s;\n}\n\n.progress-labels {\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color);\n  justify-content: space-between;\n  margin-top: 4px;\n  display: flex;\n}\n\n.progress-labels span:first-child {\n  text-transform: capitalize;\n}\n\n.done-badge {\n  background: var(--card-background-color, #f0fdf4);\n  text-align: center;\n  border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px);\n  border-top: 1px solid #bbf7d0;\n  padding: 10px 14px;\n  display: none;\n  position: relative;\n}\n\n.done-dismiss {\n  cursor: pointer;\n  color: var(--secondary-text-color, #888);\n  background: none;\n  border: none;\n  padding: 2px 4px;\n  font-size: 16px;\n  line-height: 1;\n  position: absolute;\n  top: 6px;\n  right: 10px;\n}\n\n.done-dismiss:hover {\n  color: var(--primary-text-color, #333);\n}\n\n.done-badge.show {\n  animation: .4s cubic-bezier(.34, 1.56, .64, 1) pop-in;\n  display: block;\n}\n\n@keyframes pop-in {\n  from {\n    opacity: 0;\n    transform: scaleY(.7);\n  }\n\n  to {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n}\n\n.done-badge p {\n  color: #15803d;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.done-badge span {\n  color: #16a34a;\n  font-size: 11px;\n}\n\n.done-age {\n  color: var(--secondary-text-color, #888);\n  font-size: 11px;\n  font-weight: 400;\n}\n\n.done-badge.aborted {\n  border-top-color: #fde68a;\n}\n\n.done-badge.aborted p {\n  color: #b45309;\n}\n\n.done-badge.aborted span {\n  color: #d97706;\n}\n\n.done-badge.severe {\n  border-top-color: #fecaca;\n}\n\n.done-badge.severe p {\n  color: #b91c1c;\n}\n\n.done-badge.severe span {\n  color: #dc2626;\n}\n\n.done-body {\n  justify-content: center;\n  align-items: center;\n  gap: 11px;\n  padding-left: 16px;\n  padding-right: 16px;\n  display: flex;\n}\n\n.done-face {\n  flex-direction: column;\n  flex: none;\n  align-items: center;\n  gap: 1px;\n  display: flex;\n}\n\n.done-smiley {\n  width: 34px;\n  height: 34px;\n}\n\n.done-body {\n  justify-content: flex-start;\n  padding-left: 2px;\n}\n\n.done-text {\n  text-align: left;\n}\n\n.done-face-code {\n  letter-spacing: -.02em;\n  color: var(--disabled-text-color, #9ca3af);\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 8.5px;\n  line-height: 1;\n}\n\n.done-smiley.green {\n  color: #16a34a;\n}\n\n.done-smiley.amber {\n  color: #d97706;\n}\n\n.done-smiley.red {\n  color: #dc2626;\n}\n\n.done-smiley.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.done-score {\n  --mdc-icon-size: 30px;\n  width: 30px;\n  height: 30px;\n}\n\n.done-face-value {\n  font-size: 12px;\n  font-weight: 700;\n  line-height: 1;\n}\n\n.done-score.red, .done-face-value.red {\n  color: #dc2626;\n}\n\n.done-score.amber, .done-face-value.amber {\n  color: #d97706;\n}\n\n.done-score.gold, .done-face-value.gold {\n  color: #c47f16;\n}\n\n.card-corner {\n  width: calc(66px * var(--tb-scale, 1));\n  cursor: pointer;\n  opacity: .85;\n  z-index: 1;\n  flex-direction: column;\n  align-items: center;\n  gap: 1px;\n  transition: opacity .2s;\n  display: flex;\n  position: absolute;\n}\n\n.card-corner:hover {\n  opacity: 1;\n}\n\n.card-corner.tl {\n  top: 6px;\n  left: 10px;\n}\n\n.card-corner.tr {\n  top: 6px;\n  right: 10px;\n}\n\n.corner-ico .intensity-dial {\n  width: 100%;\n  height: 100%;\n}\n\n.corner-ico .pressure-bars {\n  width: 100%;\n  height: 100%;\n  transform: scale(var(--tb-scale, 1));\n  transform-origin: center;\n}\n\n.corner-ico {\n  --mdc-icon-size: calc(22px * var(--tb-scale, 1));\n  width: calc(22px * var(--tb-scale, 1));\n  height: calc(22px * var(--tb-scale, 1));\n}\n\n.corner-lbl {\n  font-size: calc(8px * var(--tb-scale, 1));\n  letter-spacing: .06em;\n  text-transform: uppercase;\n  color: var(--secondary-text-color);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 100%;\n  font-weight: 700;\n  overflow: hidden;\n}\n\n.corner-val {\n  font-size: calc(11px * var(--tb-scale, 1));\n  font-variant-numeric: tabular-nums;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  max-width: 100%;\n  font-weight: 800;\n  overflow: hidden;\n}\n\n.corner-val.wrap {\n  white-space: normal;\n  font-size: calc(10px * var(--tb-scale, 1));\n  text-align: center;\n  -webkit-line-clamp: 2;\n  line-clamp: 2;\n  -webkit-box-orient: vertical;\n  line-height: 1.15;\n  display: -webkit-box;\n}\n\n.corner-ico.green, .corner-val.green {\n  color: #16a34a;\n}\n\n.corner-ico.blue, .corner-val.blue {\n  color: #2563eb;\n}\n\n.corner-ico.amber, .corner-val.amber {\n  color: #d97706;\n}\n\n.corner-ico.red, .corner-val.red {\n  color: #dc2626;\n}\n\n.corner-ico.muted, .corner-val.muted {\n  color: var(--disabled-text-color, #9ca3af);\n}\n\n.corner-ico.int-low, .corner-val.int-low {\n  color: #0891b2;\n}\n\n.corner-ico.int-med, .corner-val.int-med {\n  color: #7c3aed;\n}\n\n.corner-ico.int-high, .corner-val.int-high {\n  color: #db2777;\n}\n\n.corner-ico.gold, .corner-val.gold {\n  color: #c47f16;\n}\n\n.brushhead-svg {\n  width: calc(17px * var(--tb-scale, 1));\n  height: calc(22px * var(--tb-scale, 1));\n}\n\n.brushhead-pct {\n  color: var(--secondary-text-color);\n  font-size: 9px;\n  font-weight: 600;\n}\n\n@container (width >= 351px) and (width <= 450px) {\n  .chips-row.four-chips .chip {\n    grid-template-rows: auto auto auto;\n    grid-template-columns: 1fr;\n    justify-items: center;\n    row-gap: 2px;\n    padding: 8px 4px;\n  }\n\n  .chips-row.four-chips .chip-icon, .chips-row.four-chips .pressure-bars {\n    grid-row: auto;\n  }\n\n  .chips-row.four-chips .chip-label, .chips-row.four-chips .chip-value {\n    text-align: center;\n    max-width: 100%;\n  }\n}\n\n@container (width <= 350px) {\n  .chip {\n    grid-template-columns: 1fr;\n    justify-items: center;\n    row-gap: 0;\n    padding: 8px 4px;\n    position: relative;\n  }\n\n  .chip-icon, .pressure-bars {\n    grid-row: auto;\n  }\n\n  .chip-label, .chip-value {\n    display: none;\n  }\n\n  .chip-icon.has-letter {\n    position: relative;\n  }\n\n  .chip-icon.has-letter .head-type-letter {\n    font-size: 10px;\n    line-height: 1;\n    display: block;\n    position: absolute;\n    bottom: -1px;\n    right: -4px;\n  }\n\n  .chip-select-hint {\n    --mdc-icon-size: 12px;\n    color: #2563eb;\n    opacity: .6;\n    display: block;\n    position: absolute;\n    bottom: 2px;\n    right: 2px;\n  }\n\n  .tooth-wrap {\n    width: calc(180px * var(--tb-scale, 1));\n    height: calc(180px * var(--tb-scale, 1));\n  }\n\n  .timer-display {\n    font-size: calc(26px * var(--tb-scale, 1));\n  }\n\n  .card-corner {\n    width: calc(54px * var(--tb-scale, 1));\n  }\n\n  .card-corner.tl {\n    left: 2px;\n  }\n\n  .card-corner.tr {\n    right: 2px;\n  }\n\n  .status-row {\n    grid-template-columns: calc(54px * var(--tb-scale, 1)) 1fr calc(54px * var(--tb-scale, 1));\n    width: calc(100% + 24px);\n    margin-left: -12px;\n    margin-right: -12px;\n  }\n}\n\n.daily-panel {\n  width: 100%;\n  min-height: calc(210px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  grid-template-rows: auto 1fr;\n  align-items: center;\n  padding: 8px 12px 0;\n  display: grid;\n}\n\n.daily-head {\n  text-align: center;\n}\n\n.daily-sum {\n  font-size: calc(18px * var(--tb-scale, 1));\n  font-variant-numeric: tabular-nums;\n  color: var(--primary-text-color);\n  margin-top: 2px;\n}\n\n.daily-rings {\n  justify-content: center;\n  align-items: center;\n  gap: calc(18px * var(--tb-scale, 1));\n  flex-wrap: wrap;\n  display: flex;\n}\n\n.daily-slot {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  border-radius: 14px;\n  justify-items: center;\n  gap: 2px;\n  padding: 4px 6px;\n  display: grid;\n}\n\nbutton.daily-slot {\n  cursor: pointer;\n}\n\nbutton.daily-slot:active {\n  background: #7f7f7f1f;\n}\n\nbutton.daily-slot:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n}\n\n.daily-ring {\n  width: calc(104px * var(--tb-scale, 1));\n  height: calc(104px * var(--tb-scale, 1));\n  color: #16a34a;\n}\n\n.daily-ring.stopped {\n  color: #dc2626;\n}\n\n.daily-ring.stopped .daily-track {\n  stroke: #dc262638;\n}\n\n.daily-track {\n  fill: none;\n  stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));\n  stroke-width: 9px;\n}\n\n.daily-track.dashed {\n  stroke-dasharray: 6 7;\n}\n\n.daily-arc {\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 9px;\n  stroke-linecap: round;\n}\n\n.daily-high {\n  fill: none;\n  stroke: #d97706;\n  stroke-width: 1.15px;\n}\n\n.daily-high:not(.firm) {\n  stroke: #dc2626;\n  stroke-width: 2.3px;\n}\n\n.daily-ring-text {\n  text-anchor: middle;\n  fill: var(--primary-text-color);\n  font-variant-numeric: tabular-nums;\n  font-size: 24px;\n}\n\n.daily-ring.empty .daily-ring-text {\n  fill: var(--secondary-text-color, #888);\n}\n\n.daily-part {\n  width: calc(13px * var(--tb-scale, 1));\n  height: calc(13px * var(--tb-scale, 1));\n  vertical-align: -2px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2px;\n  margin-right: 4px;\n}\n\n.daily-extra {\n  font-size: .9em;\n}\n\n.daily-slot.missed .daily-track {\n  stroke-dasharray: 2 4;\n}\n\n.daily-slot.missed .daily-when {\n  color: var(--primary-text-color);\n}\n\n.daily-slot.unknown .daily-ring {\n  opacity: .5;\n}\n\n.daily-when {\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  font-variant-numeric: tabular-nums;\n}\n\n.week-panel {\n  width: 100%;\n  min-height: calc(210px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  align-content: center;\n  padding: 4px 0 0;\n  display: grid;\n}\n\n.week-nav {\n  grid-template-columns: auto 1fr auto;\n  align-items: center;\n  display: grid;\n}\n\n.week-arrow, .week-title {\n  font: inherit;\n  color: var(--primary-text-color);\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n}\n\n.week-arrow {\n  width: calc(36px * var(--tb-scale, 1));\n  height: calc(30px * var(--tb-scale, 1));\n  font-size: calc(22px * var(--tb-scale, 1));\n  padding: 0;\n  line-height: 1;\n}\n\n.week-arrow:disabled {\n  opacity: .25;\n  cursor: default;\n}\n\n.week-title {\n  padding: 2px 8px;\n}\n\n.week-title:disabled {\n  cursor: default;\n}\n\n.week-title.paged .session-label {\n  color: var(--primary-color, #03a9f4);\n}\n\n.week-panel > .daily-sum {\n  text-align: center;\n}\n\n.week-avg {\n  color: var(--secondary-text-color, #888);\n  font-size: .7em;\n}\n\n.week-progress {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  height: 4px;\n  margin: 6px 4px 0;\n  overflow: hidden;\n}\n\n.week-progress > span {\n  background: #16a34a;\n  height: 100%;\n  display: block;\n}\n\n.week-grid {\n  grid-template-columns: calc(20px * var(--tb-scale, 1)) repeat(7, minmax(0, 1fr));\n  align-items: center;\n  row-gap: 4px;\n  margin-top: 10px;\n  display: grid;\n}\n\n.week-row-icon {\n  justify-content: center;\n  display: flex;\n}\n\n.week-row-icon svg {\n  width: calc(14px * var(--tb-scale, 1));\n  height: calc(14px * var(--tb-scale, 1));\n  fill: none;\n  stroke: var(--secondary-text-color, #888);\n  stroke-width: 2px;\n}\n\n.week-place {\n  height: calc(28px * var(--tb-scale, 1));\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n  border-radius: 8px;\n  justify-content: center;\n  align-items: center;\n  gap: 1px;\n  padding: 0;\n  display: flex;\n}\n\nbutton.week-place {\n  cursor: pointer;\n}\n\nbutton.week-place:active {\n  background: #7f7f7f1f;\n}\n\nbutton.week-place:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n}\n\n.week-pill {\n  min-width: calc(20px * var(--tb-scale, 1));\n  max-width: calc(30px * var(--tb-scale, 1));\n  height: calc(14px * var(--tb-scale, 1));\n  box-sizing: border-box;\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 7px;\n  flex: auto;\n  display: block;\n  position: relative;\n  overflow: hidden;\n}\n\n.week-fill {\n  background: #16a34a;\n  height: 100%;\n  display: block;\n}\n\n.week-fill.stopped {\n  background: #dc2626;\n}\n\n.week-pill.stopped {\n  background-color: #dc262638;\n}\n\n.week-place.missed .week-pill, .week-key-pill.missed {\n  background: repeating-linear-gradient(135deg, var(--secondary-text-color, #888) 0 2px, transparent 2px 5px);\n  border: 1px solid var(--secondary-text-color, #888);\n  opacity: .75;\n}\n\n.week-place.open .week-pill {\n  border: 1.5px dashed var(--secondary-text-color, #888);\n  opacity: .7;\n  background: none;\n}\n\n.week-place.unknown .week-pill {\n  opacity: .8;\n}\n\n.week-extra {\n  text-align: center;\n  min-height: calc(12px * var(--tb-scale, 1));\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.week-key {\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  justify-items: center;\n  gap: 2px;\n  margin-top: 6px;\n  display: grid;\n}\n\n.week-key-row {\n  flex-wrap: wrap;\n  justify-content: center;\n  gap: 2px 12px;\n  display: flex;\n}\n\n.week-key-row > span {\n  align-items: center;\n  gap: 4px;\n  display: inline-flex;\n}\n\n.week-key-pill {\n  box-sizing: border-box;\n  width: calc(16px * var(--tb-scale, 1));\n  height: calc(9px * var(--tb-scale, 1));\n  background: #16a34a;\n  border-radius: 5px;\n  display: inline-block;\n}\n\n.week-key-pill.stopped {\n  background: linear-gradient(90deg, #dc2626 55%, #dc262638 55%);\n}\n\n.week-key-pill.unknown {\n  background: var(--divider-color, #e5e7eb);\n}\n\n.week-pill.high {\n  background-clip: content-box;\n  border: 2px solid #dc2626;\n  padding: 1px;\n}\n\n.week-pill.high .week-fill {\n  border-radius: 3px;\n}\n\n.week-pill.firm {\n  background-clip: content-box;\n  border: 1px solid #d97706;\n  padding: 2px;\n}\n\n.week-pill.firm .week-fill {\n  border-radius: 3px;\n}\n\n.week-key-pill.firm {\n  background-clip: content-box;\n  border: 1px solid #d97706;\n  padding: 1px;\n  position: relative;\n}\n\n.week-key-pill.high {\n  background-clip: content-box;\n  border: 2px solid #dc2626;\n  padding: 0;\n  position: relative;\n}\n\n.week-label {\n  text-align: center;\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.week-label.today {\n  color: var(--primary-text-color);\n  font-weight: 600;\n}\n\n.week-note {\n  min-height: calc(15px * var(--tb-scale, 1));\n  text-align: center;\n  font-size: calc(11px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n  opacity: .85;\n  margin: 2px 0 6px;\n}\n\n.done-countdown {\n  background: var(--divider-color, #e5e7eb);\n  border-radius: 2px;\n  height: 3px;\n  position: absolute;\n  bottom: 4px;\n  left: 14px;\n  right: 14px;\n  overflow: hidden;\n}\n\n.done-countdown > span {\n  opacity: .6;\n  transform-origin: 0;\n  background: currentColor;\n  width: 100%;\n  height: 100%;\n  animation-name: done-countdown;\n  animation-timing-function: linear;\n  animation-fill-mode: forwards;\n  display: block;\n}\n\n@keyframes done-countdown {\n  from {\n    transform: scaleX(1);\n  }\n\n  to {\n    transform: scaleX(0);\n  }\n}\n\n.done-badge.show, .done-body.tap {\n  cursor: pointer;\n}\n\n.daily-chevron {\n  fill: none;\n  width: 16px;\n  height: 16px;\n  stroke: var(--secondary-text-color, #888);\n  stroke-width: 2.4px;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  flex: none;\n}\n\n.done-body .daily-chevron {\n  position: absolute;\n  bottom: 10px;\n  right: 12px;\n}\n\n.done-badge span.done-high {\n  color: inherit;\n  white-space: nowrap;\n  font-weight: 600;\n}\n\n.done-badge.quiet {\n  border-top-color: var(--divider-color, #e5e7eb);\n}\n\n.done-badge.quiet p, .done-badge.quiet span, .done-badge.quiet .done-smiley {\n  color: var(--secondary-text-color, #888);\n}\n\n.done-badge.quiet p {\n  font-weight: 500;\n}\n\n.done-open {\n  cursor: pointer;\n  background: none;\n  border: 0;\n  border-radius: 50%;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  display: grid;\n  position: absolute;\n  bottom: 2px;\n  right: 4px;\n}\n\n.done-open:hover .daily-nav, .done-open:focus-visible .daily-nav, .done-body.tap:hover .daily-nav {\n  fill: var(--primary-text-color, #fff);\n}\n\n.done-open:focus-visible {\n  outline: 2px solid var(--primary-color, #03a9f4);\n  outline-offset: -2px;\n}\n\n.done-open .daily-chevron {\n  position: static;\n}\n\n.daily-nav {\n  width: 20px;\n  height: 20px;\n  fill: var(--secondary-text-color, #888);\n  flex: none;\n}\n\n.done-body .daily-nav {\n  position: absolute;\n  bottom: 8px;\n  right: 10px;\n}\n\n.week-place.picked, .daily-slot.picked {\n  background: #7f7f7f29;\n}\n\n.week-place.picked {\n  border-radius: 9px;\n}\n\n.daily-slot.picked {\n  background: #7f7f7f1a;\n  border-radius: 14px;\n}\n\nbutton.week-label, button.week-extra {\n  font: inherit;\n  cursor: pointer;\n  background: none;\n  border: 0;\n  padding: 0;\n}\n\nbutton.week-label {\n  font-size: calc(12px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\nbutton.week-label.today {\n  color: var(--primary-text-color);\n}\n\nbutton.week-label:hover, button.week-extra:hover, .daily-extra:hover {\n  color: var(--primary-text-color);\n  text-decoration: underline;\n}\n\nbutton.week-extra {\n  font-size: calc(10px * var(--tb-scale, 1));\n  color: var(--secondary-text-color, #888);\n}\n\n.daily-extra {\n  cursor: pointer;\n}\n\n.day-all-back {\n  place-items: center;\n  display: grid;\n}\n\n.day-all-back:hover .daily-nav {\n  fill: var(--primary-text-color, #fff);\n}\n\n.daily-rings.many {\n  gap: calc(8px * var(--tb-scale, 1));\n}\n\n.daily-rings.many .daily-ring {\n  width: calc(64px * var(--tb-scale, 1));\n  height: calc(64px * var(--tb-scale, 1));\n}\n";
 
 
 // AUTO-GENERATED by scripts/gen_build_info.mjs at build time. Do not edit or commit.
-const $de15c9db4b7b9358$export$17b81730949de002 = "2026-12-12T18:20Z";
+const $de15c9db4b7b9358$export$17b81730949de002 = "2026-12-12T18:23Z";
 
 
 // Morning and evening, in the week's rows and under today's rings.
@@ -2326,7 +2326,7 @@ function $930552a63f9e9686$export$23f5d0f4bf90bc55(hass, deviceId) {
     }
     return entityKeys;
 }
-class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$export$3f2f9f5909897157) {
+class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$export$3f2f9f5909897157) {
     set hass(hass) {
         this._hass = hass;
         // retry entity discovery until base_entity is found
@@ -2893,7 +2893,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const list = (sessions || []).filter((s)=>(0, $11175987bff6b595$export$237466b926e29c8d)((0, $11175987bff6b595$export$73bff514fa2e162d)(s)).day === day).sort((a, b)=>(0, $11175987bff6b595$export$73bff514fa2e162d)(a) - (0, $11175987bff6b595$export$73bff514fa2e162d)(b));
         const total = list.reduce((sum, s)=>sum + s.duration, 0);
         const back = (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, this._idleView() === 'week' ? 'week_back' : 'daily_back');
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-panel day-all">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-panel day-all">
             <div class="daily-head">
                 <div class="week-nav">
                     <button class="week-arrow day-all-back" title="${back}" aria-label="${back}"
@@ -2901,19 +2901,19 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                     <span class="week-title"><span class="session-label">${(0, $c32e617c3becedab$export$407180b957f39d7e)(hass, day)}, ${(0, $c32e617c3becedab$export$c4e890008b690b8d)(hass, day)}</span></span>
                     <span class="week-arrow"></span>
                 </div>
-                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_count').replace('{n}', list.length)}${list.length ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
+                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_count').replace('{n}', list.length)}${list.length ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
             </div>
-            <div class="daily-rings ${list.length > 3 ? 'many' : ''}">${list.length ? list.map((s)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button
+            <div class="daily-rings ${list.length > 3 ? 'many' : ''}">${list.length ? list.map((s)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button
                     class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
                     @click=${()=>this._pickSession(s)}>${this._dayRing(hass, s, zones)}<span
-                    class="daily-when">${(0, $c32e617c3becedab$export$88b8a145aada0103)(hass, (0, $11175987bff6b595$export$73bff514fa2e162d)(s))}</span></button>`) : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-when">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_empty_range')}</div>`}</div>
+                    class="daily-when">${(0, $c32e617c3becedab$export$88b8a145aada0103)(hass, (0, $11175987bff6b595$export$73bff514fa2e162d)(s))}</span></button>`) : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-when">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_empty_range')}</div>`}</div>
         </div>`;
     }
     _isPicked(session) {
         return !!this._pick && !!session && Math.abs(session.endedAt - this._pick.at) <= this.constructor.RECORD_CLOCK_SLACK_MS;
     }
     /** The arrow that opens a session: the one way into its detail. */ _openButton(hass, session) {
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="done-open" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_open')}"
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="done-open" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_open')}"
                 aria-label="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_open')}"
                 @click=${(e)=>{
             e.stopPropagation();
@@ -2921,10 +2921,10 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         }}>${this._navIcon((0, $3cb0a15594fd43d6$export$53de1e1611bbda27).open)}</button>`;
     }
     /** The picture of where a banner button leads. */ _navIcon(path, title = '') {
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<svg class="daily-nav" viewBox="0 0 24 24" aria-hidden="true">${title ? (0, $31da526ed6c1a4b9$export$7ed1367e7fa1ad68)`<title>${title}</title>` : ''}<path d="${path}"/></svg>`;
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<svg class="daily-nav" viewBox="0 0 24 24" aria-hidden="true">${title ? (0, $d33ef1320595a3ac$export$7ed1367e7fa1ad68)`<title>${title}</title>` : ''}<path d="${path}"/></svg>`;
     }
     _chevron(up) {
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<svg class="daily-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<svg class="daily-chevron" viewBox="0 0 24 24" aria-hidden="true">
             <path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
     }
     /** Open a session from the daily view; closes by itself after a while. */ _openDailySession(session) {
@@ -3337,7 +3337,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
      * How many bars light up comes from the class, not from here, so the
      * markup is the same wherever it is placed.
      */ _pressureBars(pressureClass) {
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="pressure-bars ${pressureClass}">
                 <div class="pb"></div><div class="pb"></div><div class="pb"></div><div class="pb"></div>
             </div>`;
@@ -3350,7 +3350,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
      */ _intensityDial(intensity) {
         const fraction = this._intensityFraction(intensity);
         const needle = this._intensityNeedle(fraction, 5.2);
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <svg class="intensity-dial" viewBox="0 0 24 24">
                 <path class="id-track" d="${$930552a63f9e9686$var$INTENSITY_ARC}" pathLength="100"/>
                 <path class="id-arc" d="${$930552a63f9e9686$var$INTENSITY_ARC}" pathLength="100"
@@ -3445,7 +3445,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         // (deleted, or a dashboard copied from another install). A
         // render-time throw would just die unseen in the update promise
         // and leave a dead card — show a hint instead.
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<ha-card><div class="device-not-found">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'device_not_found')}</div></ha-card>`;
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<ha-card><div class="device-not-found">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'device_not_found')}</div></ha-card>`;
         // The name the user gave the device wins: it tells two brushes of
         // the same model apart, which the model number cannot.
         const deviceName = device.name_by_user || device.name;
@@ -3709,27 +3709,27 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             const syncKnown = syncing && syncTotal > 0 && Number.isFinite(syncDone);
             const syncShare = syncKnown ? Math.min(1, syncDone / syncTotal) : 0;
             const initBtConnected = entityIds.ble_connected ? hass.states[entityIds.ble_connected]?.state === 'on' : false;
-            return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+            return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <ha-card style="${this._cardStyle()}">
-                    ${config.show_header === false ? '' : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${config.show_header === false ? '' : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="card-header">
                         <div class="header-title">
                             <div class="header-accent"></div>
                             <h2>${config.title || device.manufacturer || deviceName}</h2>
-                            ${headerSub ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="header-sub">${headerSub}</span>` : ''}
+                            ${headerSub ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="header-sub">${headerSub}</span>` : ''}
                         </div>
                         <div class="header-icons">
                             <svg class="conn-icon ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
                                 <title>${initBtConnected ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_connected') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_disconnected')}</title>
                                 <path d="${initBtConnected ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).bluetooth : (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).bluetooth_off}"/>
                             </svg>
-                            ${entityIds.esp_bridge_alive ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                            ${entityIds.esp_bridge_alive ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <svg class="conn-icon ${espConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor"
                                  @click="${()=>this._showMoreInfo(entityIds.esp_bridge_alive)}">
                                 <title>${espConnected ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bridge_online') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bridge_offline')}</title>
                                 <path d="${espConnected ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).network : (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).network_off}"/>
                             </svg>` : ''}
-                            ${entityIds.gateway_online ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                            ${entityIds.gateway_online ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <svg class="conn-icon ${gatewayOnline ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor"
                                  @click="${()=>this._showMoreInfo(entityIds.gateway_online)}">
                                 <title>${gatewayOnline ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_gateway_online') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_gateway_offline')}</title>
@@ -3756,7 +3756,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                             </div>
                         </div>
                         <div class="init-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, syncing ? 'status_syncing' : 'status_initializing')}</div>
-                        ${syncKnown ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${syncKnown ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="sync-count">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'sync_progress').replace('{done}', syncDone).replace('{total}', syncTotal)}</div>
                         <div class="sync-bar"><div class="sync-bar-fill"
                             style="width: ${(syncShare * 100).toFixed(1)}%"></div></div>` : ''}
@@ -4038,7 +4038,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         // because Oral-B reports no lifetime total to take a proportion of.
         // `fillHex` of null would draw the bare capsule, which nothing asks
         // for: an unfilled glyph reads as a worn head.
-        const headSvg = (fillHex = bhFillHex, steps = bhSteps)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        const headSvg = (fillHex = bhFillHex, steps = bhSteps)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <svg viewBox="0 0 24 30" class="brushhead-svg">
                 <defs>
                     <clipPath id="bh-fill-${this._bhClipId}-${steps}">
@@ -4094,39 +4094,39 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             switch(prop){
                 case 'battery':
                     if (!entityIds.battery) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.battery)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.battery)}">
                         <div class="chip-icon ${batteryColor}"><ha-icon icon="${batteryIconName}"></ha-icon></div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_battery')}</span>
-                        <div class="chip-value ${batteryColor}">${batteryUnavailable ? "\u2013" : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`${batteryLevel}%`}</div>
+                        <div class="chip-value ${batteryColor}">${batteryUnavailable ? "\u2013" : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`${batteryLevel}%`}</div>
                     </div>`;
                 case 'pressure':
                     if (!pressureEntity) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(pressureEntity)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(pressureEntity)}">
                         ${this._pressureBars(pressureClass)}
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_pressure')}</span>
                         <div class="chip-value ${pressureColor}">${displayPressure}</div>
                     </div>`;
                 case 'intensity':
                     if (!intensityEntity) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(intensityEntity)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(intensityEntity)}">
                         <div class="chip-icon ${intensityColor}">${this._intensityDial(intensity)}</div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_intensity')}</span>
                         <div class="chip-value ${intensityColor}">${displayIntensity}</div>
                     </div>`;
                 case 'mode':
                     if (!entityIds.mode && !entityIds.mode_select) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" @click="${()=>this._handleModeChipClick()}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" @click="${()=>this._handleModeChipClick()}">
                         <div class="chip-icon ${modeUnavailable ? 'muted' : 'blue'}"><ha-icon icon="${modeIcon}"></ha-icon></div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_mode')}</span>
-                        <div class="chip-value ${modeUnavailable ? '' : 'blue'}">${modeLabel}${canSelectMode ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="mode-caret"> ▾</span>` : ''}</div>
-                        ${canSelectMode ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<ha-icon class="chip-select-hint" icon="mdi:chevron-down"></ha-icon>` : ''}
-                        ${this._showModeDropdown && canSelectMode ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        <div class="chip-value ${modeUnavailable ? '' : 'blue'}">${modeLabel}${canSelectMode ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="mode-caret"> ▾</span>` : ''}</div>
+                        ${canSelectMode ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<ha-icon class="chip-select-hint" icon="mdi:chevron-down"></ha-icon>` : ''}
+                        ${this._showModeDropdown && canSelectMode ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <div class="dropdown-backdrop" @click="${(e)=>{
                         e.stopPropagation();
                         this._closeModeDropdown();
                     }}"></div>
                             <div class="mode-dropdown">
-                                ${modeOptions.map((opt)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                                ${modeOptions.map((opt)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                                     <div class="mode-option ${opt === mode ? 'active' : ''}"
                                          @click="${(e)=>{
                             e.stopPropagation();
@@ -4141,21 +4141,21 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                     </div>`;
                 case 'score':
                     if (!scoreAvailable) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.score)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.score)}">
                         <div class="chip-icon ${scoreColor}"><ha-icon icon="${scoreIcon}"></ha-icon></div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_score')}</span>
                         <div class="chip-value ${scoreColor}">${scoreState}</div>
                     </div>`;
                 case 'brush_head':
                     if (!headAvailable) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(headEntity)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(headEntity)}">
                         <div class="chip-icon">${headGlyph()}</div>
                         <span class="chip-label">${headLabel}</span>
                         <div class="chip-value ${headColor}">${headShown}</div>
                     </div>`;
                 case 'head_time':
                     if (refillHours === null) return '';
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.refill_brushing_time)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.refill_brushing_time)}">
                         <div class="chip-icon">${headSvg($930552a63f9e9686$export$40ce16d54e81e005[hoursColor], countdownSteps[hoursColor])}</div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_head_time')}</span>
                         <div class="chip-value ${hoursColor}">${hoursValue}</div>
@@ -4164,10 +4164,10 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                     if (!headTypeLabel) return '';
                     // In the icon-only compact layout the family letter takes
                     // the icon's place, so the chip still tells the type.
-                    return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.brushhead_type)}">
+                    return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chip" @click="${()=>this._showMoreInfo(entityIds.brushhead_type)}">
                         <div class="chip-icon ${headTypeLetter ? 'has-letter' : ''}">
                             <ha-icon icon="mdi:toothbrush"></ha-icon>
-                            ${headTypeLetter ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="head-type-letter">${headTypeLetter}</span>` : ''}
+                            ${headTypeLetter ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="head-type-letter">${headTypeLetter}</span>` : ''}
                         </div>
                         <span class="chip-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_head_type')}</span>
                         <div class="chip-value prose ${headTypeWrap ? 'wrap' : ''}">${headTypeLabel}</div>
@@ -4182,7 +4182,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             const cls = POS_CLASS[pos];
             if (prop === 'brush_head') {
                 if (!headAvailable) return '';
-                return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="card-corner ${cls} brushhead-indicator" @click="${()=>this._showMoreInfo(headEntity)}">
+                return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="card-corner ${cls} brushhead-indicator" @click="${()=>this._showMoreInfo(headEntity)}">
                     ${headGlyph()}
                     <span class="corner-lbl">${headLabel}</span>
                     <span class="corner-val ${headColor}">${headShown}</span>
@@ -4190,13 +4190,13 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             }
             if (prop === 'head_time') {
                 if (refillHours === null) return '';
-                return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="card-corner ${cls} brushhead-indicator" @click="${()=>this._showMoreInfo(entityIds.refill_brushing_time)}">
+                return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="card-corner ${cls} brushhead-indicator" @click="${()=>this._showMoreInfo(entityIds.refill_brushing_time)}">
                     ${headSvg($930552a63f9e9686$export$40ce16d54e81e005[hoursColor], countdownSteps[hoursColor])}
                     <span class="corner-lbl">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_head_time')}</span>
                     <span class="corner-val ${hoursColor}">${hoursValue}</span>
                 </div>`;
             }
-            const marker = (entityId, icon, colorClass, label, value)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+            const marker = (entityId, icon, colorClass, label, value)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="card-corner ${cls}" @click="${()=>this._showMoreInfo(entityId)}">
                     <ha-icon class="corner-ico ${colorClass}" icon="${icon}"></ha-icon>
                     <span class="corner-lbl">${label}</span>
@@ -4204,7 +4204,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                 </div>`;
             // Same marker, but for the readings the card draws itself rather
             // than picking from MDI.
-            const glyphMarker = (entityId, glyph, colorClass, label, value)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+            const glyphMarker = (entityId, glyph, colorClass, label, value)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="card-corner ${cls}" @click="${()=>this._showMoreInfo(entityId)}">
                     <span class="corner-ico ${colorClass}">${glyph}</span>
                     <span class="corner-lbl">${label}</span>
@@ -4213,7 +4213,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             switch(prop){
                 case 'battery':
                     if (!entityIds.battery) return '';
-                    return marker(entityIds.battery, batteryIconName, batteryColor, (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_battery'), batteryUnavailable ? "\u2013" : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`${batteryLevel}%`);
+                    return marker(entityIds.battery, batteryIconName, batteryColor, (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_battery'), batteryUnavailable ? "\u2013" : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`${batteryLevel}%`);
                 case 'pressure':
                     if (!pressureEntity) return '';
                     return glyphMarker(pressureEntity, this._pressureBars(pressureClass), pressureColor, (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'chip_pressure'), displayPressure);
@@ -4248,15 +4248,15 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         // 'none' drops the tooth ring for a large standalone timer (compact
         // panel setups); anything else renders the classic teeth graphic.
         const showTeeth = config.tooth_style !== 'none';
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <ha-card style="${this._cardStyle()}">
                 <!-- Header -->
-                ${showHeader ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                ${showHeader ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="card-header">
                     <div class="header-title">
                         <div class="header-accent"></div>
                         <h2>${headerTitle}</h2>
-                        ${headerSub ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="header-sub">${headerSub}</span>` : ''}
+                        ${headerSub ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="header-sub">${headerSub}</span>` : ''}
                     </div>
                     <div class="header-icons">
                         <svg class="conn-icon ${btActive ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
@@ -4264,20 +4264,20 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                             <title>${!btConnected ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_disconnected') : viaCharger ? btActive ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_charger_active') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_charger_connected') : btActive ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_active') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bt_connected')}</title>
                             <path d="${!btConnected ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).bluetooth_off : btActive ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).bluetooth_transfer : (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).bluetooth}"/>
                         </svg>
-                        ${hasCharger ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${hasCharger ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <svg class="conn-icon ${viaCharger ? 'active' : ''}" viewBox="0 0 24 24" fill="currentColor"
                              @click="${()=>this._showMoreInfo(entityIds.base_entity)}">
                             <title>${viaCharger ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_via_charger') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_charger_paired')}</title>
                             <path d="${(0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).charger}"/>
                         </svg>` : ''}
-                        ${entityIds.esp_bridge_alive ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${entityIds.esp_bridge_alive ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <svg class="conn-icon ${espConnected && btActive ? 'active' : ''} ${espConnected ? '' : 'disconnected'}"
                              viewBox="0 0 24 24" fill="currentColor"
                              @click="${()=>this._showMoreInfo(entityIds.esp_bridge_alive)}">
                             <title>${!espConnected ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bridge_offline') : btActive ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bridge_active') : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'conn_bridge_online')}</title>
                             <path d="${!espConnected ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).network_off : btActive ? (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).network_active : (0, $3cb0a15594fd43d6$export$cd21dc7a72bbb52c).network}"/>
                         </svg>` : ''}
-                        ${entityIds.gateway_online ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${entityIds.gateway_online ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <svg class="conn-icon ${gatewayOnline && btConnected && btActive ? 'active' : ''} ${gatewayOnline ? '' : 'disconnected'}"
                              viewBox="0 0 24 24" fill="currentColor"
                              @click="${()=>this._showMoreInfo(entityIds.gateway_online)}">
@@ -4295,11 +4295,11 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                 </div>` : ''}
 
                 <!-- Chips: configurable via layout.chips (omitted when empty) -->
-                ${chipEls.length ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}
+                ${chipEls.length ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length) : dailyView ? this._idleView(config) === 'week' ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length, !!(entityIds.pressure_state || entityIds.pressure)) : this._renderDailyPanel(hass, dailySessions, sectorOrder.length) : showTeeth ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length) : dailyView ? this._idleView(config) === 'week' ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length, !!(entityIds.pressure_state || entityIds.pressure)) : this._renderDailyPanel(hass, dailySessions, sectorOrder.length) : showTeeth ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="tooth-wrap">
                         ${(0, $84db147239ed44e7$export$d760b013da4dfa06)(sectorClassData, numSectors)}
                         <div class="center-info">
@@ -4309,7 +4309,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                                 ${this._formatTime(displayDuration)}
                             </div>
                         </div>
-                    </div>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    </div>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="center-info standalone" @click="${()=>this._showMoreInfo(entityIds.duration)}">
                         <span class="session-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'session')}</span>
                         <div class="timer-display ${active ? 'active' : ''}">
@@ -4317,11 +4317,11 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                         </div>
                     </div>`}
 
-                    ${restingStatus && !bottomLeftEl && !bottomRightEl ? '' : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="status-row">
+                    ${restingStatus && !bottomLeftEl && !bottomRightEl ? '' : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="status-row">
                         <div>${bottomLeftEl}</div>
-                        ${restingStatus ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div></div>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="status-text-wrap" @click="${()=>this._showMoreInfo(entityIds.base_entity)}">
+                        ${restingStatus ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div></div>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="status-text-wrap" @click="${()=>this._showMoreInfo(entityIds.base_entity)}">
                             <div class="status-main ${active ? 'active' : ''}">${displayStatus}</div>
-                            ${sectorLabel ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="status-sub">${sectorLabel}</div>` : ''}
+                            ${sectorLabel ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="status-sub">${sectorLabel}</div>` : ''}
                         </div>`}
                         <div>${bottomRightEl}</div>
                     </div>`}
@@ -4340,7 +4340,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                 const end = elapsedShare / segmentTotal;
                 const segPct = Math.max(0, Math.min(100, (progressPct / 100 - start) / (end - start) * 100));
                 const fill = `width: ${segPct}%; background: linear-gradient(90deg, ${$930552a63f9e9686$var$progressColorAt(start)}, ${$930552a63f9e9686$var$progressColorAt(start + (end - start) * segPct / 100)})`;
-                return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="progress-seg" style="flex-grow: ${seconds}">
+                return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="progress-seg" style="flex-grow: ${seconds}">
                                         <div class="progress-fill" style="${fill}"></div>
                                     </div>`;
             });
@@ -4348,7 +4348,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                         </div>
                         <div class="progress-labels">
                             <span>${sectorLabel || ''}</span>
-                            <span>${recapTarget > 0 ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`${this._formatTime(displayDuration)} / ${this._formatTime(recapTarget)}` : ''}</span>
+                            <span>${recapTarget > 0 ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`${this._formatTime(displayDuration)} / ${this._formatTime(recapTarget)}` : ''}</span>
                             <span>${progressPct}%</span>
                         </div>
                     </div>
@@ -4361,21 +4361,21 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
 
                 <!-- Done badge -->
                 <div class="done-badge ${isSuccess || showAborted ? 'show' : ''} ${badgeToneClass}">
-                    ${showRecap && (!opened || this._completed && rec.at === this._completedAt) ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${showRecap && (!opened || this._completed && rec.at === this._completedAt) ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <button class="done-dismiss"
                             @click=${()=>this._dismissHold()}>&times;</button>` : ''}
                     <div class="done-body ${recapFace || recapScore ? '' : 'text-only'} ${dailyEnabled && showRecap ? 'tap' : ''}"
                          title="${dailyEnabled && showRecap ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, this._idleView(config) === 'week' ? 'week_back' : 'daily_back') : ''}"
                          @click=${dailyEnabled && showRecap ? ()=>this._closeDailySession() : null}>
-                        ${recapFace ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${recapFace ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="done-face">
                             <svg class="done-smiley ${recapFace.color}" viewBox="0 0 24 24"
                                  fill="currentColor">
-                                ${recapFace.code ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'smiley_unknown_hint')}</title>` : recapFace.computed ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'verdict_computed')}</title>` : ''}
+                                ${recapFace.code ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'smiley_unknown_hint')}</title>` : recapFace.computed ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'verdict_computed')}</title>` : ''}
                                 <path d="${recapFace.path}"/>
                             </svg>
-                            ${recapFace.code ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="done-face-code">${recapFace.code}</span>` : ''}
-                        </div>` : recapScore ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                            ${recapFace.code ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="done-face-code">${recapFace.code}</span>` : ''}
+                        </div>` : recapScore ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="done-face">
                             <ha-icon class="done-score ${recapScore.color}"
                                      icon="${recapScore.icon}"></ha-icon>
@@ -4387,14 +4387,14 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             // running down to the day view.
             const total = this._summaryMs(config) / 1000;
             const gone = Math.max(0, (Date.now() - this._summaryAnchor()) / 1000);
-            return total > 0 ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="done-countdown" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_back')}">
+            return total > 0 ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="done-countdown" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_back')}">
                                 <span style="animation-duration: ${total}s; animation-delay: -${Math.min(gone, total).toFixed(1)}s"></span></span>` : '';
         })() : ''}
                         <div class="done-text">
-                            ${showAborted ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
-                            <p><span title="${completedSourceLabel}">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'aborted_title')}</span>${completedAgo ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, numSectors === 6 ? 'aborted_sextants' : 'aborted_quadrants').replace('{x}', Math.min(numSectors || 4, Math.floor(displayDuration / (recapTarget / (numSectors || 4))))).replace('{y}', numSectors || 4)}${recapHigh}</span>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
-                            <p><span title="${completedSourceLabel}">&#10003; ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'done_title')}</span>${completedAgo ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
+                            ${showAborted ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
+                            <p><span title="${completedSourceLabel}">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'aborted_title')}</span>${completedAgo ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
+                            <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, numSectors === 6 ? 'aborted_sextants' : 'aborted_quadrants').replace('{x}', Math.min(numSectors || 4, Math.floor(displayDuration / (recapTarget / (numSectors || 4))))).replace('{y}', numSectors || 4)}${recapHigh}</span>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
+                            <p><span title="${completedSourceLabel}">&#10003; ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'done_title')}</span>${completedAgo ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
                             <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapHigh}</span>`}
                         </div>
                     </div>
@@ -4419,7 +4419,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         {
             const r = 44;
             const c = 2 * Math.PI * r;
-            if (!s) return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<svg class="daily-ring empty" viewBox="0 0 120 120" aria-hidden="true">
+            if (!s) return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<svg class="daily-ring empty" viewBox="0 0 120 120" aria-hidden="true">
                     <circle cx="60" cy="60" r="${r}" class="daily-track dashed"/>
                     <text x="60" y="68" class="daily-ring-text">–</text></svg>`;
             const v = (0, $f6f75536ca790a95$export$842ef0444a780171)(s.duration, s.target, zones);
@@ -4427,12 +4427,12 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             // Brushed too hard: framed amber, as the week frames its pill.
             const pv = (0, $11175987bff6b595$export$cd60ecc717eb3f76)(s, this._pressureShare());
             const high = pv === 'high' || pv === 'firm';
-            return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
+            return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._formatTime(s.duration)}${high ? ` \xb7 ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, pv === 'firm' ? 'week_pressure_firm' : 'week_pressure_high')}` : ''}">
                 <!-- No mark for the newest: two rings and the line below say
                      which it is, and a second circle beside the red one read
                      as a double frame. -->
-                ${high ? (0, $31da526ed6c1a4b9$export$7ed1367e7fa1ad68)`<circle cx="60" cy="60" r="51.5" class="daily-high ${pv === 'firm' ? 'firm' : ''}"/>` : ''}
+                ${high ? (0, $d33ef1320595a3ac$export$7ed1367e7fa1ad68)`<circle cx="60" cy="60" r="51.5" class="daily-high ${pv === 'firm' ? 'firm' : ''}"/>` : ''}
                 <circle cx="60" cy="60" r="${r}" class="daily-track"/>
                 <circle cx="60" cy="60" r="${r}" class="daily-arc"
                     stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
@@ -4450,14 +4450,14 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const items = [];
         for(let i = 0; i < slots; i++){
             const s = today[i] || null;
-            items.push(s ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
+            items.push(s ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
                         @click=${()=>this._pickSession(s)}>
-                        ${ring(s)}<span class="daily-when">${(0, $c32e617c3becedab$export$88b8a145aada0103)(hass, s.endedAt)}</span></button>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-slot">${ring(null)}<span class="daily-when">&nbsp;</span></div>`);
+                        ${ring(s)}<span class="daily-when">${(0, $c32e617c3becedab$export$88b8a145aada0103)(hass, s.endedAt)}</span></button>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-slot">${ring(null)}<span class="daily-when">&nbsp;</span></div>`);
         }
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-panel">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-panel">
             <div class="daily-head">
                 ${this._dayNav(hass, shown, page)}
-                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_count').replace('{n}', today.length).replace('{goal}', goal)}${today.length ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
+                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_count').replace('{n}', today.length).replace('{goal}', goal)}${today.length ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${items}</div>
         </div>`;
@@ -4479,22 +4479,22 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
             today.evening
         ].filter((p)=>p.state === 'done').length;
         const total = list.reduce((sum, s)=>sum + s.duration, 0);
-        const icon = (path)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+        const icon = (path)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
         const item = (p, path, part)=>{
-            const label = (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="daily-when">${icon(path)}${p.session ? (0, $c32e617c3becedab$export$88b8a145aada0103)(hass, p.session.endedAt) : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, p.state === 'open' ? 'week_place_open' : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1 ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` <span class="daily-extra" role="button" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_open')}"
+            const label = (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="daily-when">${icon(path)}${p.session ? (0, $c32e617c3becedab$export$88b8a145aada0103)(hass, p.session.endedAt) : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, p.state === 'open' ? 'week_place_open' : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1 ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` <span class="daily-extra" role="button" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_open')}"
                     @click=${(e)=>{
                 e.stopPropagation();
                 this._showDayAll(day);
             }}>+${p.count - 1}</span>` : ''}</span>`;
-            if (!p.session) return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-slot ${p.state}" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part)}">${ring(null)}${label}</div>`;
+            if (!p.session) return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-slot ${p.state}" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part)}">${ring(null)}${label}</div>`;
             const s = p.session;
-            return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
+            return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
                     @click=${()=>this._pickSession(s)}>${ring(s)}${label}</button>`;
         };
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="daily-panel">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="daily-panel">
             <div class="daily-head">
                 ${this._dayNav(hass, day, page)}
-                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_count').replace('{n}', done).replace('{goal}', 2)}${list.length ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
+                <div class="daily-sum">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_count').replace('{n}', done).replace('{goal}', 2)}${list.length ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${item(today.morning, $930552a63f9e9686$var$SUN_PATH, 'week_morning')}${item(today.evening, $930552a63f9e9686$var$MOON_PATH, 'week_evening')}</div>
         </div>`;
@@ -4624,7 +4624,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const recapHighPct = Number.isFinite(rec.pressure) && rec.duration > 0 && rec.pressure / rec.duration > this._pressureShare() ? Math.round(rec.pressure / rec.duration * 100) : null;
         // Short, as in the week's key: the line already says how far it got.
         const recapHard = recapHighPct !== null && recapHighPct / 100 > Math.max(this._pressureShare(), (0, $11175987bff6b595$export$e04aca272a66ca84));
-        const recapHigh = recapHighPct !== null ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` · <span class="done-high">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, recapHard ? 'week_legend_high' : 'week_legend_firm')} (${recapHighPct} %)</span>` : '';
+        const recapHigh = recapHighPct !== null ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` · <span class="done-high">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, recapHard ? 'week_legend_high' : 'week_legend_firm')} (${recapHighPct} %)</span>` : '';
         const TONE_RANK = {
             green: 0,
             gold: 0,
@@ -4683,7 +4683,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const coverage = this._daily?.coverage || -Infinity;
         const atLimit = page <= -this.constructor.DAY_MAX_PAGES || coverage > day;
         const label = page === -1 ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_yesterday') : page ? `${(0, $c32e617c3becedab$export$407180b957f39d7e)(hass, day)}, ${(0, $c32e617c3becedab$export$c4e890008b690b8d)(hass, day)}` : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_today');
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="week-nav">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="week-nav">
             <button class="week-arrow" ?disabled=${atLimit} aria-label="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_prev')}"
                     @click=${()=>this._pageDay(-1)}>‹</button>
             <button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
@@ -4751,13 +4751,13 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const today = (0, $f6f75536ca790a95$export$63fa379ae8a9ba2)(now);
         const cell = (d, place, part)=>{
             const label = `${(0, $c32e617c3becedab$export$407180b957f39d7e)(hass, d.day)} ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part === 'morning' ? 'week_morning' : 'week_evening')}`;
-            if (place.state !== 'done') return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="week-place ${place.state}" title="${label}: ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, `week_place_${place.state}`)}">
+            if (place.state !== 'done') return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="week-place ${place.state}" title="${label}: ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, `week_place_${place.state}`)}">
                     <span class="week-pill"></span></span>`;
             const s = place.session;
             const v = (0, $f6f75536ca790a95$export$842ef0444a780171)(s.duration, s.target, zones);
             const fill = Math.min(1, s.duration / v.target) * 100;
             const p = dots ? (0, $11175987bff6b595$export$cd60ecc717eb3f76)(s, share) : undefined;
-            return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}" @click=${()=>this._pickSession(s)}
+            return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}" @click=${()=>this._pickSession(s)}
                     title="${label} · ${(0, $c32e617c3becedab$export$88b8a145aada0103)(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? '' : ` \xb7 ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, p === 'high' ? 'week_pressure_high' : p === 'firm' ? 'week_pressure_firm' : p === 'normal' ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
                 <span class="${[
                 'week-pill',
@@ -4769,18 +4769,18 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         };
         const sun = $930552a63f9e9686$var$SUN_PATH;
         const moon = $930552a63f9e9686$var$MOON_PATH;
-        const rowIcon = (path, part)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="week-row-icon" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part)}">
+        const rowIcon = (path, part)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="week-row-icon" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part)}">
             <svg viewBox="0 0 24 24" aria-label="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, part)}"><path d="${path}"/></svg></span>`;
         // Older pages only where the data may reach them: it starts inside
         // this page (or nowhere), so there is nothing before it.
         const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || coverage > days[0];
         const rangeText = `${(0, $c32e617c3becedab$export$c4e890008b690b8d)(hass, days[0])} \u{2013} ${(0, $c32e617c3becedab$export$c4e890008b690b8d)(hass, days[6])}`;
-        const swatch = (cls)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="week-key-pill ${cls}"></span>`;
+        const swatch = (cls)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="week-key-pill ${cls}"></span>`;
         // One line, always there so the card keeps its height: where the
         // data stops first (the plain places need saying), else that the
         // recorder only saw what was in range.
         const note = anyUnknown ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_no_older') : fromRecorder ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_seen_only') : '';
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="week-panel">
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="week-panel">
             <div class="week-nav">
                 <button class="week-arrow" ?disabled=${atLimit} aria-label="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_prev')}"
                         @click=${()=>this._pageWeek(-1)}>‹</button>
@@ -4791,19 +4791,19 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                 <button class="week-arrow" ?disabled=${!page} aria-label="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_next')}"
                         @click=${()=>this._pageWeek(1)}>›</button>
             </div>
-            <div class="daily-sum">${done || due ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${done ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)` <span class="week-avg">· ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}` : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, page ? 'week_empty_range' : 'week_empty')}</div>
+            <div class="daily-sum">${done || due ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${done ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)` <span class="week-avg">· ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}` : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, page ? 'week_empty_range' : 'week_empty')}</div>
             <div class="week-progress"><span style="width: ${due ? Math.round(done / due * 100) : 0}%"></span></div>
             <div class="week-grid">
                 <span></span>
-                ${week.map((d)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="week-label ${d.day === today ? 'today' : ''}"
+                ${week.map((d)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="week-label ${d.day === today ? 'today' : ''}"
                         title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_open')}" @click=${()=>this._showDayAll(d.day)}>${(0, $c32e617c3becedab$export$407180b957f39d7e)(hass, d.day)}</button>`)}
                 ${rowIcon(sun, 'week_morning')}
                 ${week.map((d)=>cell(d, d.morning, 'morning'))}
                 ${rowIcon(moon, 'week_evening')}
                 ${week.map((d)=>cell(d, d.evening, 'evening'))}
                 <span></span>
-                ${week.map((d)=>d.extra ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<button class="week-extra" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_open')}"
-                        @click=${()=>this._showDayAll(d.day)}>+${d.extra}</button>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span class="week-extra"></span>`)}
+                ${week.map((d)=>d.extra ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<button class="week-extra" title="${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'day_all_open')}"
+                        @click=${()=>this._showDayAll(d.day)}>+${d.extra}</button>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span class="week-extra"></span>`)}
             </div>
             <div class="week-key">
                 <div class="week-key-row">
@@ -4811,12 +4811,12 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
                     <span>${swatch('stopped')}${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_legend_stopped')}</span>
                     <span>${swatch('missed')}${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_legend_missed')}</span>
                 </div>
-                ${dots ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="week-key-row">
+                ${dots ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="week-key-row">
                     <span>${swatch('full firm')}${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_legend_firm')}</span>
                     <span>${swatch('full high')}${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'week_legend_high')}</span>
                 </div>` : ''}
             </div>
-            <div class="week-note">${anyUnknown ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`${swatch('unknown')} ` : ''}${note}</div>
+            <div class="week-note">${anyUnknown ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`${swatch('unknown')} ` : ''}${note}</div>
         </div>`;
     }
     /**
@@ -4833,9 +4833,9 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const newest = sessions.length ? sessions[sessions.length - 1] : null;
         const picked = this._pick ? sessions.find((x)=>this._isPicked(x)) || null : null;
         const today = (0, $f6f75536ca790a95$export$429214786a3bb828)(sessions, (0, $f6f75536ca790a95$export$63fa379ae8a9ba2)(now));
-        const plain = (title, sub, open)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="done-badge show day quiet">
+        const plain = (title, sub, open)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="done-badge show day quiet">
             <div class="done-body text-only">
-                <div class="done-text"><p>${title}</p>${sub ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<span>${sub}</span>` : ''}</div>
+                <div class="done-text"><p>${title}</p>${sub ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<span>${sub}</span>` : ''}</div>
                 ${open ? this._openButton(hass, open) : ''}
             </div></div>`;
         if (!newest) return plain((0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_not_yet'), '', null);
@@ -4847,20 +4847,20 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         const v = (0, $f6f75536ca790a95$export$842ef0444a780171)(last.duration, last.target, zones);
         const p = (0, $11175987bff6b595$export$cd60ecc717eb3f76)(last, this._pressureShare());
         const zonesText = aborted ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants').replace('{x}', v.zonesDone).replace('{y}', v.zones) : (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="${[
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="${[
             'done-badge show day',
             badgeToneClass,
             picked ? 'picked' : ''
         ].filter(Boolean).join(' ')}">
             <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">
-                ${recapFace ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="done-face">
+                ${recapFace ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="done-face">
                     <svg class="done-smiley ${recapFace.color}" viewBox="0 0 24 24" fill="currentColor">
-                        ${recapFace.computed ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'verdict_computed')}</title>` : ''}
-                        <path d="${recapFace.path}"/></svg></div>` : recapScore ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`<div class="done-face">
+                        ${recapFace.computed ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<title>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'verdict_computed')}</title>` : ''}
+                        <path d="${recapFace.path}"/></svg></div>` : recapScore ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`<div class="done-face">
                     <ha-icon class="done-score ${recapScore.color}" icon="${recapScore.icon}"></ha-icon>
                     <span class="done-face-value ${recapScore.color}">${recapScore.value}</span></div>` : ''}
                 <div class="done-text">
-                    <p><span>${aborted ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'aborted_title') : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`&#10003; ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'done_title')}`}</span>
+                    <p><span>${aborted ? (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'aborted_title') : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`&#10003; ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
                     <span>${this._formatTime(last.duration)} · ${zonesText}${recapHigh || (p === 'normal' ? ` \xb7 ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(hass, 'daily_pressure_ok')}` : '')}</span>
                 </div>
@@ -4931,7 +4931,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
         return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
     }
     static get styles() {
-        return (0, $7196f8f461296504$export$8d80f9cac07cdb3)((0, (/*@__PURE__*/$parcel$interopDefault($8f9412b09dbdb6ad$exports))));
+        return (0, $06bdd16cbb4a41b3$export$8d80f9cac07cdb3)((0, (/*@__PURE__*/$parcel$interopDefault($7bfe0f8b5ad5b7ee$exports))));
     }
     static getConfigElement() {
         return document.createElement('toothbrush-card-editor');
@@ -4948,7 +4948,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $e89bd179aac61174$ex
 
 
 
-class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$export$3f2f9f5909897157) {
+class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $528e4332d1e3099e$export$3f2f9f5909897157) {
     static get properties() {
         return {
             hass: {
@@ -5333,11 +5333,11 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
     }
     _colorField(key, labelKey, fallback) {
         const value = this._config[key] || '';
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="field">
                 <div class="section-label">
                     <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, labelKey)}</span>
-                    ${value ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${value ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <button class="reset-btn" @click=${()=>this._valueChanged(key, '')}>Reset</button>
                     ` : ''}
                 </div>
@@ -5375,16 +5375,16 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
             ]
         ];
         const anySet = items.some(([key])=>this._config[key]);
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="field">
                 <div class="section-label">
                     <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_tooth_colors')}</span>
-                    ${anySet ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${anySet ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <button class="reset-btn" @click=${this._resetColors}>Reset</button>
                     ` : ''}
                 </div>
                 <div class="color-row">
-                    ${items.map(([key, labelKey, fallback])=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${items.map(([key, labelKey, fallback])=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="color-item">
                             <input type="color" class="color-input"
                                    .value=${this._config[key] || fallback}
@@ -5421,7 +5421,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                     options: options
                 }
             });
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="group-label">
                 <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_layout')}</span>
                 <button class="reset-btn" ?disabled=${!this._config.layout}
@@ -5435,7 +5435,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
             1,
             2,
             3
-        ].map((i)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        ].map((i)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="field">
                     <ha-selector
                         .hass=${this.hass}
@@ -5448,7 +5448,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
             `)}
 
             <div class="sub-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_layout_corners')}</div>
-            ${(0, $930552a63f9e9686$export$b6dc3c540a3cf071).map((k)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+            ${(0, $930552a63f9e9686$export$b6dc3c540a3cf071).map((k)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="field">
                     <ha-selector
                         .hass=${this.hass}
@@ -5466,7 +5466,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
     _renderValueDisplaySection() {
         const ids = this._deviceIds();
         if (!this._availableSet(ids).has('brush_head')) return '';
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="group-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'group_value_display')}</div>
             <div class="sector-mode-hint">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_value_display_hint')}</div>
             <div class="field">
@@ -5532,12 +5532,12 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
         this._fireConfig(newConfig);
     }
     render() {
-        if (!this.hass || !this._config) return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)``;
+        if (!this.hass || !this._config) return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)``;
         const order = this._sectorOrder;
         const numSectors = this._getNumSectors();
         const defaultOrder = numSectors === 6 ? (0, $930552a63f9e9686$export$d18f9bb4634fc18d) : (0, $930552a63f9e9686$export$5055f2a665f9cd1e);
         const isCustom = this._config.sector_order?.length === numSectors && JSON.stringify(this._config.sector_order) !== JSON.stringify(defaultOrder);
-        return (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+        return (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
             <div class="editor">
                 <div class="group-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'group_device')}</div>
                 <div class="field">
@@ -5564,7 +5564,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                     <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_show_header')}</span>
                 </div>
 
-                ${this._config.show_header !== false ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                ${this._config.show_header !== false ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                 <div class="field">
                     <ha-input
                         .label=${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_title')}
@@ -5584,12 +5584,12 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                 <div class="field">
                     <div class="section-label">
                         <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_accent_color')}</span>
-                        ${this._config.accent_color ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${this._config.accent_color ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <button class="reset-btn" @click=${()=>this._valueChanged('accent_color', '')}>Reset</button>
                         ` : ''}
                     </div>
                     <div class="color-grid">
-                        ${(0, $930552a63f9e9686$export$bde3a8f4155c4c5).map((c)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${(0, $930552a63f9e9686$export$bde3a8f4155c4c5).map((c)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <button class="color-swatch ${this._config.accent_color === c.color ? 'selected' : ''}"
                                     style="background: ${c.color}"
                                     title="${c.name}"
@@ -5597,7 +5597,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                             </button>
                         `)}
                     </div>
-                    ${this._ringColor() ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${this._ringColor() ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="sector-mode-hint ring-hint">
                             ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_accent_color_ring')}
                             <span class="ring-swatch" style="background: ${this._ringColor()}"></span>
@@ -5676,7 +5676,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
 
                 ${this._config.tooth_style !== 'none' ? this._colorRow() : ''}
 
-                ${this._config.device_id && this._config.tooth_style !== 'none' ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                ${this._config.device_id && this._config.tooth_style !== 'none' ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="group-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'group_sectors')}</div>
                     <div class="field">
                         <ha-selector
@@ -5704,7 +5704,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
 
                     <div class="section-label">
                         <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_sector_order')}</span>
-                        ${isCustom ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${isCustom ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <button class="reset-btn" @click=${this._resetOrder}>Reset</button>
                         ` : ''}
                     </div>
@@ -5715,7 +5715,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                         ${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_sector_revisit_hint')}
                     </div>
                     <div class="sector-list" @dragend=${this._dragEnd}>
-                        ${order.map((zone, i)=>(0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                        ${order.map((zone, i)=>(0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                             <div class="sector-item ${this._dragIndex === i ? 'dragging' : ''} ${this._overIndex === i && this._dragIndex !== i ? 'over' : ''}"
                                  draggable="true"
                                  @dragstart=${(ev)=>this._dragStart(ev, i)}
@@ -5754,8 +5754,8 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                     ></ha-switch>
                     <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_show_recap')}</span>
                 </div>
-                ${this._recapEnabled() ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
-                    ${this._hasVerdictSource() ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                ${this._recapEnabled() ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
+                    ${this._hasVerdictSource() ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="field row indented">
                             <ha-switch
                                 .checked=${this._config.show_verdict !== false}
@@ -5764,7 +5764,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                             <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_show_verdict')}</span>
                         </div>
                     ` : ''}
-                    ${this._hasSessionRecord() ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${this._hasSessionRecord() ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="field row indented">
                             <ha-switch
                                 .checked=${this._config.device_recap !== false}
@@ -5773,7 +5773,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                             <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_device_recap')}</span>
                         </div>
                     ` : ''}
-                    ${this._canRebuildFromHistory() ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${this._canRebuildFromHistory() ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                         <div class="field row indented">
                             <ha-switch
                                 .checked=${this._config.history_recap !== false}
@@ -5782,7 +5782,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                             <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_history_recap')}</span>
                         </div>
                     ` : ''}
-                    ${this._idleViewValue() === 'teeth' || this._config.tooth_style === 'none' ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    ${this._idleViewValue() === 'teeth' || this._config.tooth_style === 'none' ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="field indented">
                         <ha-selector
                             .hass=${this.hass}
@@ -5829,7 +5829,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                             .value=${this._holdValue()}
                             @value-changed=${(ev)=>this._holdChanged(ev.detail.value)}
                         ></ha-selector>
-                    </div>` : (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                    </div>` : (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="field indented">
                         <ha-selector
                             .hass=${this.hass}
@@ -5863,7 +5863,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
                     </div>`}
                 ` : ''}
 
-                ${this._config.tooth_style !== 'none' ? (0, $31da526ed6c1a4b9$export$c0bb0b647f701bb5)`
+                ${this._config.tooth_style !== 'none' ? (0, $d33ef1320595a3ac$export$c0bb0b647f701bb5)`
                     <div class="field">
                         <ha-selector
                             .hass=${this.hass}
@@ -5905,7 +5905,7 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $e89bd179aac61174$ex
         `;
     }
     static get styles() {
-        return (0, $7196f8f461296504$export$dbf350e5966cf602)`
+        return (0, $06bdd16cbb4a41b3$export$dbf350e5966cf602)`
             .editor {
                 padding: 16px;
             }
