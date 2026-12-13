@@ -1049,13 +1049,12 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 /* Stopped early is red throughout (too hard is amber). What it left out is
    pale red, not the grey that means no data. */
 .week-pill.stopped { background-color: rgba(220, 38, 38, 0.22); }
-/* Nobody brushed: hatched, so it reads as a gap without colour. */
+/* Nobody brushed: the empty track, a pill brushed to nothing. A hatch
+   restarted at every pill's edge and the pills differ by fractions of a
+   pixel, so its stripes never lined up from one place to the next. */
 .week-place.missed .week-pill,
 .week-key-pill.missed {
-    background: repeating-linear-gradient(135deg,
-        var(--secondary-text-color, #888) 0 2px, transparent 2px 5px);
-    border: 1px solid var(--secondary-text-color, #888);
-    opacity: 0.75;
+    background: var(--divider-color, #e5e7eb);
 }
 /* Still to come: an outline. */
 .week-place.open .week-pill {
@@ -1063,8 +1062,14 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border: 1.5px dashed var(--secondary-text-color, #888);
     opacity: 0.7;
 }
-/* No data that far back: plain and faint, not a gap. */
-.week-place.unknown .week-pill { opacity: 0.8; }
+/* No data that far back: a faint dotted outline, neither a gap nor a
+   place still to come. */
+.week-place.unknown .week-pill,
+.week-key-pill.unknown {
+    background: transparent;
+    border: 1.5px dotted var(--secondary-text-color, #888);
+    opacity: 0.5;
+}
 .week-extra {
     text-align: center;
     min-height: calc(12px * var(--tb-scale, 1));
@@ -1099,7 +1104,6 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     background: #16a34a;
 }
 .week-key-pill.stopped { background: linear-gradient(90deg, #dc2626 55%, rgba(220, 38, 38, 0.22) 55%); }
-.week-key-pill.unknown { background: var(--divider-color, #e5e7eb); }
 /* Brushed too hard: an amber frame with a little air inside it, as today's
    ring has it. Drawn within the pill's own size, so every place in a row is
    the same size and the rows keep their rhythm; the pill inside still says

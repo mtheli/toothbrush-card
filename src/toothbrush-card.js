@@ -3482,7 +3482,7 @@ export class ToothbrushCard extends LitElement {
      * seven days, each with a morning and an evening place. A place holds
      * the session brushed in it - filled as far as it ran against its
      * routine, green complete, amber stopped early, with a mark beside it
-     * for how hard it was brushed - or says that nobody brushed (hatched),
+     * for how hard it was brushed - or says that nobody brushed (an empty track),
      * that the place is still to come (dashed), or that there is no data
      * that far back (plain). Above, how many of the places due were
      * brushed. Paged back seven days at a time with the arrows.
