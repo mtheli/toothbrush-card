@@ -8,7 +8,7 @@
 //
 // Usage:  node scripts/gen_icon_overview.mjs
 // PNG:    chromium --headless --screenshot=docs/icon-overview.png \
-//           --window-size=1120,4400 --hide-scrollbars docs/icon-overview.html
+//           --window-size=1120,5140 --hide-scrollbars docs/icon-overview.html
 //         The height has to cover the whole page - Chrome captures exactly the
 //         window - so it grows with the reference. See docs/ICONS.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
@@ -220,7 +220,7 @@ chips.push(section('Mode', ['oralb', 'oralb_live', 'philips_sonicare_ble · sett
     modes.map(([s, p, n]) => cell(svg(p, C.blue), s, `mdi:${n}`, '#2563eb'))
         .concat([cell(svg(mdiBrushVariant, C.muted), 'unavailable', 'mdi:brush-variant', '#9ca3af (muted)')])));
 
-chips.push(section('Score', ['xiaomi_ble'], 'Star step + traffic-light colour; the value text takes the same colour. Non-numeric scores keep the full gold star. The same star also fills the verdict slot on the done badge - Xiaomi reports a score only when the handle switches off, so it describes the session that just ended. It shares that slot with the Oral-B display face and the verdict the card forms itself, which the three can do because no handle reports more than one.', [
+chips.push(section('Score', ['xiaomi_ble', 'oclean_ble'], 'Star step + traffic-light colour; the value text takes the same colour. Non-numeric scores keep the full gold star. The same star also fills the verdict slot on the done badge - Xiaomi reports a score only when the handle switches off, so it describes the session that just ended. It shares that slot with the Oral-B display face and the verdict the card forms itself, which the three can do because no handle reports more than one.', [
     cell(svg(mdiStarOutline, C.red), '&lt; 60', 'mdi:star-outline', '#dc2626'),
     cell(svg(mdiStarHalfFull, C.amber), '60–84', 'mdi:star-half-full', '#d97706'),
     cell(svg(mdiStar, C.gold), '≥ 85', 'mdi:star', '#c47f16'),
@@ -311,7 +311,7 @@ badge.push(section('Verdict the card forms', ['philips_sonicare_ble · every mod
     faceCell(smiley.SMILEY_SAD, C.red, '#dc2626', 'poor', 'mdi:emoticon-sad-outline — under half the routine'),
 ]));
 
-badge.push(section('Xiaomi score', ['xiaomi_ble'], 'Same star and same tiers as the score chip, drawn at badge size. Xiaomi reports a score only as the handle switches off, so it describes the session that just ended - which is what the badge is for. No handle reports more than one of the three, so the slot never has to choose between them. Unlike the chip, only a numeric score reaches the badge: the chip can show a full gold star for a value it cannot rank, but a verdict slot showing the best possible star for an unranked value would be a claim, not a reading.', [
+badge.push(section('Score', ['xiaomi_ble', 'oclean_ble'], 'Same star and same tiers as the score chip, drawn at badge size. Xiaomi reports a score only as the handle switches off, and Oclean with the record of the session, so both describe the session that just ended - which is what the badge is for. No handle reports more than one of the three, so the slot never has to choose between them. Unlike the chip, only a numeric score reaches the badge: the chip can show a full gold star for a value it cannot rank, but a verdict slot showing the best possible star for an unranked value would be a claim, not a reading.', [
     faceCell(mdiStarOutline, C.red, '#dc2626', '&lt; 60', 'mdi:star-outline'),
     faceCell(mdiStarHalfFull, C.amber, '#d97706', '60–84', 'mdi:star-half-full'),
     faceCell(mdiStar, C.gold, '#c47f16', '≥ 85', 'mdi:star'),

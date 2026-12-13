@@ -44,22 +44,22 @@ reading the device does not have rather than showing a placeholder. What is
 listed here is what `findDeviceEntities` actually resolves, not what an
 integration documents.
 
-| Reading | oralb | oralb_live | philips_sonicare_ble | xiaomi_ble | laifen_ble | quip_ble |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Battery | ● | ● | ● | ● | ● | ● |
-| Pressure | ● | ● | ● | — | Wave Pro | — |
-| Intensity | — | — | ● | — | ● | — |
-| Mode | ● | ● | ● settable | — | ● settable | — |
-| Score | — | — | — | ● | — | — |
-| Brush head | — | ● days left | ● sub-device | ● % left | — | — |
-| Head time | — | ● hours left | — | — | — | — |
-| Head type | — | — | ● sub-device | — | — | — |
-| Sector | reported | reported | derived | from time | from time | from time, recap only |
-| ESP bridge icon | — | — | ● | — | — | — |
-| MQTT gateway icon | — | — | ● | — | — | — |
-| Charger icon | — | ● | — | — | — | — |
-| Display face | — | ● | — | — | — | — |
-| Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed |
+| Reading | oralb | oralb_live | philips_sonicare_ble | xiaomi_ble | laifen_ble | quip_ble | oclean_ble |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Battery | ● | ● | ● | ● | ● | ● | ● + charging |
+| Pressure | ● | ● | ● | — | Wave Pro | — | — |
+| Intensity | — | — | ● | — | ● | — | — |
+| Mode | ● | ● | ● settable | — | ● settable | — | — |
+| Score | — | — | — | ● | — | — | ● |
+| Brush head | — | ● days left | ● sub-device | ● % left | — | — | — |
+| Head time | — | ● hours left | — | — | — | — | — |
+| Head type | — | — | ● sub-device | — | — | — | — |
+| Sector | reported | reported | derived | from time | from time | from time, recap only | from time, recap only |
+| ESP bridge icon | — | — | ● | — | — | — | — |
+| MQTT gateway icon | — | — | ● | — | — | — | — |
+| Charger icon | — | ● | — | — | — | — | — |
+| Display face | — | ● | — | — | — | — | — |
+| Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed | ● the score |
 
 Three entries are worth reading twice. Xiaomi reports the percentage **left**
 on the brush head where every other integration reports wear, so the card
@@ -73,7 +73,12 @@ zones by time. A quip reports nothing while it runs, only the session once it
 has ended, so it has no live reading at all; its zone times are orientation
 buckets from an accelerometer rather than places in the mouth and are left
 out, and its intensity is a setting from 1 to 4 that the dial would grade on
-the wrong scale.
+the wrong scale. An Oclean is the same kind of handle: the integration reads
+each session on its next poll, so there is no live reading either; its zone
+values mean different things on different models and are left out, its
+pressure is an average of raw readings rather than time spent pressing too
+hard, and it reports charging through a sensor of its own, which the battery
+glyph shows.
 
 ![Icon overview](icon-overview.png)
 
@@ -130,7 +135,8 @@ so only the value it settles on at the end is a verdict on the whole of it.
 
 **The Xiaomi score**, same star and same tiers as the score chip. Xiaomi
 reports a score only as the handle switches off (`obj0010` / `obj3003`), so it
-describes the session that just ended — which is what the badge is for.
+describes the session that just ended — which is what the badge is for. The
+Oclean score is the same kind of reading: it arrives with the session record.
 `session-state.js` holds it as `completedScore`.
 
 **The card's own reading of the session**, where the handle reports neither
