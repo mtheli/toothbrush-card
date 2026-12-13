@@ -226,10 +226,35 @@ describe('the week view from the recorder', () => {
 
     test('no dots for a brush that reads no pressure', async (t) => {
         const { el } = await weekCard(t, { platform: 'oralb', rows: mountain(at(9, 7, 30), 124) });
-        const html = await settle(el);
+        let html = await settle(el);
         assert.ok(!html.includes('week-pill high') && !html.includes('pressure fine'));
-        // The key leaves the pressure out too.
-        assert.ok(html.includes('week-key'));
+        // The legend leaves the pressure out too.
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet'));
+        assert.ok(!html.includes('key-ring-frame'));
+        el._toggleLegend(false);
+    });
+
+    test('the legend: behind the ⓘ, over the view, closed by paging; none with show_legend false', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
+        let html = await settle(el);
+        assert.ok(html.includes('legend-btn'));
+        assert.ok(!html.includes('legend-sheet') && !html.includes('class="week-key"'), 'no key below the week');
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet') && html.includes('legend-backdrop'));
+        assert.ok(html.includes('2:00'), 'touch-ups explained where they are folded');
+        el._pageWeek(-1);
+        assert.ok(!markup(el.render()).includes('legend-sheet'), 'paging closes it');
+        el._toggleLegend(true);
+        el._toggleLegend(false);
+        assert.ok(!markup(el.render()).includes('legend-sheet'));
+        el.setConfig({ ...el.config, show_legend: false });
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(!html.includes('legend-btn') && !html.includes('legend-sheet'));
+        clearTimeout(el._legendTimer);
     });
 });
 
@@ -538,8 +563,12 @@ describe('a day with all its sessions', () => {
         assert.ok(html.includes('day-all-prev') && html.includes('day-all-next'));
         assert.ok(html.includes('0:40'));
         assert.ok(html.includes('1 session ·'), 'one session, not "1 sessions"');
-        assert.ok(html.includes('ring-key'), 'the rings are explained');
-        assert.ok(html.includes('key-ring stopped'));
+        // The rings are explained behind the ⓘ, not below them.
+        assert.ok(html.includes('legend-btn') && !html.includes('legend-sheet'));
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet') && html.includes('key-ring stopped'));
+        el._toggleLegend(false);
         el._pageDayAll(-1);
         assert.equal(el._dayAll.day, day(7));
         html = markup(el.render());
