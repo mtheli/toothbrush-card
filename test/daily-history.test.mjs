@@ -42,6 +42,16 @@ describe('every session in the history', () => {
         assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [130, 124]);
     });
 
+    test('a touch-up after a short run is a run of its own', () => {
+        // 1:00, then the counter starts again at 1 with no wipe in between:
+        // it falls back by less than a minute.
+        const rows = [ws(0, 0), ws(60, 60), ws(1, 90), ws(60, 150)];
+        assert.deepEqual(sessionsFromHistory(rows, 10), [
+            { duration: 60, endedAt: 60000 },
+            { duration: 60, endedAt: 150000 },
+        ]);
+    });
+
     test('unavailable readings are skipped, not read as zero', () => {
         const rows = [ws(0, 0), ws(60, 60), ws('unavailable', 70), ws(125, 125), ws(0, 140)];
         assert.deepEqual(sessionsFromHistory(rows, 10), [{ duration: 125, endedAt: 125000 }]);
@@ -157,6 +167,15 @@ describe('two runs close together', () => {
         const main = { duration: 160, endedAt: T, source: 'device' };
         const touch = { duration: 12, endedAt: T + 20_000, source: 'live' };
         assert.equal(mergeSession([main], touch, 120_000).length, 2);
+    });
+    test('two runs of the recorder stay two, however alike', () => {
+        // 1:00, then a 1:00 touch-up 86 s later; no record from the handle.
+        const a = { duration: 60, endedAt: T, source: 'history' };
+        const b = { duration: 60, endedAt: T + 86_000, source: 'history' };
+        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000), []).length, 2);
+        // Also once a record has joined the first of them.
+        const rec = { duration: 61, endedAt: T + 5_000, source: 'device' };
+        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000), [rec]).length, 2);
     });
     test('readings that stopped part-way through are still the same session', () => {
         const main = { duration: 160, endedAt: T, source: 'device' };

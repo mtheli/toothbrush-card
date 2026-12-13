@@ -46,7 +46,10 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
             prev = v;
             continue;
         }
-        if (v > 0 && (prev <= 0 || v < prev - 60)) {
+        // A reading that falls back is a counter started again - unless it
+        // only dips. A minute back, or under half: a touch-up after a short
+        // run starts at 1 with the run's 0:60 standing before it.
+        if (v > 0 && (prev <= 0 || v < prev - 60 || v < prev / 2)) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
             peakTs = ts;
@@ -139,6 +142,9 @@ function oneRun(a, b) {
     return shorter > 0 && overlap >= shorter / 2;
 }
 
+const ACCOUNTS = Symbol('accounts');
+const accountsOf = (s) => s[ACCOUNTS] || new Set([s.source || 'history']);
+
 export function mergeSession(list, session, slackMs) {
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
     const combine = (winner, other) => {
@@ -149,6 +155,11 @@ export function mergeSession(list, session, slackMs) {
                 out[key] = other[key];
             }
         }
+        // Remembered out of sight (not enumerable, so the session itself
+        // compares as before): which accounts already went into it.
+        Object.defineProperty(out, ACCOUNTS, {
+            value: new Set([...accountsOf(winner), ...accountsOf(other)]),
+        });
         return out;
     };
     // The nearest entry within the slack is the same session seen twice; the
@@ -158,7 +169,10 @@ export function mergeSession(list, session, slackMs) {
     let gap = Infinity;
     (list || []).forEach((existing, i) => {
         const d = Math.abs(existing.endedAt - session.endedAt);
-        if (d <= slackMs && d < gap && oneRun(existing, session)) {
+        // The recorder's rebuild names every run once: two of its runs are
+        // two runs, however alike - 1:00 and a 1:00 touch-up 80 s later.
+        const twice = session.source === 'history' && accountsOf(existing).has('history');
+        if (d <= slackMs && d < gap && !twice && oneRun(existing, session)) {
             match = i; gap = d;
         }
     });
