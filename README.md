@@ -13,7 +13,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://github.com/mtheli/philips_sonicare_ble"><img src="images/integrations/philips_sonicare_ble.png" alt="Philips Sonicare (philips_sonicare_ble)" width="64"></a>&nbsp;&nbsp;
   <a href="https://www.home-assistant.io/integrations/xiaomi_ble/"><img src="images/integrations/xiaomi_ble.png" alt="Xiaomi (xiaomi_ble)" width="64"></a>&nbsp;&nbsp;
   <a href="https://github.com/UrbanTechIO/Laifen"><img src="images/integrations/laifen_ble.png" alt="Laifen (laifen_ble)" width="64"></a>&nbsp;&nbsp;
-  <a href="https://github.com/ciaran-png/ha-quip-ble"><img src="images/integrations/quip_ble.png" alt="quip (quip_ble)" width="64"></a>
+  <a href="https://github.com/ciaran-png/ha-quip-ble"><img src="images/integrations/quip_ble.png" alt="quip (quip_ble)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
 </p>
 
 ## Table of Contents
@@ -124,15 +125,15 @@ While nobody brushes — the [last seven days](#while-nobody-brushes) with a mor
 | :---: | :---: | :---: |
 | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip reports a session only after it ends, so it shows the week:
+With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
 | Oral-B | Philips Sonicare | Xiaomi |
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationOralB.png"><img src="screenshots/IntegrationOralB.png" alt="Oral-B iO while brushing" width="270"></a> | <a href="screenshots/IntegrationSonicare.png"><img src="screenshots/IntegrationSonicare.png" alt="Philips Sonicare while brushing" width="270"></a> | <a href="screenshots/IntegrationXiaomi.png"><img src="screenshots/IntegrationXiaomi.png" alt="Xiaomi T700 while brushing" width="270"></a> |
 
-| Laifen | quip |
-| :---: | :---: |
-| <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> |
+| Laifen | quip | Oclean |
+| :---: | :---: | :---: |
+| <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
 Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header) or, on an Oral-B handle with `oralb_live`, from the colour its light ring is set to:
 
