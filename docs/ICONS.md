@@ -44,22 +44,22 @@ reading the device does not have rather than showing a placeholder. What is
 listed here is what `findDeviceEntities` actually resolves, not what an
 integration documents.
 
-| Reading | oralb | oralb_live | philips_sonicare_ble | xiaomi_ble | laifen_ble |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Battery | ● | ● | ● | ● | ● |
-| Pressure | ● | ● | ● | — | Wave Pro |
-| Intensity | — | — | ● | — | ● |
-| Mode | ● | ● | ● settable | — | ● settable |
-| Score | — | — | — | ● | — |
-| Brush head | — | ● days left | ● sub-device | ● % left | — |
-| Head time | — | ● hours left | — | — | — |
-| Head type | — | — | ● sub-device | — | — |
-| Sector | reported | reported | derived | from time | from time |
-| ESP bridge icon | — | — | ● | — | — |
-| MQTT gateway icon | — | — | ● | — | — |
-| Charger icon | — | ● | — | — | — |
-| Display face | — | ● | — | — | — |
-| Badge verdict | — | ● the face | ● card-formed | ● the score | — |
+| Reading | oralb | oralb_live | philips_sonicare_ble | xiaomi_ble | laifen_ble | quip_ble |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Battery | ● | ● | ● | ● | ● | ● |
+| Pressure | ● | ● | ● | — | Wave Pro | — |
+| Intensity | — | — | ● | — | ● | — |
+| Mode | ● | ● | ● settable | — | ● settable | — |
+| Score | — | — | — | ● | — | — |
+| Brush head | — | ● days left | ● sub-device | ● % left | — | — |
+| Head time | — | ● hours left | — | — | — | — |
+| Head type | — | — | ● sub-device | — | — | — |
+| Sector | reported | reported | derived | from time | from time | from time, recap only |
+| ESP bridge icon | — | — | ● | — | — | — |
+| MQTT gateway icon | — | — | ● | — | — | — |
+| Charger icon | — | ● | — | — | — | — |
+| Display face | — | ● | — | — | — | — |
+| Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed |
 
 Three entries are worth reading twice. Xiaomi reports the percentage **left**
 on the brush head where every other integration reports wear, so the card
@@ -69,7 +69,11 @@ percentage to derive, and the head slot takes a second shape rather than a
 made-up one. And a sector is only *reported* by the Oral-B integrations —
 Sonicare derives it from elapsed time and the mode's visit sequence, while
 Xiaomi and Laifen have none at all and the card spreads the routine over four
-zones by time.
+zones by time. A quip reports nothing while it runs, only the session once it
+has ended, so it has no live reading at all; its zone times are orientation
+buckets from an accelerometer rather than places in the mouth and are left
+out, and its intensity is a setting from 1 to 4 that the dial would grade on
+the wrong scale.
 
 ![Icon overview](icon-overview.png)
 
