@@ -538,6 +538,8 @@ describe('a day with all its sessions', () => {
         assert.ok(html.includes('day-all-prev') && html.includes('day-all-next'));
         assert.ok(html.includes('0:40'));
         assert.ok(html.includes('1 session ·'), 'one session, not "1 sessions"');
+        assert.ok(html.includes('ring-key'), 'the rings are explained');
+        assert.ok(html.includes('key-ring stopped'));
         el._pageDayAll(-1);
         assert.equal(el._dayAll.day, day(7));
         html = markup(el.render());

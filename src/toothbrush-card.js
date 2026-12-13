@@ -1436,7 +1436,7 @@ export class ToothbrushCard extends LitElement {
      * its sessions as in the week - an evening past midnight to the day
      * before. Smaller rings where there are many.
      */
-    _renderDayAll(hass, sessions, zones) {
+    _renderDayAll(hass, sessions, zones, readsPressure = false) {
         const day = this._dayAll.day;
         const list = (sessions || []).filter((s) => slotOf(sessionStart(s)).day === day)
             .sort((a, b) => sessionStart(a) - sessionStart(b));
@@ -1466,6 +1466,32 @@ export class ToothbrushCard extends LitElement {
                     @click=${() => this._pickSession(s)}>${this._dayRing(hass, s, zones)}<span
                     class="daily-when">${formatClock(hass, sessionStart(s))}</span></button>`)
                 : html`<div class="daily-when">${t(hass, 'week_empty_range')}</div>`}</div>
+            ${list.length ? this._ringKey(hass, readsPressure
+                || list.some((s) => pressureVerdict(s, this._pressureShare()) !== null)) : ''}
+        </div>`;
+    }
+
+    /**
+     * What the rings' colours mean, as the week's key says it for its pills:
+     * a whole ring, one stopped part-way, and - where the brush reads
+     * pressure - the frames for a little firm and too hard.
+     */
+    _ringKey(hass, marks) {
+        const c = 2 * Math.PI * 7;
+        const ring = (cls, frac = 1, frame = '') => svg`<svg class="key-ring ${cls}" viewBox="0 0 24 24" aria-hidden="true">
+            ${frame ? svg`<circle cx="12" cy="12" r="10.6" class="key-ring-frame ${frame}"/>` : ''}
+            <circle cx="12" cy="12" r="7" class="key-ring-track"/>
+            <circle cx="12" cy="12" r="7" class="key-ring-arc" stroke-dasharray="${c}"
+                stroke-dashoffset="${c * (1 - frac)}" transform="rotate(-90 12 12)"/></svg>`;
+        return html`<div class="week-key ring-key">
+            <div class="week-key-row">
+                <span>${ring('full')}${t(hass, 'week_legend_full')}</span>
+                <span>${ring('stopped', 0.55)}${t(hass, 'week_legend_stopped')}</span>
+            </div>
+            ${marks ? html`<div class="week-key-row">
+                <span>${ring('full', 1, 'firm')}${t(hass, 'week_legend_firm')}</span>
+                <span>${ring('full', 1, 'high')}${t(hass, 'week_legend_high')}</span>
+            </div>` : ''}
         </div>`;
     }
 
@@ -3157,7 +3183,8 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length)
+                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length,
+                        !!(entityIds.pressure_state || entityIds.pressure))
                     : dailyView ? (this._idleView(config) === 'week'
                         ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length,
                             !!(entityIds.pressure_state || entityIds.pressure))

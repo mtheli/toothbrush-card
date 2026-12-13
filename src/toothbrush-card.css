@@ -1290,6 +1290,20 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 /* back · ‹ · day · › · room as wide as back, so the day stays centred */
 .day-all-nav { grid-template-columns: auto auto 1fr auto auto; }
 .day-all-back { display: grid; place-items: center; }
+/* The day's key: small rings drawn as the big ones are. */
+.key-ring {
+    width: calc(14px * var(--tb-scale, 1));
+    height: calc(14px * var(--tb-scale, 1));
+    flex: none;
+    color: #16a34a;
+}
+.key-ring.stopped { color: #dc2626; }
+.key-ring-track, .key-ring-arc { fill: none; stroke-width: 3.2; }
+.key-ring-track { stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb)); }
+.key-ring.stopped .key-ring-track { stroke: rgba(220, 38, 38, 0.22); }
+.key-ring-arc { stroke: currentColor; stroke-linecap: round; }
+.key-ring-frame { fill: none; stroke: #d97706; stroke-width: 1.2; }
+.key-ring-frame.high { stroke: #dc2626; stroke-width: 2; }
 .day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
 .daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }
 .daily-rings.many .daily-ring {
