@@ -200,6 +200,7 @@
   "week_legend_unknown": "ingen værdi",
   "config_idle_view_week": "Seneste 7 dage",
   "config_summary_duration": "Vis den afsluttede session i",
+  "config_merge_touch_ups": "Medregn efterbørstning inden for 5 minutter i sessionen",
   "summary_like_handle": "20 s (som på håndtaget)",
   "week_morning": "morgen",
   "week_evening": "aften",

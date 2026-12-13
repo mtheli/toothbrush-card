@@ -200,6 +200,7 @@
   "week_legend_unknown": "データなし",
   "config_idle_view_week": "過去7日間",
   "config_summary_duration": "終了したセッションの表示時間",
+  "config_merge_touch_ups": "5分以内の磨き直しをセッションに含める",
   "summary_like_handle": "20秒（本体と同じ）",
   "week_morning": "朝",
   "week_evening": "夜",

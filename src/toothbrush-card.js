@@ -7,7 +7,8 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './lo
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
-    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds } from './week-history.js';
+    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
+    foldTouchUps, touchUpSplit } from './week-history.js';
 
 // Morning and evening, in the week's rows and under today's rings.
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
@@ -1263,9 +1264,26 @@ export class ToothbrushCard extends LitElement {
      * duration and routine, so its verdict comes from the shared rule.
      */
     _recFor(session, zones) {
-        if (this._completed && this._isNearest(session, this._completedAt)) {
-            return this._latchedRec();
+        const latched = this._completed && this._isNearest(session, this._completedAt);
+        if (session.parts?.length > 1) {
+            // A session with its touch-ups: judged as a whole, by the shared
+            // rule - a handle's face or score judged only its last part.
+            return {
+                completed: true,
+                at: latched ? this._completedAt : session.endedAt,
+                duration: session.duration,
+                target: session.target,
+                isFull: classifySession(session.duration, session.target, zones).full,
+                stepSeconds: null,
+                fromStore: false,
+                source: latched ? this._completedSource : (session.source || 'history'),
+                face: null,
+                score: null,
+                pressure: session.pressureSeconds ?? null,
+                parts: session.parts,
+            };
         }
+        if (latched) return this._latchedRec();
         return {
             completed: true,
             at: session.endedAt,
@@ -1292,14 +1310,40 @@ export class ToothbrushCard extends LitElement {
     _dailySessionList() {
         const base = this._daily?.sessions;
         if (!base) return null;
-        if (!this._completed || !(this._completedAt > 0)) return base;
-        return mergeSession(base, {
+        // Touch-ups are folded in last, on what is shown only: the loaded
+        // list and the latched session stay as they were, so a record of
+        // either still finds its own run.
+        const fold = (list) => (this._mergesTouchUps() ? foldTouchUps(list) : list);
+        if (!this._completed || !(this._completedAt > 0)) return fold(base);
+        return fold(mergeSession(base, {
             duration: this._completedDuration,
             endedAt: this._completedAt,
             target: this._completedTarget || BRUSHING_DURATION,
             source: this._completedSource || 'live',
             pressureSeconds: this._completedPressure ?? null,
-        }, this.constructor.RECORD_CLOCK_SLACK_MS);
+        }, this.constructor.RECORD_CLOCK_SLACK_MS));
+    }
+
+    /** Whether a run soon after another counts as part of it (merge_touch_ups). */
+    _mergesTouchUps(config = this.config) {
+        return config?.merge_touch_ups !== false;
+    }
+
+    /**
+     * The latched session as the day views list it: with its touch-ups, if
+     * it ended one. null where it stands alone, or without a list.
+     */
+    _latchedWithTouchUps(sessions, zones) {
+        if (!sessions || !this._completed || !(this._completedAt > 0)) return null;
+        const own = sessions.find((s) => s.parts?.length > 1 && this._isNearest(s, this._completedAt));
+        return own ? this._recFor(own, zones) : null;
+    }
+
+    /** A duration with its touch-ups: "2:05 + 0:15" (the longest part and the rest). */
+    _durationText(s) {
+        const split = touchUpSplit(s);
+        if (!split) return this._formatTime(s?.duration || 0);
+        return `${this._formatTime(split.main)} + ${this._formatTime(split.rest)}`;
     }
 
     /** A small chevron: up = "opens", down = "closes" (the daily view's hints). */
@@ -2325,7 +2369,8 @@ export class ToothbrushCard extends LitElement {
             'charging', 'charge', 'shutdown'].includes(String(statusSlug).toLowerCase());
         // The session on screen: the latched one, or the one opened from a
         // ring. Everything below reads it from here.
-        const rec = opened ? this._recFor(opened.session, numSectors) : this._latchedRec();
+        const rec = opened ? this._recFor(opened.session, numSectors)
+            : this._latchedWithTouchUps(dailySessions, numSectors) || this._latchedRec();
         const showRecap = !dailyView && (opened ? true : latchedRecap);
         const showCompleted = showRecap && rec.isFull;
         const showAborted = showRecap && !rec.isFull;
@@ -2541,6 +2586,9 @@ export class ToothbrushCard extends LitElement {
         // reported as 32% of a 2:00 Clean. Falls back to the live reading
         // where the session never recorded one.
         const recapTarget = (showRecap && rec.target) || targetDuration;
+        // A session shown with its touch-ups: the longest part, and the rest.
+        const split = showRecap && !sessionWithheld ? touchUpSplit(rec) : null;
+        const touchUp = split ? { first: split.main, rest: split.rest } : null;
         // A session that stopped early, with no zones to show for it. The
         // card only knows which zones were brushed if it was open at the
         // time - reload the page and that is gone, while the recap itself
@@ -3053,15 +3101,17 @@ export class ToothbrushCard extends LitElement {
                             <span class="session-label">${t(hass, 'session')}</span>
                             <div class="timer-display ${active ? 'active' : ''}"
                                  @click="${() => this._showMoreInfo(entityIds.duration)}">
-                                ${this._formatTime(displayDuration)}
+                                ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
                             </div>
+                            ${touchUp ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>` : ''}
                         </div>
                     </div>` : html`
                     <div class="center-info standalone" @click="${() => this._showMoreInfo(entityIds.duration)}">
                         <span class="session-label">${t(hass, 'session')}</span>
                         <div class="timer-display ${active ? 'active' : ''}">
-                            ${this._formatTime(displayDuration)}
+                            ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
                         </div>
+                        ${touchUp ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>` : ''}
                     </div>`}
 
                     ${restingStatus && !bottomLeftEl && !bottomRightEl ? '' : html`<div class="status-row">
@@ -3096,7 +3146,7 @@ export class ToothbrushCard extends LitElement {
                         </div>
                         <div class="progress-labels">
                             <span>${sectorLabel || ''}</span>
-                            <span>${recapTarget > 0 ? html`${this._formatTime(displayDuration)} / ${this._formatTime(recapTarget)}` : ''}</span>
+                            <span>${recapTarget > 0 ? html`${this._formatTime(touchUp ? touchUp.first : displayDuration)} / ${this._formatTime(recapTarget)}${touchUp ? ` + ${this._formatTime(touchUp.rest)}` : ''}` : ''}</span>
                             <span>${progressPct}%</span>
                         </div>
                     </div>
@@ -3192,7 +3242,7 @@ export class ToothbrushCard extends LitElement {
             const pv = pressureVerdict(s, this._pressureShare());
             const high = pv === 'high' || pv === 'firm';
             return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
-                    role="img" aria-label="${this._formatTime(s.duration)}${high ? ` · ${t(hass, pv === 'firm' ? 'week_pressure_firm' : 'week_pressure_high')}` : ''}">
+                    role="img" aria-label="${this._durationText(s)}${high ? ` · ${t(hass, pv === 'firm' ? 'week_pressure_firm' : 'week_pressure_high')}` : ''}">
                 <!-- No mark for the newest: two rings and the line below say
                      which it is, and a second circle beside the red one read
                      as a double frame. -->
@@ -3201,7 +3251,10 @@ export class ToothbrushCard extends LitElement {
                 <circle cx="60" cy="60" r="${r}" class="daily-arc"
                     stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
                     transform="rotate(-90 60 60)"/>
-                <text x="60" y="69" class="daily-ring-text">${this._formatTime(s.duration)}</text></svg>`;
+                ${touchUpSplit(s) ? svg`
+                <text x="60" y="64" class="daily-ring-text">${this._formatTime(touchUpSplit(s).main)}</text>
+                <text x="60" y="84" class="daily-ring-touchup">+ ${this._formatTime(touchUpSplit(s).rest)}</text>`
+                : svg`<text x="60" y="69" class="daily-ring-text">${this._formatTime(s.duration)}</text>`}</svg>`;
         }
     }
 
@@ -3560,7 +3613,7 @@ export class ToothbrushCard extends LitElement {
             const fill = Math.min(1, s.duration / v.target) * 100;
             const p = dots ? pressureVerdict(s, share) : undefined;
             return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}" @click=${() => this._pickSession(s)}
-                    title="${label} · ${formatClock(hass, s.endedAt)} · ${this._formatTime(s.duration)}${p === undefined ? ''
+                    title="${label} · ${formatClock(hass, s.endedAt)} · ${this._durationText(s)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'firm' ? 'week_pressure_firm' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
                 <span class="${['week-pill', v.full ? '' : 'stopped', p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''].filter(Boolean).join(' ')}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
@@ -3675,7 +3728,7 @@ export class ToothbrushCard extends LitElement {
                 <div class="done-text">
                     <p><span>${aborted ? t(hass, 'aborted_title') : html`&#10003; ${t(hass, 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
-                    <span>${this._formatTime(last.duration)} · ${zonesText}${recapHigh
+                    <span>${this._durationText(last)} · ${zonesText}${recapHigh
                         || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}</span>
                 </div>
                 ${this._openButton(hass, last)}

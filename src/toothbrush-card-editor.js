@@ -791,6 +791,14 @@ export class ToothbrushCardEditor extends LitElement {
                     </div>`}
                 ` : ''}
 
+                <div class="field row">
+                    <ha-switch
+                        .checked=${this._config.merge_touch_ups !== false}
+                        @change=${(ev) => this._valueChanged('merge_touch_ups', ev.target.checked ? '' : false)}
+                    ></ha-switch>
+                    <span>${t(this.hass, 'config_merge_touch_ups')}</span>
+                </div>
+
                 ${this._config.tooth_style !== 'none' ? html`
                     <div class="field">
                         <ha-selector

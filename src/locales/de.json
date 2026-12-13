@@ -200,6 +200,7 @@
   "week_legend_unknown": "kein Wert",
   "config_idle_view_week": "Letzte 7 Tage",
   "config_summary_duration": "Abgeschlossene Sitzung zeigen für",
+  "config_merge_touch_ups": "Nachputzen innerhalb von 5 Minuten zur Sitzung zählen",
   "summary_like_handle": "20 s (wie am Griff)",
   "week_morning": "morgens",
   "week_evening": "abends",

@@ -200,6 +200,7 @@
   "week_legend_unknown": "no reading",
   "config_idle_view_week": "Last 7 days",
   "config_summary_duration": "Show the finished session for",
+  "config_merge_touch_ups": "Count a touch-up within 5 minutes as part of the session",
   "summary_like_handle": "20 s (like the handle)",
   "week_morning": "morning",
   "week_evening": "evening",

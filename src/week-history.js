@@ -184,6 +184,62 @@ export function slotBounds(day, part) {
     return { start: atHour(day, EVENING_FROM_HOUR), end: atHour(next.getTime(), MORNING_FROM_HOUR) };
 }
 
+/** How long after one run a new one still counts as touching up: 5 minutes. */
+export const TOUCH_UP_GAP_MS = 5 * 60_000;
+
+/**
+ * Touch-ups folded into the run before them: a run that starts at most
+ * `gapMs` after the previous one ended, in the same place (morning or
+ * evening), counts as part of it - as a handle that resumes a paused session
+ * does. The folded session ends with its last part, runs as long as its
+ * parts together and keeps them in `parts` ({duration, endedAt}); its high
+ * pressure is the parts' sum only where every part reports one. The list
+ * given is not changed.
+ */
+export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS) {
+    const out = [];
+    for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
+        const prev = out[out.length - 1];
+        const start = sessionStart(s);
+        if (prev && start - prev.endedAt <= gapMs) {
+            const a = slotOf(sessionStart(prev));
+            const b = slotOf(start);
+            if (a.day === b.day && a.part === b.part) {
+                const parts = [...(prev.parts || [{ duration: prev.duration, endedAt: prev.endedAt }]),
+                    { duration: s.duration, endedAt: s.endedAt }];
+                const known = (x) => x !== undefined && x !== null && Number.isFinite(Number(x));
+                out[out.length - 1] = {
+                    ...prev,
+                    startedAt: sessionStart(prev),
+                    endedAt: s.endedAt,
+                    duration: prev.duration + s.duration,
+                    pressureSeconds: known(prev.pressureSeconds) && known(s.pressureSeconds)
+                        ? Number(prev.pressureSeconds) + Number(s.pressureSeconds) : null,
+                    // A reading without seconds: too hard in one part is too
+                    // hard for the session.
+                    pressure: prev.pressure === 'high' || s.pressure === 'high'
+                        ? 'high' : (prev.pressure ?? s.pressure ?? null),
+                    parts,
+                };
+                continue;
+            }
+        }
+        out.push(s);
+    }
+    return out;
+}
+
+/**
+ * A folded session as it is written: its longest part, and what the others
+ * add - "2:05 + 0:35" for 0:20, 2:05 and 0:15. null for a single run.
+ */
+export function touchUpSplit(session) {
+    const parts = session?.parts;
+    if (!(parts?.length > 1)) return null;
+    const main = Math.max(...parts.map((p) => Number(p.duration) || 0));
+    return { main, rest: Math.max(0, (Number(session.duration) || 0) - main) };
+}
+
 /**
  * The week as places: for every day in `days` (local midnights, oldest
  * first) a morning and an evening, each one of

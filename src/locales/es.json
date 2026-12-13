@@ -200,6 +200,7 @@
   "week_legend_unknown": "sin dato",
   "config_idle_view_week": "Últimos 7 días",
   "config_summary_duration": "Mostrar la sesión terminada durante",
+  "config_merge_touch_ups": "Contar un repaso en los 5 minutos siguientes como parte de la sesión",
   "summary_like_handle": "20 s (como el mango)",
   "week_morning": "mañana",
   "week_evening": "noche",

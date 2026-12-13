@@ -916,6 +916,19 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     font-variant-numeric: tabular-nums;
 }
 .daily-ring.empty .daily-ring-text { fill: var(--secondary-text-color, #888); }
+/* A touch-up after the run it belongs to: "+ 0:15" under the first part. */
+.daily-ring-touchup {
+    font-size: 15px;
+    text-anchor: middle;
+    fill: var(--secondary-text-color, #888);
+    font-variant-numeric: tabular-nums;
+}
+.timer-touchup {
+    font-size: calc(12px * var(--tb-scale, 1));
+    color: var(--secondary-text-color);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+}
 .daily-part {
     width: calc(13px * var(--tb-scale, 1));
     height: calc(13px * var(--tb-scale, 1));

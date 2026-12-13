@@ -200,6 +200,7 @@
   "week_legend_unknown": "无数据",
   "config_idle_view_week": "最近 7 天",
   "config_summary_duration": "完成后的显示时长",
+  "config_merge_touch_ups": "将 5 分钟内的补刷计入本次刷牙",
   "summary_like_handle": "20 秒（与牙刷一致）",
   "week_morning": "早上",
   "week_evening": "晚上",

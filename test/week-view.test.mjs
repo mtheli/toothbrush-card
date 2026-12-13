@@ -507,7 +507,7 @@ describe('a day with all its sessions', () => {
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [
                 stored(1, iso(8, 7, 0)),
-                stored(2, iso(8, 7, 5), { duration: 40 }),
+                stored(2, iso(8, 7, 15), { duration: 40 }),
                 stored(3, iso(8, 19, 0)),
                 stored(4, iso(8, 19, 10), { duration: 30 }),
             ] },
