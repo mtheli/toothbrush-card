@@ -160,7 +160,12 @@ function oneRun(a, b) {
 const ACCOUNTS = Symbol('accounts');
 const accountsOf = (s) => s[ACCOUNTS] || new Set([s.source || 'history']);
 
-export function mergeSession(list, session, slackMs) {
+/**
+ * Folds one account of a session into a list of sessions. `recorderRuns`:
+ * the list is being built from the recorder's rebuild, which names every
+ * run once - two of its runs are never one session.
+ */
+export function mergeSession(list, session, slackMs, { recorderRuns = false } = {}) {
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
     const combine = (winner, other) => {
         const out = { ...winner };
@@ -185,8 +190,11 @@ export function mergeSession(list, session, slackMs) {
     (list || []).forEach((existing, i) => {
         const d = Math.abs(existing.endedAt - session.endedAt);
         // The recorder's rebuild names every run once: two of its runs are
-        // two runs, however alike - 1:00 and a 1:00 touch-up 80 s later.
-        const twice = session.source === 'history' && accountsOf(existing).has('history');
+        // two runs, however alike - 1:00 and a 1:00 touch-up 80 s later. Not
+        // so the session on the badge: rebuilt from history, it is one of
+        // those runs.
+        const twice = recorderRuns && session.source === 'history'
+            && accountsOf(existing).has('history');
         if (d <= slackMs && d < gap && !twice && oneRun(existing, session)) {
             match = i; gap = d;
         }

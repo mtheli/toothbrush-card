@@ -1630,7 +1630,8 @@ export class ToothbrushCard extends LitElement {
         if (fromService) {
             daily.source = 'service';
             daily.sessions = (fromRecorder || []).reduce((list, s) =>
-                mergeSession(list, s, this.constructor.RECORD_CLOCK_SLACK_MS), fromService);
+                mergeSession(list, s, this.constructor.RECORD_CLOCK_SLACK_MS, { recorderRuns: true }),
+                fromService);
         } else {
             daily.source = 'recorder';
             // No rows at all: the duration entity is not recorded (excluded

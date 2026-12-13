@@ -193,10 +193,15 @@ describe('two runs close together', () => {
         // 1:00, then a 1:00 touch-up 86 s later; no record from the handle.
         const a = { duration: 60, endedAt: T, source: 'history' };
         const b = { duration: 60, endedAt: T + 86_000, source: 'history' };
-        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000), []).length, 2);
+        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000, { recorderRuns: true }), []).length, 2);
         // Also once a record has joined the first of them.
         const rec = { duration: 61, endedAt: T + 5_000, source: 'device' };
-        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000), [rec]).length, 2);
+        assert.equal([a, b].reduce((l, s) => mergeSession(l, s, 120_000, { recorderRuns: true }), [rec]).length, 2);
+    });
+    test('the badge\'s session rebuilt from history is one of the recorder\'s runs', () => {
+        const a = { duration: 74, endedAt: T, source: 'history' };
+        const b = { duration: 123, endedAt: T + 165_000, source: 'history' };
+        assert.equal(mergeSession([a, b], { ...b }, 120_000).length, 2);
     });
     test('readings that stopped part-way through are still the same session', () => {
         const main = { duration: 160, endedAt: T, source: 'device' };
