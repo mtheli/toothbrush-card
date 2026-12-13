@@ -2,6 +2,7 @@
   "conn_via_charger": "Livedata via ladestationen",
   "conn_charger_paired": "Ladestation parret",
   "conn_bt_active": "Livedata via Bluetooth",
+  "conn_bt_reading": "Gemte sessioner læses via Bluetooth",
   "conn_bt_connected": "Bluetooth forbundet",
   "conn_bt_charger_active": "Live data via Bluetooth til ladestationen",
   "conn_bt_charger_connected": "Bluetooth forbundet til ladestationen",

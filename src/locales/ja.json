@@ -2,6 +2,7 @@
   "conn_via_charger": "充電スタンド経由のライブデータ",
   "conn_charger_paired": "充電スタンドとペアリング済み",
   "conn_bt_active": "Bluetooth 経由のライブデータ",
+  "conn_bt_reading": "保存されたセッションを Bluetooth で読み込み中",
   "conn_bt_connected": "Bluetooth 接続済み",
   "conn_bt_charger_active": "充電スタンドへの Bluetooth 経由のライブデータ",
   "conn_bt_charger_connected": "充電スタンドに Bluetooth で接続済み",

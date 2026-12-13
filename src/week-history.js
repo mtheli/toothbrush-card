@@ -245,14 +245,17 @@ export function touchUpSplit(session) {
  * first) a morning and an evening, each one of
  *   'done'    - a session; the longest one in it, or `prefer` (an end time)
  *               where that one is in it, so the place the card marks as new
- *               is the session its line describes,
+ *               is the session its line describes - unless the place was
+ *               already brushed in full (`complete`, a test on a session):
+ *               a short run after that does not undo it,
  *   'open'    - nothing yet, and the place is not over,
  *   'missed'  - nothing, the place is over and the data reaches back to it,
  *   'unknown' - nothing, and the data does not reach back that far
  *               (`coverage`: the earliest moment any source answers for),
  * and `extra`, how many more sessions the day had than it shows.
  */
-export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000) {
+export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000,
+    complete = null) {
     const byPlace = new Map();
     for (const s of sessions || []) {
         const { day, part } = slotOf(sessionStart(s));
@@ -274,7 +277,10 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
                     if (d <= slackMs && d < gap) { preferred = s; gap = d; }
                 }
             }
-            const shown = preferred || list.reduce((a, b) => (b.duration > a.duration ? b : a));
+            const longest = list.reduce((a, b) => (b.duration > a.duration ? b : a));
+            if (preferred && complete && !complete(preferred)
+                && list.some((s) => s !== preferred && complete(s))) preferred = null;
+            const shown = preferred || longest;
             return { state: 'done', session: shown, count: list.length, ...bounds };
         }
         if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };

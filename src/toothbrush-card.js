@@ -2519,9 +2519,11 @@ export class ToothbrushCard extends LitElement {
                             ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
                         </div>
                         <div class="header-icons">
-                            <svg class="conn-icon ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
-                                <title>${initBtConnected ? t(hass, 'conn_bt_connected') : t(hass, 'conn_bt_disconnected')}</title>
-                                <path d="${initBtConnected ? CONN_ICONS.bluetooth : CONN_ICONS.bluetooth_off}"/>
+                            <svg class="conn-icon ${initBtConnected && syncing ? 'active' : ''} ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
+                                <title>${!initBtConnected ? t(hass, 'conn_bt_disconnected')
+                                    : syncing ? t(hass, 'conn_bt_reading') : t(hass, 'conn_bt_connected')}</title>
+                                <path d="${!initBtConnected ? CONN_ICONS.bluetooth_off
+                                    : syncing ? CONN_ICONS.bluetooth_settings : CONN_ICONS.bluetooth}"/>
                             </svg>
                             ${entityIds.esp_bridge_alive ? html`
                             <svg class="conn-icon ${espConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor"
@@ -2770,6 +2772,11 @@ export class ToothbrushCard extends LitElement {
             now: Date.now(),
         });
         const btActive = active || batteryIsCharging;
+        // Stored sessions being read: a sync shown below, or only the
+        // session that just ended, which shows nothing else.
+        const historyAttrs = entityIds.session_history
+            ? hass.states[entityIds.session_history]?.attributes || {} : {};
+        const btReading = !!(historyAttrs.syncing || historyAttrs.fetching);
         // Charging station (oralb_live): the handle talks through an iO Sense
         // instead of holding its single BLE slot for us. Both facts sit on the
         // main entity, so no extra entity lookup is needed. Deliberately not a
@@ -3128,15 +3135,17 @@ export class ToothbrushCard extends LitElement {
                         ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
                     </div>
                     <div class="header-icons">
-                        <svg class="conn-icon ${btActive ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
+                        <svg class="conn-icon ${btActive || btReading ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
                              viewBox="0 0 24 24" fill="currentColor">
                             <title>${!btConnected ? t(hass, 'conn_bt_disconnected')
                                 : viaCharger
                                     ? (btActive ? t(hass, 'conn_bt_charger_active')
                                         : t(hass, 'conn_bt_charger_connected'))
+                                : btReading ? t(hass, 'conn_bt_reading')
                                 : btActive ? t(hass, 'conn_bt_active')
                                 : t(hass, 'conn_bt_connected')}</title>
                             <path d="${!btConnected ? CONN_ICONS.bluetooth_off
+                                : btReading ? CONN_ICONS.bluetooth_settings
                                 : btActive ? CONN_ICONS.bluetooth_transfer
                                 : CONN_ICONS.bluetooth}"/>
                         </svg>
@@ -3688,7 +3697,8 @@ export class ToothbrushCard extends LitElement {
         // As the line does: a session of today's, until it is dismissed.
         const fresh = last && this._placeOpen(last) ? last : null;
         const week = weekSlots(list, days, now, coverage,
-            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
+            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
+            (s) => classifySession(s.duration, s.target, zones).full);
         let done = 0;
         let due = 0;
         let total = 0;

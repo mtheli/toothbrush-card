@@ -2,6 +2,7 @@
   "conn_via_charger": "Datos en tiempo real a través de la base de carga",
   "conn_charger_paired": "Base de carga emparejada",
   "conn_bt_active": "Datos en tiempo real a través de Bluetooth",
+  "conn_bt_reading": "Leyendo sesiones guardadas por Bluetooth",
   "conn_bt_connected": "Bluetooth conectado",
   "conn_bt_charger_active": "Datos en tiempo real a través de Bluetooth a la base de carga",
   "conn_bt_charger_connected": "Bluetooth conectado a la base de carga",

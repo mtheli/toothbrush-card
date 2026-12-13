@@ -63,6 +63,19 @@ describe('the places of a week', () => {
         assert.equal(week[6].morning.session.duration, 130);
     });
 
+    test('a short run after a complete session does not undo the place', () => {
+        const full = session(9, 7, 0, 150);
+        const short = session(9, 7, 10, 25);
+        const complete = (s) => s.duration >= 108;
+        const week = weekSlots([full, short], days, at(9, 8), -Infinity, short.endedAt, 120_000, complete);
+        assert.equal(week[6].morning.session.duration, 150);
+        assert.equal(week[6].morning.count, 2);
+        // Nothing complete before it: the run just finished is what shows.
+        const first = session(9, 7, 0, 30);
+        const again = weekSlots([first, short], days, at(9, 8), -Infinity, short.endedAt, 120_000, complete);
+        assert.equal(again[6].morning.session.duration, 25);
+    });
+
     test('this morning is open until two, then missed', () => {
         assert.equal(weekSlots([], days, at(9, 13, 0))[6].morning.state, 'open');
         assert.equal(weekSlots([], days, at(9, 14, 1))[6].morning.state, 'missed');

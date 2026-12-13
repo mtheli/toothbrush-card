@@ -2,6 +2,7 @@
   "conn_via_charger": "通过充电座获取实时数据",
   "conn_charger_paired": "充电座已配对",
   "conn_bt_active": "通过蓝牙获取实时数据",
+  "conn_bt_reading": "正在通过蓝牙读取已保存的刷牙记录",
   "conn_bt_connected": "蓝牙已连接",
   "conn_bt_charger_active": "通过蓝牙连接充电座获取实时数据",
   "conn_bt_charger_connected": "已通过蓝牙连接充电座",

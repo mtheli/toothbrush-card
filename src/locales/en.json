@@ -2,6 +2,7 @@
   "conn_via_charger": "Live data via the charging station",
   "conn_charger_paired": "Charging station paired",
   "conn_bt_active": "Live data over Bluetooth",
+  "conn_bt_reading": "Reading stored sessions over Bluetooth",
   "conn_bt_connected": "Bluetooth connected",
   "conn_bt_charger_active": "Live data over Bluetooth to the charging station",
   "conn_bt_charger_connected": "Bluetooth connected to the charging station",
