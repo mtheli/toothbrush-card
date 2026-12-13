@@ -16,6 +16,71 @@ export const SESSION_SERVICES = {
 };
 
 /**
+ * Integrations whose sessions the card can read from the long-term
+ * statistics they write, by platform: where there is no get_sessions to ask
+ * and the recorder cannot tell the sessions apart (a handle with no live
+ * state). oclean_ble files every session it reads under its real time, also
+ * those read after Home Assistant or the handle was away, as one row per
+ * hour named after the handle's address.
+ */
+export const SESSION_STATISTICS = {
+    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration` },
+};
+
+/** A Bluetooth address as oclean_ble spells it in a statistic id. */
+export function statisticSlug(mac) {
+    if (typeof mac !== 'string' || !/^[0-9a-f]{2}([:_-][0-9a-f]{2}){5}$/i.test(mac.trim())) {
+        return null;
+    }
+    return mac.trim().replace(/[:-]/g, '_').toLowerCase();
+}
+
+const HOUR_MS = 3600000;
+const statTime = (v) => (typeof v === 'number' ? v : Date.parse(v));
+
+/**
+ * The sessions a statistics response holds for one duration statistic, in
+ * the card's shape and oldest first. null when the response has no list for
+ * it, so the caller can fall back.
+ *
+ * A row is one session, filed under the hour it was stamped in: the start
+ * is that hour, not the minute (`hourOnly`). Two sessions in one hour leave
+ * only the later one. The handle's record, where it is one of them, gives
+ * its exact time back: `exact` is that record ({startedAt, duration}).
+ */
+export function sessionsFromStatistics(response, statisticId, { exact = null } = {}) {
+    const rows = response?.[statisticId];
+    if (!Array.isArray(rows)) return null;
+    const out = [];
+    let count = 0;
+    let oldest = Infinity;
+    for (const row of rows) {
+        const hour = statTime(row?.start);
+        const duration = Math.round(Number(row?.state ?? row?.mean));
+        if (!Number.isFinite(hour) || !(duration > 0)) continue;
+        count += 1;
+        oldest = Math.min(oldest, hour);
+        if (duration < MIN_RECAP_SECONDS) continue;
+        const isRecord = !!exact && Number.isFinite(exact.startedAt)
+            && Math.floor(exact.startedAt / HOUR_MS) * HOUR_MS === hour
+            && Math.abs(Number(exact.duration) - duration) <= 1;
+        const startedAt = isRecord ? exact.startedAt : hour;
+        out.push({
+            duration,
+            startedAt,
+            endedAt: startedAt + duration * 1000,
+            target: BRUSHING_DURATION,
+            source: 'device',
+            pressureSeconds: null,
+            hourOnly: !isRecord,
+        });
+    }
+    out.sort((a, b) => a.endedAt - b.endedAt);
+    Object.defineProperty(out, 'answered', { value: { count, oldest } });
+    return out;
+}
+
+/**
  * A pressure reading as the card shows it: 'high', 'normal', or the raw
  * value when it is neither. null for no reading at all.
  */

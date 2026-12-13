@@ -46,25 +46,25 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 | Xiaomi | [`xiaomi_ble`](https://www.home-assistant.io/integrations/xiaomi_ble/) (built into HA Core) | ✅ |
 | Laifen | [`laifen_ble`](https://github.com/UrbanTechIO/Laifen) (custom component) | ✅ |
 | quip | [`quip_ble`](https://github.com/ciaran-png/ha-quip-ble) (custom component) | ✅ |
-| Oclean | [`oclean_ble`](https://github.com/deniskie/ha-oclean-integration) (custom component) | ⏸️ |
+| Oclean | [`oclean_ble`](https://github.com/deniskie/ha-oclean-integration) (custom component) | 🧪 |
 | Playbrush | — | ⏸️ |
 
-✅ supported · ⏸️ not yet sensible
+✅ supported · 🧪 in preparation, not yet tested on a real handle · ⏸️ not yet sensible
 
 The readings the card can show depend on what each integration provides:
 
-| Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Live timer | ✓ | ✓ | ○ ¹ | ✓ | — |
-| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based |
-| Battery | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Pressure | ✓ | ✓ | — | ✓ ³ | — |
-| Intensity | — | ✓ | — | — | — |
-| Mode | ✓ | ✓ + select | — | ✓ + select | — |
-| Score | — | — | ✓ | — | — |
-| Brush head | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — |
-| Ring color | ✓ ⁶ | — | — | — | — |
-| Connection | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ |
+| Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ | Oclean ⁹ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Live timer | ✓ | ✓ | ○ ¹ | ✓ | — | — |
+| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
+| Battery | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
+| Pressure | ✓ | ✓ | — | ✓ ³ | — | — |
+| Intensity | — | ✓ | — | — | — | — |
+| Mode | ✓ | ✓ + select | — | ✓ + select | — | — |
+| Score | — | — | ✓ | — | — | ✓ |
+| Brush head | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — | — |
+| Ring color | ✓ ⁶ | — | — | — | — | — |
+| Connection | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ |
 
 ¹ the Xiaomi broadcast has no live timer/sectors — the card synthesizes a session timer with time-based quadrants\
 ² aligned with the handle's 30s pacer when enabled; the routine length comes from the Brushing Duration sensor (Wave Pro; Wave with laifen_ble 3.0.5+), on older Wave releases from the number entity (3.0.3+)\
@@ -73,7 +73,8 @@ The readings the card can show depend on what each integration provides:
 ⁵ applies to both `oralb` and `oralb_live` — the latter mirrors the built-in integration's entities, so the card reads it identically. Its smiley sensor is shown in the done badge as the handle's own verdict on the finished session ([icon reference](docs/ICONS.md#done-badge)); values that are not decoded yet display their raw name so they can be reported in [#20](https://github.com/mtheli/toothbrush-card/issues/20). Its battery time remaining is not shown yet, same issue\
 ⁶ `oralb_live` 0.7.22+ only — the color the handle's own light ring is set to; the card paints it as the accent when no accent color is configured (see [Header](#header))\
 ⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
-⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth
+⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth\
+⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in). `oclean_ble` offers no session service, so the week is read from the long-term statistics it writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute (except for the last session, which the record dates exactly), and two sessions in the same hour count as one. The integration's per-zone values are not shown yet: what they measure differs between models, and the quadrants of a recap stay time-based
 
 **Tested devices**
 
@@ -85,7 +86,6 @@ The readings the card can show depend on what each integration provides:
 
 #### Not yet sensible
 
-- **Oclean** (`oclean_ble`) — rich per-zone statistics, but only after a session ends; no live brushing state the card could animate. Will revisit if a live status entity becomes available. *Last checked against v1.5.0 (2026-12-02): still no binary sensor platform.*
 - **Playbrush** — no Home Assistant integration available yet. *Last checked 2026-09-20.*
 
 These entries are only as current as the version they were read against, so each one says which that was. A newer release may well have added what is missing here — if you are looking at one, please say so in an issue rather than assuming the table is still right.
