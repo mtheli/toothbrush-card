@@ -5,7 +5,7 @@ import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './i
 import { t } from './translations.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
-    sessionsOnDay, nextDay } from './daily-history.js';
+    sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
     foldTouchUps, touchUpSplit } from './week-history.js';
@@ -1015,6 +1015,16 @@ export class ToothbrushCard extends LitElement {
                     if (endedAt < notBefore - slack) return false;
                 }
             } else if (endedAt < notBefore - slack) {
+                return false;
+            }
+            // A watched session and a record of another length are two
+            // sessions, however close in time: a touch-up begun seconds
+            // after a session ends inside any slack, and a record that
+            // carries no number (one the integration filed from what it
+            // watched) is settled by nothing else.
+            if (this._completed && this._completedSource === null
+                    && this._completedDuration > 0
+                    && !sameDuration(this._completedDuration, duration)) {
                 return false;
             }
         }
@@ -3408,10 +3418,15 @@ export class ToothbrushCard extends LitElement {
     _summaryAnchor() {
         const end = this._completedAt;
         if (!(end > 0)) return 0;
+        // The same session told again (a record after the watched end) keeps
+        // its countdown; a touch-up seconds later is close in time but not
+        // in length, and starts its own.
         const same = this._summaryFor > 0
-            && Math.abs(this._summaryFor - end) <= this.constructor.RECORD_CLOCK_SLACK_MS;
+            && Math.abs(this._summaryFor - end) <= this.constructor.RECORD_CLOCK_SLACK_MS
+            && sameDuration(this._summaryDuration, this._completedDuration);
         if (!same) this._summaryAt = Math.min(end, Date.now());
         this._summaryFor = end;
+        this._summaryDuration = this._completedDuration;
         return this._summaryAt;
     }
 

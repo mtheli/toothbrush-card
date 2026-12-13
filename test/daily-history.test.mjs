@@ -150,3 +150,18 @@ describe('a reading repeated after the session', () => {
         assert.equal(out[0].endedAt, (t0 + 160) * 1000);
     });
 });
+
+describe('two runs close together', () => {
+    const T = Date.parse('2026-12-13T09:30:49Z');
+    test('a touch-up after a session stays a run of its own', () => {
+        const main = { duration: 160, endedAt: T, source: 'device' };
+        const touch = { duration: 12, endedAt: T + 20_000, source: 'live' };
+        assert.equal(mergeSession([main], touch, 120_000).length, 2);
+    });
+    test('readings that stopped part-way through are still the same session', () => {
+        const main = { duration: 160, endedAt: T, source: 'device' };
+        const partial = { duration: 90, endedAt: T - 70_000, source: 'history' };
+        assert.equal(mergeSession([main], partial, 120_000).length, 1);
+    });
+});
+

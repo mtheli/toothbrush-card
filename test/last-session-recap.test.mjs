@@ -1295,3 +1295,31 @@ describe('pressure that arrives after the session', () => {
         });
     }
 });
+
+describe('a touch-up seconds after a session', () => {
+    test('is not replaced by a record of another length', async () => {
+        // Watched: 0:12 ending at ENDED. On offer: a 2:40 record with no
+        // number, dated to end at the same moment (an integration that
+        // filed the old timer as the touch-up's duration).
+        const { el, hass } = await idleCard({ record: { attributes: { source: 'observed', session_id: null } } });
+        el._completed = true;
+        el._completedAt = ENDED.getTime();
+        el._completedDuration = 12;
+        el._completedSource = null;
+        el._baselineSessionId = null;
+        assert.equal(el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0, ENDED.getTime()), false);
+        assert.equal(el._completedDuration, 12);
+    });
+
+    test('a record of the same length still replaces the watched one', async () => {
+        const { el, hass } = await idleCard();
+        el._completed = true;
+        el._completedAt = ENDED.getTime() + 3000;
+        el._completedDuration = 158;
+        el._completedSource = null;
+        el._baselineSessionId = null;
+        assert.equal(el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0, ENDED.getTime()), true);
+        assert.equal(el._completedDuration, 160);
+    });
+});
+

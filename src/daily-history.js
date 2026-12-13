@@ -111,6 +111,34 @@ const SOURCE_RANK = { history: 0, reading: 1, live: 2, device: 3 };
 // What one account of a session may know and the other not: the winner
 // keeps its own, and takes these from the other where it has none.
 const CARRIED = ['pressureSeconds', 'pressure', 'startedAt'];
+/**
+ * Whether two durations can be one session told twice: a few seconds apart
+ * (a watched end lags, a record rounds), never 0:12 against 2:40 - a
+ * touch-up seconds after a session is inside any clock slack, and only its
+ * length tells it apart.
+ */
+export function sameDuration(a, b) {
+    const x = Number(a) || 0;
+    const y = Number(b) || 0;
+    return Math.abs(x - y) <= Math.max(10, 0.25 * Math.max(x, y));
+}
+
+/**
+ * Whether two accounts close in time can be one run: as long, or the
+ * shorter lying mostly inside the longer (readings that stopped part-way
+ * through). A touch-up after a session is neither - it starts once the
+ * session is over.
+ */
+function oneRun(a, b) {
+    if (sameDuration(a.duration, b.duration)) return true;
+    const span = (s) => [s.endedAt - (Number(s.duration) || 0) * 1000, s.endedAt];
+    const [a0, a1] = span(a);
+    const [b0, b1] = span(b);
+    const overlap = Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+    const shorter = Math.min(a1 - a0, b1 - b0);
+    return shorter > 0 && overlap >= shorter / 2;
+}
+
 export function mergeSession(list, session, slackMs) {
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
     const combine = (winner, other) => {
@@ -130,7 +158,9 @@ export function mergeSession(list, session, slackMs) {
     let gap = Infinity;
     (list || []).forEach((existing, i) => {
         const d = Math.abs(existing.endedAt - session.endedAt);
-        if (d <= slackMs && d < gap) { match = i; gap = d; }
+        if (d <= slackMs && d < gap && oneRun(existing, session)) {
+            match = i; gap = d;
+        }
     });
     const out = (list || []).map((existing, i) => (i !== match ? existing
         : rank(session) >= rank(existing)
