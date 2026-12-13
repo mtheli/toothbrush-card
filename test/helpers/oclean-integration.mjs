@@ -32,7 +32,7 @@ const ZONES = ['upper_left_out', 'upper_left_in', 'lower_left_out', 'lower_left_
 // come before the duration on purpose in 'zones-first'.
 const ENTITIES = [
     { domain: 'sensor', key: 'battery', id: 'battery', deviceClass: 'battery', unit: '%' },
-    { domain: 'sensor', key: 'last_brush_score', id: 'score', unit: '%' },
+    { domain: 'sensor', key: 'last_brush_score', id: 'score' },
     { domain: 'sensor', key: 'last_brush_coverage', id: 'coverage', unit: '%' },
     { domain: 'sensor', key: 'last_brush_pressure', id: 'pressure' },
     { domain: 'sensor', key: 'last_brush_time', id: 'last_session', deviceClass: 'timestamp' },
@@ -41,7 +41,7 @@ const ENTITIES = [
     { domain: 'sensor', key: 'brush_mode', id: 'mode' },
     { domain: 'sensor', key: 'model_id', id: 'model' },
     { domain: 'sensor', key: 'last_poll', id: 'last_poll', deviceClass: 'timestamp' },
-    { domain: 'sensor', key: 'battery_voltage', id: 'battery_voltage', deviceClass: 'voltage', unit: 'V' },
+    { domain: 'sensor', key: 'battery_voltage', id: 'battery_voltage', deviceClass: 'voltage', unit: 'mV' },
     { domain: 'sensor', key: 'stored_sessions', id: 'stored_sessions' },
     { domain: 'sensor', key: 'last_brush_duration', id: 'duration', deviceClass: 'duration', unit: 'min' },
     { domain: 'sensor', key: 'cleaned_zones', id: 'cleaned_zones' },
@@ -69,8 +69,8 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
 /**
  * The entity registry and states oclean_ble would publish after one session.
  *
- * @param endedAt     the session's timestamp, ISO: when it ended, as the
- *                    handle stamps it
+ * @param stamp       the session's timestamp, ISO (read as its start - whether
+ *                    the handle stamps the start or the end is not settled)
  * @param duration    seconds brushed
  * @param polledAfter seconds between the end of the session and the poll
  * @param charging    whether the handle sits charging
@@ -79,7 +79,7 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
  * @param order       'registry', or 'zones-first'
  */
 export function ocleanHass({
-    endedAt = new Date(Date.now() - 10 * 60000).toISOString(),
+    stamp = new Date(Date.now() - 10 * 60000).toISOString(),
     duration = 150,
     polledAfter = 120,
     charging = false,
@@ -88,7 +88,7 @@ export function ocleanHass({
 } = {}) {
     const entities = {};
     const states = {};
-    const polledAt = new Date(Date.parse(endedAt) + polledAfter * 1000).toISOString();
+    const polledAt = new Date(Date.parse(stamp) + (duration + polledAfter) * 1000).toISOString();
     let list = ENTITIES;
     if (order === 'zones-first') {
         list = [...list.filter((e) => e.zone || e.key.endsWith('_ratio')),
@@ -116,9 +116,10 @@ export function ocleanHass({
     set('last_brush_score', '92');
     set('last_brush_coverage', '100');
     set('last_brush_pressure', '118');
-    set('last_brush_time', endedAt);
-    set('last_brush_duration', unit === 'min' ? String(Math.round(duration / 60 * 100) / 100)
-        : String(duration), { unit_of_measurement: unit, scheduled_duration_s: 120 });
+    set('last_brush_time', stamp);
+    // Home Assistant converts to the suggested unit without rounding the
+    // state: 131 s reads 2.183333333333333.
+    set('last_brush_duration', unit === 'min' ? String(duration / 60) : String(duration), { unit_of_measurement: unit, scheduled_duration_s: 120 });
     set('brush_head_usage', '23');
     set('brush_head_days', '14');
     set('brush_mode', 'Standard Clean');

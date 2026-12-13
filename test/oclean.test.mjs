@@ -92,25 +92,32 @@ describe('durations in other units', () => {
 });
 
 describe('oclean_ble recap', () => {
-    test('the stamp is the end of the session, not its start', () => {
+    test('the stamp is read as the start, as for every other record', () => {
         const stamp = '2026-03-18T13:33:09Z';
-        assert.equal(recordEndedAt(stamp, 120, 'oclean_ble'), Date.parse(stamp));
+        assert.equal(recordEndedAt(stamp, 120, 'oclean_ble'), Date.parse(stamp) + 120000);
         assert.equal(recordEndedAt(stamp, 120, 'quip_ble'), Date.parse(stamp) + 120000);
         assert.ok(Number.isNaN(recordEndedAt('unknown', 120, 'oclean_ble')));
     });
 
     test('the record becomes the recap, its duration read in seconds', async () => {
         resetStorage();
-        const endedAt = Date.now() - 10 * 60000;
-        const el = await card(ocleanHass({ endedAt: iso(endedAt), duration: 150 }),
+        const stamp = Date.now() - 10 * 60000;
+        const el = await card(ocleanHass({ stamp: iso(stamp), duration: 150 }),
             { idle_view: 'teeth' });
         el.render(); el.render();
         assert.equal(el._wasActiveSession, false);
         assert.equal(el._completed, true);
         assert.equal(el._completedSource, 'device');
         assert.equal(el._completedDuration, 150);
-        assert.equal(el._completedAt, endedAt);
+        assert.equal(el._completedAt, stamp + 150000);
         assert.equal(el._completedIsFull, true);
+    });
+
+    test('an unrounded minute reading is the seconds it came from', async () => {
+        resetStorage();
+        const el = await card(ocleanHass({ duration: 131 }), { idle_view: 'teeth' });
+        el.render(); el.render();
+        assert.equal(el._completedDuration, 131);
     });
 
     test('the same in seconds where the user changed the unit', async () => {
@@ -140,6 +147,10 @@ describe('oclean_ble charging', () => {
 
     test('but does not claim a transfer on the Bluetooth icon', async () => {
         assert.equal((await icons(true)).transfer, false);
+        // The icon is there to be lit: the check above can fail.
+        resetStorage();
+        const el = await card(ocleanHass({ charging: true }), {});
+        assert.match(markup(el.render()), /class="conn-icon /);
     });
 });
 
@@ -175,22 +186,41 @@ describe('oclean_ble sessions from long-term statistics', () => {
     test('the handle record gives its row the exact time back', () => {
         const h = Date.parse('2026-12-12T19:00:00Z');
         const exact = { stamp: h + 42 * 60000, duration: 150 };
+        // As Home Assistant answers for a mean statistic: no state.
         const [s] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
-            { start: h, state: 150, mean: 150 },
-        ] }, DURATION_STATISTIC, { exact, stampedAt: 'end' });
-        assert.equal(s.endedAt, exact.stamp);
-        assert.equal(s.startedAt, exact.stamp - 150000);
-        assert.equal(s.hourOnly, false);
-        // A start stamp is the start.
-        const [u] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
-            { start: h, state: 150, mean: 150 },
+            { start: h, end: h + HOUR, mean: 150 },
         ] }, DURATION_STATISTIC, { exact });
-        assert.equal(u.startedAt, exact.stamp);
+        assert.equal(s.duration, 150);
+        assert.equal(s.startedAt, exact.stamp);
+        assert.equal(s.hourOnly, false);
+        // An integration that stamps the end.
+        const [u] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
+            { start: h, mean: 150 },
+        ] }, DURATION_STATISTIC, { exact, stampedAt: 'end' });
+        assert.equal(u.endedAt, exact.stamp);
+        assert.equal(u.startedAt, exact.stamp - 150000);
+        // A few seconds apart is still the record (a rounded reading).
+        const [v] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
+            { start: h, mean: 147 },
+        ] }, DURATION_STATISTIC, { exact });
+        assert.equal(v.hourOnly, false);
         // Another duration in the same hour is another session.
         const [t] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
-            { start: h, state: 60, mean: 60 },
-        ] }, DURATION_STATISTIC, { exact, stampedAt: 'end' });
+            { start: h, mean: 60 },
+        ] }, DURATION_STATISTIC, { exact });
         assert.equal(t.startedAt, h);
+        assert.equal(t.hourOnly, true);
+    });
+
+    test('a short run filed after a session in the same hour leaves no session', () => {
+        // One row per hour: the run filed last replaces the session, and a
+        // run that short is not a session. What the README says.
+        const h = Date.parse('2026-12-12T06:00:00Z');
+        const out = sessionsFromStatistics({ [DURATION_STATISTIC]: [
+            { start: h, mean: 8 },
+        ] }, DURATION_STATISTIC);
+        assert.equal(out.length, 0);
+        assert.deepEqual(out.answered, { count: 1, oldest: h });
     });
 
     test('no list for the statistic is no answer', () => {
@@ -201,16 +231,16 @@ describe('oclean_ble sessions from long-term statistics', () => {
     test('the card asks the recorder for the statistic named by the device', async () => {
         resetStorage();
         const now = Date.now();
-        const endedAt = now - 10 * 60000;
-        const hass = ocleanHass({ endedAt: iso(endedAt), duration: 150 });
-        const hour = Math.floor(endedAt / HOUR) * HOUR;
+        const stamp = now - 10 * 60000;
+        const hass = ocleanHass({ stamp: iso(stamp), duration: 150 });
+        const hour = Math.floor(stamp / HOUR) * HOUR;
         const asked = [];
         hass.callWS = async (msg) => {
             asked.push(msg);
             if (msg.type !== 'recorder/statistics_during_period') return {};
             return { [DURATION_STATISTIC]: [
-                { start: hour - 24 * HOUR, state: 130, mean: 130 },
-                { start: hour, state: 150, mean: 150 },
+                { start: hour - 24 * HOUR, end: hour - 23 * HOUR, mean: 130 },
+                { start: hour, end: hour + HOUR, mean: 150 },
             ] };
         };
         const el = await card(hass, {});
@@ -226,7 +256,7 @@ describe('oclean_ble sessions from long-term statistics', () => {
         // Today's session is the record, once, at its own time.
         const today = list.filter((s) => s.endedAt > hour);
         assert.equal(today.length, 1);
-        assert.equal(today[0].endedAt, endedAt);
+        assert.equal(today[0].endedAt, stamp + 150000);
     });
 
     test('without a device identifier the address sensor names it', async () => {
@@ -239,5 +269,48 @@ describe('oclean_ble sessions from long-term statistics', () => {
         el.render(); await settle();
         const q = asked.find((m) => m.type === 'recorder/statistics_during_period');
         assert.deepEqual(q?.statistic_ids, [DURATION_STATISTIC]);
+    });
+
+    const statQueries = (asked) => asked.filter((m) => m.type === 'recorder/statistics_during_period');
+
+    test('a query that failed is asked again', async () => {
+        resetStorage();
+        const hass = ocleanHass();
+        const asked = [];
+        let fail = true;
+        hass.callWS = async (msg) => {
+            asked.push(msg);
+            if (msg.type === 'recorder/statistics_during_period' && fail) throw new Error('connection lost');
+            return {};
+        };
+        const el = await card(hass, {});
+        el.render(); await settle(); el.render();
+        assert.equal(statQueries(asked).length, 1);
+        assert.ok(el._daily.retryAt > Date.now(), 'a retry is scheduled');
+        fail = false;
+        el._daily.retryAt = 0;
+        el.render(); await settle(); el.render();
+        assert.equal(statQueries(asked).length, 2);
+        assert.equal(el._daily.state, 'done');
+    });
+
+    test('a new record loads the list again, also with the recap turned off', async () => {
+        resetStorage();
+        const stamp = Date.now() - 3 * HOUR;
+        const hass = ocleanHass({ stamp: iso(stamp), duration: 150 });
+        const asked = [];
+        hass.callWS = async (msg) => { asked.push(msg); return {}; };
+        const el = await card(hass, { device_recap: false });
+        el.render(); await settle(); el.render();
+        assert.equal(statQueries(asked).length, 1);
+        // Unchanged: not asked again.
+        el.render(); await settle(); el.render();
+        assert.equal(statQueries(asked).length, 1);
+        // The next poll brought a session.
+        const last = `sensor.${P}_last_session`;
+        hass.states[last] = { ...hass.states[last], state: iso(Date.now() - 5 * 60000) };
+        el.hass = { ...hass };
+        el.render(); await settle(); el.render();
+        assert.equal(statQueries(asked).length, 2);
     });
 });

@@ -6,7 +6,7 @@
 // Like daily-history.js, plain data in and out, so it can be tested alone.
 
 import { BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
-import { startOfDay } from './daily-history.js';
+import { startOfDay, sameDuration } from './daily-history.js';
 
 /** Integrations that answer get_sessions, by platform. */
 export const SESSION_SERVICES = {
@@ -24,8 +24,8 @@ export const SESSION_SERVICES = {
  * hour named after the handle's address.
  */
 export const SESSION_STATISTICS = {
-    // Filed under the hour of the session's stamp, which is its end.
-    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration`, stampedAt: 'end' },
+    // Filed under the hour of the session's stamp.
+    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration` },
 };
 
 /** A Bluetooth address as oclean_ble spells it in a statistic id. */
@@ -46,7 +46,8 @@ const statTime = (v) => (typeof v === 'number' ? v : Date.parse(v));
  *
  * A row is one session, filed under the hour it was stamped in: the start
  * is taken as that hour, not the minute (`hourOnly`). Two sessions in one
- * hour leave only the later one. The handle's record, where it is one of
+ * hour leave one row, the one filed last - which can be a short run after
+ * the real session, then dropped like any run under MIN_RECAP_SECONDS. The handle's record, where it is one of
  * them, gives its exact time back: `exact` is that record ({stamp,
  * duration}, the stamp in ms), `stampedAt` says whether a stamp is the
  * session's 'start' or its 'end'.
@@ -67,7 +68,7 @@ export function sessionsFromStatistics(response, statisticId,
         if (duration < MIN_RECAP_SECONDS) continue;
         const isRecord = !!exact && Number.isFinite(exact.stamp)
             && Math.floor(exact.stamp / HOUR_MS) * HOUR_MS === hour
-            && Math.abs(Number(exact.duration) - duration) <= 1;
+            && sameDuration(exact.duration, duration);
         const startedAt = !isRecord ? hour
             : stampedAt === 'end' ? exact.stamp - duration * 1000 : exact.stamp;
         out.push({

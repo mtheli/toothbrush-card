@@ -74,12 +74,10 @@ export const SUPPORTED_INTEGRATIONS = {
     // timestamp of its own (Last Session) with the readings beside it, and
     // the sessions it read stay as long-term statistics - see
     // SESSION_STATISTICS in week-history.js.
-    // Its record is stamped as the session ENDS (`stampedAt: 'end'`): a
-    // capture of an X Pro Elite with a freshly set clock shows a 120 s
-    // session stamped 13:33:09 and read at 13:34:05, which a start stamp
-    // could not be.
-    oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false,
-        stampedAt: 'end' },
+    // Whether its record is stamped as the session starts or as it ends is
+    // not settled: read as the start, like every other record, until it is
+    // (an integration stamped at the end would add `stampedAt: 'end'`).
+    oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false },
 };
 
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -984,8 +982,8 @@ export class ToothbrushCard extends LitElement {
         if (!Number.isFinite(duration) || duration < MIN_RECAP_SECONDS) return false;
         // The state is when the session BEGAN for most handles that file a
         // record - they stamp it as the session starts, and the end is
-        // arithmetic on top of it. Oclean stamps the end instead
-        // (`stampedAt: 'end'`). A recap is about an ending: it says how long
+        // arithmetic on top of it. One stamped at the end is marked
+        // `stampedAt: 'end'`. A recap is about an ending: it says how long
         // ago somebody finished brushing, and it has to be told apart from
         // the session before it. So the end is worked out here, once, and
         // everything below deals in it.
@@ -1642,8 +1640,13 @@ export class ToothbrushCard extends LitElement {
         // without the first.
         const historyState = entityIds.session_history
             ? hass.states[entityIds.session_history] : null;
+        // An integration whose sessions come from long-term statistics has no
+        // history count to watch: its record says a session was added, also
+        // where the recap does not take it up (turned off, too short, too old).
+        const recordState = SESSION_STATISTICS[entityIds.integration] && entityIds.last_session
+            ? hass.states[entityIds.last_session]?.state ?? '' : '';
         const mark = `${historyState?.state ?? ''}/${historyState?.attributes?.undated ?? ''}`
-            + `|${this._completedAt || 0}|${reach}`;
+            + `|${this._completedAt || 0}|${reach}|${recordState}`;
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
@@ -1670,8 +1673,11 @@ export class ToothbrushCard extends LitElement {
         // back on, so a list its integration offers but did not hand over
         // this time is asked for again rather than left at the teeth.
         const service = SESSION_SERVICES[entityIds.integration];
-        if (noLiveState && !fromService && service
-                && hass.services?.[entityIds.integration]?.[service]) {
+        const hasService = !!service && !!hass.services?.[entityIds.integration]?.[service];
+        // The same for long-term statistics that did not answer (a dropped
+        // connection, an address not known yet).
+        if (noLiveState && !fromService
+                && (hasService || SESSION_STATISTICS[entityIds.integration])) {
             daily.state = null;
             daily.retryAt = Date.now() + 30000;
             return;
