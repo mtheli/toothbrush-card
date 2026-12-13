@@ -1529,13 +1529,16 @@ export class ToothbrushCard extends LitElement {
                 <ul>
                     ${row(week ? pill('full') : ring('full'), t(hass, 'week_legend_full'))}
                     ${row(week ? pill('stopped') : ring('stopped', 0.55), t(hass, 'legend_stopped'))}
-                    ${marks ? row(week ? pill('full firm') : ring('full', 1, 'firm'), t(hass, 'week_legend_firm')) : ''}
-                    ${marks ? row(week ? pill('full high') : ring('full', 1, 'high'), t(hass, 'week_legend_high')) : ''}
                     ${week ? row(pill('missed'), t(hass, 'week_legend_missed')) : ''}
                     ${week ? row(pill('unknown'), t(hass, 'week_no_older')) : ''}
                     ${!week && this._mergesTouchUps() ? row(html`<span class="legend-touchup">2:00<br>+ 0:30</span>`,
                         t(hass, 'legend_touchup')) : ''}
                 </ul>
+                ${marks ? html`<div class="legend-sub">${t(hass, 'chip_pressure')}</div>
+                <ul>
+                    ${row(week ? pill('full firm') : ring('full', 1, 'firm'), t(hass, 'week_legend_firm'))}
+                    ${row(week ? pill('full high') : ring('full', 1, 'high'), t(hass, 'week_legend_high'))}
+                </ul>` : ''}
                 <div class="legend-tip">${t(hass, 'legend_tap')}</div>
             </div>`;
     }

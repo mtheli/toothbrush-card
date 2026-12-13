@@ -1360,4 +1360,14 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 .legend-sheet li { display: grid; grid-template-columns: calc(30px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
 .legend-signs { display: inline-flex; align-items: center; gap: 5px; }
 .legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color, #888); }
+.legend-sub {
+    margin: 10px 0 5px;
+    padding-top: 8px;
+    border-top: 1px solid var(--divider-color, #e5e7eb);
+    font-size: calc(11px * var(--tb-scale, 1));
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color, #888);
+}
 .legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
