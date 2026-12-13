@@ -375,7 +375,7 @@ export function findDeviceEntities(hass, deviceId) {
         mode_select: null, esp_bridge_alive: null, gateway_online: null,
         ble_connected: null, score: null, pacer_30s: null,
         smiley: null, last_session: null, last_session_duration: null,
-        ring_color: null, session_history: null
+        ring_color: null, session_history: null, last_sync: null
     };
 
     const allEntities = hass.entities;
@@ -510,6 +510,12 @@ export function findDeviceEntities(hass, deviceId) {
                 entityKeys.duration = entityId;
             } else if (tk === 'session_history') {
                 entityKeys.session_history = entityId;
+            } else if (tk === 'last_sync') {
+                // When the integration last read the handle: the one moment
+                // it was demonstrably there. Its value, not its last_updated -
+                // a Home Assistant restart rewrites every state and would
+                // light the icon for a handle asleep in its holder.
+                entityKeys.last_sync = entityId;
             } else if (entityKeys.battery === null && deviceClass === 'battery') {
                 entityKeys.battery = entityId;
             }
@@ -2597,8 +2603,9 @@ export class ToothbrushCard extends LitElement {
             connectionState: entityIds.ble_connected
                 ? hass.states[entityIds.ble_connected]?.state ?? 'off' : null,
             status,
-            lastUpdated: statusEntityId
-                ? hass.states[statusEntityId]?.last_updated : null,
+            lastUpdated: entityIds.last_sync
+                ? hass.states[entityIds.last_sync]?.state
+                : statusEntityId ? hass.states[statusEntityId]?.last_updated : null,
             now: Date.now(),
         });
         const btActive = active || batteryIsCharging;

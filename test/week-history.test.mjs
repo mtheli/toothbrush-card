@@ -33,6 +33,19 @@ describe('sessions from get_sessions', () => {
         assert.equal(out[1].target, 120);
     });
 
+    test('a run under ten seconds is not a session', () => {
+        // The handle switched on and off again: dropped as the recorder path
+        // and the recap drop it, so it cannot make a place count as brushed.
+        const out = sessionsFromService({
+            status: 'ok',
+            sessions: [
+                session(1, '2026-12-08T06:12:00+00:00', { duration: 5 }),
+                session(2, '2026-12-08T06:14:00+00:00', { duration: 10 }),
+            ],
+        });
+        assert.deepEqual(out.map((s) => s.duration), [10]);
+    });
+
     test('a missing pressure value stays unknown', () => {
         const [s] = sessionsFromService({ status: 'ok', sessions: [session(1, '2026-12-08T06:12:00Z')] });
         assert.equal(s.pressureSeconds, null);

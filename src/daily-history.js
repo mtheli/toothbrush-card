@@ -120,18 +120,19 @@ export function mergeSession(list, session, slackMs) {
         }
         return out;
     };
-    const out = [];
-    let placed = false;
-    for (const existing of list || []) {
-        if (!placed && Math.abs(existing.endedAt - session.endedAt) <= slackMs) {
-            out.push(rank(session) >= rank(existing)
-                ? combine(session, existing) : combine(existing, session));
-            placed = true;
-        } else {
-            out.push(existing);
-        }
-    }
-    if (!placed) out.push(session);
+    // The nearest entry within the slack is the same session seen twice; the
+    // first one in it could be a neighbour, and two runs a minute apart would
+    // then swap one for the other and show the second twice.
+    let match = -1;
+    let gap = Infinity;
+    (list || []).forEach((existing, i) => {
+        const d = Math.abs(existing.endedAt - session.endedAt);
+        if (d <= slackMs && d < gap) { match = i; gap = d; }
+    });
+    const out = (list || []).map((existing, i) => (i !== match ? existing
+        : rank(session) >= rank(existing)
+            ? combine(session, existing) : combine(existing, session)));
+    if (match < 0) out.push(session);
     return out.sort((a, b) => a.endedAt - b.endedAt);
 }
 

@@ -9,6 +9,7 @@
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard } from './helpers/replay.mjs';
+import { markup } from './helpers/markup.mjs';
 import { quipHass } from './helpers/quip-integration.mjs';
 import { findDeviceEntities, isMainStateEntity, handleIsPresent } from '../src/toothbrush-card.js';
 import { SESSION_SERVICES, sessionsFromService } from '../src/week-history.js';
@@ -63,6 +64,30 @@ describe('quip_ble presence and sessions', () => {
             lastUpdated: at(30), now }), true);
         assert.equal(handleIsPresent({ integration: 'quip_ble', status: 'idle',
             lastUpdated: at(600), now }), false);
+    });
+
+    test('presence reads the last sync, not when a state was last written', async () => {
+        const ids = findDeviceEntities(quipHass(), 'dev1');
+        assert.equal(ids.last_sync, 'sensor.quip_rev_smart_last_sync');
+
+        // A Home Assistant restart writes every state anew; the last sync
+        // keeps its value. Only a sync in the last two minutes lights the icon.
+        const icon = async (syncedSecondsAgo) => {
+            const hass = quipHass({ history: true });
+            const now = new Date().toISOString();
+            for (const st of Object.values(hass.states)) st.last_updated = now;
+            hass.states[ids.last_sync].state =
+                new Date(Date.now() - syncedSecondsAgo * 1000).toISOString();
+            const Card = await loadCard();
+            const el = new Card();
+            el.requestUpdate = () => {};
+            el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1' });
+            el.hass = hass;
+            const html = markup(el.render());
+            return /conn-icon[^"]*disconnected/.test(html) ? 'gone' : 'there';
+        };
+        assert.equal(await icon(30), 'there');
+        assert.equal(await icon(600), 'gone');
     });
 
     test('the week asks quip_ble for its sessions', () => {

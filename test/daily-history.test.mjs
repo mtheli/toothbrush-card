@@ -103,6 +103,18 @@ describe('one session from two sources', () => {
         const merged = mergeSession(list, { duration: 90, endedAt: 1_000_000, source: 'live' }, SLACK);
         assert.deepEqual(merged.map((s) => s.endedAt), [1_000_000, 9_000_000]);
     });
+    test('the record meets the nearest of two runs within the slack, not the first', () => {
+        // Two runs 71 s apart, both seen by the recorder; the handle's record
+        // of the second arrives. Taking the first in reach replaced the short
+        // run and left the second twice.
+        const list = [
+            { duration: 15, endedAt: 1_000_000, source: 'history' },
+            { duration: 40, endedAt: 1_071_000, source: 'history' },
+        ];
+        const merged = mergeSession(list, { duration: 41, endedAt: 1_072_000, source: 'device' }, SLACK);
+        assert.deepEqual(merged.map((s) => [s.duration, s.source]),
+            [[15, 'history'], [41, 'device']]);
+    });
 });
 
 describe('the sessions of one day', () => {

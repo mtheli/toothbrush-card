@@ -5,7 +5,7 @@
 // recorder, from which the sessions are rebuilt the way the daily view does.
 // Like daily-history.js, plain data in and out, so it can be tested alone.
 
-import { BRUSHING_DURATION } from './session-state.js';
+import { BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { startOfDay } from './daily-history.js';
 
 /** Integrations that answer get_sessions, by platform. */
@@ -44,6 +44,10 @@ export function sessionsFromService(response) {
         const startedAt = Date.parse(s?.started_at);
         const duration = Number(s?.duration);
         if (!Number.isFinite(startedAt) || !(duration > 0)) continue;
+        // A handle switched on and off again is not a session: the recap and
+        // the recorder path drop it too, so a place does not count as brushed
+        // because somebody tried a mode.
+        if (duration < MIN_RECAP_SECONDS) continue;
         const seconds = s.pressure_seconds;
         out.push({
             duration,
