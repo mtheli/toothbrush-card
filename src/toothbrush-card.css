@@ -926,9 +926,16 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     stroke-width: 2;
 }
 .daily-extra { font-size: 0.9em; }
-/* A morning gone by unbrushed: the ring hatched like the week's place. */
-.daily-slot.missed .daily-track { stroke-dasharray: 2 4; }
+/* As the week has it: a place gone by unbrushed is the empty track, one
+   with no data that far back a faint dotted line - neither a gap nor a
+   place still to come (dashed). */
+.daily-slot.missed .daily-track { stroke-dasharray: none; }
 .daily-slot.missed .daily-when { color: var(--primary-text-color); }
+.daily-slot.unknown .daily-track {
+    stroke: var(--secondary-text-color, #888);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 5;
+}
 .daily-slot.unknown .daily-ring { opacity: 0.5; }
 .daily-when {
     font-size: calc(12px * var(--tb-scale, 1));

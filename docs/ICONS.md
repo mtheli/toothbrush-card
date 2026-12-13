@@ -264,9 +264,9 @@ the weekday itself open the day with all its sessions, as rings.
 
 `today` draws a ring per place instead: the arc is how far the session ran, in
 the same green or red, and pressure is a thin amber or a thicker red circle
-around the ring rather than a frame. A place still to come has a dashed track;
-one that has gone by unbrushed has a dotted track; one with no data is the
-ring at half strength.
+around the ring rather than a frame. The empty places follow the week: still
+to come a dashed track, gone by unbrushed the empty track, no data a faint
+dotted line.
 
 A pill or ring that is tapped gets a soft grey ground (`rgba(127,127,127,.16)`)
 and the banner below shows that session instead of the newest — a ground
