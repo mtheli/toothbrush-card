@@ -1315,6 +1315,7 @@ export class ToothbrushCard extends LitElement {
         // either still finds its own run.
         const fold = (list) => (this._mergesTouchUps() ? foldTouchUps(list) : list);
         if (!this._completed || !(this._completedAt > 0)) return fold(base);
+        this._settleReadingTime(base);
         return fold(mergeSession(base, {
             duration: this._completedDuration,
             endedAt: this._completedAt,
@@ -1322,6 +1323,25 @@ export class ToothbrushCard extends LitElement {
             source: this._completedSource || 'live',
             pressureSeconds: this._completedPressure ?? null,
         }, this.constructor.RECORD_CLOCK_SLACK_MS));
+    }
+
+    /**
+     * A session taken from a reading left standing is dated by when that
+     * reading last changed - after a restart, the restart. That only says it
+     * ended no later. Where the newest listed session ended before it and ran
+     * just as long, it is that session: the latch takes its time, so it is
+     * not shown twice, and the banner gives the right age.
+     */
+    _settleReadingTime(base) {
+        if (this._completedSource !== 'reading' || !base?.length) return;
+        const at = this._completedAt;
+        const slack = this.constructor.RECORD_CLOCK_SLACK_MS;
+        const before = base.filter((s) => s.endedAt <= at + slack);
+        const newest = before[before.length - 1];
+        if (!newest || before.length !== base.length) return;
+        if (Math.abs(newest.duration - this._completedDuration) > 1) return;
+        if (Math.abs(newest.endedAt - at) <= slack) return;
+        this._completedAt = newest.endedAt;
     }
 
     /** Whether a run soon after another counts as part of it (merge_touch_ups). */

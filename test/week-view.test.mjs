@@ -536,3 +536,21 @@ describe('a day with all its sessions', () => {
         assert.equal(el._dayAll, null);
     });
 });
+
+describe('a reading left standing after a restart', () => {
+    test('is the stored session, not a second one at the restart', async (t) => {
+        // Brushed 07:41-07:44 for 2:40; HA restarted at 10:10, which restores
+        // the timer's 160 and stamps it with that moment.
+        const { el, hass } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(9, 7, 41), { duration: 160 })] },
+        });
+        const restart = new Date(2026, 11, 9, 10, 10, 47).toISOString();
+        hass.states['sensor.b_time'] = { state: '160', attributes: { device_class: 'duration' },
+            last_changed: restart, last_updated: restart };
+        el.hass = { ...hass };
+        await settle(el);
+        const today = el._dailySessionList().filter((x) => x.endedAt > new Date(2026, 11, 9, 0, 0).getTime());
+        assert.equal(today.length, 1, 'one session, not two');
+        assert.equal(el._completedAt, new Date(2026, 11, 9, 7, 43, 40).getTime(), 'dated as stored');
+    });
+});

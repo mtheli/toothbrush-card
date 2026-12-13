@@ -50,7 +50,10 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
             peakTs = ts;
-        } else if (v >= peak) {
+        } else if (v > peak) {
+            // The moment the peak was first reached is when it ended: the
+            // same reading again - restored after a restart, or written once
+            // more on reconnect - must not move the session to that hour.
             peak = v;
             peakTs = ts;
         }

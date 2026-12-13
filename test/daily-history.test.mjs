@@ -134,3 +134,19 @@ describe('the sessions of one day', () => {
         assert.equal(new Date(nextDay(day)).getHours(), 0);
     });
 });
+
+describe('a reading repeated after the session', () => {
+    test('does not move its end (a restart restores the last value)', () => {
+        const t0 = Date.parse('2026-12-13T06:41:45Z') / 1000;
+        const rows = [
+            { s: '0', lu: t0 - 60 },
+            { s: '1', lu: t0 },
+            { s: '160', lu: t0 + 160 },
+            { s: '160', lu: Date.parse('2026-12-13T09:04:24Z') / 1000 },
+            { s: '160', lu: Date.parse('2026-12-13T09:10:47Z') / 1000 },
+        ];
+        const out = sessionsFromHistory(rows, 10);
+        assert.equal(out.length, 1);
+        assert.equal(out[0].endedAt, (t0 + 160) * 1000);
+    });
+});
