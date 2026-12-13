@@ -133,7 +133,10 @@ const CARRIED = ['pressureSeconds', 'pressure', 'startedAt'];
  * Whether two durations can be one session told twice: a few seconds apart
  * (a watched end lags, a record rounds), never 0:12 against 2:40 - a
  * touch-up seconds after a session is inside any clock slack, and only its
- * length tells it apart.
+ * length tells it apart. Measured on two Sonicare handles over ten days, the
+ * handle's record and the recorder's run of one session were 0 s apart in
+ * every pair; the margin is room for a reading lost at the end, not a
+ * correction of any measured difference.
  */
 export function sameDuration(a, b) {
     const x = Number(a) || 0;
