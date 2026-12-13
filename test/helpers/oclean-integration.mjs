@@ -69,7 +69,8 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
 /**
  * The entity registry and states oclean_ble would publish after one session.
  *
- * @param startedAt   the session's timestamp, ISO
+ * @param endedAt     the session's timestamp, ISO: when it ended, as the
+ *                    handle stamps it
  * @param duration    seconds brushed
  * @param polledAfter seconds between the end of the session and the poll
  * @param charging    whether the handle sits charging
@@ -78,7 +79,7 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
  * @param order       'registry', or 'zones-first'
  */
 export function ocleanHass({
-    startedAt = new Date(Date.now() - 10 * 60000).toISOString(),
+    endedAt = new Date(Date.now() - 10 * 60000).toISOString(),
     duration = 150,
     polledAfter = 120,
     charging = false,
@@ -87,8 +88,7 @@ export function ocleanHass({
 } = {}) {
     const entities = {};
     const states = {};
-    const polledAt = new Date(Date.parse(startedAt) + (duration + polledAfter) * 1000)
-        .toISOString();
+    const polledAt = new Date(Date.parse(endedAt) + polledAfter * 1000).toISOString();
     let list = ENTITIES;
     if (order === 'zones-first') {
         list = [...list.filter((e) => e.zone || e.key.endsWith('_ratio')),
@@ -116,7 +116,7 @@ export function ocleanHass({
     set('last_brush_score', '92');
     set('last_brush_coverage', '100');
     set('last_brush_pressure', '118');
-    set('last_brush_time', startedAt);
+    set('last_brush_time', endedAt);
     set('last_brush_duration', unit === 'min' ? String(Math.round(duration / 60 * 100) / 100)
         : String(duration), { unit_of_measurement: unit, scheduled_duration_s: 120 });
     set('brush_head_usage', '23');

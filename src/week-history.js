@@ -24,7 +24,8 @@ export const SESSION_SERVICES = {
  * hour named after the handle's address.
  */
 export const SESSION_STATISTICS = {
-    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration` },
+    // Filed under the hour of the session's stamp, which is its end.
+    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration`, stampedAt: 'end' },
 };
 
 /** A Bluetooth address as oclean_ble spells it in a statistic id. */
@@ -44,11 +45,14 @@ const statTime = (v) => (typeof v === 'number' ? v : Date.parse(v));
  * it, so the caller can fall back.
  *
  * A row is one session, filed under the hour it was stamped in: the start
- * is that hour, not the minute (`hourOnly`). Two sessions in one hour leave
- * only the later one. The handle's record, where it is one of them, gives
- * its exact time back: `exact` is that record ({startedAt, duration}).
+ * is taken as that hour, not the minute (`hourOnly`). Two sessions in one
+ * hour leave only the later one. The handle's record, where it is one of
+ * them, gives its exact time back: `exact` is that record ({stamp,
+ * duration}, the stamp in ms), `stampedAt` says whether a stamp is the
+ * session's 'start' or its 'end'.
  */
-export function sessionsFromStatistics(response, statisticId, { exact = null } = {}) {
+export function sessionsFromStatistics(response, statisticId,
+    { exact = null, stampedAt = 'start' } = {}) {
     const rows = response?.[statisticId];
     if (!Array.isArray(rows)) return null;
     const out = [];
@@ -61,10 +65,11 @@ export function sessionsFromStatistics(response, statisticId, { exact = null } =
         count += 1;
         oldest = Math.min(oldest, hour);
         if (duration < MIN_RECAP_SECONDS) continue;
-        const isRecord = !!exact && Number.isFinite(exact.startedAt)
-            && Math.floor(exact.startedAt / HOUR_MS) * HOUR_MS === hour
+        const isRecord = !!exact && Number.isFinite(exact.stamp)
+            && Math.floor(exact.stamp / HOUR_MS) * HOUR_MS === hour
             && Math.abs(Number(exact.duration) - duration) <= 1;
-        const startedAt = isRecord ? exact.startedAt : hour;
+        const startedAt = !isRecord ? hour
+            : stampedAt === 'end' ? exact.stamp - duration * 1000 : exact.stamp;
         out.push({
             duration,
             startedAt,

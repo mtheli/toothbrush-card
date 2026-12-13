@@ -13,7 +13,8 @@ import { loadCard } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
 import { resetStorage } from './helpers/dom-shim.mjs';
 import { ocleanHass, DURATION_STATISTIC, MAC } from './helpers/oclean-integration.mjs';
-import { findDeviceEntities, isMainStateEntity, durationSeconds } from '../src/toothbrush-card.js';
+import { findDeviceEntities, isMainStateEntity, durationSeconds, recordEndedAt }
+    from '../src/toothbrush-card.js';
 import { SESSION_SERVICES, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug }
     from '../src/week-history.js';
 
@@ -91,17 +92,24 @@ describe('durations in other units', () => {
 });
 
 describe('oclean_ble recap', () => {
+    test('the stamp is the end of the session, not its start', () => {
+        const stamp = '2026-03-18T13:33:09Z';
+        assert.equal(recordEndedAt(stamp, 120, 'oclean_ble'), Date.parse(stamp));
+        assert.equal(recordEndedAt(stamp, 120, 'quip_ble'), Date.parse(stamp) + 120000);
+        assert.ok(Number.isNaN(recordEndedAt('unknown', 120, 'oclean_ble')));
+    });
+
     test('the record becomes the recap, its duration read in seconds', async () => {
         resetStorage();
-        const startedAt = Date.now() - 10 * 60000;
-        const el = await card(ocleanHass({ startedAt: iso(startedAt), duration: 150 }),
+        const endedAt = Date.now() - 10 * 60000;
+        const el = await card(ocleanHass({ endedAt: iso(endedAt), duration: 150 }),
             { idle_view: 'teeth' });
         el.render(); el.render();
         assert.equal(el._wasActiveSession, false);
         assert.equal(el._completed, true);
         assert.equal(el._completedSource, 'device');
         assert.equal(el._completedDuration, 150);
-        assert.equal(el._completedAt, startedAt + 150000);
+        assert.equal(el._completedAt, endedAt);
         assert.equal(el._completedIsFull, true);
     });
 
@@ -166,16 +174,22 @@ describe('oclean_ble sessions from long-term statistics', () => {
 
     test('the handle record gives its row the exact time back', () => {
         const h = Date.parse('2026-12-12T19:00:00Z');
-        const exact = { startedAt: h + 42 * 60000, duration: 150 };
+        const exact = { stamp: h + 42 * 60000, duration: 150 };
         const [s] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
             { start: h, state: 150, mean: 150 },
-        ] }, DURATION_STATISTIC, { exact });
-        assert.equal(s.startedAt, exact.startedAt);
+        ] }, DURATION_STATISTIC, { exact, stampedAt: 'end' });
+        assert.equal(s.endedAt, exact.stamp);
+        assert.equal(s.startedAt, exact.stamp - 150000);
         assert.equal(s.hourOnly, false);
+        // A start stamp is the start.
+        const [u] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
+            { start: h, state: 150, mean: 150 },
+        ] }, DURATION_STATISTIC, { exact });
+        assert.equal(u.startedAt, exact.stamp);
         // Another duration in the same hour is another session.
         const [t] = sessionsFromStatistics({ [DURATION_STATISTIC]: [
             { start: h, state: 60, mean: 60 },
-        ] }, DURATION_STATISTIC, { exact });
+        ] }, DURATION_STATISTIC, { exact, stampedAt: 'end' });
         assert.equal(t.startedAt, h);
     });
 
@@ -187,9 +201,9 @@ describe('oclean_ble sessions from long-term statistics', () => {
     test('the card asks the recorder for the statistic named by the device', async () => {
         resetStorage();
         const now = Date.now();
-        const startedAt = now - 10 * 60000;
-        const hass = ocleanHass({ startedAt: iso(startedAt), duration: 150 });
-        const hour = Math.floor(startedAt / HOUR) * HOUR;
+        const endedAt = now - 10 * 60000;
+        const hass = ocleanHass({ endedAt: iso(endedAt), duration: 150 });
+        const hour = Math.floor(endedAt / HOUR) * HOUR;
         const asked = [];
         hass.callWS = async (msg) => {
             asked.push(msg);
@@ -212,7 +226,7 @@ describe('oclean_ble sessions from long-term statistics', () => {
         // Today's session is the record, once, at its own time.
         const today = list.filter((s) => s.endedAt > hour);
         assert.equal(today.length, 1);
-        assert.equal(today[0].endedAt, startedAt + 150000);
+        assert.equal(today[0].endedAt, endedAt);
     });
 
     test('without a device identifier the address sensor names it', async () => {

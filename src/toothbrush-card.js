@@ -74,7 +74,12 @@ export const SUPPORTED_INTEGRATIONS = {
     // timestamp of its own (Last Session) with the readings beside it, and
     // the sessions it read stay as long-term statistics - see
     // SESSION_STATISTICS in week-history.js.
-    oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false },
+    // Its record is stamped as the session ENDS (`stampedAt: 'end'`): a
+    // capture of an X Pro Elite with a freshly set clock shows a 120 s
+    // session stamped 13:33:09 and read at 13:34:05, which a start stamp
+    // could not be.
+    oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false,
+        stampedAt: 'end' },
 };
 
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -191,6 +196,18 @@ export function durationSeconds(stateObj) {
     if (!Number.isFinite(n)) return NaN;
     const factor = DURATION_UNIT_SECONDS[stateObj?.attributes?.unit_of_measurement] ?? 1;
     return Math.round(n * factor);
+}
+
+/**
+ * When the session a record describes ended. The record's state is a
+ * timestamp: when the session began for most handles, when it ended where
+ * the integration is marked `stampedAt: 'end'`. NaN for no timestamp.
+ */
+export function recordEndedAt(stamp, duration, integration) {
+    const at = Date.parse(stamp);
+    if (!Number.isFinite(at)) return NaN;
+    return SUPPORTED_INTEGRATIONS[integration]?.stampedAt === 'end'
+        ? at : at + duration * 1000;
 }
 
 function pressureSeconds(attrs) {
@@ -931,7 +948,7 @@ export class ToothbrushCard extends LitElement {
             const attrs = stateObj?.attributes || {};
             const duration = Number(attrs.duration_seconds ?? (entityIds.last_session_duration
                 ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN));
-            const endedAt = Date.parse(stateObj?.state) + duration * 1000;
+            const endedAt = recordEndedAt(stateObj?.state, duration, entityIds.integration);
             if (!Number.isFinite(endedAt) || endedAt <= (this._dismissedAt || 0)) return;
             this._holdDismissed = false;
             this._dismissedAt = 0;
@@ -957,8 +974,7 @@ export class ToothbrushCard extends LitElement {
             || stateObj.state === 'unavailable') return false;
 
         const attrs = stateObj.attributes || {};
-        const startedAt = Date.parse(stateObj.state);
-        if (!Number.isFinite(startedAt)) return false;
+        if (!Number.isFinite(Date.parse(stateObj.state))) return false;
         // The duration lives on the record, but the integrations that expose
         // one also expose it as a reading of its own — either will do.
         const duration = Number(
@@ -966,14 +982,14 @@ export class ToothbrushCard extends LitElement {
                 ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN)
         );
         if (!Number.isFinite(duration) || duration < MIN_RECAP_SECONDS) return false;
-        // The state is when the session BEGAN. Both handles that file a
-        // record stamp it as the session starts - it is the quantity they
-        // measure, and the end is arithmetic on top of it - so that is what
-        // the integrations report. A recap is about an ending, though: it
-        // says how long ago somebody finished brushing, and it has to be
-        // told apart from the session before it. So the end is worked out
-        // here, once, and everything below deals in it.
-        const endedAt = startedAt + duration * 1000;
+        // The state is when the session BEGAN for most handles that file a
+        // record - they stamp it as the session starts, and the end is
+        // arithmetic on top of it. Oclean stamps the end instead
+        // (`stampedAt: 'end'`). A recap is about an ending: it says how long
+        // ago somebody finished brushing, and it has to be told apart from
+        // the session before it. So the end is worked out here, once, and
+        // everything below deals in it.
+        const endedAt = recordEndedAt(stateObj.state, duration, entityIds.integration);
         const fromStore = !attrs.source || attrs.source === 'retained_session';
         // The verdict the handle showed when this session ended, as the
         // record filed it. The live face sensor is no substitute: the display
@@ -1816,7 +1832,7 @@ export class ToothbrushCard extends LitElement {
         const statisticId = spec.duration(slug);
         const record = entityIds.last_session ? hass.states[entityIds.last_session] : null;
         const exact = record ? {
-            startedAt: Date.parse(record.state),
+            stamp: Date.parse(record.state),
             duration: entityIds.last_session_duration
                 ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN,
         } : null;
@@ -1830,7 +1846,8 @@ export class ToothbrushCard extends LitElement {
                 types: ['state', 'mean'],
             });
             // No rows yet is an answer too: nothing brushed in this time.
-            return sessionsFromStatistics({ [statisticId]: [], ...result }, statisticId, { exact });
+            return sessionsFromStatistics({ [statisticId]: [], ...result }, statisticId,
+                { exact, stampedAt: spec.stampedAt });
         } catch (e) {
             console.debug('toothbrush-card: statistics not answered', e);
             return null;
