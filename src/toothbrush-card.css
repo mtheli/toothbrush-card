@@ -1298,6 +1298,10 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     color: #16a34a;
 }
 .key-ring.stopped { color: #dc2626; }
+.key-ring.empty .key-ring-track { stroke-dasharray: 2.4 2.6; }
+.key-ring.empty.missed .key-ring-track { stroke-dasharray: none; }
+.key-ring.empty.unknown { opacity: 0.6; }
+.key-ring.empty.unknown .key-ring-track { stroke: var(--secondary-text-color, #888); stroke-width: 2; stroke-dasharray: 0.8 2.6; }
 .key-ring-track, .key-ring-arc { fill: none; stroke-width: 3.2; }
 .key-ring-track { stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb)); }
 .key-ring.stopped .key-ring-track { stroke: rgba(220, 38, 38, 0.22); }

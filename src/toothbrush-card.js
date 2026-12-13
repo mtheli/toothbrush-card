@@ -1510,7 +1510,7 @@ export class ToothbrushCard extends LitElement {
      * a word is not enough. Laid over the view so nothing below moves; a tap beside it,
      * its ×, Escape or paging closes it. `marks`: the pressure frames too.
      */
-    _legendPanel(hass, marks, week = false) {
+    _legendPanel(hass, marks, week = false, empties = []) {
         if (!this._legendOpen || !this._showsLegend()) return '';
         const c = 2 * Math.PI * 7;
         const ring = (cls, frac = 1, frame = '') => svg`<svg class="key-ring ${cls}" viewBox="0 0 24 24" aria-hidden="true">
@@ -1519,6 +1519,9 @@ export class ToothbrushCard extends LitElement {
             <circle cx="12" cy="12" r="7" class="key-ring-arc" stroke-dasharray="${c}"
                 stroke-dashoffset="${c * (1 - frac)}" transform="rotate(-90 12 12)"/></svg>`;
         const pill = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
+        // A place without a session, drawn as the day views draw it.
+        const empty = (cls) => svg`<svg class="key-ring empty ${cls}" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" class="key-ring-track"/></svg>`;
         const row = (signs, text) => html`<li><span class="legend-signs">${signs}</span><span>${text}</span></li>`;
         return html`<div class="legend-backdrop" @click=${() => this._toggleLegend(false)}></div>
             <div class="legend-sheet" role="dialog" aria-label="${t(hass, 'legend_title')}" tabindex="-1"
@@ -1532,6 +1535,7 @@ export class ToothbrushCard extends LitElement {
                     ${row(week ? pill('stopped') : ring('stopped', 0.55), t(hass, 'legend_stopped'))}
                     ${week ? row(pill('missed'), t(hass, 'week_legend_missed')) : ''}
                     ${week ? row(pill('unknown'), t(hass, 'week_no_older')) : ''}
+                    ${empties.map((state) => row(empty(state), t(hass, `week_place_${state}`)))}
                     ${!week && this._mergesTouchUps() ? row(html`<span class="legend-touchup">2:00<br>+ 0:30</span>`,
                         t(hass, 'legend_touchup')) : ''}
                 </ul>
@@ -3439,7 +3443,7 @@ export class ToothbrushCard extends LitElement {
                     ? html` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${items}</div>
-            ${this._legendPanel(hass, this._legendMarks)}
+            ${this._legendPanel(hass, this._legendMarks, false, ['open'])}
         </div>`;
     }
 
@@ -3480,7 +3484,7 @@ export class ToothbrushCard extends LitElement {
                     ? html` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
-            ${this._legendPanel(hass, this._legendMarks)}
+            ${this._legendPanel(hass, this._legendMarks, false, ['open', 'missed', 'unknown'])}
         </div>`;
     }
 
