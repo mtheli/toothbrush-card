@@ -244,7 +244,7 @@ describe('the week view from the recorder', () => {
         el._toggleLegend(true);
         html = markup(el.render());
         assert.ok(html.includes('legend-sheet') && html.includes('legend-backdrop'));
-        assert.ok(html.includes('2:00'), 'touch-ups explained where they are folded');
+        assert.ok(html.includes('week-key-pill') && !html.includes('key-ring'), 'the week explains its pills only');
         el._pageWeek(-1);
         assert.ok(!markup(el.render()).includes('legend-sheet'), 'paging closes it');
         el._toggleLegend(true);
@@ -568,6 +568,7 @@ describe('a day with all its sessions', () => {
         el._toggleLegend(true);
         html = markup(el.render());
         assert.ok(html.includes('legend-sheet') && html.includes('key-ring stopped'));
+        assert.ok(!html.includes('week-key-pill') && html.includes('legend-touchup'), 'the day its rings only');
         el._toggleLegend(false);
         el._pageDayAll(-1);
         assert.equal(el._dayAll.day, day(7));

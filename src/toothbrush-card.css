@@ -1356,8 +1356,8 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     cursor: pointer;
     border-radius: 8px;
 }
-.legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(145px * var(--tb-scale, 1)), 1fr)); gap: 8px 12px; }
-.legend-sheet li { display: grid; grid-template-columns: calc(40px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
+.legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.legend-sheet li { display: grid; grid-template-columns: calc(30px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
 .legend-signs { display: inline-flex; align-items: center; gap: 5px; }
 .legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color, #888); }
 .legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
