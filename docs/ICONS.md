@@ -30,7 +30,8 @@ carry the state.
 
 Both this page and the generated overview are organised by **where on the card
 an icon appears** — [header](#header), [chips and corner
-markers](#chips-and-corner-markers), [done badge](#done-badge) — because that
+markers](#chips-and-corner-markers), [done badge](#done-badge), [week and
+today](#week-and-today) — because that
 is the question a reader arrives with: they have seen something on their card
 and want to know what it means. Grouping by reading instead would scatter the
 four header icons across the page and leave the badge looking like a chip,
@@ -219,6 +220,70 @@ captures photographed against the handle display, on an iO6 and an iO8 alike.
 both handles produced it with the display frowning, and it holds while the
 display is lit and then goes to `off`, exactly as the other result faces do.
 `special_7` … `special_9` are still open.
+
+## Week and today
+
+What stands in place of the teeth while nobody brushes (`idle_view: week`, the
+default, or `today`). Not icons in the MDI sense but marks, and they use the
+same palette as everything above, so a colour means here what it means on a
+chip: green done, red stopped early, amber a little firm. Grey is never a
+verdict; it is the absence of one.
+
+The week has a morning and an evening place per day. Each place is a pill,
+filled as far as its session ran against the routine that session was running:
+
+| Place | Drawn as | Colour |
+| --- | --- | --- |
+| complete | full pill | green `#16a34a` |
+| stopped early | filled as far as it ran, the rest pale | red `#dc2626`, rest `rgba(220,38,38,.22)` |
+| not brushed | the empty track | theme divider (`#e5e7eb`) |
+| still to come | dashed outline | secondary text, 70 % |
+| no data that far back | dotted outline | secondary text, 50 % |
+
+How hard it was brushed sits on the pill as a frame drawn inside its size, so
+every place in a row keeps the same size and the rows keep their rhythm:
+
+| Pressure | Frame |
+| --- | --- |
+| more than `pressure_limit` (10 %) of the session too hard | 1 px amber `#d97706`, with air inside |
+| more than 40 % too hard | 2 px red `#dc2626`, with air inside |
+| at most the limit, or not measured | none |
+
+The steps are the ones the [done badge](#done-badge) uses, so a week and the
+verdict on its newest session never disagree. A handle without a pressure
+sensor simply never gets a frame; there is no mark for "unknown", because a
+mark there would read as a finding.
+
+"Not brushed" and "no data" are different claims and are drawn apart on
+purpose: the first says the brush was within reach and nothing happened, the
+second that the card cannot know — older than the recorder keeps (10 days by
+default), or before the brush's own record reaches. A hatch for the missed
+place was tried and dropped: restarted at every pill's edge, its stripes never
+lined up from one place to the next.
+
+A day with more sessions than its two places shows `+N` under it. That and
+the weekday itself open the day with all its sessions, as rings.
+
+`today` draws a ring per place instead: the arc is how far the session ran, in
+the same green or red, and pressure is a thin amber or a thicker red circle
+around the ring rather than a frame. A place still to come has a dashed track;
+one that has gone by unbrushed has a dotted track; one with no data is the
+ring at half strength.
+
+A pill or ring that is tapped gets a soft grey ground (`rgba(127,127,127,.16)`)
+and the banner below shows that session instead of the newest — a ground
+rather than another frame, because frames already mean pressure. A second tap
+or 30 seconds untouched returns it.
+
+The banner under both views carries two icons in its right corner: the
+**tooth** opens the session it shows with its teeth, and the **calendar** in
+the same place leads back to the week or the day. They swap rather than sit
+side by side, so the corner always offers exactly the one way that leads
+somewhere.
+
+When the sessions come from the recorder rather than from the brush's own
+record, a note under the week says "May be incomplete – only recorded while in
+range": Home Assistant only saw what happened within Bluetooth reach.
 
 ## Regenerating
 
