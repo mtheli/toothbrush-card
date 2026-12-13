@@ -172,6 +172,7 @@
   "daily_count": "{n} van {goal}",
   "day_all_open": "Alle sessies van deze dag tonen",
   "day_all_count": "{n} sessies",
+  "day_all_count_one": "{n} sessie",
   "daily_not_yet": "Vandaag nog niet gepoetst",
   "daily_last": "laatst {when}",
   "daily_yesterday": "gisteren {time}",

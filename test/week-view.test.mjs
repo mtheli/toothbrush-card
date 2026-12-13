@@ -527,6 +527,56 @@ describe('a day with all its sessions', () => {
         assert.ok(html.includes('week-grid'));
     });
 
+    test('pages a day at a time, not past today nor before the data', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [
+            stored(1, iso(7, 7, 0)), stored(2, iso(8, 7, 0), { duration: 40 }), stored(3, iso(9, 7, 0)),
+        ] } });
+        await settle(el);
+        const day = (d) => new Date(2026, 11, d).getTime();
+        el._showDayAll(day(8));
+        let html = markup(el.render());
+        assert.ok(html.includes('day-all-prev') && html.includes('day-all-next'));
+        assert.ok(html.includes('0:40'));
+        assert.ok(html.includes('1 session ·'), 'one session, not "1 sessions"');
+        el._pageDayAll(-1);
+        assert.equal(el._dayAll.day, day(7));
+        html = markup(el.render());
+        // The handle's memory begins on the 7th: nothing to page back to.
+        assert.match(html, /day-all-prev"[^>]*disabled/);
+        el._pageDayAll(1);
+        el._pageDayAll(1);
+        assert.equal(el._dayAll.day, day(9));
+        html = markup(el.render());
+        assert.match(html, /day-all-next"[^>]*disabled/);
+        el._pageDayAll(1);
+        assert.equal(el._dayAll.day, day(9), 'never past today');
+    });
+
+    test('paging back loads the weeks it reaches, and closing lets them go', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
+        await settle(el);
+        el._showDayAll(new Date(2026, 11, 3).getTime());
+        el._pageDayAll(-1);
+        assert.equal(el._dayAll.day, new Date(2026, 11, 2).getTime());
+        assert.equal(el._weekReach, -1, 'seven days back is the week before');
+        el._closeDayAll();
+        assert.equal(el._weekReach, 0);
+    });
+
+    test('paging keeps it open', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
+        await settle(el);
+        el._showDayAll(new Date(2026, 11, 8).getTime());
+        t.mock.timers.tick(20_000);
+        el._pageDayAll(-1);
+        t.mock.timers.tick(20_000);
+        el.render();
+        assert.ok(el._dayAll, 'the page restarted its clock');
+        t.mock.timers.tick(11_000);
+        el.render();
+        assert.equal(el._dayAll, null);
+    });
+
     test('goes back to the week by itself', async (t) => {
         const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
         await settle(el);

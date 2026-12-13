@@ -1287,6 +1287,8 @@ button.week-extra:hover,
 .daily-extra:hover { color: var(--primary-text-color); text-decoration: underline; }
 button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
 .daily-extra { cursor: pointer; }
+/* back · ‹ · day · › · room as wide as back, so the day stays centred */
+.day-all-nav { grid-template-columns: auto auto 1fr auto auto; }
 .day-all-back { display: grid; place-items: center; }
 .day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
 .daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }

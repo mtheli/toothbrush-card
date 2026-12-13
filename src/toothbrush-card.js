@@ -1397,6 +1397,36 @@ export class ToothbrushCard extends LitElement {
     _closeDayAll() {
         this._dayAll = null;
         this._pick = null;
+        // The history reaches back only as far as the view below still pages.
+        this._weekReach = Math.min(0, this._weekPage || 0, this._weeksBack(-(this._dayPage || 0)));
+        this.requestUpdate();
+    }
+
+    /** The week pages of history that reach a day `daysBack` days ago. */
+    _weeksBack(daysBack) {
+        return -Math.ceil(Math.max(0, daysBack - 6) / 7) || 0;
+    }
+
+    /** How many days before today `day` (a local midnight) is. */
+    _daysBack(day) {
+        return Math.round((startOfDay(Date.now()) - day) / 86_400_000);
+    }
+
+    /**
+     * Page the day opened from the week a day at a time, as far as the week
+     * pages and never past today. Paging keeps it open, and the page below
+     * with it: it goes back to where it was opened from by itself.
+     */
+    _pageDayAll(delta) {
+        if (!this._dayAll) return;
+        const back = Math.max(0, Math.min(this.constructor.DAY_MAX_PAGES,
+            this._daysBack(this._dayAll.day) - delta));
+        const now = Date.now();
+        this._dayAll = { day: this._shiftDay(startOfDay(now), -back), t: now };
+        this._pick = null;
+        this._weekReach = Math.min(this._weekReach || 0, this._weeksBack(back));
+        if (this._weekPage) this._weekPagedAt = now;
+        if (this._dayPage) this._dayPagedAt = now;
         this.requestUpdate();
     }
 
@@ -1412,16 +1442,23 @@ export class ToothbrushCard extends LitElement {
             .sort((a, b) => sessionStart(a) - sessionStart(b));
         const total = list.reduce((sum, s) => sum + s.duration, 0);
         const back = t(hass, this._idleView() === 'week' ? 'week_back' : 'daily_back');
+        const daysBack = this._daysBack(day);
+        const coverage = this._daily?.coverage || -Infinity;
+        const atLimit = daysBack >= this.constructor.DAY_MAX_PAGES || coverage > day;
         return html`<div class="daily-panel day-all">
             <div class="daily-head">
-                <div class="week-nav">
+                <div class="week-nav day-all-nav">
                     <button class="week-arrow day-all-back" title="${back}" aria-label="${back}"
                         @click=${() => this._closeDayAll()}>${this._navIcon(
                             this._idleView() === 'week' ? NAV_ICONS.week : NAV_ICONS.today)}</button>
+                    <button class="week-arrow day-all-prev" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
+                        @click=${() => this._pageDayAll(-1)}>‹</button>
                     <span class="week-title"><span class="session-label">${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}</span></span>
+                    <button class="week-arrow day-all-next" ?disabled=${daysBack <= 0} aria-label="${t(hass, 'day_next')}"
+                        @click=${() => this._pageDayAll(1)}>›</button>
                     <span class="week-arrow"></span>
                 </div>
-                <div class="daily-sum">${t(hass, 'day_all_count').replace('{n}', list.length)}${list.length
+                <div class="daily-sum">${t(hass, list.length === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', list.length)}${list.length
                     ? html` · ${this._formatTime(total)}` : ''}</div>
             </div>
             <div class="daily-rings ${list.length > 3 ? 'many' : ''}">${list.length ? list.map((s) => html`<button

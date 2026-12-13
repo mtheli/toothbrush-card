@@ -172,6 +172,7 @@
   "daily_count": "{n} af {goal}",
   "day_all_open": "Vis alle sessioner denne dag",
   "day_all_count": "{n} sessioner",
+  "day_all_count_one": "{n} session",
   "daily_not_yet": "Ikke børstet endnu i dag",
   "daily_last": "sidst {when}",
   "daily_yesterday": "i går {time}",

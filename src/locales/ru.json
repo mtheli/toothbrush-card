@@ -172,6 +172,7 @@
   "daily_count": "{n} из {goal}",
   "day_all_open": "Показать все сеансы этого дня",
   "day_all_count": "Сеансов: {n}",
+  "day_all_count_one": "Сеансов: {n}",
   "daily_not_yet": "Сегодня ещё не чистили",
   "daily_last": "последний раз {when}",
   "daily_yesterday": "вчера {time}",

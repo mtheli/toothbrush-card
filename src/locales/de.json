@@ -172,6 +172,7 @@
   "daily_count": "{n} von {goal}",
   "day_all_open": "Alle Sitzungen dieses Tages anzeigen",
   "day_all_count": "{n} Sitzungen",
+  "day_all_count_one": "{n} Sitzung",
   "daily_not_yet": "Heute noch nicht geputzt",
   "daily_last": "zuletzt {when}",
   "daily_yesterday": "gestern {time}",

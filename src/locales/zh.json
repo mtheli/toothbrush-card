@@ -172,6 +172,7 @@
   "daily_count": "{n} / {goal}",
   "day_all_open": "显示当天的所有刷牙记录",
   "day_all_count": "{n} 次",
+  "day_all_count_one": "{n} 次",
   "daily_not_yet": "今天还没有刷牙",
   "daily_last": "上次 {when}",
   "daily_yesterday": "昨天 {time}",

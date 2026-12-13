@@ -172,6 +172,7 @@
   "daily_count": "{n} of {goal}",
   "day_all_open": "Show all sessions of this day",
   "day_all_count": "{n} sessions",
+  "day_all_count_one": "{n} session",
   "daily_not_yet": "Not brushed yet today",
   "daily_last": "last brushed {when}",
   "daily_yesterday": "yesterday {time}",

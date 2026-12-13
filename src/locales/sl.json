@@ -172,6 +172,7 @@
   "daily_count": "{n} od {goal}",
   "day_all_open": "Prikaži vse seje tega dne",
   "day_all_count": "Seje: {n}",
+  "day_all_count_one": "Seje: {n}",
   "daily_not_yet": "Danes še niste ščetkali",
   "daily_last": "nazadnje {when}",
   "daily_yesterday": "včeraj {time}",
