@@ -7,6 +7,15 @@
 
 A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) designed to visualize **electric toothbrushes** via Bluetooth LE integrations.
 
+<p align="center">
+  <a href="https://www.home-assistant.io/integrations/oralb/"><img src="images/integrations/oralb.png" alt="Oral-B (oralb)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/thomasgregg/oralb-ha"><img src="images/integrations/oralb_live.png" alt="Oral-B Live (oralb_live)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/mtheli/philips_sonicare_ble"><img src="images/integrations/philips_sonicare_ble.png" alt="Philips Sonicare (philips_sonicare_ble)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://www.home-assistant.io/integrations/xiaomi_ble/"><img src="images/integrations/xiaomi_ble.png" alt="Xiaomi (xiaomi_ble)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/UrbanTechIO/Laifen"><img src="images/integrations/laifen_ble.png" alt="Laifen (laifen_ble)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/ciaran-png/ha-quip-ble"><img src="images/integrations/quip_ble.png" alt="quip (quip_ble)" width="64"></a>
+</p>
+
 ## Table of Contents
 
 - [Toothbrush Integrations](#toothbrush-integrations)
@@ -97,11 +106,33 @@ During a session — sectors fill in as you brush, the pressure chip turns red w
 | :---: | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="199"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="199"></a> | <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme" width="199"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="199"></a> |
 
+Connecting and syncing — the card waits while the brush connects and while it hands over the sessions it stored:
+
+| Connecting | Syncing |
+| :---: | :---: |
+| <a href="screenshots/StateConnecting.png"><img src="screenshots/StateConnecting.png" alt="Connecting" width="270"></a> | <a href="screenshots/SonicareSyncing.png"><img src="screenshots/SonicareSyncing.png" alt="Syncing the stored sessions" width="270"></a> |
+
 After a session — the [recap](#session-recap) banner, green for a full routine and red when brushing stopped early:
 
 | Complete | Stopped early | Oral-B |
 | :---: | :---: | :---: |
 | <a href="screenshots/RecapComplete.png"><img src="screenshots/RecapComplete.png" alt="Recap after a complete session" width="270"></a> | <a href="screenshots/RecapAborted.png"><img src="screenshots/RecapAborted.png" alt="Recap after a session that stopped early" width="270"></a> | <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> |
+
+While nobody brushes — the [last seven days](#while-nobody-brushes) with a morning and an evening place per day, a tap on a weekday for all of its sessions, today's sessions as rings with `idle_view: today`, and the week in the dark theme:
+
+| Week | One day | Today | Dark theme |
+| :---: | :---: | :---: | :---: |
+| <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="199"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="199"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="199"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="199"></a> |
+
+With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip reports a session only after it ends, so it shows the week:
+
+| Oral-B | Philips Sonicare | Xiaomi |
+| :---: | :---: | :---: |
+| <a href="screenshots/IntegrationOralB.png"><img src="screenshots/IntegrationOralB.png" alt="Oral-B iO while brushing" width="270"></a> | <a href="screenshots/IntegrationSonicare.png"><img src="screenshots/IntegrationSonicare.png" alt="Philips Sonicare while brushing" width="270"></a> | <a href="screenshots/IntegrationXiaomi.png"><img src="screenshots/IntegrationXiaomi.png" alt="Xiaomi T700 while brushing" width="270"></a> |
+
+| Laifen | quip |
+| :---: | :---: |
+| <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> |
 
 Wondering what a specific icon or colour means? The [icon & colour reference](docs/ICONS.md) shows every state icon the card can display, with its trigger condition and colour.
 
