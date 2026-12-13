@@ -100,11 +100,11 @@ The compact view (`tooth_style: none`) — shown here with the header and chips 
 
 <a href="screenshots/Compact.png"><img src="screenshots/Compact.png" alt="Compact" width="424"></a>
 
-During a session — sectors fill in as you brush, the pressure chip turns red when you press too hard, and the card follows the dark theme:
+During a session — sectors fill in as you brush, and the pressure chip turns red when you press too hard:
 
-| Brushing | Too much pressure | Dark theme | Compact |
-| :---: | :---: | :---: | :---: |
-| <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="199"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="199"></a> | <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme" width="199"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="199"></a> |
+| Brushing | Too much pressure | Compact |
+| :---: | :---: | :---: |
+| <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
 
 Connecting and syncing — the card waits while the brush connects and while it hands over the sessions it stored:
 
@@ -118,11 +118,11 @@ After a session — the [recap](#session-recap) banner, green for a full routine
 | :---: | :---: | :---: |
 | <a href="screenshots/RecapComplete.png"><img src="screenshots/RecapComplete.png" alt="Recap after a complete session" width="270"></a> | <a href="screenshots/RecapAborted.png"><img src="screenshots/RecapAborted.png" alt="Recap after a session that stopped early" width="270"></a> | <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> |
 
-While nobody brushes — the [last seven days](#while-nobody-brushes) with a morning and an evening place per day, a tap on a weekday for all of its sessions, today's sessions as rings with `idle_view: today`, and the week in the dark theme:
+While nobody brushes — the [last seven days](#while-nobody-brushes) with a morning and an evening place per day, a tap on a weekday for all of its sessions, and today's sessions as rings with `idle_view: today`:
 
-| Week | One day | Today | Dark theme |
-| :---: | :---: | :---: | :---: |
-| <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="199"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="199"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="199"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="199"></a> |
+| Week | One day | Today |
+| :---: | :---: | :---: |
+| <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip reports a session only after it ends, so it shows the week:
 
@@ -133,6 +133,12 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | Laifen | quip |
 | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> |
+
+Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header) or, on an Oral-B handle with `oralb_live`, from the colour its light ring is set to:
+
+| Dark theme | Dark theme, week | Accent colour | Oral-B ring colour |
+| :---: | :---: | :---: | :---: |
+| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="199"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="199"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header in a configured accent colour" width="199"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="199"></a> |
 
 Wondering what a specific icon or colour means? The [icon & colour reference](docs/ICONS.md) shows every state icon the card can display, with its trigger condition and colour.
 
