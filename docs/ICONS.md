@@ -257,9 +257,7 @@ mark there would read as a finding.
 "Not brushed" and "no data" are different claims and are drawn apart on
 purpose: the first says the brush was within reach and nothing happened, the
 second that the card cannot know — older than the recorder keeps (10 days by
-default), or before the brush's own record reaches. A hatch for the missed
-place was tried and dropped: restarted at every pill's edge, its stripes never
-lined up from one place to the next.
+default), or before the brush's own record reaches.
 
 A day with more sessions than its two places shows `+N` under it. That and
 the weekday itself open the day with all its sessions, as rings.
