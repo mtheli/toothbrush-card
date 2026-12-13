@@ -46,10 +46,10 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
             prev = v;
             continue;
         }
-        // A reading that falls back is a counter started again - unless it
-        // only dips. A minute back, or under half: a touch-up after a short
-        // run starts at 1 with the run's 0:60 standing before it.
-        if (v > 0 && (prev <= 0 || v < prev - 60 || v < prev / 2)) {
+        // The counter only ever counts up within a run: any reading below
+        // the one before is a run started again - a touch-up at 1 after a
+        // 1:00 run, or a run first seen at 0:17 after one of 0:33.
+        if (v > 0 && (prev <= 0 || v < prev)) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
             peakTs = ts;

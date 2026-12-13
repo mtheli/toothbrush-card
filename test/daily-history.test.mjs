@@ -52,6 +52,12 @@ describe('every session in the history', () => {
         ]);
     });
 
+    test('a run first seen part-way through is a run of its own', () => {
+        // A short run of 0:33, then one the link only caught at 0:17.
+        const rows = [ws(0, 0), ws(33, 33), ws(17, 300), ws(22, 305)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [33, 22]);
+    });
+
     test('unavailable readings are skipped, not read as zero', () => {
         const rows = [ws(0, 0), ws(60, 60), ws('unavailable', 70), ws(125, 125), ws(0, 140)];
         assert.deepEqual(sessionsFromHistory(rows, 10), [{ duration: 125, endedAt: 125000 }]);
