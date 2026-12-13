@@ -6,6 +6,7 @@ import {
     sessionsFromHistory, routineAt, classifySession, mergeSession,
     startOfDay, nextDay, sessionsOnDay,
 } from '../src/daily-history.js';
+import { framesFromFixture, decodeFrame } from './helpers/oralb-integration.mjs';
 
 const ws = (state, epochSeconds) => ({ s: String(state), lu: epochSeconds });
 
@@ -56,6 +57,20 @@ describe('every session in the history', () => {
         // A short run of 0:33, then one the link only caught at 0:17.
         const rows = [ws(0, 0), ws(33, 33), ws(17, 300), ws(22, 305)];
         assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [33, 22]);
+    });
+
+    test('a late reading that the counter makes good at once is no run', () => {
+        // Older advertisements arriving after newer ones, within a second.
+        const rows = [ws(0, 0), ws(64, 64), ws(42, 64.1), ws(62, 64.2), ws(63, 64.3),
+            ws(64, 64.4), ws(120, 120), ws(0, 130)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [120]);
+    });
+
+    test('an Oral-B iO 10 capture with late advertisements is its two sessions', () => {
+        const frames = framesFromFixture(new URL('./fixtures/oralb-io10-issue3.json', import.meta.url));
+        const rows = frames.map((f) => ({ s: String(decodeFrame(f.bytes, '1.1.3').brushTime),
+            lu: Date.parse(f.ts.replace(' ', 'T')) / 1000 }));
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [74, 123]);
     });
 
     test('unavailable readings are skipped, not read as zero', () => {

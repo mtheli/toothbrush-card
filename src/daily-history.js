@@ -22,7 +22,7 @@ const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
  *
  * rows: chronological history states; WS compressed keys are s/lu (state /
  * last_updated epoch seconds), REST-style objects use state/last_updated.
- * A session is a "mountain": a rise out of zero, or a big drop while still
+ * A session is a "mountain": a rise out of zero, or a fall while still
  * positive (two sessions without an observed wipe in between), starts a new
  * one; its peak is the duration, and the moment of the peak is when it ended.
  * Mountains below minDuration are button fumbles and are left out.
@@ -30,15 +30,26 @@ const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
  * windowStart (ms), when the rows are a recorder window from that moment:
  * rows up to it are the state the window opened with, not a session.
  */
+// How soon a late reading is overtaken again by the one it fell behind.
+const ECHO_MS = 5000;
+
+/** Whether readings[i], below `prev`, is back at `prev` within ECHO_MS. */
+function isEcho(readings, i, prev) {
+    for (let j = i + 1; j < readings.length && readings[j].ts - readings[i].ts <= ECHO_MS; j++) {
+        if (readings[j].v >= prev) return true;
+    }
+    return false;
+}
+
 export function sessionsFromHistory(rows, minDuration, windowStart = null) {
     const sessions = [];
     let peak = 0;
     let peakTs = 0;
     let prev = 0;
-    for (const row of rows || []) {
-        const v = rowValue(row);
-        if (!Number.isFinite(v)) continue;
-        const ts = rowTime(row);
+    const readings = (rows || [])
+        .map((row) => ({ v: rowValue(row), ts: rowTime(row) }))
+        .filter((r) => Number.isFinite(r.v));
+    for (const [i, { v, ts }] of readings.entries()) {
         // The recorder opens a window with the state in force at its start,
         // stamped with the start: a reading left standing from the last
         // session, not a new one. It only sets where the run begins.
@@ -46,9 +57,13 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
             prev = v;
             continue;
         }
-        // The counter only ever counts up within a run: any reading below
-        // the one before is a run started again - a touch-up at 1 after a
-        // 1:00 run, or a run first seen at 0:17 after one of 0:33.
+        // The counter only counts up within a run, but a reading can arrive
+        // late: an Oral-B handle's older advertisements show up after newer
+        // ones (64, 42, 62, 63, 64 within a second). A fall that the counter
+        // makes good within seconds is such an echo, not a run. Any other
+        // fall is a run started again - a touch-up at 1 after a 1:00 run, or
+        // a run first seen at 0:17 after one of 0:33.
+        if (v > 0 && prev > 0 && v < prev && isEcho(readings, i, prev)) continue;
         if (v > 0 && (prev <= 0 || v < prev)) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
