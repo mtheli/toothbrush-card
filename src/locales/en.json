@@ -196,6 +196,7 @@
   "week_empty_range": "No data for these days",
   "week_legend_full": "complete",
   "legend_title": "Legend",
+  "legend_status": "Status",
   "legend_open": "Show legend",
   "legend_close": "Close legend",
   "legend_stopped": "stopped early – filled as far as it ran",

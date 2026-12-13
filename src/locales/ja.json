@@ -196,6 +196,7 @@
   "week_empty_range": "この期間のデータなし",
   "week_legend_full": "完了",
   "legend_title": "凡例",
+  "legend_status": "状態",
   "legend_open": "凡例を表示",
   "legend_close": "凡例を閉じる",
   "legend_stopped": "途中で終了 – 磨いた分だけ塗りつぶし",

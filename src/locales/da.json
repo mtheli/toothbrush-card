@@ -196,6 +196,7 @@
   "week_empty_range": "Ingen data for disse dage",
   "week_legend_full": "fuldført",
   "legend_title": "Forklaring",
+  "legend_status": "Status",
   "legend_open": "Vis forklaring",
   "legend_close": "Luk forklaring",
   "legend_stopped": "stoppet tidligt – udfyldt så langt den nåede",

@@ -1526,6 +1526,7 @@ export class ToothbrushCard extends LitElement {
                 <div class="legend-head"><span>${t(hass, 'legend_title')}</span>
                     <button class="legend-close" aria-label="${t(hass, 'legend_close')}"
                         @click=${() => this._toggleLegend(false)}>×</button></div>
+                <div class="legend-sub">${t(hass, 'legend_status')}</div>
                 <ul>
                     ${row(week ? pill('full') : ring('full'), t(hass, 'week_legend_full'))}
                     ${row(week ? pill('stopped') : ring('stopped', 0.55), t(hass, 'legend_stopped'))}

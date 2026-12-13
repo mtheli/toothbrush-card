@@ -196,6 +196,7 @@
   "week_empty_range": "Нет данных за эти дни",
   "week_legend_full": "полностью",
   "legend_title": "Легенда",
+  "legend_status": "Статус",
   "legend_open": "Показать легенду",
   "legend_close": "Закрыть легенду",
   "legend_stopped": "прервано – заполнено настолько, сколько чистили",

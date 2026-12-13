@@ -196,6 +196,7 @@
   "week_empty_range": "这段时间没有数据",
   "week_legend_full": "完成",
   "legend_title": "图例",
+  "legend_status": "状态",
   "legend_open": "显示图例",
   "legend_close": "关闭图例",
   "legend_stopped": "提前停止 – 按刷牙进度填充",

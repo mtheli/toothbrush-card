@@ -196,6 +196,7 @@
   "week_empty_range": "No hay datos para estos días",
   "week_legend_full": "completa",
   "legend_title": "Leyenda",
+  "legend_status": "Estado",
   "legend_open": "Mostrar leyenda",
   "legend_close": "Cerrar leyenda",
   "legend_stopped": "interrumpido – relleno hasta donde llegó",
