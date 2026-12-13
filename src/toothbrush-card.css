@@ -847,7 +847,6 @@ ha-card {
 /* ---- Daily view (idle_view: today) ----
    Takes the teeth's place, so it is sized like them and scales with them. */
 .daily-panel {
-    position: relative;
     width: 100%;
     min-height: calc(210px * var(--tb-scale, 1));
     display: grid;
@@ -961,7 +960,6 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
    morning and an evening place; a place is a small pill filled as far as
    its session ran, a pressure mark beside it. */
 .week-panel {
-    position: relative;
     width: 100%;
     min-height: calc(210px * var(--tb-scale, 1));
     display: grid;
@@ -1323,21 +1321,17 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 }
 .legend-btn svg { width: calc(18px * var(--tb-scale, 1)); height: calc(18px * var(--tb-scale, 1)); fill: currentColor; }
 .legend-btn.open, .legend-btn:hover { color: var(--primary-color, #03a9f4); }
-/* The legend: laid over the view, nothing below moves. */
+/* The legend: in place of the view, over all of it, so nothing below moves. */
 .legend-backdrop { position: absolute; inset: 0; z-index: 2; }
 .legend-sheet {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 3;
-    width: min(calc(250px * var(--tb-scale, 1)), 82%);
     overflow-y: auto;
+    scrollbar-width: thin;
     box-sizing: border-box;
-    padding: 6px 12px 10px;
+    padding: 6px 18px 10px;
     background: var(--ha-card-background, var(--card-background-color, #fff));
-    border-left: 1px solid var(--divider-color, #e5e7eb);
-    box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12);
     font-size: calc(12px * var(--tb-scale, 1));
     color: var(--primary-text-color);
     text-align: left;
@@ -1362,8 +1356,8 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     cursor: pointer;
     border-radius: 8px;
 }
-.legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.legend-sheet li { display: grid; grid-template-columns: calc(46px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; }
+.legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(145px * var(--tb-scale, 1)), 1fr)); gap: 8px 12px; }
+.legend-sheet li { display: grid; grid-template-columns: calc(40px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
 .legend-signs { display: inline-flex; align-items: center; gap: 5px; }
 .legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color, #888); }
 .legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
