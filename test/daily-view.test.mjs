@@ -271,6 +271,21 @@ describe('the recap and the daily view', () => {
     });
 });
 
+describe('two runs a minute apart', () => {
+    test('a tap picks the one tapped, not both', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: [...mountain(at(17, 30), 20), ...mountain(at(17, 31), 40)],
+        });
+        await settle(el);
+        const [first, second] = el._dailySessionList();
+        assert.ok(Math.abs(second.endedAt - first.endedAt) <= el.constructor.RECORD_CLOCK_SLACK_MS);
+        el._pickSession(second);
+        assert.equal(el._isPicked(second), true);
+        assert.equal(el._isPicked(first), false);
+    });
+});
+
 describe('opening a session from the daily view', () => {
     test('shows its teeth and verdict, then goes back by itself', async (t) => {
         const { el } = await idleCard(t, {

@@ -54,6 +54,15 @@ describe('the places of a week', () => {
         assert.equal(tue.evening.state, 'open', 'today until three tonight');
     });
 
+    test('the session to prefer is the nearest in reach, not the first', () => {
+        // A short run, then the one just finished 71 s later: both are within
+        // the two minutes of slack, the place shows the one preferred.
+        const short = session(9, 7, 0, 15);
+        const long = { ...session(9, 7, 0, 130), endedAt: short.endedAt + 71_000 };
+        const week = weekSlots([short, long], days, at(9, 18), -Infinity, long.endedAt);
+        assert.equal(week[6].morning.session.duration, 130);
+    });
+
     test('this morning is open until two, then missed', () => {
         assert.equal(weekSlots([], days, at(9, 13, 0))[6].morning.state, 'open');
         assert.equal(weekSlots([], days, at(9, 14, 1))[6].morning.state, 'missed');

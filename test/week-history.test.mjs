@@ -46,6 +46,21 @@ describe('sessions from get_sessions', () => {
         assert.deepEqual(out.map((s) => s.duration), [10]);
     });
 
+    test('how far back the handle answers counts the short runs too', () => {
+        // Its total counts every run it holds; compared with the filtered
+        // list, a short run would read as older sessions it did not return.
+        const out = sessionsFromService({
+            status: 'ok',
+            sessions: [
+                session(1, '2026-12-08T06:12:00+00:00', { duration: 5 }),
+                session(2, '2026-12-08T18:14:00+00:00'),
+            ],
+        });
+        assert.equal(out.length, 1);
+        assert.deepEqual(out.answered,
+            { count: 2, oldest: Date.parse('2026-12-08T06:12:00Z') });
+    });
+
     test('a missing pressure value stays unknown', () => {
         const [s] = sessionsFromService({ status: 'ok', sessions: [session(1, '2026-12-08T06:12:00Z')] });
         assert.equal(s.pressureSeconds, null);

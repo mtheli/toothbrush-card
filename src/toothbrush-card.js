@@ -1263,8 +1263,7 @@ export class ToothbrushCard extends LitElement {
      * duration and routine, so its verdict comes from the shared rule.
      */
     _recFor(session, zones) {
-        if (this._completed && Math.abs(session.endedAt - this._completedAt)
-                <= this.constructor.RECORD_CLOCK_SLACK_MS) {
+        if (this._completed && this._isNearest(session, this._completedAt)) {
             return this._latchedRec();
         }
         return {
@@ -1360,8 +1359,24 @@ export class ToothbrushCard extends LitElement {
     }
 
     _isPicked(session) {
-        return !!this._pick && !!session && Math.abs(session.endedAt - this._pick.at)
-            <= this.constructor.RECORD_CLOCK_SLACK_MS;
+        return !!this._pick && !!session && this._isNearest(session, this._pick.at);
+    }
+
+    /**
+     * Whether `session` is the one meant by a moment `at`: within the slack,
+     * and the nearest of the day's sessions to it - two runs a minute apart
+     * are both within the slack, and only one of them was picked or latched.
+     */
+    _isNearest(session, at) {
+        const slack = this.constructor.RECORD_CLOCK_SLACK_MS;
+        if (Math.abs(session.endedAt - at) > slack) return false;
+        let best = null;
+        let gap = Infinity;
+        for (const s of this._dailySessionList() || []) {
+            const d = Math.abs(s.endedAt - at);
+            if (d <= slack && d < gap) { best = s; gap = d; }
+        }
+        return !best || best.endedAt === session.endedAt;
     }
 
     /** The arrow that opens a session: the one way into its detail. */
@@ -1520,16 +1535,20 @@ export class ToothbrushCard extends LitElement {
             const first = rowTimeMs(rows[0]);
             covered.push(first !== null && first > start.getTime() + 1000 ? first : start.getTime());
         }
-        if (fromService && fromService.length) {
+        const answered = fromService?.answered
+            ?? (fromService?.length ? { count: fromService.length,
+                oldest: Math.min(...fromService.map((s) => sessionStart(s))) } : null);
+        if (answered && answered.count) {
             // The handle answers for the window it was asked about. Where it
             // holds more sessions than it returned, it has older ones too and
             // covers the whole window; otherwise its first session is where
-            // its memory begins.
+            // its memory begins. Counted before the runs under ten seconds
+            // were dropped: the handle's total includes them.
             const total = Number(entityIds.session_history
                 ? hass.states[entityIds.session_history]?.state : NaN);
-            covered.push(Number.isFinite(total) && total > fromService.length
+            covered.push(Number.isFinite(total) && total > answered.count
                 ? start.getTime()
-                : Math.min(...fromService.map((s) => sessionStart(s))));
+                : answered.oldest);
         }
         daily.from = start.getTime();
         // Neither says anything: no place can be called missed.
@@ -3491,7 +3510,7 @@ export class ToothbrushCard extends LitElement {
      * routine, green complete, amber stopped early, with a mark beside it
      * for how hard it was brushed - or says that nobody brushed (an empty track),
      * that the place is still to come (dashed), or that there is no data
-     * that far back (plain). Above, how many of the places due were
+     * that far back (dotted). Above, how many of the places due were
      * brushed. Paged back seven days at a time with the arrows.
      *
      * The marks only where the brush reads pressure at all. Sessions

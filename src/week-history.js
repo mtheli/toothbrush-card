@@ -40,10 +40,17 @@ export function sessionsFromService(response) {
         return null;
     }
     const out = [];
+    // What the handle answered before the short runs were dropped: how far
+    // back the data reaches is a question about its memory, not about what
+    // counts as a session.
+    let count = 0;
+    let oldest = Infinity;
     for (const s of response.sessions) {
         const startedAt = Date.parse(s?.started_at);
         const duration = Number(s?.duration);
         if (!Number.isFinite(startedAt) || !(duration > 0)) continue;
+        count += 1;
+        oldest = Math.min(oldest, startedAt);
         // A handle switched on and off again is not a session: the recap and
         // the recorder path drop it too, so a place does not count as brushed
         // because somebody tried a mode.
@@ -59,7 +66,9 @@ export function sessionsFromService(response) {
             pressureSeconds: typeof seconds === 'number' && Number.isFinite(seconds) ? seconds : null,
         });
     }
-    return out.sort((a, b) => a.endedAt - b.endedAt);
+    out.sort((a, b) => a.endedAt - b.endedAt);
+    Object.defineProperty(out, 'answered', { value: { count, oldest } });
+    return out;
 }
 
 const rowTime = (row) => (row.lu !== undefined
@@ -199,8 +208,16 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
         const list = byPlace.get(`${day}|${part}`) || [];
         const bounds = slotBounds(day, part);
         if (list.length) {
-            const preferred = prefer !== null
-                ? list.find((s) => Math.abs(s.endedAt - prefer) <= slackMs) : null;
+            // The nearest within the slack: two runs a minute apart are both
+            // in reach, and the first of them need not be the one meant.
+            let preferred = null;
+            if (prefer !== null) {
+                let gap = Infinity;
+                for (const s of list) {
+                    const d = Math.abs(s.endedAt - prefer);
+                    if (d <= slackMs && d < gap) { preferred = s; gap = d; }
+                }
+            }
             const shown = preferred || list.reduce((a, b) => (b.duration > a.duration ? b : a));
             return { state: 'done', session: shown, count: list.length, ...bounds };
         }
