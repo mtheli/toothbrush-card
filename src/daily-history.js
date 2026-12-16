@@ -41,6 +41,15 @@ function isEcho(readings, i, prev) {
     return false;
 }
 
+/** Whether readings[i], a 0, is back at exactly `prev` within ECHO_MS. */
+function isRestored(readings, i, prev) {
+    for (let j = i + 1; j < readings.length && readings[j].ts - readings[i].ts <= ECHO_MS; j++) {
+        if (readings[j].v === prev) return true;
+        if (readings[j].v > 0) return false;
+    }
+    return false;
+}
+
 export function sessionsFromHistory(rows, minDuration, windowStart = null) {
     const sessions = [];
     let peak = 0;
@@ -64,6 +73,12 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
         // fall is a run started again - a touch-up at 1 after a 1:00 run, or
         // a run first seen at 0:17 after one of 0:33.
         if (v > 0 && prev > 0 && v < prev && isEcho(readings, i, prev)) continue;
+        // A 0 that the same reading overtakes again within seconds is no wipe
+        // either: written over by a value held from before (a Sonicare handle
+        // whose clock was set after a session read 120, 0, 120 within 4 ms).
+        // A run started again climbs from the bottom; it cannot stand at the
+        // last one's peak that soon.
+        if (v <= 0 && prev > 0 && isRestored(readings, i, prev)) continue;
         if (v > 0 && (prev <= 0 || v < prev)) {
             if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
