@@ -316,14 +316,17 @@ export function touchUpSplit(session) {
  * first) a morning and an evening, each one of
  *   'done'    - a session; the longest one in it, or `prefer` (an end time)
  *               where that one is in it, so the place the card marks as new
- *               is the session its line describes,
+ *               is the session its line describes - unless the place was
+ *               already brushed in full (`complete`, a test on a session):
+ *               a short run after that does not undo it,
  *   'open'    - nothing yet, and the place is not over,
  *   'missed'  - nothing, the place is over and the data reaches back to it,
  *   'unknown' - nothing, and the data does not reach back that far
  *               (`coverage`: the earliest moment any source answers for),
  * and `extra`, how many more sessions the day had than it shows.
  */
-export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000) {
+export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000,
+    complete = null) {
     const byPlace = new Map();
     for (const s of sessions || []) {
         const { day, part } = slotOf(sessionStart(s));
@@ -345,7 +348,10 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
                     if (d <= slackMs && d < gap) { preferred = s; gap = d; }
                 }
             }
-            const shown = preferred || list.reduce((a, b) => (b.duration > a.duration ? b : a));
+            const longest = list.reduce((a, b) => (b.duration > a.duration ? b : a));
+            if (preferred && complete && !complete(preferred)
+                && list.some((s) => s !== preferred && complete(s))) preferred = null;
+            const shown = preferred || longest;
             return { state: 'done', session: shown, count: list.length, ...bounds };
         }
         if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };
@@ -369,4 +375,28 @@ export function pageDays(now, page = 0) {
     const end = new Date(startOfDay(now));
     end.setDate(end.getDate() + 7 * page);
     return lastDays(end.getTime());
+}
+
+/**
+ * How many days in a row both places were brushed, up to today. Today counts
+ * once both its places are brushed; a place of today's still to come neither
+ * counts nor breaks the run, a morning gone by unbrushed does. `from` is
+ * where the loaded sessions begin: a run that reaches it, or a place the data
+ * cannot answer for, is `capped` - it may go on further back.
+ */
+export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60) {
+    let day = slotOf(now).day;
+    let days = 0;
+    for (let i = 0; i < maxDays; i++) {
+        if (day < from) return { days, capped: true };
+        const [d] = weekSlots(sessions, [day], now, coverage);
+        const states = [d.morning.state, d.evening.state];
+        if (states.includes('unknown')) return { days, capped: true };
+        if (states.every((s) => s === 'done')) days++;
+        else if (i > 0 || states.includes('missed')) return { days, capped: false };
+        const prev = new Date(day);
+        prev.setDate(prev.getDate() - 1);
+        day = startOfDay(prev.getTime());
+    }
+    return { days, capped: true };
 }

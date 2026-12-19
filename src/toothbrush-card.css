@@ -908,7 +908,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     /* One screen pixel, as the week's frame: the ring is 104px for 120 units. */
     stroke-width: 1.15;
 }
-.daily-high:not(.firm) { stroke: #dc2626; stroke-width: 2.3; }
+.daily-high:not(.firm) { stroke-width: 3.5; }
 .daily-ring-text {
     font-size: 24px;
     text-anchor: middle;
@@ -969,9 +969,23 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     box-sizing: border-box;
 }
 .week-nav {
+    /* As a Home Assistant card heading: title and its line on the left,
+       the icon buttons on the right. */
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+    column-gap: 4px;
+    text-align: left;
+    padding: 0 4px 0 8px;
+}
+.view-head-lead { grid-column: 1; grid-row: 1 / 3; }
+.view-head-text { grid-column: 2; grid-row: 1; min-width: 0; display: grid; justify-items: start; }
+.view-head-actions { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 2px; }
+.week-nav > .daily-sum { grid-column: 2 / -1; grid-row: 2; }
+.view-title {
+    font-size: calc(15px * var(--tb-scale, 1));
+    font-weight: 500;
+    color: var(--primary-text-color);
 }
 .week-arrow,
 .week-title {
@@ -983,33 +997,32 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 8px;
 }
 .week-arrow {
-    width: calc(36px * var(--tb-scale, 1));
-    height: calc(30px * var(--tb-scale, 1));
-    font-size: calc(22px * var(--tb-scale, 1));
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: calc(32px * var(--tb-scale, 1));
+    height: calc(32px * var(--tb-scale, 1));
+    border-radius: 50%;
     line-height: 1;
     padding: 0;
-}
-.week-arrow:disabled { opacity: 0.25; cursor: default; }
-.week-title { padding: 2px 8px; }
-.week-title:disabled { cursor: default; }
-.week-title.paged .session-label { color: var(--primary-color, #03a9f4); }
-.week-panel > .daily-sum { text-align: center; }
-.week-avg {
-    font-size: 0.7em;
     color: var(--secondary-text-color, #888);
 }
-.week-progress {
-    height: 4px;
-    margin: 6px 4px 0;
-    border-radius: 2px;
-    background: var(--divider-color, #e5e7eb);
-    overflow: hidden;
+.week-arrow svg {
+    width: calc(22px * var(--tb-scale, 1));
+    height: calc(22px * var(--tb-scale, 1));
+    fill: currentColor;
 }
-.week-progress > span {
-    display: block;
-    height: 100%;
-    background: #16a34a;
+.week-arrow:not(:disabled):hover { background: rgba(127, 127, 127, 0.12); color: var(--primary-text-color); }
+.week-arrow:disabled { opacity: 0.35; cursor: default; }
+.week-title { padding: 0; text-align: left; }
+.week-title:disabled { cursor: default; color: inherit; }
+.week-title.paged .view-title { color: var(--primary-color, #03a9f4); }
+.week-nav .daily-sum {
+    font-size: calc(13px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+    margin-top: 1px;
 }
+.week-avg { color: inherit; white-space: nowrap; }
 .week-grid {
     display: grid;
     grid-template-columns: calc(20px * var(--tb-scale, 1)) repeat(7, minmax(0, 1fr));
@@ -1124,39 +1137,6 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     background: #16a34a;
 }
 .week-key-pill.stopped { background: linear-gradient(90deg, #dc2626 55%, rgba(220, 38, 38, 0.22) 55%); }
-/* Brushed too hard: an amber frame with a little air inside it, as today's
-   ring has it. Drawn within the pill's own size, so every place in a row is
-   the same size and the rows keep their rhythm; the pill inside still says
-   how far the session got. */
-.week-pill.high {
-    /* Too hard: a red frame, twice as strong as the amber "a little firm",
-       so the two steps tell apart at a glance. Whole pixels: a 1.5px frame
-       lands on the screen's pixel grid differently at top and bottom.
-       Border plus padding stays 3px, so every pill keeps its size. */
-    border: 2px solid #dc2626;
-    padding: 1px;
-    background-clip: content-box;
-}
-.week-pill.high .week-fill { border-radius: 3px; }
-/* A little firm: a thin amber frame - noted, not alarmed. */
-.week-pill.firm {
-    border: 1px solid #d97706;
-    padding: 2px;
-    background-clip: content-box;
-}
-.week-pill.firm .week-fill { border-radius: 3px; }
-.week-key-pill.firm {
-    position: relative;
-    border: 1px solid #d97706;
-    padding: 1px;
-    background-clip: content-box;
-}
-.week-key-pill.high {
-    position: relative;
-    border: 2px solid #dc2626;
-    padding: 0;
-    background-clip: content-box;
-}
 .week-label {
     text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));
@@ -1288,7 +1268,6 @@ button.week-extra:hover,
 button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
 .daily-extra { cursor: pointer; }
 /* back · ‹ · day · › · room as wide as back, so the day stays centred */
-.day-all-nav { grid-template-columns: auto auto 1fr auto auto; }
 .day-all-back { display: grid; place-items: center; }
 /* The day's key: small rings drawn as the big ones are. */
 .key-ring {
@@ -1298,15 +1277,347 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     color: #16a34a;
 }
 .key-ring.stopped { color: #dc2626; }
+.key-ring.empty .key-ring-track { stroke-dasharray: 2.4 2.6; }
+.key-ring.empty.missed .key-ring-track { stroke-dasharray: none; }
+.key-ring.empty.unknown { opacity: 0.6; }
+.key-ring.empty.unknown .key-ring-track { stroke: var(--secondary-text-color, #888); stroke-width: 2; stroke-dasharray: 0.8 2.6; }
 .key-ring-track, .key-ring-arc { fill: none; stroke-width: 3.2; }
 .key-ring-track { stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb)); }
 .key-ring.stopped .key-ring-track { stroke: rgba(220, 38, 38, 0.22); }
 .key-ring-arc { stroke: currentColor; stroke-linecap: round; }
 .key-ring-frame { fill: none; stroke: #d97706; stroke-width: 1.2; }
-.key-ring-frame.high { stroke: #dc2626; stroke-width: 2; }
+.key-ring-frame.high { stroke-width: 2.4; }
 .day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
 .daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }
 .daily-rings.many .daily-ring {
     width: calc(64px * var(--tb-scale, 1));
     height: calc(64px * var(--tb-scale, 1));
+}
+
+/* ‹ title › with the legend's ⓘ on the right and room as wide on the left,
+   so the title stays centred. */
+.legend-btn {
+    display: grid;
+    place-items: center;
+    color: var(--secondary-text-color, #888);
+}
+.legend-btn svg { width: calc(18px * var(--tb-scale, 1)); height: calc(18px * var(--tb-scale, 1)); fill: currentColor; }
+.legend-btn.open, .legend-btn:hover { color: var(--primary-color, #03a9f4); }
+/* The legend: in place of the view, over all of it, so nothing below moves. */
+.legend-backdrop { position: absolute; inset: 0; z-index: 2; }
+.legend-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+    padding: 6px 18px 10px;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    font-size: calc(12px * var(--tb-scale, 1));
+    color: var(--primary-text-color);
+    text-align: left;
+    outline: none;
+}
+.legend-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: calc(16px * var(--tb-scale, 1));
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+.legend-close {
+    background: none;
+    border: 0;
+    color: var(--secondary-text-color, #888);
+    font-size: calc(22px * var(--tb-scale, 1));
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    border-radius: 8px;
+}
+.legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.legend-sheet li { display: grid; grid-template-columns: calc(30px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
+.legend-signs { display: inline-flex; align-items: center; gap: 5px; }
+.legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color, #888); }
+.legend-head + .legend-sub { margin-top: 2px; }
+.legend-sub {
+    margin: 14px 0 6px;
+    font-size: calc(11px * var(--tb-scale, 1));
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text-color, #888);
+}
+.legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
+
+/* ── CHARGING ──
+   The brush on its charger, in place of the teeth: a battery filling up.
+   As tall as the teeth it replaces, so the card does not jump. */
+.charging-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(210px * var(--tb-scale, 1));
+    box-sizing: border-box;
+    cursor: pointer;
+    --charge-color: #16a34a;
+}
+.charging-battery {
+    position: relative;
+    width: calc(200px * var(--tb-scale, 1));
+    height: calc(100px * var(--tb-scale, 1));
+}
+.charging-body {
+    position: absolute;
+    inset: 0 calc(20px * var(--tb-scale, 1)) 0 0;
+    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
+    border-radius: calc(8px * var(--tb-scale, 1));
+    overflow: hidden;
+    background: var(--tb-tooth-color, var(--divider-color, #f3f4f6));
+}
+.charging-cap {
+    position: absolute;
+    top: 50%;
+    right: calc(6px * var(--tb-scale, 1));
+    transform: translateY(-50%);
+    width: calc(14px * var(--tb-scale, 1));
+    height: 40%;
+    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
+    border-left: none;
+    border-radius: 0 5px 5px 0;
+}
+.charging-liquid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--charge-color);
+    opacity: 0.9;
+    transition: width 1s ease;
+}
+.charging-wave {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -7px;
+    width: 14px;
+    overflow: hidden;
+}
+.charging-wave-inner {
+    width: 14px;
+    height: 200%;
+    animation: chargingWave 2s linear infinite;
+}
+@keyframes chargingWave {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+}
+.charging-bubbles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.charging-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    animation: chargingBubble linear infinite both;
+}
+@keyframes chargingBubble {
+    0% { transform: translateX(0) scale(1); opacity: 0.8; }
+    100% { transform: translateX(60px) translateY(-10px) scale(0.3); opacity: 0; }
+}
+.charging-bolt {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.charging-bolt svg {
+    display: block;
+    width: calc(36px * var(--tb-scale, 1));
+    height: calc(36px * var(--tb-scale, 1));
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 1.2;
+    paint-order: stroke;
+    animation: chargingBolt 2s ease-in-out infinite;
+}
+.charging-wrap.full .charging-bolt svg { animation: none; }
+@keyframes chargingBolt {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+.charging-pct {
+    font-size: calc(30px * var(--tb-scale, 1));
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+    margin-top: 12px;
+}
+.charging-sub {
+    font-size: 12px;
+    color: var(--secondary-text-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+.charging-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+.charging-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--charge-color);
+    animation: chargingDot 1.4s ease infinite;
+}
+.charging-dot:nth-child(2) { animation-delay: 0.2s; }
+.charging-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chargingDot {
+    0%, 80%, 100% { opacity: 0.4; transform: scale(0.7); }
+    40% { opacity: 1; transform: scale(1.1); }
+}
+@container (max-width: 350px) {
+    .charging-wrap { min-height: 180px; }
+    .charging-battery { width: 170px; height: 85px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .charging-wave-inner, .charging-bolt svg, .charging-dot { animation: none; }
+    .charging-bubble { display: none; }
+    .charging-liquid { transition: none; }
+}
+
+/* The today and day views sit inset; their heading lines up with the week's. */
+.daily-panel .week-nav { margin: 0 -12px; }
+
+/* ---- The week, filling its height ----
+   Large places, the date under the weekday, today as a framed column, a
+   sign in every pill and the pressure as a mark under it. */
+.week-panel {
+    display: flex;
+    flex-direction: column;
+}
+.week-panel > .week-grid {
+    flex: 1 1 auto;
+    grid-template-rows: auto 1fr 1fr;
+    row-gap: 0;
+    margin-top: 8px;
+}
+.week-panel button.week-label,
+.week-panel .week-place {
+    /* Every column keeps room for today's frame, so nothing moves when
+       today pages out of sight. */
+    border: 1.5px solid transparent;
+    box-sizing: border-box;
+}
+.week-panel button.week-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0 2px;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    margin: 0 1px;
+}
+.week-wd { font-size: calc(11px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+.week-dn {
+    position: relative;
+    font-size: calc(15px * var(--tb-scale, 1));
+    color: var(--primary-text-color);
+    font-variant-numeric: tabular-nums;
+}
+.week-label.today .week-wd { color: var(--primary-color, #03a9f4); font-weight: 600; }
+.week-dn .week-extra {
+    position: absolute;
+    left: 100%;
+    top: -0.2em;
+    margin-left: 1px;
+    font-size: calc(9px * var(--tb-scale, 1));
+    min-height: 0;
+    color: var(--secondary-text-color, #888);
+}
+.week-panel .week-place {
+    align-self: stretch;
+    height: auto;
+    min-height: calc(40px * var(--tb-scale, 1));
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(4px * var(--tb-scale, 1));
+    margin: 0 1px;
+    padding: 0 3px;
+    border-top: 0;
+    border-bottom: 0;
+    border-radius: 0;
+}
+.week-panel .week-place.evening { border-bottom: 1.5px solid transparent; border-radius: 0 0 10px 10px; }
+.week-panel button.week-label.today,
+.week-panel .week-place.today-col { border-color: var(--primary-color, #03a9f4); }
+.week-panel .week-pill {
+    flex: none;
+    width: 100%;
+    min-width: calc(22px * var(--tb-scale, 1));
+    max-width: calc(44px * var(--tb-scale, 1));
+    height: calc(22px * var(--tb-scale, 1));
+    border-radius: calc(11px * var(--tb-scale, 1));
+}
+.week-sign {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(14px * var(--tb-scale, 1));
+    height: calc(14px * var(--tb-scale, 1));
+    fill: #fff;
+}
+.week-sign.minus {
+    width: calc(8px * var(--tb-scale, 1));
+    height: 2.5px;
+    border-radius: 2px;
+    background: #fff;
+}
+/* Short of half: the sign stands on the pale rest, so it is drawn dark. */
+.week-sign.minus.dark { background: #b91c1c; }
+/* Pressure under the pill: a dot for a little firm, a bar for too hard,
+   both amber; nothing where it was fine or not measured. The mark keeps its
+   room either way, so every row stays level. */
+.week-mark {
+    display: block;
+    flex: none;
+    height: calc(5px * var(--tb-scale, 1));
+    width: calc(5px * var(--tb-scale, 1));
+    border-radius: 3px;
+}
+.week-mark.firm { background: #d97706; }
+.week-mark.high {
+    width: calc(26px * var(--tb-scale, 1));
+    height: calc(4px * var(--tb-scale, 1));
+    background: #d97706;
+}
+.week-key-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+}
+.week-key-stack .week-key-pill { flex: none; }
+.week-key-stack .week-mark.high { width: calc(14px * var(--tb-scale, 1)); height: 3px; }
+.week-key-stack .week-mark.firm { width: 4px; height: 4px; }
+.week-streak { white-space: nowrap; color: #d97706; }
+.week-streak svg {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.12em;
+    margin-right: 1px;
 }

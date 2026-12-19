@@ -66,6 +66,21 @@ describe('every session in the history', () => {
         assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [120]);
     });
 
+    test('a 0 that the session peak overtakes at once is no second run', () => {
+        // Sonicare, 15.12.: the handle clock set after the session wrote the
+        // held 120 back over the 0 the timer had just been reset to.
+        const rows = [ws(0, 0), ws(8, 8), ws(60, 60), ws(120, 120),
+            ws(0, 124.229), ws(120, 124.233), ws(0, 531)];
+        assert.deepEqual(sessionsFromHistory(rows, 10),
+            [{ duration: 120, endedAt: 120 * 1000 }]);
+    });
+
+    test('a run started again right after a 0 stays a run of its own', () => {
+        // Wiped, then a new run first seen at 0:03 - not the old 0:20 back.
+        const rows = [ws(0, 0), ws(20, 20), ws(0, 21), ws(3, 24), ws(20, 41), ws(0, 60)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [20, 20]);
+    });
+
     test('an Oral-B iO 10 capture with late advertisements is its two sessions', () => {
         const frames = framesFromFixture(new URL('./fixtures/oralb-io10-issue3.json', import.meta.url));
         const rows = frames.map((f) => ({ s: String(decodeFrame(f.bytes, '1.1.3').brushTime),

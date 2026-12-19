@@ -68,7 +68,7 @@ async function weekCard(t, {
         },
     };
     el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', history_recap: false,
-        idle_view: 'week', ...config });
+        idle_view: 'week', streak_min: 0, ...config });
     el.hass = hass;
     return { el, hass, calls };
 }
@@ -109,6 +109,55 @@ describe('the week view from the integration\'s sessions', () => {
         assert.ok(html.includes('3 of 13'));
         // Kept by the integration: nothing missed while out of reach.
         assert.ok(!html.includes('May be incomplete'));
+    });
+
+    test('the heading counts the complete ones apart when some stopped early', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [
+                stored(1, iso(3, 7, 10)), stored(2, iso(5, 19, 0), { duration: 60 }), stored(3, iso(9, 7, 5)),
+            ] },
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('3 of 13 brushed'));
+        assert.ok(html.includes(' · 2 complete'));
+        assert.ok(!html.includes('week-progress'), 'no bar under the heading');
+    });
+
+    test('no "complete" count when every session was complete', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(3, 7, 10)), stored(2, iso(5, 19, 0))] },
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('2 of 13 brushed'));
+        assert.ok(!/ · \d+ complete/.test(html));
+    });
+
+    test('the streak: from streak_min days in a row, loaded four weeks further back', async (t) => {
+        // Both places on the 5th to the 8th, today (the 9th, 18:00) the morning.
+        const sessions = [];
+        let sid = 1;
+        for (const d of [5, 6, 7, 8]) sessions.push(stored(sid++, iso(d, 7, 0)), stored(sid++, iso(d, 20, 0)));
+        sessions.push(stored(sid++, iso(9, 7, 0)));
+        const { el, calls } = await weekCard(t, { service: { status: 'ok', sessions }, config: { streak_min: 3 } });
+        const html = await settle(el);
+        assert.ok(html.includes('week-streak'));
+        assert.ok(html.includes('4 days'));
+        // Four weeks before this one: the 5th of November is the first day.
+        assert.equal(new Date(calls[0].service_data.start).getTime(),
+            new Date(2026, 10, 4, 23, 0).getTime());
+    });
+
+    test('no streak below streak_min, nor with streak_min 0', async (t) => {
+        const sessions = [stored(1, iso(8, 7, 0)), stored(2, iso(8, 20, 0)), stored(3, iso(9, 7, 0))];
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions }, config: { streak_min: 3 } });
+        assert.ok(!(await settle(el)).includes('week-streak'));
+    });
+
+    test('streak_min 0 leaves the streak out and loads only the week', async (t) => {
+        const sessions = [stored(1, iso(8, 7, 0)), stored(2, iso(8, 20, 0)), stored(3, iso(9, 7, 0))];
+        const { el, calls } = await weekCard(t, { service: { status: 'ok', sessions } });
+        assert.ok(!(await settle(el)).includes('week-streak'));
+        assert.equal(new Date(calls[0].service_data.start).getDate(), 2);
     });
 
     test('a dot for how hard each session was brushed, grey where unknown', async (t) => {
@@ -226,10 +275,35 @@ describe('the week view from the recorder', () => {
 
     test('no dots for a brush that reads no pressure', async (t) => {
         const { el } = await weekCard(t, { platform: 'oralb', rows: mountain(at(9, 7, 30), 124) });
-        const html = await settle(el);
+        let html = await settle(el);
         assert.ok(!html.includes('week-pill high') && !html.includes('pressure fine'));
-        // The key leaves the pressure out too.
-        assert.ok(html.includes('week-key'));
+        // The legend leaves the pressure out too.
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet'));
+        assert.ok(!html.includes('key-ring-frame'));
+        el._toggleLegend(false);
+    });
+
+    test('the legend: behind the ⓘ, over the view, closed by paging; none with show_legend false', async (t) => {
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(8, 7, 0))] } });
+        let html = await settle(el);
+        assert.ok(html.includes('legend-btn'));
+        assert.ok(!html.includes('legend-sheet') && !html.includes('class="week-key"'), 'no key below the week');
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet') && html.includes('legend-backdrop'));
+        assert.ok(html.includes('week-key-pill') && !html.includes('key-ring'), 'the week explains its pills only');
+        el._pageWeek(-1);
+        assert.ok(!markup(el.render()).includes('legend-sheet'), 'paging closes it');
+        el._toggleLegend(true);
+        el._toggleLegend(false);
+        assert.ok(!markup(el.render()).includes('legend-sheet'));
+        el.setConfig({ ...el.config, show_legend: false });
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(!html.includes('legend-btn') && !html.includes('legend-sheet'));
+        clearTimeout(el._legendTimer);
     });
 });
 
@@ -351,8 +425,9 @@ describe('morning and evening', () => {
         });
         const html = await settle(el);
         assert.equal(done(html), 2);
-        assert.equal(count(html, 'week-place open'), 1);
-        assert.equal(count(html, 'week-place missed'), 11);
+        // Today's places carry today's frame as well.
+        assert.equal((html.match(/class="week-place open[ "]/g) || []).length, 1);
+        assert.equal((html.match(/class="week-place missed[ "]/g) || []).length, 11);
     });
 
     test('where the recorder stops, the places say no data', async (t) => {
@@ -513,7 +588,7 @@ describe('a day with all its sessions', () => {
             ] },
         });
         let html = await settle(el);
-        assert.ok(html.includes('<button class="week-extra"') && html.includes('>+2</button>'));
+        assert.ok(html.includes('<span class="week-extra">+2</span>'));
         const day = el._daily.sessions.length && new Date(2026, 11, 8).getTime();
         el._showDayAll(day);
         html = markup(el.render());
@@ -538,8 +613,13 @@ describe('a day with all its sessions', () => {
         assert.ok(html.includes('day-all-prev') && html.includes('day-all-next'));
         assert.ok(html.includes('0:40'));
         assert.ok(html.includes('1 session ·'), 'one session, not "1 sessions"');
-        assert.ok(html.includes('ring-key'), 'the rings are explained');
-        assert.ok(html.includes('key-ring stopped'));
+        // The rings are explained behind the ⓘ, not below them.
+        assert.ok(html.includes('legend-btn') && !html.includes('legend-sheet'));
+        el._toggleLegend(true);
+        html = markup(el.render());
+        assert.ok(html.includes('legend-sheet') && html.includes('key-ring stopped'));
+        assert.ok(!html.includes('week-key-pill') && html.includes('legend-touchup'), 'the day its rings only');
+        el._toggleLegend(false);
         el._pageDayAll(-1);
         assert.equal(el._dayAll.day, day(7));
         html = markup(el.render());

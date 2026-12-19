@@ -236,8 +236,8 @@ display is lit and then goes to `off`, exactly as the other result faces do.
 What stands in place of the teeth while nobody brushes (`idle_view: week`, the
 default, or `today`). Not icons in the MDI sense but marks, and they use the
 same palette as everything above, so a colour means here what it means on a
-chip: green done, red stopped early, amber a little firm. Grey is never a
-verdict; it is the absence of one.
+chip: green done, red stopped early, amber pressure. Red means stopped early
+and nothing else. Grey is never a verdict; it is the absence of one.
 
 The week has a morning and an evening place per day. Each place is a pill,
 filled as far as its session ran against the routine that session was running:
@@ -250,14 +250,24 @@ filled as far as its session ran against the routine that session was running:
 | still to come | dashed outline | secondary text, 70 % |
 | no data that far back | dotted outline | secondary text, 50 % |
 
-How hard it was brushed sits on the pill as a frame drawn inside its size, so
-every place in a row keeps the same size and the rows keep their rhythm:
+A complete pill carries a white ✓, one stopped early a dash (dark red when
+it stops short of half, so it stays on the red part's contrast). The sign
+says the same as the colour, for anybody who cannot tell red from green.
 
-| Pressure | Frame |
+How hard it was brushed is a mark under the pill, so every pill keeps the
+same size and nothing overlaps:
+
+| Pressure | Mark |
 | --- | --- |
-| more than `pressure_limit` (10 %) of the session too hard | 1 px amber `#d97706`, with air inside |
-| more than 40 % too hard | 2 px red `#dc2626`, with air inside |
+| more than `pressure_limit` (10 %) of the session too hard | amber dot `#d97706` |
+| more than 40 % too hard | amber bar, most of the pill's width |
 | at most the limit, or not measured | none |
+
+Today's column (weekday, date and both places) is framed in the theme's
+primary colour; every other column keeps the same room for the frame, so
+nothing moves when paging. A day with more sessions than its two places
+shows `+N` beside its date. The streak in the line under the heading is an
+amber flame (`mdi:fire`) with the days.
 
 The steps are the ones the [done badge](#done-badge) uses, so a week and the
 verdict on its newest session never disagree. A handle without a pressure
@@ -269,11 +279,10 @@ purpose: the first says the brush was within reach and nothing happened, the
 second that the card cannot know — older than the recorder keeps (10 days by
 default), or before the brush's own record reaches.
 
-A day with more sessions than its two places shows `+N` under it. That and
-the weekday itself open the day with all its sessions, as rings.
+The weekday and its date open the day with all its sessions, as rings.
 
 `today` draws a ring per place instead: the arc is how far the session ran, in
-the same green or red, and pressure is a thin amber or a thicker red circle
+the same green or red, and pressure is a thin or a thick amber circle
 around the ring rather than a frame. The empty places follow the week: still
 to come a dashed track, gone by unbrushed the empty track, no data a faint
 dotted line.

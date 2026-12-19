@@ -100,6 +100,17 @@ describe('the daily view', () => {
         assert.ok(!html.includes('card-corner'));
     });
 
+    test('the legend explains the empty places too', async (t) => {
+        const yesterday = new Date(2026, 10, 30, 21, 40, 0).getTime() / 1000;
+        const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(yesterday, 124) });
+        await settle(el);
+        el._toggleLegend(true);
+        const html = markup(el.render());
+        el._toggleLegend(false);
+        assert.ok(html.includes('key-ring empty open') && html.includes('key-ring empty missed')
+            && html.includes('key-ring empty unknown'));
+    });
+
     test('keeps the teeth when the duration is not recorded at all', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: [] });
         const html = await settle(el);
