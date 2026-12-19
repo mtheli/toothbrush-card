@@ -50,6 +50,7 @@
   "status_idle": "Inactivo",
   "status_running": "En funcionamiento",
   "status_charging": "Cargando",
+  "charging_full": "Carga completa",
   "status_selection_menu": "Menú de selección",
   "status_initializing": "Conectando…",
   "status_syncing": "Sincronizando…",

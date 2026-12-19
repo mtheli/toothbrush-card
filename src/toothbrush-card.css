@@ -1374,3 +1374,147 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     color: var(--secondary-text-color, #888);
 }
 .legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
+
+/* ── CHARGING ──
+   The brush on its charger, in place of the teeth: a battery filling up.
+   As tall as the teeth it replaces, so the card does not jump. */
+.charging-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(210px * var(--tb-scale, 1));
+    box-sizing: border-box;
+    cursor: pointer;
+    --charge-color: #16a34a;
+}
+.charging-battery {
+    position: relative;
+    width: calc(200px * var(--tb-scale, 1));
+    height: calc(100px * var(--tb-scale, 1));
+}
+.charging-body {
+    position: absolute;
+    inset: 0 calc(20px * var(--tb-scale, 1)) 0 0;
+    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
+    border-radius: calc(8px * var(--tb-scale, 1));
+    overflow: hidden;
+    background: var(--tb-tooth-color, var(--divider-color, #f3f4f6));
+}
+.charging-cap {
+    position: absolute;
+    top: 50%;
+    right: calc(6px * var(--tb-scale, 1));
+    transform: translateY(-50%);
+    width: calc(14px * var(--tb-scale, 1));
+    height: 40%;
+    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
+    border-left: none;
+    border-radius: 0 5px 5px 0;
+}
+.charging-liquid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--charge-color);
+    opacity: 0.9;
+    transition: width 1s ease;
+}
+.charging-wave {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -7px;
+    width: 14px;
+    overflow: hidden;
+}
+.charging-wave-inner {
+    width: 14px;
+    height: 200%;
+    animation: chargingWave 2s linear infinite;
+}
+@keyframes chargingWave {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+}
+.charging-bubbles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.charging-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    animation: chargingBubble linear infinite both;
+}
+@keyframes chargingBubble {
+    0% { transform: translateX(0) scale(1); opacity: 0.8; }
+    100% { transform: translateX(60px) translateY(-10px) scale(0.3); opacity: 0; }
+}
+.charging-bolt {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.charging-bolt svg {
+    display: block;
+    width: calc(36px * var(--tb-scale, 1));
+    height: calc(36px * var(--tb-scale, 1));
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 1.2;
+    paint-order: stroke;
+    animation: chargingBolt 2s ease-in-out infinite;
+}
+.charging-wrap.full .charging-bolt svg { animation: none; }
+@keyframes chargingBolt {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+.charging-pct {
+    font-size: calc(30px * var(--tb-scale, 1));
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+    margin-top: 12px;
+}
+.charging-sub {
+    font-size: 12px;
+    color: var(--secondary-text-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+.charging-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+.charging-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--charge-color);
+    animation: chargingDot 1.4s ease infinite;
+}
+.charging-dot:nth-child(2) { animation-delay: 0.2s; }
+.charging-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chargingDot {
+    0%, 80%, 100% { opacity: 0.4; transform: scale(0.7); }
+    40% { opacity: 1; transform: scale(1.1); }
+}
+@container (max-width: 350px) {
+    .charging-wrap { min-height: 180px; }
+    .charging-battery { width: 170px; height: 85px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .charging-wave-inner, .charging-bolt svg, .charging-dot { animation: none; }
+    .charging-bubble { display: none; }
+    .charging-liquid { transition: none; }
+}

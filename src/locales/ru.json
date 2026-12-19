@@ -50,6 +50,7 @@
   "status_idle": "Ожидание",
   "status_running": "Чистка",
   "status_charging": "Зарядка",
+  "charging_full": "Полностью заряжена",
   "status_selection_menu": "Меню выбора",
   "status_initializing": "Подключение…",
   "status_syncing": "Синхронизация…",

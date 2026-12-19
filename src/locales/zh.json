@@ -50,6 +50,7 @@
   "status_idle": "待机",
   "status_running": "刷牙中",
   "status_charging": "充电中",
+  "charging_full": "已充满",
   "status_selection_menu": "模式选择",
   "status_initializing": "连接中…",
   "status_syncing": "同步中…",

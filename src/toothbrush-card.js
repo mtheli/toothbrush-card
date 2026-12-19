@@ -382,6 +382,7 @@ export function findDeviceEntities(hass, deviceId) {
     };
 
     const allEntities = hass.entities;
+    let unclassed = false;
 
     for (const entityId in allEntities) {
         const entity = allEntities[entityId];
@@ -393,6 +394,10 @@ export function findDeviceEntities(hass, deviceId) {
 
         const state = hass.states[entityId];
         const deviceClass = state?.attributes?.device_class;
+        // An entity not yet in its state - just after a restart - carries no
+        // device class, and the battery is found by nothing else. Noted, so
+        // the search is run again once the states are in.
+        if (!deviceClass && (!state || state.state === 'unavailable')) unclassed = true;
 
         // xiaomi_ble: the library names entities itself (no translation_key),
         // so readings are matched by entity_id suffix. The broadcast carries
@@ -661,6 +666,10 @@ export function findDeviceEntities(hass, deviceId) {
         }
     }
 
+    // Only worth another search while the battery is the one still missing.
+    if (unclassed && entityKeys.battery === null) {
+        Object.defineProperty(entityKeys, 'incomplete', { value: true });
+    }
     return entityKeys;
 }
 
@@ -671,7 +680,8 @@ export class ToothbrushCard extends LitElement {
         this._hass = hass;
 
         // retry entity discovery until base_entity is found
-        if ((!this._entityIds || !this._entityIds.base_entity) && this.config?.device_id) {
+        if ((!this._entityIds || !this._entityIds.base_entity || this._entityIds.incomplete)
+            && this.config?.device_id) {
             this._entityIds = this._findAndMapEntitiesInConfig(hass, this.config.device_id);
         }
 
@@ -2513,10 +2523,22 @@ export class ToothbrushCard extends LitElement {
                 <= this.constructor.RECORD_CLOCK_SLACK_MS;
         const dailyView = dailyEnabled && !active && !opened && dailySessions !== null
             && (!latchedRecap || recapPutAway);
+        // On its charger, with the link up, the brush is shown charging in
+        // place of the teeth or the day view: the battery is what changes
+        // then. Not while a recap is still held, and not on a link that is
+        // down - a handle keeps reporting "charge" from its last connect.
+        const chargingNow = ['charging', 'charge'].includes(String(statusSlug).toLowerCase());
+        const linkUp = !entityIds.ble_connected
+            || hass.states[entityIds.ble_connected]?.state === 'on';
+        if (!chargingNow) this._chargingDismissed = false;
+        const showCharging = config.show_charging !== false && chargingNow && linkUp
+            && !active && !opened && !batteryUnavailable && !this._chargingDismissed
+            && Number.isFinite(Number(batteryLevel))
+            && (!latchedRecap || recapPutAway);
         // In the day views a brush at rest says nothing the view does not:
         // "ready", "off", "charging" go. What is out of the ordinary -
         // unavailable, connecting, transport mode - still shows.
-        const restingStatus = dailyView && ['idle', 'standby', 'off', 'sleeping', 'sleep',
+        const restingStatus = showCharging || dailyView && ['idle', 'standby', 'off', 'sleeping', 'sleep',
             'charging', 'charge', 'shutdown'].includes(String(statusSlug).toLowerCase());
         // The session on screen: the latched one, or the one opened from a
         // ring. Everything below reads it from here.
@@ -3249,7 +3271,8 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
-                    ${dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length,
+                    ${showCharging ? this._renderCharging(hass, Number(batteryLevel))
+                    : dailyView && this._dayAll ? this._renderDayAll(hass, dailySessions, sectorOrder.length,
                         !!(entityIds.pressure_state || entityIds.pressure))
                     : dailyView ? (this._idleView(config) === 'week'
                         ? this._renderWeekPanel(hass, dailySessions, sectorOrder.length,
@@ -3377,6 +3400,53 @@ export class ToothbrushCard extends LitElement {
      * filled against the routine that session ran (green complete, amber
      * stopped early), a dashed ring for each session still to come.
      */
+    // The brush on its charger: a battery filling up, with the level under it.
+    // A tap puts it away until the brush next starts charging.
+    _renderCharging(hass, level) {
+        const pct = Number.isFinite(level) ? Math.max(0, Math.min(100, Math.round(level))) : 0;
+        const full = pct >= 100;
+        const bubbles = [
+            { size: 3, top: 20, left: 15, dur: 2.5, delay: 0 },
+            { size: 5, top: 45, left: 30, dur: 3, delay: 0.8 },
+            { size: 2, top: 65, left: 50, dur: 2.2, delay: 1.5 },
+            { size: 4, top: 35, left: 10, dur: 3.5, delay: 2 },
+            { size: 3, top: 55, left: 40, dur: 2.8, delay: 0.4 },
+        ];
+        const label = full ? t(hass, 'charging_full') : t(hass, 'status_charging');
+        return html`
+            <div class="charging-wrap ${full ? 'full' : ''}" @click=${() => {
+                this._chargingDismissed = true;
+                this.requestUpdate();
+            }}>
+                <div class="charging-battery" role="img" aria-label="${label}: ${pct}%">
+                    <div class="charging-cap"></div>
+                    <div class="charging-body">
+                        <div class="charging-liquid" style="width:${pct}%">
+                            ${pct > 0 && !full ? html`<div class="charging-wave">
+                                <div class="charging-wave-inner">
+                                    <svg viewBox="0 0 14 200" preserveAspectRatio="none" style="width:14px;height:100%">
+                                        <path d="M7,0 Q0,12.5 7,25 Q14,37.5 7,50 Q0,62.5 7,75 Q14,87.5 7,100 Q0,112.5 7,125 Q14,137.5 7,150 Q0,162.5 7,175 Q14,187.5 7,200 L0,200 L0,0 Z" fill="var(--charge-color)"/>
+                                    </svg>
+                                </div>
+                            </div>` : ''}
+                            ${full ? '' : html`<div class="charging-bubbles">
+                                ${bubbles.map(b => html`<div class="charging-bubble"
+                                    style="width:${b.size}px;height:${b.size}px;top:${b.top}%;left:${b.left}%;animation-duration:${b.dur}s;animation-delay:${b.delay}s"></div>`)}
+                            </div>`}
+                        </div>
+                        <div class="charging-bolt">
+                            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="charging-pct">${pct}%</div>
+                <div class="charging-sub">
+                    <span>${label}</span>
+                    ${full ? '' : html`<span class="charging-dots" aria-hidden="true"><span class="charging-dot"></span><span class="charging-dot"></span><span class="charging-dot"></span></span>`}
+                </div>
+            </div>`;
+    }
+
     _renderDailyPanel(hass, sessions, zones) {
         const page = this._dayPage || 0;
         const shown = this._shiftDay(startOfDay(Date.now()), page);

@@ -50,6 +50,7 @@
   "status_idle": "Rustend",
   "status_running": "Draait",
   "status_charging": "Opladen",
+  "charging_full": "Volledig opgeladen",
   "status_selection_menu": "Selectie Menu",
   "status_initializing": "Verbinden…",
   "status_syncing": "Synchroniseren…",

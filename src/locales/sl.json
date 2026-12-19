@@ -50,6 +50,7 @@
   "status_idle": "V mirovanju",
   "status_running": "Ščetkanje",
   "status_charging": "Polnjenje",
+  "charging_full": "Popolnoma napolnjeno",
   "status_selection_menu": "Meni za izbiro",
   "status_initializing": "Povezovanje…",
   "status_syncing": "Usklajevanje…",

@@ -50,6 +50,7 @@
   "status_idle": "Bereit",
   "status_running": "Putzen",
   "status_charging": "Laden",
+  "charging_full": "Voll geladen",
   "status_selection_menu": "Auswahl",
   "status_initializing": "Verbinde…",
   "status_syncing": "Abgleich…",

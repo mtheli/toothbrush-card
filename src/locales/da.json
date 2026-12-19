@@ -50,6 +50,7 @@
   "status_idle": "Klar",
   "status_running": "Børster",
   "status_charging": "Oplader",
+  "charging_full": "Fuldt opladet",
   "status_selection_menu": "Menu",
   "status_initializing": "Forbinder…",
   "status_syncing": "Synkroniserer…",

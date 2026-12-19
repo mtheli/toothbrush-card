@@ -50,6 +50,7 @@
   "status_idle": "待機中",
   "status_running": "動作中",
   "status_charging": "充電中",
+  "charging_full": "充電完了",
   "status_selection_menu": "選択メニュー",
   "status_initializing": "接続中…",
   "status_syncing": "同期中…",
