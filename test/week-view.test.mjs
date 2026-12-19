@@ -111,6 +111,27 @@ describe('the week view from the integration\'s sessions', () => {
         assert.ok(!html.includes('May be incomplete'));
     });
 
+    test('the heading counts the complete ones apart when some stopped early', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [
+                stored(1, iso(3, 7, 10)), stored(2, iso(5, 19, 0), { duration: 60 }), stored(3, iso(9, 7, 5)),
+            ] },
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('3 of 13 brushed'));
+        assert.ok(html.includes(' · 2 complete'));
+        assert.ok(!html.includes('week-progress'), 'no bar under the heading');
+    });
+
+    test('no "complete" count when every session was complete', async (t) => {
+        const { el } = await weekCard(t, {
+            service: { status: 'ok', sessions: [stored(1, iso(3, 7, 10)), stored(2, iso(5, 19, 0))] },
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('2 of 13 brushed'));
+        assert.ok(!/ · \d+ complete/.test(html));
+    });
+
     test('a dot for how hard each session was brushed, grey where unknown', async (t) => {
         const { el } = await weekCard(t, {
             service: { status: 'ok', sessions: [

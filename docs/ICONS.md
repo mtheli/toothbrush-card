@@ -230,8 +230,8 @@ display is lit and then goes to `off`, exactly as the other result faces do.
 What stands in place of the teeth while nobody brushes (`idle_view: week`, the
 default, or `today`). Not icons in the MDI sense but marks, and they use the
 same palette as everything above, so a colour means here what it means on a
-chip: green done, red stopped early, amber a little firm. Grey is never a
-verdict; it is the absence of one.
+chip: green done, red stopped early, amber pressure. Red means stopped early
+and nothing else. Grey is never a verdict; it is the absence of one.
 
 The week has a morning and an evening place per day. Each place is a pill,
 filled as far as its session ran against the routine that session was running:
@@ -244,13 +244,14 @@ filled as far as its session ran against the routine that session was running:
 | still to come | dashed outline | secondary text, 70 % |
 | no data that far back | dotted outline | secondary text, 50 % |
 
-How hard it was brushed sits on the pill as a frame drawn inside its size, so
-every place in a row keeps the same size and the rows keep their rhythm:
+How hard it was brushed sits around the pill as an amber ring, outside it, so
+every pill keeps the same size and how far a session got reads the same in all
+of them:
 
-| Pressure | Frame |
+| Pressure | Ring |
 | --- | --- |
 | more than `pressure_limit` (10 %) of the session too hard | 1 px amber `#d97706`, with air inside |
-| more than 40 % too hard | 2 px red `#dc2626`, with air inside |
+| more than 40 % too hard | 2.5 px amber `#d97706` |
 | at most the limit, or not measured | none |
 
 The steps are the ones the [done badge](#done-badge) uses, so a week and the
@@ -267,7 +268,7 @@ A day with more sessions than its two places shows `+N` under it. That and
 the weekday itself open the day with all its sessions, as rings.
 
 `today` draws a ring per place instead: the arc is how far the session ran, in
-the same green or red, and pressure is a thin amber or a thicker red circle
+the same green or red, and pressure is a thin or a thick amber circle
 around the ring rather than a frame. The empty places follow the week: still
 to come a dashed track, gone by unbrushed the empty track, no data a faint
 dotted line.

@@ -908,7 +908,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     /* One screen pixel, as the week's frame: the ring is 104px for 120 units. */
     stroke-width: 1.15;
 }
-.daily-high:not(.firm) { stroke: #dc2626; stroke-width: 2.3; }
+.daily-high:not(.firm) { stroke-width: 3.5; }
 .daily-ring-text {
     font-size: 24px;
     text-anchor: middle;
@@ -969,9 +969,24 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     box-sizing: border-box;
 }
 .week-nav {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
+    /* As a Home Assistant card heading: title and its line on the left,
+       the icon buttons on the right. */
+    display: flex;
     align-items: center;
+    gap: 2px;
+    text-align: left;
+    padding: 0 4px 0 8px;
+}
+.view-head-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    justify-items: start;
+}
+.view-title {
+    font-size: calc(15px * var(--tb-scale, 1));
+    font-weight: 500;
+    color: var(--primary-text-color);
 }
 .week-arrow,
 .week-title {
@@ -983,33 +998,32 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 8px;
 }
 .week-arrow {
-    width: calc(36px * var(--tb-scale, 1));
-    height: calc(30px * var(--tb-scale, 1));
-    font-size: calc(22px * var(--tb-scale, 1));
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: calc(32px * var(--tb-scale, 1));
+    height: calc(32px * var(--tb-scale, 1));
+    border-radius: 50%;
     line-height: 1;
     padding: 0;
-}
-.week-arrow:disabled { opacity: 0.25; cursor: default; }
-.week-title { padding: 2px 8px; }
-.week-title:disabled { cursor: default; }
-.week-title.paged .session-label { color: var(--primary-color, #03a9f4); }
-.week-panel > .daily-sum { text-align: center; }
-.week-avg {
-    font-size: 0.7em;
     color: var(--secondary-text-color, #888);
 }
-.week-progress {
-    height: 4px;
-    margin: 6px 4px 0;
-    border-radius: 2px;
-    background: var(--divider-color, #e5e7eb);
-    overflow: hidden;
+.week-arrow svg {
+    width: calc(22px * var(--tb-scale, 1));
+    height: calc(22px * var(--tb-scale, 1));
+    fill: currentColor;
 }
-.week-progress > span {
-    display: block;
-    height: 100%;
-    background: #16a34a;
+.week-arrow:not(:disabled):hover { background: rgba(127, 127, 127, 0.12); color: var(--primary-text-color); }
+.week-arrow:disabled { opacity: 0.35; cursor: default; }
+.week-title { padding: 0; text-align: left; }
+.week-title:disabled { cursor: default; color: inherit; }
+.week-title.paged .view-title { color: var(--primary-color, #03a9f4); }
+.week-nav .daily-sum {
+    font-size: calc(13px * var(--tb-scale, 1));
+    color: var(--secondary-text-color, #888);
+    margin-top: 1px;
 }
+.week-avg { color: inherit; white-space: nowrap; }
 .week-grid {
     display: grid;
     grid-template-columns: calc(20px * var(--tb-scale, 1)) repeat(7, minmax(0, 1fr));
@@ -1124,39 +1138,21 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     background: #16a34a;
 }
 .week-key-pill.stopped { background: linear-gradient(90deg, #dc2626 55%, rgba(220, 38, 38, 0.22) 55%); }
-/* Brushed too hard: an amber frame with a little air inside it, as today's
-   ring has it. Drawn within the pill's own size, so every place in a row is
-   the same size and the rows keep their rhythm; the pill inside still says
-   how far the session got. */
+/* Pressure: an amber ring around the pill, outside it, so every pill keeps
+   the same size and how far the session got reads the same in all of them.
+   Thin for a little firm, thick for too hard; red stays for stopped early. */
+.week-pill.firm,
 .week-pill.high {
-    /* Too hard: a red frame, twice as strong as the amber "a little firm",
-       so the two steps tell apart at a glance. Whole pixels: a 1.5px frame
-       lands on the screen's pixel grid differently at top and bottom.
-       Border plus padding stays 3px, so every pill keeps its size. */
-    border: 2px solid #dc2626;
-    padding: 1px;
-    background-clip: content-box;
+    outline: 1px solid #d97706;
+    outline-offset: 2px;
 }
-.week-pill.high .week-fill { border-radius: 3px; }
-/* A little firm: a thin amber frame - noted, not alarmed. */
-.week-pill.firm {
-    border: 1px solid #d97706;
-    padding: 2px;
-    background-clip: content-box;
-}
-.week-pill.firm .week-fill { border-radius: 3px; }
-.week-key-pill.firm {
-    position: relative;
-    border: 1px solid #d97706;
-    padding: 1px;
-    background-clip: content-box;
-}
+.week-pill.high { outline-width: 2.5px; outline-offset: 1.5px; }
+.week-key-pill.firm,
 .week-key-pill.high {
-    position: relative;
-    border: 2px solid #dc2626;
-    padding: 0;
-    background-clip: content-box;
+    outline: 1px solid #d97706;
+    outline-offset: 1.5px;
 }
+.week-key-pill.high { outline-width: 2px; outline-offset: 1px; }
 .week-label {
     text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));
@@ -1288,7 +1284,6 @@ button.week-extra:hover,
 button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
 .daily-extra { cursor: pointer; }
 /* back · ‹ · day · › · room as wide as back, so the day stays centred */
-.day-all-nav { grid-template-columns: auto auto 1fr auto auto; }
 .day-all-back { display: grid; place-items: center; }
 /* The day's key: small rings drawn as the big ones are. */
 .key-ring {
@@ -1307,7 +1302,7 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 .key-ring.stopped .key-ring-track { stroke: rgba(220, 38, 38, 0.22); }
 .key-ring-arc { stroke: currentColor; stroke-linecap: round; }
 .key-ring-frame { fill: none; stroke: #d97706; stroke-width: 1.2; }
-.key-ring-frame.high { stroke: #dc2626; stroke-width: 2; }
+.key-ring-frame.high { stroke-width: 2.4; }
 .day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
 .daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }
 .daily-rings.many .daily-ring {
@@ -1317,7 +1312,6 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 
 /* ‹ title › with the legend's ⓘ on the right and room as wide on the left,
    so the title stays centred. */
-.week-nav.with-legend { grid-template-columns: auto auto 1fr auto auto; }
 .legend-btn {
     display: grid;
     place-items: center;
@@ -1518,3 +1512,6 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     .charging-bubble { display: none; }
     .charging-liquid { transition: none; }
 }
+
+/* The today and day views sit inset; their heading lines up with the week's. */
+.daily-panel .week-nav { margin: 0 -12px; }

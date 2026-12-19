@@ -13,6 +13,8 @@ import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pres
 // Morning and evening, in the week's rows and under today's rings.
 // The legend's ⓘ (mdi information-outline).
 const INFO_PATH = 'M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z';
+const CHEVRON_LEFT_PATH = 'M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z';
+const CHEVRON_RIGHT_PATH = 'M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z';
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
 import { nextSessionState, initialSessionState, isVerdictFace,
@@ -1461,20 +1463,18 @@ export class ToothbrushCard extends LitElement {
         const coverage = this._daily?.coverage || -Infinity;
         const atLimit = daysBack >= this.constructor.DAY_MAX_PAGES || coverage > day;
         return html`<div class="daily-panel day-all">
-            <div class="daily-head">
-                <div class="week-nav day-all-nav">
-                    <button class="week-arrow day-all-back" title="${back}" aria-label="${back}"
-                        @click=${() => this._closeDayAll()}>${this._navIcon(
-                            this._idleView() === 'week' ? NAV_ICONS.week : NAV_ICONS.today)}</button>
-                    <button class="week-arrow day-all-prev" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
-                        @click=${() => this._pageDayAll(-1)}>‹</button>
-                    <span class="week-title"><span class="session-label">${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}</span></span>
+            <div class="daily-head">${this._viewHead(
+                html`<button class="week-arrow day-all-back" title="${back}" aria-label="${back}"
+                    @click=${() => this._closeDayAll()}>${this._navIcon(
+                        this._idleView() === 'week' ? NAV_ICONS.week : NAV_ICONS.today)}</button>`,
+                html`<span class="week-title"><span class="view-title">${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}</span></span>`,
+                list.length ? html`${t(hass, list.length === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', list.length)} · ${this._formatTime(total)}`
+                    : t(hass, 'day_all_count').replace('{n}', 0),
+                html`<button class="week-arrow day-all-prev" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
+                        @click=${() => this._pageDayAll(-1)}>${this._pageIcon(CHEVRON_LEFT_PATH)}</button>
                     <button class="week-arrow day-all-next" ?disabled=${daysBack <= 0} aria-label="${t(hass, 'day_next')}"
-                        @click=${() => this._pageDayAll(1)}>›</button>
-                    ${this._legendButton(hass)}
-                </div>
-                <div class="daily-sum">${t(hass, list.length === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', list.length)}${list.length
-                    ? html` · ${this._formatTime(total)}` : ''}</div>
+                        @click=${() => this._pageDayAll(1)}>${this._pageIcon(CHEVRON_RIGHT_PATH)}</button>
+                    ${this._legendButton(hass)}`)}
             </div>
             <div class="daily-rings ${list.length > 3 ? 'many' : ''}">${list.length ? list.map((s) => html`<button
                     class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
@@ -1497,12 +1497,38 @@ export class ToothbrushCard extends LitElement {
      * centred between it and the room on the left.
      */
     _legendButton(hass) {
-        if (!this._showsLegend()) return html`<span class="week-arrow"></span>`;
+        if (!this._showsLegend()) return '';
         const open = !!this._legendOpen;
         return html`<button class="week-arrow legend-btn ${open ? 'open' : ''}"
                 aria-label="${t(hass, open ? 'legend_close' : 'legend_open')}" aria-expanded="${open}"
                 title="${t(hass, 'legend_title')}" @click=${(e) => { e.stopPropagation(); this._toggleLegend(); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${INFO_PATH}"/></svg></button>`;
+    }
+
+    /** A paging arrow, drawn like the legend's icon beside it. */
+    _pageIcon(path) {
+        return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
+
+    /**
+     * The heading of the week, the today view and the day: title and the
+     * line under it on the left, the arrows and the legend's ⓘ on the right,
+     * as a Home Assistant card heading has it.
+     */
+    _viewHead(lead, title, sub, buttons) {
+        return html`<div class="week-nav">
+            ${lead}
+            <div class="view-head-text">${title}<div class="daily-sum">${sub}</div></div>
+            ${buttons}
+        </div>`;
+    }
+
+    /** "3 of 4 brushed", and how many of them were complete when not all were. */
+    _countText(hass, key, sessions, goal, zones) {
+        const n = sessions.length;
+        const full = sessions.filter((s) => classifySession(s.duration, s.target, zones).full).length;
+        return `${t(hass, key).replace('{n}', n).replace('{goal}', goal)}${full < n
+            ? ` · ${t(hass, 'week_complete').replace('{n}', full)}` : ''}`;
     }
 
     _toggleLegend(open = !this._legendOpen) {
@@ -2538,8 +2564,9 @@ export class ToothbrushCard extends LitElement {
         // In the day views a brush at rest says nothing the view does not:
         // "ready", "off", "charging" go. What is out of the ordinary -
         // unavailable, connecting, transport mode - still shows.
+        // A Sonicare reports "background" for a while after a session.
         const restingStatus = showCharging || dailyView && ['idle', 'standby', 'off', 'sleeping', 'sleep',
-            'charging', 'charge', 'shutdown'].includes(String(statusSlug).toLowerCase());
+            'charging', 'charge', 'shutdown', 'background'].includes(String(statusSlug).toLowerCase());
         // The session on screen: the latched one, or the one opened from a
         // ring. Everything below reads it from here.
         const rec = opened ? this._recFor(opened.session, numSectors)
@@ -3454,7 +3481,7 @@ export class ToothbrushCard extends LitElement {
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const total = today.reduce((sum, s) => sum + s.duration, 0);
         const ring = (s) => this._dayRing(hass, s, zones);
-        return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page);
+        return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones);
     }
 
     /** One session as a ring, filled as far as it ran; an empty one dashed. */
@@ -3489,12 +3516,12 @@ export class ToothbrushCard extends LitElement {
         }
     }
 
-    _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page) {
+    _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones) {
         // Twice a day - the default - is a morning and an evening, the same
         // places the week has: a session goes where it was brushed, and a
         // morning gone by unbrushed says so. Any other goal keeps the rings
         // in the order brushed.
-        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring);
+        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring, zones);
         const slots = Math.max(goal, today.length);
         const items = [];
         for (let i = 0; i < slots; i++) {
@@ -3506,19 +3533,18 @@ export class ToothbrushCard extends LitElement {
                 : html`<div class="daily-slot">${ring(null)}<span class="daily-when">&nbsp;</span></div>`);
         }
         return html`<div class="daily-panel">
-            <div class="daily-head">
-                ${this._dayNav(hass, shown, page)}
-                <div class="daily-sum">${t(hass, 'daily_count')
-                    .replace('{n}', today.length).replace('{goal}', goal)}${today.length
-                    ? html` · ${this._formatTime(total)}` : ''}</div>
-            </div>
+            <div class="daily-head">${(() => {
+                const nav = this._dayNav(hass, shown, page);
+                return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', today, goal, zones)}${today.length
+                    ? html` · ${this._formatTime(total)}` : ''}`, nav.buttons);
+            })()}</div>
             <div class="daily-rings">${items}</div>
             ${this._legendPanel(hass, this._legendMarks, false, ['open'])}
         </div>`;
     }
 
     /** Today as the week has it: a morning and an evening ring. */
-    _renderDailyPlaces(hass, sessions, ring) {
+    _renderDailyPlaces(hass, sessions, ring, zones) {
         const now = Date.now();
         // The day still being brushed: until 3 o'clock that is yesterday's
         // evening. Paged back, the day that many before it.
@@ -3529,7 +3555,6 @@ export class ToothbrushCard extends LitElement {
         const fresh = last && !page && this._placeOpen(last) ? last : null;
         const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
-        const done = [today.morning, today.evening].filter((p) => p.state === 'done').length;
         const total = list.reduce((sum, s) => sum + s.duration, 0);
         const icon = (path) => html`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
         const item = (p, path, part) => {
@@ -3547,12 +3572,12 @@ export class ToothbrushCard extends LitElement {
                     @click=${() => this._pickSession(s)}>${ring(s)}${label}</button>`;
         };
         return html`<div class="daily-panel">
-            <div class="daily-head">
-                ${this._dayNav(hass, day, page)}
-                <div class="daily-sum">${t(hass, 'daily_count')
-                    .replace('{n}', done).replace('{goal}', 2)}${list.length
-                    ? html` · ${this._formatTime(total)}` : ''}</div>
-            </div>
+            <div class="daily-head">${(() => {
+                const nav = this._dayNav(hass, day, page);
+                const placed = [today.morning, today.evening].filter((p) => p.state === 'done').map((p) => p.session);
+                return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', placed, 2, zones)}${list.length
+                    ? html` · ${this._formatTime(total)}` : ''}`, nav.buttons);
+            })()}</div>
             <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
             ${this._legendPanel(hass, this._legendMarks, false, ['open', 'missed', 'unknown'])}
         </div>`;
@@ -3776,18 +3801,17 @@ export class ToothbrushCard extends LitElement {
         const atLimit = page <= -this.constructor.DAY_MAX_PAGES || coverage > day;
         const label = page === -1 ? t(hass, 'day_yesterday')
             : page ? `${formatWeekday(hass, day)}, ${formatDayMonth(hass, day)}` : t(hass, 'daily_today');
-        return html`<div class="week-nav with-legend">
-            <span class="week-arrow"></span>
-            <button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
-                    @click=${() => this._pageDay(-1)}>‹</button>
-            <button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
+        return {
+            title: html`<button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
                     title="${page ? t(hass, 'day_back') : ''}" @click=${() => this._dayToCurrent()}>
-                <span class="session-label">${label}</span>
-            </button>
-            <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'day_next')}"
-                    @click=${() => this._pageDay(1)}>›</button>
-            ${this._legendButton(hass)}
-        </div>`;
+                <span class="view-title">${label}</span>
+            </button>`,
+            buttons: html`<button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'day_prev')}"
+                    @click=${() => this._pageDay(-1)}>${this._pageIcon(CHEVRON_LEFT_PATH)}</button>
+                <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'day_next')}"
+                    @click=${() => this._pageDay(1)}>${this._pageIcon(CHEVRON_RIGHT_PATH)}</button>
+                ${this._legendButton(hass)}`,
+        };
     }
 
     /** Back to the last seven days. */
@@ -3833,12 +3857,16 @@ export class ToothbrushCard extends LitElement {
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
             (s) => classifySession(s.duration, s.target, zones).full);
         let done = 0;
+        let complete = 0;
         let due = 0;
         let total = 0;
         let anyUnknown = false;
         for (const d of week) {
             for (const place of [d.morning, d.evening]) {
-                if (place.state === 'done') { done++; due++; total += place.session.duration; }
+                if (place.state === 'done') {
+                    done++; due++; total += place.session.duration;
+                    if (classifySession(place.session.duration, place.session.target, zones).full) complete++;
+                }
                 if (place.state === 'missed') due++;
                 if (place.state === 'unknown') anyUnknown = true;
             }
@@ -3878,23 +3906,21 @@ export class ToothbrushCard extends LitElement {
         const note = anyUnknown ? t(hass, 'week_no_older')
             : fromRecorder ? t(hass, 'week_seen_only') : '';
         return html`<div class="week-panel">
-            <div class="week-nav with-legend">
-                <span class="week-arrow"></span>
-                <button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'week_prev')}"
-                        @click=${() => this._pageWeek(-1)}>‹</button>
-                <button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
+            ${this._viewHead('',
+                html`<button class="week-title ${page ? 'paged' : ''}" ?disabled=${!page}
                         title="${page ? t(hass, 'week_back') : ''}" @click=${() => this._weekToCurrent()}>
-                    <span class="session-label">${page ? rangeText : t(hass, 'week_title')}</span>
-                </button>
-                <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'week_next')}"
-                        @click=${() => this._pageWeek(1)}>›</button>
-                ${this._legendButton(hass)}
-            </div>
-            <div class="daily-sum">${done || due
-                ? html`${t(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${done
-                    ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}`
-                : t(hass, page ? 'week_empty_range' : 'week_empty')}</div>
-            <div class="week-progress"><span style="width: ${due ? Math.round(done / due * 100) : 0}%"></span></div>
+                    <span class="view-title">${page ? rangeText : t(hass, 'week_title')}</span>
+                </button>`,
+                done || due
+                    ? html`${t(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${complete < done
+                        ? ` · ${t(hass, 'week_complete').replace('{n}', complete)}` : ''}${done
+                        ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}`
+                    : t(hass, page ? 'week_empty_range' : 'week_empty'),
+                html`<button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'week_prev')}"
+                        @click=${() => this._pageWeek(-1)}>${this._pageIcon(CHEVRON_LEFT_PATH)}</button>
+                    <button class="week-arrow" ?disabled=${!page} aria-label="${t(hass, 'week_next')}"
+                        @click=${() => this._pageWeek(1)}>${this._pageIcon(CHEVRON_RIGHT_PATH)}</button>
+                    ${this._legendButton(hass)}`)}
             <div class="week-grid">
                 <span></span>
                 ${week.map((d) => html`<button class="week-label ${d.day === today ? 'today' : ''}"
