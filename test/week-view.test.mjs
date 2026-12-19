@@ -68,7 +68,7 @@ async function weekCard(t, {
         },
     };
     el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', history_recap: false,
-        idle_view: 'week', ...config });
+        idle_view: 'week', streak_min: 0, ...config });
     el.hass = hass;
     return { el, hass, calls };
 }
@@ -130,6 +130,34 @@ describe('the week view from the integration\'s sessions', () => {
         const html = await settle(el);
         assert.ok(html.includes('2 of 13 brushed'));
         assert.ok(!/ · \d+ complete/.test(html));
+    });
+
+    test('the streak: from streak_min days in a row, loaded four weeks further back', async (t) => {
+        // Both places on the 5th to the 8th, today (the 9th, 18:00) the morning.
+        const sessions = [];
+        let sid = 1;
+        for (const d of [5, 6, 7, 8]) sessions.push(stored(sid++, iso(d, 7, 0)), stored(sid++, iso(d, 20, 0)));
+        sessions.push(stored(sid++, iso(9, 7, 0)));
+        const { el, calls } = await weekCard(t, { service: { status: 'ok', sessions }, config: { streak_min: 3 } });
+        const html = await settle(el);
+        assert.ok(html.includes('week-streak'));
+        assert.ok(html.includes('4 days'));
+        // Four weeks before this one: the 5th of November is the first day.
+        assert.equal(new Date(calls[0].service_data.start).getTime(),
+            new Date(2026, 10, 4, 23, 0).getTime());
+    });
+
+    test('no streak below streak_min, nor with streak_min 0', async (t) => {
+        const sessions = [stored(1, iso(8, 7, 0)), stored(2, iso(8, 20, 0)), stored(3, iso(9, 7, 0))];
+        const { el } = await weekCard(t, { service: { status: 'ok', sessions }, config: { streak_min: 3 } });
+        assert.ok(!(await settle(el)).includes('week-streak'));
+    });
+
+    test('streak_min 0 leaves the streak out and loads only the week', async (t) => {
+        const sessions = [stored(1, iso(8, 7, 0)), stored(2, iso(8, 20, 0)), stored(3, iso(9, 7, 0))];
+        const { el, calls } = await weekCard(t, { service: { status: 'ok', sessions } });
+        assert.ok(!(await settle(el)).includes('week-streak'));
+        assert.equal(new Date(calls[0].service_data.start).getDate(), 2);
     });
 
     test('a dot for how hard each session was brushed, grey where unknown', async (t) => {
@@ -397,8 +425,9 @@ describe('morning and evening', () => {
         });
         const html = await settle(el);
         assert.equal(done(html), 2);
-        assert.equal(count(html, 'week-place open'), 1);
-        assert.equal(count(html, 'week-place missed'), 11);
+        // Today's places carry today's frame as well.
+        assert.equal((html.match(/class="week-place open[ "]/g) || []).length, 1);
+        assert.equal((html.match(/class="week-place missed[ "]/g) || []).length, 11);
     });
 
     test('where the recorder stops, the places say no data', async (t) => {
@@ -559,7 +588,7 @@ describe('a day with all its sessions', () => {
             ] },
         });
         let html = await settle(el);
-        assert.ok(html.includes('<button class="week-extra"') && html.includes('>+2</button>'));
+        assert.ok(html.includes('<span class="week-extra">+2</span>'));
         const day = el._daily.sessions.length && new Date(2026, 11, 8).getTime();
         el._showDayAll(day);
         html = markup(el.render());

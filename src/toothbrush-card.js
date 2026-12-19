@@ -8,13 +8,15 @@ import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSessi
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
-    foldTouchUps, touchUpSplit } from './week-history.js';
+    foldTouchUps, touchUpSplit, brushStreak } from './week-history.js';
 
 // Morning and evening, in the week's rows and under today's rings.
 // The legend's ⓘ (mdi information-outline).
 const INFO_PATH = 'M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z';
 const CHEVRON_LEFT_PATH = 'M15.41 16.58 10.83 12l4.58-4.59L14 6l-6 6 6 6z';
 const CHEVRON_RIGHT_PATH = 'M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z';
+const CHECK_PATH = 'M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z';
+const FIRE_PATH = 'M17.66 11.2c-.23-.3-.51-.56-.77-.82-.67-.6-1.43-1.03-2.07-1.66C13.33 7.26 13 4.85 13.95 3c-.95.23-1.78.75-2.49 1.32-2.59 2.08-3.61 5.75-2.39 8.9.04.1.08.2.08.33 0 .22-.15.42-.35.5-.23.1-.47.04-.66-.12a.6.6 0 0 1-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78 10 4.87 12.3 5 14.47c.06.5.12 1 .29 1.5.14.6.41 1.2.71 1.73 1.08 1.73 2.95 2.97 4.96 3.22 2.14.27 4.43-.12 6.07-1.6 1.83-1.66 2.47-4.32 1.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16 6.3c-.28.24-.74.5-1.1.6-1.12.4-2.24-.16-2.9-.82 1.19-.28 1.9-1.16 2.11-2.05.17-.8-.15-1.46-.28-2.23-.12-.74-.1-1.37.17-2.06.19.38.39.76.63 1.06.77 1 1.98 1.44 2.24 2.8.04.14.06.28.06.43.03.82-.33 1.72-.93 2.27z';
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
 import { nextSessionState, initialSessionState, isVerdictFace,
@@ -1516,10 +1518,13 @@ export class ToothbrushCard extends LitElement {
      * as a Home Assistant card heading has it.
      */
     _viewHead(lead, title, sub, buttons) {
+        // The line under the title runs under the buttons too: it is the
+        // longer of the two and breaks first on a narrow card.
         return html`<div class="week-nav">
-            ${lead}
-            <div class="view-head-text">${title}<div class="daily-sum">${sub}</div></div>
-            ${buttons}
+            ${lead ? html`<span class="view-head-lead">${lead}</span>` : ''}
+            <div class="view-head-text">${title}</div>
+            <span class="view-head-actions">${buttons}</span>
+            <div class="daily-sum">${sub}</div>
         </div>`;
     }
 
@@ -1555,6 +1560,7 @@ export class ToothbrushCard extends LitElement {
             <circle cx="12" cy="12" r="7" class="key-ring-arc" stroke-dasharray="${c}"
                 stroke-dashoffset="${c * (1 - frac)}" transform="rotate(-90 12 12)"/></svg>`;
         const pill = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
+        const markPill = (kind) => html`<span class="week-key-stack"><span class="week-key-pill full"></span><span class="week-mark ${kind}"></span></span>`;
         // A place without a session, drawn as the day views draw it.
         const empty = (cls) => svg`<svg class="key-ring empty ${cls}" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="7" class="key-ring-track"/></svg>`;
@@ -1577,8 +1583,8 @@ export class ToothbrushCard extends LitElement {
                 </ul>
                 ${marks ? html`<div class="legend-sub">${t(hass, 'chip_pressure')}</div>
                 <ul>
-                    ${row(week ? pill('full firm') : ring('full', 1, 'firm'), t(hass, 'week_legend_firm'))}
-                    ${row(week ? pill('full high') : ring('full', 1, 'high'), t(hass, 'week_legend_high'))}
+                    ${row(week ? markPill('firm') : ring('full', 1, 'firm'), t(hass, 'week_legend_firm'))}
+                    ${row(week ? markPill('high') : ring('full', 1, 'high'), t(hass, 'week_legend_high'))}
                 </ul>` : ''}
                 <div class="legend-tip">${t(hass, 'legend_tap')}</div>
             </div>`;
@@ -1649,7 +1655,10 @@ export class ToothbrushCard extends LitElement {
         // would drop out of the day unless the list is loaded again.
         // Paging back in the week reaches further: the list is loaded from
         // the oldest page visited, and kept that wide while the card lives.
-        const reach = Math.min(0, this._weekReach || 0);
+        // The streak reaches further back than the week shows.
+        const streakReach = this._idleView(config) === 'week' && this._streakMin(config) > 0
+            ? -this.constructor.STREAK_PAGES : 0;
+        const reach = Math.min(0, this._weekReach || 0, streakReach);
         // The history's count and how many of it have no start: sessions
         // dated afterwards (a clock basis given later) change the second
         // without the first.
@@ -3625,6 +3634,16 @@ export class ToothbrushCard extends LitElement {
      * hard: pressure_limit (percent) where set, else the card's default.
      * One rule for the week's dots and the recap's verdict.
      */
+    /** From how many days in a row the week shows the streak (streak_min, 0 = never). */
+    _streakMin(config = this.config) {
+        const n = Number(config?.streak_min);
+        return config?.streak_min !== undefined && config.streak_min !== '' && Number.isFinite(n) && n >= 0
+            ? Math.floor(n) : 3;
+    }
+
+    // How many weeks before this one the week loads for the streak.
+    static STREAK_PAGES = 4;
+
     _pressureShare() {
         const limit = Number(this.config?.pressure_limit);
         return this.config?.pressure_limit !== undefined && this.config.pressure_limit !== ''
@@ -3873,22 +3892,36 @@ export class ToothbrushCard extends LitElement {
         }
         const avg = done ? Math.round(total / done) : 0;
         const today = startOfDay(now);
+        // Days in a row brushed twice, on the current week only.
+        const streakMin = this._streakMin();
+        const streak = !page && streakMin > 0
+            ? brushStreak(sessions, now, coverage, this._daily?.from ?? -Infinity) : null;
+        const streakText = streak && streak.days >= streakMin
+            ? html` <span class="week-streak" title="${t(hass, 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
+                .replace('{n}', streak.days)}</span>` : '';
+        const todayCol = (d, part) => d.day === today ? ` today-col ${part}` : '';
+        const mark = (p) => html`<span class="week-mark ${p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''}"></span>`;
         const cell = (d, place, part) => {
             const label = `${formatWeekday(hass, d.day)} ${t(hass, part === 'morning' ? 'week_morning' : 'week_evening')}`;
             if (place.state !== 'done') {
-                return html`<span class="week-place ${place.state}" title="${label}: ${t(hass, `week_place_${place.state}`)}">
-                    <span class="week-pill"></span></span>`;
+                return html`<span class="week-place ${place.state}${todayCol(d, part)}" title="${label}: ${t(hass, `week_place_${place.state}`)}">
+                    <span class="week-pill"></span>${mark(null)}</span>`;
             }
             const s = place.session;
             const v = classifySession(s.duration, s.target, zones);
             const fill = Math.min(1, s.duration / v.target) * 100;
             const p = dots ? pressureVerdict(s, share) : undefined;
-            return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}" @click=${() => this._pickSession(s)}
+            // A sign as well as the colour: complete and stopped early must
+            // not tell apart by red and green alone.
+            const sign = v.full
+                ? html`<svg class="week-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${CHECK_PATH}"/></svg>`
+                : html`<span class="week-sign minus ${fill < 50 ? 'dark' : ''}"></span>`;
+            return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}${todayCol(d, part)}" @click=${() => this._pickSession(s)}
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._durationText(s)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'firm' ? 'week_pressure_firm' : p === 'normal'
                             ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
                 <span class="${['week-pill', v.full ? '' : 'stopped', p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''].filter(Boolean).join(' ')}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
-                    style="width: ${fill.toFixed(1)}%"></span></span>
+                    style="width: ${fill.toFixed(1)}%"></span>${sign}</span>${mark(p)}
             </button>`;
         };
         const sun = SUN_PATH;
@@ -3914,7 +3947,7 @@ export class ToothbrushCard extends LitElement {
                 done || due
                     ? html`${t(hass, 'week_goal').replace('{n}', done).replace('{goal}', due)}${complete < done
                         ? ` · ${t(hass, 'week_complete').replace('{n}', complete)}` : ''}${done
-                        ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}`
+                        ? html` <span class="week-avg">· ${t(hass, 'week_avg').replace('{t}', this._formatTime(avg))}</span>` : ''}${streakText}`
                     : t(hass, page ? 'week_empty_range' : 'week_empty'),
                 html`<button class="week-arrow" ?disabled=${atLimit} aria-label="${t(hass, 'week_prev')}"
                         @click=${() => this._pageWeek(-1)}>${this._pageIcon(CHEVRON_LEFT_PATH)}</button>
@@ -3924,16 +3957,13 @@ export class ToothbrushCard extends LitElement {
             <div class="week-grid">
                 <span></span>
                 ${week.map((d) => html`<button class="week-label ${d.day === today ? 'today' : ''}"
-                        title="${t(hass, 'day_all_open')}" @click=${() => this._showDayAll(d.day)}>${formatWeekday(hass, d.day)}</button>`)}
+                        title="${t(hass, 'day_all_open')}" @click=${() => this._showDayAll(d.day)}><span
+                        class="week-wd">${formatWeekday(hass, d.day)}</span><span class="week-dn">${new Date(d.day).getDate()}${d.extra
+                        ? html`<span class="week-extra">+${d.extra}</span>` : ''}</span></button>`)}
                 ${rowIcon(sun, 'week_morning')}
                 ${week.map((d) => cell(d, d.morning, 'morning'))}
                 ${rowIcon(moon, 'week_evening')}
                 ${week.map((d) => cell(d, d.evening, 'evening'))}
-                <span></span>
-                ${week.map((d) => d.extra
-                    ? html`<button class="week-extra" title="${t(hass, 'day_all_open')}"
-                        @click=${() => this._showDayAll(d.day)}>+${d.extra}</button>`
-                    : html`<span class="week-extra"></span>`)}
             </div>
             <div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>
             ${this._legendPanel(hass, dots, true)}

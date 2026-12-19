@@ -305,3 +305,27 @@ export function pageDays(now, page = 0) {
     end.setDate(end.getDate() + 7 * page);
     return lastDays(end.getTime());
 }
+
+/**
+ * How many days in a row both places were brushed, up to today. Today counts
+ * once both its places are brushed; a place of today's still to come neither
+ * counts nor breaks the run, a morning gone by unbrushed does. `from` is
+ * where the loaded sessions begin: a run that reaches it, or a place the data
+ * cannot answer for, is `capped` - it may go on further back.
+ */
+export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60) {
+    let day = slotOf(now).day;
+    let days = 0;
+    for (let i = 0; i < maxDays; i++) {
+        if (day < from) return { days, capped: true };
+        const [d] = weekSlots(sessions, [day], now, coverage);
+        const states = [d.morning.state, d.evening.state];
+        if (states.includes('unknown')) return { days, capped: true };
+        if (states.every((s) => s === 'done')) days++;
+        else if (i > 0 || states.includes('missed')) return { days, capped: false };
+        const prev = new Date(day);
+        prev.setDate(prev.getDate() - 1);
+        day = startOfDay(prev.getTime());
+    }
+    return { days, capped: true };
+}

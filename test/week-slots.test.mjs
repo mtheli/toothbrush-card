@@ -2,7 +2,7 @@
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotOf, slotBounds, weekSlots, pageDays, sessionStart } from '../src/week-history.js';
+import { slotOf, slotBounds, weekSlots, pageDays, sessionStart, brushStreak } from '../src/week-history.js';
 
 const at = (d, h, m = 0) => new Date(2026, 11, d, h, m, 0).getTime();
 const day = (d) => new Date(2026, 11, d).getTime();
@@ -103,5 +103,32 @@ describe('the places of a week', () => {
         const long = session(9, 7, 0, 125);
         const week = weekSlots([long, short], days, at(9, 18), -Infinity, short.endedAt);
         assert.equal(week[6].morning.session, short);
+    });
+});
+
+describe('the streak: days in a row with both places brushed', () => {
+    const both = (d) => [session(d, 7, 0), session(d, 20, 0)];
+    test('counts back to the first day with a place missed', () => {
+        const list = [session(10, 7, 0), ...both(11), ...both(12), ...both(13)];
+        // The 14th at noon: the evening is still to come and breaks nothing.
+        const s = brushStreak([...list, session(14, 7, 0)], at(14, 12), -Infinity, day(1));
+        assert.deepEqual(s, { days: 3, capped: false });
+    });
+
+    test('today counts once both its places are brushed', () => {
+        const list = [...both(12), ...both(13)];
+        assert.equal(brushStreak(list, at(13, 21), -Infinity, day(1)).days, 2);
+    });
+
+    test('a morning gone by unbrushed today ends it', () => {
+        const list = [...both(12), ...both(13)];
+        assert.deepEqual(brushStreak(list, at(14, 15), -Infinity, day(1)), { days: 0, capped: false });
+    });
+
+    test('a run that reaches the loaded data may go on further back', () => {
+        const list = [...both(12), ...both(13)];
+        assert.deepEqual(brushStreak(list, at(13, 21), -Infinity, day(12)), { days: 2, capped: true });
+        // Or reaches what the data cannot answer for.
+        assert.deepEqual(brushStreak(list, at(13, 21), day(12), day(1)), { days: 2, capped: true });
     });
 });
