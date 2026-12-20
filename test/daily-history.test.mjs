@@ -6,6 +6,7 @@ import {
     sessionsFromHistory, routineAt, classifySession, mergeSession,
     startOfDay, nextDay, sessionsOnDay,
 } from '../src/daily-history.js';
+import { foldTouchUps } from '../src/week-history.js';
 import { framesFromFixture, decodeFrame } from './helpers/oralb-integration.mjs';
 
 const ws = (state, epochSeconds) => ({ s: String(state), lu: epochSeconds });
@@ -225,3 +226,142 @@ describe('two runs close together', () => {
     });
 });
 
+
+describe('a run taken back a little by the next reading (#31)', () => {
+    // Oral-B Live, iO 10, 20.12.: the integration counted on to 22 between
+    // two handle readings; the handle's 20 came 943 ms after the 22 and stood
+    // for 33.7 s before the wipe. One run of 20 s, one record of 20 s.
+    const t0 = 1000;
+    const climb = Array.from({ length: 19 }, (_, i) => ws(i, t0 + i));
+    const trace = [...climb, ws(20, t0 + 20), ws(21, t0 + 21), ws(22, t0 + 22),
+        ws(20, t0 + 22.943), ws(0, t0 + 56.669)];
+    const durations = (rows, windowStart) =>
+        sessionsFromHistory(rows, 10, windowStart).map((s) => s.duration);
+
+    test('is one run of what the handle read', () => {
+        assert.deepEqual(sessionsFromHistory(trace, 10),
+            [{ duration: 20, endedAt: (t0 + 22.943) * 1000 }]);
+    });
+
+    test('also from REST-style rows', () => {
+        const rest = trace.map((r) => ({ state: r.s, last_updated: new Date(r.lu * 1000).toISOString() }));
+        assert.deepEqual(durations(rest), [20]);
+    });
+
+    test('also in a window that opens before it or in the middle of it', () => {
+        assert.deepEqual(durations([ws(0, t0 - 100), ...trace], (t0 - 100) * 1000), [20]);
+        // Opened at 0:10: the run is seen from there, the correction still folds.
+        assert.deepEqual(durations(trace, (t0 + 10) * 1000), [20]);
+    });
+
+    test('shows once next to the record, not as 0:20 + 0:20', () => {
+        const record = { duration: 20, endedAt: (t0 + 23) * 1000, source: 'device' };
+        const runs = sessionsFromHistory(trace, 10).map((s) => ({ ...s, source: 'history' }));
+        const merged = runs.reduce((l, s) => mergeSession(l, s, 120_000, { recorderRuns: true }), [record]);
+        const shown = foldTouchUps(merged);
+        assert.equal(shown.length, 1);
+        assert.equal(shown[0].duration, 20);
+    });
+
+    test('two real 20 s runs with a reset between stay two', () => {
+        // The reporter's control; it passes through 0, so it guards the
+        // wipe, not the new rule.
+        const second = Array.from({ length: 21 }, (_, i) => ws(i, t0 + 60 + i));
+        const rows = [...climb, ws(20, t0 + 20), ws(0, t0 + 25), ...second, ws(0, t0 + 90)];
+        assert.deepEqual(durations(rows), [20, 20]);
+    });
+
+    test('a correction in the middle of a run is still no second run', () => {
+        // Counted on to 42, taken back to 40, caught up only 7 s later.
+        const rows = [ws(0, 0), ws(40, 40), ws(41, 41), ws(42, 42), ws(40, 42.9),
+            ws(48, 50), ws(120, 122), ws(0, 140)];
+        assert.deepEqual(durations(rows), [120]);
+    });
+
+    test('a chain of small corrections folds into one run', () => {
+        const rows = [...climb, ws(22, t0 + 22), ws(20, t0 + 22.5), ws(18, t0 + 23), ws(0, t0 + 50)];
+        assert.deepEqual(durations(rows), [18]);
+        // Each correction is when the run stood there: the 18 is measured
+        // from the 20 at 39.9, not from the 22 at 22.
+        const spaced = [ws(0, 0), ws(22, 22), ws(20, 39.9), ws(18, 40.5), ws(0, 60)];
+        assert.deepEqual(durations(spaced), [18]);
+    });
+
+    test('a correction does not take a run under the minimum', () => {
+        // A 12 s run, the last reading heard a late 9: still a run, of 9 s.
+        const rows = [...Array.from({ length: 13 }, (_, i) => ws(i, i)), ws(9, 12.5), ws(0, 30)];
+        assert.deepEqual(sessionsFromHistory(rows, 10), [{ duration: 9, endedAt: 12500 }]);
+    });
+
+    test('a touch-up from 1 after a corrected run stays a run of its own', () => {
+        const rows = [...trace.slice(0, -1), ws(1, t0 + 30), ws(15, t0 + 44), ws(0, t0 + 60)];
+        assert.deepEqual(durations(rows), [20, 15]);
+    });
+});
+
+describe('a fall that is not a correction (#31)', () => {
+    // Only a fall of at most 5 s that comes too soon for a run started again
+    // is folded. Anything else stays a run of its own, as before: a touch-up
+    // must never vanish into the run before it.
+
+    test('a larger fall stays a run of its own, however soon', () => {
+        // 25 → 20 is 5 s: a correction.
+        assert.deepEqual(sessionsFromHistory([ws(0, 0), ws(25, 25), ws(20, 25.5), ws(0, 40)], 10)
+            .map((s) => s.duration), [20]);
+        // 26 → 20 is 6 s: two runs, the 20 short of the minimum or not.
+        assert.deepEqual(sessionsFromHistory([ws(0, 0), ws(26, 26), ws(20, 26.5), ws(0, 40)], 10)
+            .map((s) => s.duration), [26, 20]);
+    });
+
+    test('a small fall with time enough for a new run stays two', () => {
+        // 57 s after the 60: a run started since could stand at 57.
+        assert.deepEqual(sessionsFromHistory([ws(0, 0), ws(60, 60), ws(57, 118), ws(0, 130)], 10)
+            .map((s) => s.duration), [60, 57]);
+    });
+
+    test('the leeway for the reading\'s timestamp is 2 s', () => {
+        const at = (t) => sessionsFromHistory([ws(0, 0), ws(60, 60), ws(57, t), ws(0, 130)], 10)
+            .map((s) => s.duration);
+        assert.deepEqual(at(115), [60, 57]);
+        assert.deepEqual(at(114.9), [57]);
+    });
+
+    // The value written again - restored after a restart, back from
+    // unavailable - must not count as when the run reached it.
+    test('a touch-up just below the run, right after the value is written again', () => {
+        const rows = [ws(0, 0), ws(60, 60), ws(60, 1000), ws(58, 1010), ws(90, 1042), ws(0, 1050)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [60, 90]);
+    });
+
+    test('also when it comes back from unavailable', () => {
+        const rows = [ws(0, 0), ws(60, 60), ws('unavailable', 900), ws(60, 1000),
+            ws(58, 1010), ws(90, 1042), ws(0, 1050)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [60, 90]);
+    });
+
+    test('a corrected value is when the run stood there', () => {
+        // Taken back to 20 at 22.9; a touch-up first seen at 18 by 42 s could
+        // have started since then, so it is a run of its own.
+        const rows = [ws(0, 0), ws(22, 22), ws(20, 22.9), ws(18, 42), ws(25, 49), ws(0, 60)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [20, 25]);
+    });
+
+    test('a correction of the value a window opens with is no session', () => {
+        // The window opens on 60, stamped 1000: a 57 at 1010 cannot be a run
+        // started since, so it corrects the last session - not one of this window.
+        const rows = [ws(60, 1000), ws(57, 1010), ws(0, 1030)];
+        assert.deepEqual(sessionsFromHistory(rows, 10, 1000 * 1000), []);
+        // 60 s later it could be a run of its own.
+        const later = [ws(60, 1000), ws(57, 1060), ws(0, 1080)];
+        assert.deepEqual(sessionsFromHistory(later, 10, 1000 * 1000).map((s) => s.duration), [57]);
+    });
+
+    test('a wipe the recorder missed still joins two runs, as before', () => {
+        // Corrected to 20, then no reading until a run first seen at 45: a
+        // rise without a 0 is the same run. Without the overshoot the old
+        // parser said the same; the 20 s run is not told apart.
+        const rows = [...Array.from({ length: 23 }, (_, i) => ws(i, i)), ws(20, 22.943),
+            ws('unavailable', 30), ws(45, 70), ws(120, 145), ws(0, 160)];
+        assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [120]);
+    });
+});
