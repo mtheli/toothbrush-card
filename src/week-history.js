@@ -6,14 +6,87 @@
 // Like daily-history.js, plain data in and out, so it can be tested alone.
 
 import { BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
-import { startOfDay } from './daily-history.js';
+import { startOfDay, sameDuration } from './daily-history.js';
 
 /** Integrations that answer get_sessions, by platform. */
 export const SESSION_SERVICES = {
     philips_sonicare_ble: 'get_sessions',
     // Same request and answer; it holds the runs it read back from the handle.
     quip_ble: 'get_sessions',
+    // From v1.8.0: the sessions it read in the last 30 days, at most 100.
+    oclean_ble: 'get_sessions',
 };
+
+/**
+ * Integrations whose sessions the card can read from the long-term
+ * statistics they write, by platform: where there is no get_sessions to ask
+ * and the recorder cannot tell the sessions apart (a handle with no live
+ * state). oclean_ble files every session it reads under its real time, also
+ * those read after Home Assistant or the handle was away, as one row per
+ * hour named after the handle's address.
+ */
+export const SESSION_STATISTICS = {
+    // Filed under the hour of the session's stamp.
+    oclean_ble: { duration: (slug) => `oclean_ble:${slug}_brush_duration` },
+};
+
+/** A Bluetooth address as oclean_ble spells it in a statistic id. */
+export function statisticSlug(mac) {
+    if (typeof mac !== 'string' || !/^[0-9a-f]{2}([:_-][0-9a-f]{2}){5}$/i.test(mac.trim())) {
+        return null;
+    }
+    return mac.trim().replace(/[:-]/g, '_').toLowerCase();
+}
+
+const HOUR_MS = 3600000;
+const statTime = (v) => (typeof v === 'number' ? v : Date.parse(v));
+
+/**
+ * The sessions a statistics response holds for one duration statistic, in
+ * the card's shape and oldest first. null when the response has no list for
+ * it, so the caller can fall back.
+ *
+ * A row is one session, filed under the hour it was stamped in: the start
+ * is taken as that hour, not the minute (`hourOnly`). Two sessions in one
+ * hour leave one row, the one filed last - which can be a short run after
+ * the real session, then dropped like any run under MIN_RECAP_SECONDS. The handle's record, where it is one of
+ * them, gives its exact time back: `exact` is that record ({stamp,
+ * duration}, the stamp in ms), `stampedAt` says whether a stamp is the
+ * session's 'start' or its 'end'.
+ */
+export function sessionsFromStatistics(response, statisticId,
+    { exact = null, stampedAt = 'start' } = {}) {
+    const rows = response?.[statisticId];
+    if (!Array.isArray(rows)) return null;
+    const out = [];
+    let count = 0;
+    let oldest = Infinity;
+    for (const row of rows) {
+        const hour = statTime(row?.start);
+        const duration = Math.round(Number(row?.state ?? row?.mean));
+        if (!Number.isFinite(hour) || !(duration > 0)) continue;
+        count += 1;
+        oldest = Math.min(oldest, hour);
+        if (duration < MIN_RECAP_SECONDS) continue;
+        const isRecord = !!exact && Number.isFinite(exact.stamp)
+            && Math.floor(exact.stamp / HOUR_MS) * HOUR_MS === hour
+            && sameDuration(exact.duration, duration);
+        const startedAt = !isRecord ? hour
+            : stampedAt === 'end' ? exact.stamp - duration * 1000 : exact.stamp;
+        out.push({
+            duration,
+            startedAt,
+            endedAt: startedAt + duration * 1000,
+            target: BRUSHING_DURATION,
+            source: 'device',
+            pressureSeconds: null,
+            hourOnly: !isRecord,
+        });
+    }
+    out.sort((a, b) => a.endedAt - b.endedAt);
+    Object.defineProperty(out, 'answered', { value: { count, oldest } });
+    return out;
+}
 
 /**
  * A pressure reading as the card shows it: 'high', 'normal', or the raw

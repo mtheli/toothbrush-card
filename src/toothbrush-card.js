@@ -6,7 +6,8 @@ import { t } from './translations.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
-import { SESSION_SERVICES, sessionsFromService, pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
+import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
+    pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
     foldTouchUps, touchUpSplit, brushStreak } from './week-history.js';
 
@@ -73,6 +74,16 @@ export const SUPPORTED_INTEGRATIONS = {
     // stored, so its entities keep their values between sessions like a
     // broadcasting handle's - and nothing moves while somebody brushes.
     quip_ble: { translationKey: 'last_session', broadcast: true, live: false },
+    // oclean_ble (Oclean X, X Pro, Air 1 ...): the handle stores its sessions
+    // and the integration polls it every few minutes, connecting only for
+    // that, so nothing moves while somebody brushes either. The record is a
+    // timestamp of its own (Last Session) with the readings beside it, and
+    // the sessions it read stay as long-term statistics - see
+    // SESSION_STATISTICS in week-history.js.
+    // Whether its record is stamped as the session starts or as it ends is
+    // not settled: read as the start, like every other record, until it is
+    // (an integration stamped at the end would add `stampedAt: 'end'`).
+    oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false },
 };
 
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -177,6 +188,32 @@ const PROGRESS_GRADIENT_TO = [0x16, 0xa3, 0x4a];
  * none - so an absent, empty or unreadable value stays null rather than
  * turning into zero, which would praise a session nobody measured.
  */
+/**
+ * A duration reading in seconds, whatever unit Home Assistant shows it in.
+ * Most integrations publish seconds, but a sensor may suggest another
+ * display unit (oclean_ble suggests minutes), and Home Assistant then
+ * converts the state itself. NaN for no reading.
+ */
+const DURATION_UNIT_SECONDS = { s: 1, min: 60, h: 3600, ms: 0.001 };
+export function durationSeconds(stateObj) {
+    const n = parseFloat(stateObj?.state);
+    if (!Number.isFinite(n)) return NaN;
+    const factor = DURATION_UNIT_SECONDS[stateObj?.attributes?.unit_of_measurement] ?? 1;
+    return Math.round(n * factor);
+}
+
+/**
+ * When the session a record describes ended. The record's state is a
+ * timestamp: when the session began for most handles, when it ended where
+ * the integration is marked `stampedAt: 'end'`. NaN for no timestamp.
+ */
+export function recordEndedAt(stamp, duration, integration) {
+    const at = Date.parse(stamp);
+    if (!Number.isFinite(at)) return NaN;
+    return SUPPORTED_INTEGRATIONS[integration]?.stampedAt === 'end'
+        ? at : at + duration * 1000;
+}
+
 function pressureSeconds(attrs) {
     const raw = attrs?.pressure_seconds;
     if (raw === null || raw === undefined || raw === '') return null;
@@ -382,7 +419,8 @@ export function findDeviceEntities(hass, deviceId) {
         mode_select: null, esp_bridge_alive: null, gateway_online: null,
         ble_connected: null, score: null, pacer_30s: null,
         smiley: null, last_session: null, last_session_duration: null,
-        ring_color: null, session_history: null, last_sync: null
+        ring_color: null, session_history: null, last_sync: null,
+        charging: null, mac_address: null
     };
 
     const allEntities = hass.entities;
@@ -528,6 +566,43 @@ export function findDeviceEntities(hass, deviceId) {
                 // a Home Assistant restart rewrites every state and would
                 // light the icon for a handle asleep in its holder.
                 entityKeys.last_sync = entityId;
+            } else if (entityKeys.battery === null && deviceClass === 'battery') {
+                entityKeys.battery = entityId;
+            }
+            continue;
+        }
+
+        // oclean_ble: handled entirely here (note the continue), for the same
+        // reasons as quip. The handle reports a session only after it ends -
+        // the integration reads it on its next poll - so the record is the
+        // main entity and nothing is live. Its eight zone sensors are raw
+        // per-zone values whose meaning differs by model, its pressure is an
+        // average of raw readings (not too-hard time), and its duration-like
+        // ratios are no timers: all of it stays unmapped.
+        if (entity.platform === 'oclean_ble') {
+            entityKeys.integration = 'oclean_ble';
+            const tk = entity.translation_key;
+            if (tk === 'last_brush_time') {
+                // The main entity, and the record: its state is when the
+                // session was stamped.
+                entityKeys.status = entityId;
+                entityKeys.last_session = entityId;
+            } else if (tk === 'last_brush_duration') {
+                // Seconds brushed, though Home Assistant shows it in minutes
+                // by default - read through durationSeconds().
+                entityKeys.last_session_duration = entityId;
+                entityKeys.duration = entityId;
+            } else if (tk === 'last_brush_score') {
+                entityKeys.score = entityId;
+            } else if (tk === 'last_poll') {
+                // When the integration last reached the handle, as a value:
+                // a restart rewrites every state but not this.
+                entityKeys.last_sync = entityId;
+            } else if (tk === 'charging' && entityId.startsWith('binary_sensor.')) {
+                entityKeys.charging = entityId;
+            } else if (tk === 'mac_address') {
+                // Names the long-term statistics the integration writes.
+                entityKeys.mac_address = entityId;
             } else if (entityKeys.battery === null && deviceClass === 'battery') {
                 entityKeys.battery = entityId;
             }
@@ -886,8 +961,8 @@ export class ToothbrushCard extends LitElement {
                 ? hass.states[entityIds.last_session] : null;
             const attrs = stateObj?.attributes || {};
             const duration = Number(attrs.duration_seconds ?? (entityIds.last_session_duration
-                ? hass.states[entityIds.last_session_duration]?.state : NaN));
-            const endedAt = Date.parse(stateObj?.state) + duration * 1000;
+                ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN));
+            const endedAt = recordEndedAt(stateObj?.state, duration, entityIds.integration);
             if (!Number.isFinite(endedAt) || endedAt <= (this._dismissedAt || 0)) return;
             this._holdDismissed = false;
             this._dismissedAt = 0;
@@ -913,23 +988,22 @@ export class ToothbrushCard extends LitElement {
             || stateObj.state === 'unavailable') return false;
 
         const attrs = stateObj.attributes || {};
-        const startedAt = Date.parse(stateObj.state);
-        if (!Number.isFinite(startedAt)) return false;
+        if (!Number.isFinite(Date.parse(stateObj.state))) return false;
         // The duration lives on the record, but the integrations that expose
         // one also expose it as a reading of its own — either will do.
         const duration = Number(
             attrs.duration_seconds ?? (entityIds.last_session_duration
-                ? hass.states[entityIds.last_session_duration]?.state : NaN)
+                ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN)
         );
         if (!Number.isFinite(duration) || duration < MIN_RECAP_SECONDS) return false;
-        // The state is when the session BEGAN. Both handles that file a
-        // record stamp it as the session starts - it is the quantity they
-        // measure, and the end is arithmetic on top of it - so that is what
-        // the integrations report. A recap is about an ending, though: it
-        // says how long ago somebody finished brushing, and it has to be
-        // told apart from the session before it. So the end is worked out
-        // here, once, and everything below deals in it.
-        const endedAt = startedAt + duration * 1000;
+        // The state is when the session BEGAN for most handles that file a
+        // record - they stamp it as the session starts, and the end is
+        // arithmetic on top of it. One stamped at the end is marked
+        // `stampedAt: 'end'`. A recap is about an ending: it says how long
+        // ago somebody finished brushing, and it has to be told apart from
+        // the session before it. So the end is worked out here, once, and
+        // everything below deals in it.
+        const endedAt = recordEndedAt(stateObj.state, duration, entityIds.integration);
         const fromStore = !attrs.source || attrs.source === 'retained_session';
         // The verdict the handle showed when this session ended, as the
         // record filed it. The live face sensor is no substitute: the display
@@ -1680,8 +1754,13 @@ export class ToothbrushCard extends LitElement {
         // without the first.
         const historyState = entityIds.session_history
             ? hass.states[entityIds.session_history] : null;
+        // An integration whose sessions come from long-term statistics has no
+        // history count to watch: its record says a session was added, also
+        // where the recap does not take it up (turned off, too short, too old).
+        const recordState = SESSION_STATISTICS[entityIds.integration] && entityIds.last_session
+            ? hass.states[entityIds.last_session]?.state ?? '' : '';
         const mark = `${historyState?.state ?? ''}/${historyState?.attributes?.undated ?? ''}`
-            + `|${this._completedAt || 0}|${reach}`;
+            + `|${this._completedAt || 0}|${reach}|${recordState}`;
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
@@ -1708,8 +1787,11 @@ export class ToothbrushCard extends LitElement {
         // back on, so a list its integration offers but did not hand over
         // this time is asked for again rather than left at the teeth.
         const service = SESSION_SERVICES[entityIds.integration];
-        if (noLiveState && !fromService && service
-                && hass.services?.[entityIds.integration]?.[service]) {
+        const hasService = !!service && !!hass.services?.[entityIds.integration]?.[service];
+        // The same for long-term statistics that did not answer (a dropped
+        // connection, an address not known yet).
+        if (noLiveState && !fromService
+                && (hasService || SESSION_STATISTICS[entityIds.integration])) {
             daily.state = null;
             daily.retryAt = Date.now() + 30000;
             return;
@@ -1831,7 +1913,9 @@ export class ToothbrushCard extends LitElement {
     async _sessionsFromService(hass, entityIds, start, end) {
         const domain = entityIds.integration;
         const service = SESSION_SERVICES[domain];
-        if (!service || !hass.services?.[domain]?.[service]) return null;
+        if (!service || !hass.services?.[domain]?.[service]) {
+            return this._sessionsFromStatistics(hass, entityIds, start, end);
+        }
         try {
             const result = await hass.callWS({
                 type: 'call_service',
@@ -1847,6 +1931,45 @@ export class ToothbrushCard extends LitElement {
             return sessionsFromService(result?.response);
         } catch (e) {
             console.debug('toothbrush-card: get_sessions not answered, using history', e);
+            return null;
+        }
+    }
+
+    /**
+     * The sessions an integration filed as long-term statistics
+     * (SESSION_STATISTICS), for one with no session service. null when it
+     * files none, the handle's address is unknown, or the query fails.
+     */
+    async _sessionsFromStatistics(hass, entityIds, start, end) {
+        const domain = entityIds.integration;
+        const spec = SESSION_STATISTICS[domain];
+        if (!spec) return null;
+        const device = hass.devices?.[this.config?.device_id];
+        const mac = (device?.identifiers || []).find((i) => i?.[0] === domain)?.[1]
+            ?? (entityIds.mac_address ? hass.states[entityIds.mac_address]?.state : null);
+        const slug = statisticSlug(mac);
+        if (!slug) return null;
+        const statisticId = spec.duration(slug);
+        const record = entityIds.last_session ? hass.states[entityIds.last_session] : null;
+        const exact = record ? {
+            stamp: Date.parse(record.state),
+            duration: entityIds.last_session_duration
+                ? durationSeconds(hass.states[entityIds.last_session_duration]) : NaN,
+        } : null;
+        try {
+            const result = await hass.callWS({
+                type: 'recorder/statistics_during_period',
+                start_time: start.toISOString(),
+                end_time: end.toISOString(),
+                statistic_ids: [statisticId],
+                period: 'hour',
+                types: ['state', 'mean'],
+            });
+            // No rows yet is an answer too: nothing brushed in this time.
+            return sessionsFromStatistics({ [statisticId]: [], ...result }, statisticId,
+                { exact, stampedAt: spec.stampedAt });
+        } catch (e) {
+            console.debug('toothbrush-card: statistics not answered', e);
             return null;
         }
     }
@@ -2332,10 +2455,12 @@ export class ToothbrushCard extends LitElement {
         // Routine length: config override first, then the entity (some report
         // minutes, possibly fractional); devices without a sector entity fall
         // back to the 2-minute default so the time-based sector path can run.
+        // oclean_ble has no entity for it: the programme length of the last
+        // session rides on its duration sensor, in seconds.
         const routineFromSensor = entityIds.routine_length
             ? (parseFloat(hass.states[entityIds.routine_length]?.state) || 0)
                 * (entityIds.routine_length_minutes ? 60 : 1)
-            : 0;
+            : (Number(hass.states[entityIds.duration]?.attributes?.scheduled_duration_s) || 0);
         // A settable routine (Laifen number entity, minutes) stands in when no
         // sensor reports one — on the Wave before laifen_ble 3.0.5 the sensor
         // exists but never leaves "unavailable", so the number is all there is.
@@ -2857,7 +2982,13 @@ export class ToothbrushCard extends LitElement {
         const sectorLabel = this._getSectorLabel(shownSector, shownIndex, sectorOrder);
         const isSuccess = shownSector === 'success';
         const batteryColor = batteryUnavailable ? 'muted' : this._getBatteryChipColor(batteryLevel);
-        const batteryIsCharging = status === 'charging' || status === 'charge';
+        const statusCharging = status === 'charging' || status === 'charge';
+        // Most handles say so in their status; oclean_ble has a charging
+        // sensor of its own instead. Only the battery glyph takes that one:
+        // a handle reporting "charging" is awake and talking, a charging
+        // sensor that holds its last value says nothing about the link.
+        const batteryIsCharging = statusCharging
+            || (!!entityIds.charging && hass.states[entityIds.charging]?.state === 'on');
         const batteryIconName = batteryUnavailable ? 'mdi:battery-unknown' : this._getBatteryIcon(batteryLevel, batteryIsCharging);
         const pressureColor = this._getPressureColor(pressure);
         const pressureClass = this._getPressureClass(pressure);
@@ -2902,7 +3033,7 @@ export class ToothbrushCard extends LitElement {
                 : statusEntityId ? hass.states[statusEntityId]?.last_updated : null,
             now: Date.now(),
         });
-        const btActive = active || batteryIsCharging;
+        const btActive = active || statusCharging;
         // Stored sessions being read: a sync shown below, or only the
         // session that just ended, which shows nothing else.
         const historyAttrs = entityIds.session_history
