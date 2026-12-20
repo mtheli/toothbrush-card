@@ -46,7 +46,7 @@ Only for `philips_sonicare_ble` and `oralb_live`.
 **Length is a signal.** Stable notes rarely run over 1000 characters; a
 release covering four separate themes is already a big one.
 
-**Say who it applies to.** The card serves five integrations and most changes
+**Say who it applies to.** The card serves seven integrations and most changes
 reach only some of them, so "the card now reads X" is never true of all. Name
 them under the heading, including the ones where nothing changes.
 
