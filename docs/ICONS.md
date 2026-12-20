@@ -109,8 +109,8 @@ likewise appears only once `oralb_live` reports a `charger_address`.
 
 ## Chips and corner markers
 
-One reading each — battery, pressure, intensity, mode, score, brush head, head
-time, head type. In the wide layout they sit in the chip row as icon + label + value. In
+One reading each — battery, battery time, pressure, intensity, mode, score,
+brush head, head time, head type. In the wide layout they sit in the chip row as icon + label + value. In
 the compact layout the label and value go and the icon alone carries the state,
 either in the row or as a corner marker on the tooth diagram.
 

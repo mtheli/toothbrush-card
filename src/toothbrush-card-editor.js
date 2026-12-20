@@ -316,6 +316,7 @@ export class ToothbrushCardEditor extends LitElement {
         if (ids.brushhead_wear || ids.refill_days) a.add('brush_head');
         if (ids.refill_brushing_time) a.add('head_time');
         if (ids.brushhead_type) a.add('head_type');
+        if (ids.battery_time) a.add('battery_time');
         return a;
     }
 

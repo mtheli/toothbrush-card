@@ -22,6 +22,7 @@
   "chip_head": "Kopf",
   "chip_head_days": "Kopf · Tage",
   "chip_head_time": "Kopf · Zeit",
+  "chip_battery_time": "Akku · Zeit",
   "chip_head_type": "Kopftyp",
   "session": "Sitzung",
   "complete": "Fertig",

@@ -322,7 +322,7 @@ export function resolveAccentColor(config, hass, entityIds) {
 export const TIER_HEX = { green: '#16a34a', amber: '#d97706', red: '#dc2626' };
 
 
-export const LAYOUT_PROPS = ['battery', 'pressure', 'intensity', 'mode', 'score', 'brush_head', 'head_time', 'head_type'];
+export const LAYOUT_PROPS = ['battery', 'pressure', 'intensity', 'mode', 'score', 'brush_head', 'head_time', 'head_type', 'battery_time'];
 export const CORNER_SLOTS = ['top_left', 'top_right', 'bottom_left', 'bottom_right'];
 
 /**
@@ -406,11 +406,36 @@ export function normalizeLayout(config) {
  * instance needed) so the editor can share it to decide which readings a
  * device actually provides.
  */
+const TIME_UNIT_MINUTES = { s: 1 / 60, min: 1, h: 60, d: 1440 };
+
+/**
+ * The brushing time left on a charge, in minutes, from a duration sensor in
+ * whatever unit it reports. null when there is nothing honest to show:
+ * no reading, an unknown unit, or a value restored after a restart that the
+ * brush has not confirmed yet (`assumed_state`).
+ */
+export function batteryTimeMinutes(st) {
+    if (!st || st.state === 'unknown' || st.state === 'unavailable') return null;
+    if (st.attributes?.assumed_state === true) return null;
+    const value = parseFloat(st.state);
+    if (!Number.isFinite(value) || value < 0) return null;
+    const unit = st.attributes?.unit_of_measurement ?? 's';
+    const factor = TIME_UNIT_MINUTES[unit];
+    return factor === undefined ? null : value * factor;
+}
+
+/** Minutes under an hour, otherwise hours the way the head counter writes them. */
+export function formatBatteryTime(minutes) {
+    if (minutes < 59.5) return `${Math.round(minutes)} min`;
+    const hours = minutes / 60;
+    return `${hours < 9.95 ? hours.toFixed(1) : Math.round(hours)} h`;
+}
+
 export function findDeviceEntities(hass, deviceId) {
     const entityKeys = {
         sector: null, duration: null, mode: null, pressure: null,
         pressure_state: null, intensity: null,
-        battery: null, status: null, base_entity: null,
+        battery: null, battery_time: null, status: null, base_entity: null,
         number_of_sectors: null, model_number: null,
         routine_length: null, routine_length_number: null, integration: null,
         brushhead_wear: null, brushhead_type: null,
@@ -635,6 +660,11 @@ export function findDeviceEntities(hass, deviceId) {
             // matched here and not in the related-device pass below.
             entityKeys[entity.translation_key === 'refill_days'
                 ? 'refill_days' : 'refill_brushing_time'] = entity.entity_id;
+        } else if (entity.translation_key === 'battery_time_remaining') {
+            // oralb_live: the brushing time left on the current charge, as
+            // the handle estimates it. Placeable on its own, never added to
+            // the battery chip: at phone widths "78% · 42 min" is cut off.
+            entityKeys.battery_time = entity.entity_id;
         } else if (entity.translation_key === 'last_session') {
             // The handle's own record of the session it last finished, read
             // back from the device rather than watched happening. It is the
@@ -2509,6 +2539,8 @@ export class ToothbrushCard extends LitElement {
         };
         const refillDays = refillCounter(entityIds.refill_days);
         const refillHours = refillCounter(entityIds.refill_brushing_time);
+        const batteryMinutes = batteryTimeMinutes(entityIds.battery_time
+            ? hass.states[entityIds.battery_time] : null);
 
         // Completion latch (issues #4, #5): keep showing the finished session
         // after it ends. Neither integration keeps reporting a completed
@@ -3203,6 +3235,7 @@ export class ToothbrushCard extends LitElement {
         const hoursValue = refillHours === null
             ? ''
             : `${refillHours < 10 ? refillHours.toFixed(1) : Math.round(refillHours)} h`;
+        const batteryTimeValue = batteryMinutes === null ? '' : formatBatteryTime(batteryMinutes);
         // One slot, two shapes: a wear percentage where the handle reports
         // one, otherwise Oral-B's day counter. Never both — no handle offers
         // both, and the label says which is on screen.
@@ -3292,6 +3325,13 @@ export class ToothbrushCard extends LitElement {
                         <span class="chip-label">${t(hass, 'chip_head_time')}</span>
                         <div class="chip-value ${hoursColor}">${hoursValue}</div>
                     </div>`;
+                case 'battery_time':
+                    if (batteryMinutes === null) return '';
+                    return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.battery_time)}">
+                        <div class="chip-icon ${batteryColor}"><ha-icon icon="mdi:battery-clock"></ha-icon></div>
+                        <span class="chip-label">${t(hass, 'chip_battery_time')}</span>
+                        <div class="chip-value prose ${batteryColor}">${batteryTimeValue}</div>
+                    </div>`;
                 case 'head_type':
                     if (!headTypeLabel) return '';
                     // In the icon-only compact layout the family letter takes
@@ -3347,6 +3387,9 @@ export class ToothbrushCard extends LitElement {
                 case 'battery':
                     if (!entityIds.battery) return '';
                     return marker(entityIds.battery, batteryIconName, batteryColor, t(hass, 'chip_battery'), batteryUnavailable ? '–' : html`${batteryLevel}%`);
+                case 'battery_time':
+                    if (batteryMinutes === null) return '';
+                    return marker(entityIds.battery_time, 'mdi:battery-clock', batteryColor, t(hass, 'chip_battery_time'), batteryTimeValue);
                 case 'pressure':
                     if (!pressureEntity) return '';
                     return glyphMarker(pressureEntity, this._pressureBars(pressureClass),
