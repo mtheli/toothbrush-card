@@ -186,11 +186,32 @@ describe('oclean_ble sessions from long-term statistics', () => {
         assert.equal(statQueries(asked).length, 0);
         assert.equal(el._daily.source, 'service');
         const list = el._dailySessionList();
+        // Today's session is the record too: without a programme length on
+        // the duration sensor it is measured against the default.
         assert.equal(list.filter((s) => s.endedAt > stamp).length, 1);
         // Yesterday's session comes from the list alone, with its programme length.
         const yesterday = list.find((s) => s.startedAt === stamp - 24 * HOUR);
         assert.equal(yesterday?.duration, 128);
         assert.equal(yesterday.target, 150);
+    });
+
+    test('the programme length on the duration sensor is the target of the last session', async () => {
+        resetStorage();
+        const stamp = Date.now() - 10 * 60000;
+        const hass = ocleanHass({ stamp: iso(stamp), duration: 150 });
+        hass.states[DUR].attributes = { ...hass.states[DUR].attributes, scheduled_duration_s: 180 };
+        hass.services = { oclean_ble: { get_sessions: {} } };
+        hass.callWS = async (msg) => (msg.type !== 'call_service' ? {} : { response: { status: 'ok', sessions: [
+            { started_at: iso(stamp), duration: 150, duration_scheduled: 180, routine_length: 180 },
+        ] } });
+        const el = await card(hass, {});
+        el.render(); await settle(); el.render();
+        assert.equal(el._completedTarget, 180);
+        const today = el._dailySessionList().filter((s) => s.endedAt > stamp);
+        assert.equal(today.length, 1);
+        assert.equal(today[0].target, 180);
+        // 150 of 180 seconds: not a full session.
+        assert.equal(el._completedIsFull, false);
     });
 
     test('addresses are spelt as the integration spells them', () => {

@@ -2455,10 +2455,12 @@ export class ToothbrushCard extends LitElement {
         // Routine length: config override first, then the entity (some report
         // minutes, possibly fractional); devices without a sector entity fall
         // back to the 2-minute default so the time-based sector path can run.
+        // oclean_ble has no entity for it: the programme length of the last
+        // session rides on its duration sensor, in seconds.
         const routineFromSensor = entityIds.routine_length
             ? (parseFloat(hass.states[entityIds.routine_length]?.state) || 0)
                 * (entityIds.routine_length_minutes ? 60 : 1)
-            : 0;
+            : (Number(hass.states[entityIds.duration]?.attributes?.scheduled_duration_s) || 0);
         // A settable routine (Laifen number entity, minutes) stands in when no
         // sensor reports one — on the Wave before laifen_ble 3.0.5 the sensor
         // exists but never leaves "unavailable", so the number is all there is.
