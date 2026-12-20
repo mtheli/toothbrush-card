@@ -47,6 +47,7 @@ integration documents.
 | Reading | oralb | oralb_live | philips_sonicare_ble | xiaomi_ble | laifen_ble | quip_ble | oclean_ble |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Battery | ● | ● | ● | ● | ● | ● | ● + charging |
+| Battery time | — | ● | — | — | — | — | — |
 | Pressure | ● | ● | ● | — | Wave Pro | — | — |
 | Intensity | — | — | ● | — | ● | — | — |
 | Mode | ● | ● | ● settable | — | ● settable | — | — |
@@ -118,6 +119,13 @@ The same icon serves both places, only the size changes, so where a reading is
 placed never changes what it looks like. That is also why the two drawn
 readings had to be drawn: a shape that has to survive being shrunk to a corner
 marker cannot depend on a label beside it.
+
+Battery time (`oralb_live` only) is the one reading whose icon never changes:
+`mdi:battery-clock`, in the colour of the battery level. The estimate of
+brushing time left has no maximum behind it, so a fill height would claim a
+proportion the sensor does not report. In the compact layout it therefore says
+only that the reading is there and how full the battery is; the minutes are in
+the wide layout's value.
 
 ## Done badge
 
