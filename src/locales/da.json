@@ -22,7 +22,7 @@
   "chip_head": "Børstehoved",
   "chip_head_days": "Hoved · dage",
   "chip_head_time": "Hoved · tid",
-  "chip_battery_time": "Batteri · tid",
+  "chip_battery_time": "Driftstid",
   "chip_head_type": "Børstehovedtype",
   "session": "Session",
   "complete": "Færdig",

@@ -65,12 +65,12 @@ const asCorner = { layout: { corners: { top_left: 'battery_time' } } };
 
 describe('the battery time on a handle that estimates it', () => {
     test('is not placed on its own', async () => {
-        assert.doesNotMatch(await render(oralbHass()), /Battery · time/);
+        assert.doesNotMatch(await render(oralbHass()), /Runtime/);
     });
 
     test('can be placed as a chip, next to an unchanged battery chip', async () => {
         const text = await render(oralbHass(), asChip);
-        assert.match(text, /Battery · time[\s\S]*?42 min/);
+        assert.match(text, /Runtime[\s\S]*?42 min/);
         assert.match(text, /78%/);
         assert.doesNotMatch(text, /78%\s*·/, 'nothing is added to the battery chip');
     });
@@ -104,23 +104,23 @@ describe('how it is written', () => {
 describe('when there is nothing honest to show', () => {
     for (const state of ['unknown', 'unavailable', 'abc']) {
         test(`a ${state} reading leaves the slot empty`, async () => {
-            assert.doesNotMatch(await render(oralbHass({ runtime: state }), asChip), /Battery · time/);
+            assert.doesNotMatch(await render(oralbHass({ runtime: state }), asChip), /Runtime/);
         });
     }
 
     test('a value restored after a restart is hidden until the brush confirms it', async () => {
         const text = await render(oralbHass({ assumed: true }), asChip);
-        assert.doesNotMatch(text, /Battery · time/);
+        assert.doesNotMatch(text, /Runtime/);
         assert.match(text, /78%/, 'the percentage stays');
     });
 
     test('an unknown unit is not guessed', async () => {
-        assert.doesNotMatch(await render(oralbHass({ unit: 'fortnights' }), asChip), /Battery · time/);
+        assert.doesNotMatch(await render(oralbHass({ unit: 'fortnights' }), asChip), /Runtime/);
     });
 
     test('a handle without the sensor is offered nothing', async () => {
         const text = await render(oralbHass({ withRuntime: false }), asChip);
-        assert.doesNotMatch(text, /Battery · time/);
+        assert.doesNotMatch(text, /Runtime/);
         assert.match(text, /78%/);
     });
 });

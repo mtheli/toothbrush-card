@@ -22,7 +22,7 @@
   "chip_head": "刷头",
   "chip_head_days": "刷头剩余天数",
   "chip_head_time": "刷头剩余时间",
-  "chip_battery_time": "电池剩余时间",
+  "chip_battery_time": "续航",
   "chip_head_type": "刷头类型",
   "session": "本次刷牙",
   "complete": "已完成",

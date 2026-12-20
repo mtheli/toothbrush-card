@@ -22,7 +22,7 @@
   "chip_head": "Head",
   "chip_head_days": "Head · days",
   "chip_head_time": "Head · time",
-  "chip_battery_time": "Battery · time",
+  "chip_battery_time": "Runtime",
   "chip_head_type": "Head Type",
   "session": "Session",
   "complete": "Complete",
