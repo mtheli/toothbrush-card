@@ -138,14 +138,15 @@ export const SMILEY_SENTIMENT = {
 };
 
 // Where a mode's session ends on a face other than the one the scale above
-// gives it. Only what was seen on a handle's display: an iO 10 ended a 22 s
-// Tongue Clean on special_6 with an ordinary smile, round eyes, not the star
-// eyes special_6 means after a Daily Clean on an iO 6 or iO 8 (issue #29). A
-// display rule for that observation, not a decoding: whether the mode, the
-// model or the firmware makes the difference is not known.
+// gives it. Only what was seen on a handle's display (issue #29): an iO 10
+// ended Tongue Clean runs of 22 to 29 s on special_6 with an ordinary smile,
+// round eyes, not the star eyes special_6 means after a Daily Clean on an
+// iO 6 or iO 8; a 30 s run ended on special_9 with star eyes. Display rules
+// for those observations, not a decoding: special_9 stays unknown in every
+// other mode, and no seconds are used, the handle decides.
 const MODE_SENTIMENT = {
-    tongue_clean: { special_6: 'good' },
-    tongue_cleaning: { special_6: 'good' },
+    tongue_clean: { special_6: 'good', special_9: 'excellent' },
+    tongue_cleaning: { special_6: 'good', special_9: 'excellent' },
 };
 
 /**
