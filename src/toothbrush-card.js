@@ -26,7 +26,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.43.0-beta.1";
+export const CARD_VERSION = "0.43.0-beta.2";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -1789,7 +1789,11 @@ export class ToothbrushCard extends LitElement {
         // where the recap does not take it up (turned off, too short, too old).
         const recordState = SESSION_STATISTICS[entityIds.integration] && entityIds.last_session
             ? hass.states[entityIds.last_session]?.state ?? '' : '';
+        // updated_at: a session corrected in place (start, duration) leaves
+        // the count as it was; where the integration stamps the change, the
+        // week follows it too.
         const mark = `${historyState?.state ?? ''}/${historyState?.attributes?.undated ?? ''}`
+            + `/${historyState?.attributes?.updated_at ?? ''}`
             + `|${this._completedAt || 0}|${reach}|${recordState}`;
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
