@@ -195,9 +195,10 @@ The face's values:
 | `special_4` | half smile | `mdi:emoticon-happy-outline` | green `#16a34a` |
 | `special_2`, `special_3` | the two neutral variants | `mdi:emoticon-neutral-outline` | amber `#d97706` |
 | `standard` | the frown, a session barely begun | `mdi:emoticon-sad-outline` | red `#dc2626` |
+| `special_9` | after a Tongue Clean: star eyes ⁽¹⁾; otherwise undecoded | card-own SVG | green `#16a34a` |
 | `special_7` … `special_9` | undecoded | `mdi:help-circle-outline` + raw value | muted `#9ca3af` |
 
-⁽¹⁾ An iO 10 ended a 22 s Tongue Clean on `special_6` with an ordinary smile on its display ([#29](https://github.com/mtheli/toothbrush-card/issues/29)), so a session whose record names the mode `tongue_clean` (or `tongue_cleaning`) shows the smile instead. This follows one observation rather than a decoding, and applies only where the record carries the mode; a face the card only watched on the display keeps the star eyes.
+⁽¹⁾ An iO 10 ended Tongue Clean runs of 22 to 29 s on `special_6` with an ordinary smile on its display, and a 30 s run on `special_9` with star eyes ([#29](https://github.com/mtheli/toothbrush-card/issues/29)). So a session whose record names the mode `tongue_clean` (or `tongue_cleaning`) shows the smile for `special_6` and the star eyes for `special_9`. This follows photographed observations rather than a decoding, uses no seconds, and applies only where the record carries the mode; a face the card only watched on the display keeps the general table, where `special_9` is undecoded.
 
 Six notes on the table above:
 
@@ -239,7 +240,7 @@ captures photographed against the handle display, on an iO6 and an iO8 alike.
 `standard` was decoded the same way in August 2026: sessions of 21–25 s on
 both handles produced it with the display frowning, and it holds while the
 display is lit and then goes to `off`, exactly as the other result faces do.
-`special_7` … `special_9` are still open.
+`special_7` … `special_9` are still open; `special_9` only outside Tongue Clean.
 
 ## Week and today
 

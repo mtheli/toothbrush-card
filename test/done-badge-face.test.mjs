@@ -335,8 +335,18 @@ describe('the faces decoded from the August captures', () => {
         assert.equal(smileyTier('special_6', 'daily_clean'), SMILEY_TIERS.excellent);
         assert.equal(smileyTier('special_5', 'tongue_clean'), SMILEY_TIERS.good,
             'other faces keep their tier in that mode');
-        assert.equal(smileyTier('special_9', 'tongue_clean').code, 'special_9',
+        assert.equal(smileyTier('special_7', 'tongue_clean').code, 'special_7',
             'and an undecoded one still asks to be reported');
+    });
+
+    test('special_9 after a Tongue Clean is the star eyes (#29)', () => {
+        // An iO 10 at 30 s of Tongue Clean, photographed: star eyes.
+        assert.equal(smileyTier('special_9', 'tongue_clean'), SMILEY_TIERS.excellent);
+        assert.equal(smileyTier('special_9', 'tongue_cleaning'), SMILEY_TIERS.excellent);
+        assert.equal(smileyTier('special_9', 'daily_clean').code, 'special_9',
+            'in any other mode it stays undecoded');
+        assert.equal(smileyTier('special_9').code, 'special_9',
+            'and without a mode as well');
     });
 
     test('special_7 to 9 still ask to be reported', () => {
