@@ -41,6 +41,21 @@ function isEcho(readings, i, prev) {
     return false;
 }
 
+// How far a run counted on between two readings can be taken back by the next;
+// a larger fall is always read as a run started again.
+const CORRECTION_S = 5;
+// Leeway between a reading's timestamp and the counter value it carries.
+const READING_SLACK_MS = 2000;
+
+/**
+ * Whether a fall from the reading at prevTs to v at ts is too quick for a new
+ * run: one standing at v seconds must have started v seconds before ts, so
+ * after the last reading of the old one.
+ */
+function tooSoonForNewRun(v, ts, prevTs) {
+    return ts - prevTs + READING_SLACK_MS < v * 1000;
+}
+
 /** Whether readings[i], a 0, is back at exactly `prev` within ECHO_MS. */
 function isRestored(readings, i, prev) {
     for (let j = i + 1; j < readings.length && readings[j].ts - readings[i].ts <= ECHO_MS; j++) {
@@ -54,7 +69,11 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
     const sessions = [];
     let peak = 0;
     let peakTs = 0;
+    // The run's highest reading, a correction left aside: whether it was
+    // long enough to count is not undone by the handle taking 2 s back.
+    let top = 0;
     let prev = 0;
+    let prevTs = 0;
     const readings = (rows || [])
         .map((row) => ({ v: rowValue(row), ts: rowTime(row) }))
         .filter((r) => Number.isFinite(r.v));
@@ -64,6 +83,7 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
         // session, not a new one. It only sets where the run begins.
         if (windowStart !== null && ts <= windowStart) {
             prev = v;
+            prevTs = ts;
             continue;
         }
         // The counter only counts up within a run, but a reading can arrive
@@ -73,6 +93,20 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
         // fall is a run started again - a touch-up at 1 after a 1:00 run, or
         // a run first seen at 0:17 after one of 0:33.
         if (v > 0 && prev > 0 && v < prev && isEcho(readings, i, prev)) continue;
+        // A small fall that comes too soon for a run started again is a
+        // correction of the same run: an integration that counts on between
+        // the handle's readings (Oral-B Live, 18, 20, 21, 22, then the
+        // handle's 20 within a second). The handle's value stands. Only small
+        // ones: a larger fall stays a run of its own, as before, so that a
+        // touch-up is never folded into the session before it.
+        if (v > 0 && prev > 0 && v < prev && prev - v <= CORRECTION_S
+            && tooSoonForNewRun(v, ts, prevTs)) {
+            peak = v;
+            peakTs = ts;
+            prev = v;
+            prevTs = ts;
+            continue;
+        }
         // A 0 that the same reading overtakes again within seconds is no wipe
         // either: written over by a value held from before (a Sonicare handle
         // whose clock was set after a session read 120, 0, 120 within 4 ms).
@@ -80,19 +114,25 @@ export function sessionsFromHistory(rows, minDuration, windowStart = null) {
         // last one's peak that soon.
         if (v <= 0 && prev > 0 && isRestored(readings, i, prev)) continue;
         if (v > 0 && (prev <= 0 || v < prev)) {
-            if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
+            if (top >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
             peak = v;
             peakTs = ts;
+            top = v;
         } else if (v > peak) {
             // The moment the peak was first reached is when it ended: the
             // same reading again - restored after a restart, or written once
             // more on reconnect - must not move the session to that hour.
             peak = v;
             peakTs = ts;
+            top = Math.max(top, v);
         }
+        // When the counter first stood at this value: the same reading
+        // written again (restored after a restart, back from unavailable)
+        // says nothing about when the run reached it.
+        if (v !== prev) prevTs = ts;
         prev = v;
     }
-    if (peak >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
+    if (top >= minDuration) sessions.push({ duration: peak, endedAt: peakTs });
     return sessions;
 }
 
