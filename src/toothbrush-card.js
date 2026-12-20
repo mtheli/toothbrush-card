@@ -26,7 +26,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.41.0";
+export const CARD_VERSION = "0.41.1";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -1035,6 +1035,7 @@ export class ToothbrushCard extends LitElement {
             // over the seconds that follow - by which point everything above
             // matches and this recap would otherwise be left as it was.
             let changed = false;
+            if (recordFace) this._noteFaceMode(recordFace, attrs.mode, endedAt);
             if (recordFace && this._face !== recordFace) {
                 this._face = recordFace;
                 this._completedFace = recordFace;
@@ -1184,6 +1185,7 @@ export class ToothbrushCard extends LitElement {
         // recap it belonged to. Nothing is put in its place.
         if (recordFace) {
             this._face = recordFace;
+            this._noteFaceMode(recordFace, attrs.mode, endedAt);
         } else if (recordFilesFace && !sameSessionAsBadge) {
             this._face = null;
         }
@@ -1341,8 +1343,21 @@ export class ToothbrushCard extends LitElement {
         this._dailyClosedFor = 0;
     }
 
+    /**
+     * The mode a record's face was shown in. Kept beside the face rather than
+     * in the latch: it only means something for that face of that session,
+     * which _latchedRec checks, so a face the card watched later - or a
+     * session rebuilt from history - never inherits it.
+     */
+    _noteFaceMode(face, mode, at) {
+        this._faceMode = { face, mode: mode ?? null, at };
+    }
+
     /** The latched session in the shape the render reads it in. */
     _latchedRec() {
+        const fm = this._faceMode;
+        const mode = fm && fm.face === this._completedFace && fm.at === this._completedAt
+            ? fm.mode : null;
         return {
             completed: this._completed,
             at: this._completedAt,
@@ -1353,6 +1368,7 @@ export class ToothbrushCard extends LitElement {
             fromStore: this._completedFromStore,
             source: this._completedSource,
             face: this._completedFace,
+            mode,
             score: this._completedScore,
             pressure: this._completedPressure,
         };
@@ -3858,7 +3874,7 @@ export class ToothbrushCard extends LitElement {
             })()
             : null;
         const recapFace = showVerdict
-            ? (smileyTier(rec.face)
+            ? (smileyTier(rec.face, rec.mode)
                 || (ownVerdict ? { ...SMILEY_TIERS[ownVerdict], computed: true } : null))
             : null;
         const recapScoreNum = showVerdict && !recapFace ? parseFloat(rec.score) : NaN;

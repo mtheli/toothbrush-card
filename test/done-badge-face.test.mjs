@@ -328,6 +328,17 @@ describe('the faces decoded from the August captures', () => {
             'the star-eyed face, same drawing the newest handles report as special_10');
     });
 
+    test('special_6 after a Tongue Clean is an ordinary smile (#29)', () => {
+        assert.equal(smileyTier('special_6', 'tongue_clean'), SMILEY_TIERS.good);
+        assert.equal(smileyTier('special_6', 'tongue_cleaning'), SMILEY_TIERS.good,
+            'the core integration names the mode tongue_cleaning');
+        assert.equal(smileyTier('special_6', 'daily_clean'), SMILEY_TIERS.excellent);
+        assert.equal(smileyTier('special_5', 'tongue_clean'), SMILEY_TIERS.good,
+            'other faces keep their tier in that mode');
+        assert.equal(smileyTier('special_9', 'tongue_clean').code, 'special_9',
+            'and an undecoded one still asks to be reported');
+    });
+
     test('special_7 to 9 still ask to be reported', () => {
         for (const code of ['special_7', 'special_8', 'special_9']) {
             assert.equal(smileyTier(code).code, code, `${code} must stay undecoded`);

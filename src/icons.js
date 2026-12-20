@@ -137,13 +137,25 @@ export const SMILEY_SENTIMENT = {
     // special_7, 8 and 9 undecoded — never observed on any handle so far.
 };
 
+// Where a mode's session ends on a face other than the one the scale above
+// gives it. Only what was seen on a handle's display: an iO 10 ended a 22 s
+// Tongue Clean on special_6 with an ordinary smile, round eyes, not the star
+// eyes special_6 means after a Daily Clean on an iO 6 or iO 8 (issue #29). A
+// display rule for that observation, not a decoding: whether the mode, the
+// model or the firmware makes the difference is not known.
+const MODE_SENTIMENT = {
+    tongue_clean: { special_6: 'good' },
+    tongue_cleaning: { special_6: 'good' },
+};
+
 /**
  * The badge face for a smiley sensor state, or null when there is nothing to
  * show. Undecoded values carry `code` so the badge can print the raw value.
  */
-export const smileyTier = (state) => {
+export const smileyTier = (state, mode = null) => {
     if (!state || state === 'off') return null;
-    return SMILEY_TIERS[SMILEY_SENTIMENT[state]]
+    const sentiment = MODE_SENTIMENT[mode]?.[state] || SMILEY_SENTIMENT[state];
+    return SMILEY_TIERS[sentiment]
         || { path: SMILEY_UNKNOWN, color: 'muted', code: state };
 };
 // The banner's two ways: into a session's teeth (mdiToothOutline) and back
