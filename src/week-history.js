@@ -15,6 +15,10 @@ export const SESSION_SERVICES = {
     quip_ble: 'get_sessions',
     // From v1.8.0: the sessions it read in the last 30 days, at most 100.
     oclean_ble: 'get_sessions',
+    // From v0.7.51b2: summaries of the sessions it saw or read back from the
+    // handle, kept 30 days from the update on. Merged with the recorder like
+    // the others, so a session it does not hold yet still counts.
+    oralb_live: 'get_sessions',
 };
 
 /**

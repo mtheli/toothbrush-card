@@ -686,3 +686,46 @@ describe('a reading left standing after a restart', () => {
         assert.equal(el._completedAt, new Date(2026, 11, 9, 7, 43, 40).getTime(), 'dated as stored');
     });
 });
+
+describe('oralb_live with get_sessions (from v0.7.51b2)', () => {
+    test('asks oralb_live and merges the answer with the recorder', async (t) => {
+        const { el, calls } = await weekCard(t, {
+            platform: 'oralb_live',
+            service: { status: 'ok', sessions: [stored(1, iso(5, 19, 0))] },
+            rows: mountain(at(9, 7, 30), 124),
+        });
+        const html = await settle(el);
+        assert.deepEqual(calls.map((c) => c.type), ['call_service', 'history/history_during_period']);
+        assert.equal(calls[0].domain, 'oralb_live');
+        assert.equal(calls[0].service, 'get_sessions');
+        // One the integration holds, one only the recorder saw.
+        assert.equal(done(html), 2);
+    });
+
+    test('an older release without the action keeps the recorder alone', async (t) => {
+        const { el, calls } = await weekCard(t, {
+            platform: 'oralb_live',
+            rows: mountain(at(9, 7, 30), 124),
+        });
+        const html = await settle(el);
+        assert.deepEqual(calls.map((c) => c.type), ['history/history_during_period']);
+        assert.equal(done(html), 1);
+    });
+
+    test('a correction stamped in updated_at loads the week again', async (t) => {
+        const { el, hass, calls } = await weekCard(t, {
+            platform: 'oralb_live',
+            service: { status: 'ok', sessions: [stored(1, iso(5, 19, 0))] },
+        });
+        await settle(el);
+        const before = calls.filter((c) => c.type === 'call_service').length;
+        hass.states['sensor.b_history'] = {
+            ...hass.states['sensor.b_history'],
+            attributes: { updated_at: '2026-12-09T08:00:00+01:00' },
+        };
+        el.hass = { ...hass };
+        await settle(el);
+        assert.equal(calls.filter((c) => c.type === 'call_service').length, before + 1,
+            'same count, new stamp: asked again');
+    });
+});
