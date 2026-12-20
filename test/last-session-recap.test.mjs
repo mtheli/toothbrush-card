@@ -1171,6 +1171,51 @@ describe('the verdict the record carries', () => {
         assert.equal(el._completedFace, 'special_5');
     });
 
+    // Issue #29: an iO 10 ended a 22 s Tongue Clean on special_6 with an
+    // ordinary smile on its display. The session was retained through the
+    // charger bridge, and by the time anyone looked the live face was off.
+    const tongueClean = {
+        display_face: 'special_6', display_face_source: 'charger_bridge',
+        mode: 'tongue_clean', duration_seconds: 22, target_duration_seconds: 20,
+    };
+
+    test('special_6 from a Tongue Clean record shows a smile, not star eyes', async () => {
+        const { el, hass } = await idleCard({ record: { attributes: tongueClean } });
+        assert.equal(el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0), true);
+        const rec = el._latchedRec();
+        assert.equal(rec.face, 'special_6');
+        assert.equal(rec.mode, 'tongue_clean');
+        const { recapFace } = el._verdictOf(hass, rec, 20, true, true);
+        assert.equal(recapFace.path, SMILEY_TIERS.good.path);
+    });
+
+    test('the same face from a Daily Clean record keeps its star eyes', async () => {
+        const { el, hass } = await idleCard({
+            record: { attributes: { ...tongueClean, mode: 'daily_clean', duration_seconds: 160 } },
+        });
+        el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0);
+        const { recapFace } = el._verdictOf(hass, el._latchedRec(), 160, true, true);
+        assert.equal(recapFace.path, SMILEY_TIERS.excellent.path);
+    });
+
+    test('a record without a mode keeps the star eyes too', async () => {
+        const { mode, ...noMode } = tongueClean;
+        const { el, hass } = await idleCard({ record: { attributes: noMode } });
+        el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0);
+        assert.equal(el._latchedRec().mode, null);
+        const { recapFace } = el._verdictOf(hass, el._latchedRec(), 20, true, true);
+        assert.equal(recapFace.path, SMILEY_TIERS.excellent.path);
+    });
+
+    test('the mode goes with its face: a later watched face does not inherit it', async () => {
+        const { el, hass } = await idleCard({ record: { attributes: tongueClean } });
+        el._recapFromLastSession(hass, {}, { last_session: 'sensor.b_last' }, 0);
+        // The next session, watched on the display rather than read back.
+        el._completedAt = ENDED.getTime() + 3600_000;
+        el._completedFace = 'special_6';
+        assert.equal(el._latchedRec().mode, null);
+    });
+
     test('a record that files no face leaves a watched one alone', async () => {
         // Most integrations have no such field. Their records say nothing
         // about the verdict, and a face the card saw the display show is

@@ -176,12 +176,14 @@ The face's values:
 | --- | --- | --- | --- |
 | `special_11` | time **and** pressure fulfilled | `mdi:medal` | green `#16a34a` |
 | `special_10` | star eyes, full smile | card-own SVG | green `#16a34a` |
-| `special_6` | star eyes on an overtime run | card-own SVG | green `#16a34a` |
+| `special_6` | star eyes on an overtime run; after a Tongue Clean the full smile of `special_5` ⁽¹⁾ | card-own SVG | green `#16a34a` |
 | `special_5` | full smile, a completed run | `mdi:emoticon-happy-outline` | green `#16a34a` |
 | `special_4` | half smile | `mdi:emoticon-happy-outline` | green `#16a34a` |
 | `special_2`, `special_3` | the two neutral variants | `mdi:emoticon-neutral-outline` | amber `#d97706` |
 | `standard` | the frown, a session barely begun | `mdi:emoticon-sad-outline` | red `#dc2626` |
 | `special_7` … `special_9` | undecoded | `mdi:help-circle-outline` + raw value | muted `#9ca3af` |
+
+⁽¹⁾ An iO 10 ended a 22 s Tongue Clean on `special_6` with an ordinary smile on its display ([#29](https://github.com/mtheli/toothbrush-card/issues/29)), so a session whose record names the mode `tongue_clean` (or `tongue_cleaning`) shows the smile instead. This follows one observation rather than a decoding, and applies only where the record carries the mode; a face the card only watched on the display keeps the star eyes.
 
 Six notes on the table above:
 
