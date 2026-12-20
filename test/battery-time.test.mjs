@@ -3,8 +3,9 @@
 // oralb_live estimates it as a duration sensor. It is a placeable reading of
 // its own rather than a suffix on the battery chip: at phone widths the
 // combined "78% · 42 min" is cut to "78% · …". This file holds the rules
-// from the request: the reported unit is used, a missing or restored value
-// shows nothing, and the battery chip stays as it is.
+// from the request: the reported unit is used, a missing value shows
+// nothing, an unconfirmed one (assumed_state) is greyed, and the battery chip
+// stays as it is.
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -101,18 +102,34 @@ describe('how it is written', () => {
     });
 });
 
-describe('when there is nothing honest to show', () => {
+describe('a value the brush has not confirmed', () => {
+    // Oral-B Live sets assumed_state after a restart and while the brush
+    // sleeps - most of the time between sessions. Hidden, the reading would
+    // hardly ever be seen; it stays, greyed, as the last known value.
+    test('is shown greyed, in the chip', async () => {
+        const text = await render(oralbHass({ assumed: true }), asChip);
+        assert.match(text, /Runtime[\s\S]*?chip-value prose muted">\s*42 min/);
+        assert.match(text, /78%/, 'the battery chip is not affected');
+    });
+
+    test('and in a corner', async () => {
+        const text = await render(oralbHass({ assumed: true }), asCorner);
+        assert.match(text, /corner-val muted">\s*42 min/);
+    });
+
+    test('a confirmed value takes the battery colour again', async () => {
+        const text = await render(oralbHass(), asCorner);
+        assert.match(text, /corner-val green">\s*42 min/);
+    });
+});
+
+describe('when there is nothing to show', () => {
     for (const state of ['unknown', 'unavailable', 'abc']) {
         test(`a ${state} reading leaves the slot empty`, async () => {
             assert.doesNotMatch(await render(oralbHass({ runtime: state }), asChip), /Runtime/);
         });
     }
 
-    test('a value restored after a restart is hidden until the brush confirms it', async () => {
-        const text = await render(oralbHass({ assumed: true }), asChip);
-        assert.doesNotMatch(text, /Runtime/);
-        assert.match(text, /78%/, 'the percentage stays');
-    });
 
     test('an unknown unit is not guessed', async () => {
         assert.doesNotMatch(await render(oralbHass({ unit: 'fortnights' }), asChip), /Runtime/);

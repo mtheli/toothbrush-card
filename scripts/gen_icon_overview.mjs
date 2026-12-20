@@ -186,10 +186,11 @@ const batLevels = [
 
 chips.push(section('Battery', ['all integrations'], 'Icon step: ceil(level/10)·10 (_getBatteryIcon) · colour: ≤15 red, ≤30 amber, otherwise green (_getBatteryChipColor).', batLevels.map(([p, s, n, c, hx]) => cell(svg(p, c), s, `mdi:${n}`, hx))));
 
-chips.push(section('Battery time', ['oralb_live'], 'Brushing time left on the current charge, placeable as battery_time (chip or corner); never part of the battery chip, which stays as it is. One fixed icon: the estimate has no maximum behind it, so there is no honest fill level. The colour follows the battery level (same thresholds as the battery chip). Value: minutes below an hour, then hours with one decimal, whole from 10 h. Hidden while the sensor is unknown, unavailable, or holds a value restored after a restart (assumed_state).', [
+chips.push(section('Battery time', ['oralb_live'], 'Brushing time left on the current charge, placeable as battery_time (chip or corner); never part of the battery chip, which stays as it is. One fixed icon: the estimate has no maximum behind it, so there is no honest fill level. The colour follows the battery level (same thresholds as the battery chip). Value: minutes below an hour, then hours with one decimal, whole from 10 h. Hidden while the sensor is unknown or unavailable; greyed while it is marked assumed_state (after a restart, and while the brush sleeps between sessions), as the last known value.', [
     cell(svg(mdiBatteryClock, C.green), 'battery &gt; 30 %', 'mdi:battery-clock', '#16a34a'),
     cell(svg(mdiBatteryClock, C.amber), 'battery 16–30 %', 'mdi:battery-clock', '#d97706'),
     cell(svg(mdiBatteryClock, C.red), 'battery ≤ 15 %', 'mdi:battery-clock', '#dc2626'),
+    cell(svg(mdiBatteryClock, C.muted), 'not confirmed (assumed_state)', 'mdi:battery-clock', '#9ca3af (muted)'),
 ]));
 
 chips.push(section('Pressure', ['oralb', 'oralb_live', 'philips_sonicare_ble', 'laifen_ble · Wave Pro'], 'A drawn staircase rather than an icon, so the level is visible without reading the value. Chip and corner show the same bars. Traffic-light palette: pressing too hard is a warning, unlike intensity.', [

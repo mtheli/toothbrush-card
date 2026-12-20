@@ -125,7 +125,9 @@ Battery time (`oralb_live` only) is the one reading whose icon never changes:
 brushing time left has no maximum behind it, so a fill height would claim a
 proportion the sensor does not report. In the compact layout it therefore says
 only that the reading is there and how full the battery is; the minutes are in
-the wide layout's value.
+the wide layout's value. While the integration marks the estimate as assumed
+(after a restart, and while the brush sleeps between sessions) it turns grey:
+the last known value, not a fresh one.
 
 ## Done badge
 

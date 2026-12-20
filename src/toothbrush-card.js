@@ -410,18 +410,23 @@ const TIME_UNIT_MINUTES = { s: 1 / 60, min: 1, h: 60, d: 1440 };
 
 /**
  * The brushing time left on a charge, in minutes, from a duration sensor in
- * whatever unit it reports. null when there is nothing honest to show:
- * no reading, an unknown unit, or a value restored after a restart that the
- * brush has not confirmed yet (`assumed_state`).
+ * whatever unit it reports. null when there is nothing to show: no reading
+ * or an unknown unit. A value the brush has not confirmed (`assumed_state`:
+ * restored after a restart, or held while the brush sleeps) is still
+ * returned; the caller greys it out (batteryTimeAssumed).
  */
 export function batteryTimeMinutes(st) {
     if (!st || st.state === 'unknown' || st.state === 'unavailable') return null;
-    if (st.attributes?.assumed_state === true) return null;
     const value = parseFloat(st.state);
     if (!Number.isFinite(value) || value < 0) return null;
     const unit = st.attributes?.unit_of_measurement ?? 's';
     const factor = TIME_UNIT_MINUTES[unit];
     return factor === undefined ? null : value * factor;
+}
+
+/** Whether the brush has not confirmed the value: shown, but greyed. */
+export function batteryTimeAssumed(st) {
+    return st?.attributes?.assumed_state === true;
 }
 
 /** Minutes under an hour, otherwise hours the way the head counter writes them. */
@@ -3240,6 +3245,11 @@ export class ToothbrushCard extends LitElement {
             ? ''
             : `${refillHours < 10 ? refillHours.toFixed(1) : Math.round(refillHours)} h`;
         const batteryTimeValue = batteryMinutes === null ? '' : formatBatteryTime(batteryMinutes);
+        // Oral-B Live marks the estimate as assumed after a restart and while
+        // the brush sleeps, which is most of the time between sessions. Hidden
+        // it would hardly ever be seen; greyed it is the last known value.
+        const batteryTimeColor = entityIds.battery_time
+            && batteryTimeAssumed(hass.states[entityIds.battery_time]) ? 'muted' : batteryColor;
         // One slot, two shapes: a wear percentage where the handle reports
         // one, otherwise Oral-B's day counter. Never both — no handle offers
         // both, and the label says which is on screen.
@@ -3332,9 +3342,9 @@ export class ToothbrushCard extends LitElement {
                 case 'battery_time':
                     if (batteryMinutes === null) return '';
                     return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.battery_time)}">
-                        <div class="chip-icon ${batteryColor}"><ha-icon icon="mdi:battery-clock"></ha-icon></div>
+                        <div class="chip-icon ${batteryTimeColor}"><ha-icon icon="mdi:battery-clock"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_battery_time')}</span>
-                        <div class="chip-value prose ${batteryColor}">${batteryTimeValue}</div>
+                        <div class="chip-value prose ${batteryTimeColor}">${batteryTimeValue}</div>
                     </div>`;
                 case 'head_type':
                     if (!headTypeLabel) return '';
@@ -3393,7 +3403,7 @@ export class ToothbrushCard extends LitElement {
                     return marker(entityIds.battery, batteryIconName, batteryColor, t(hass, 'chip_battery'), batteryUnavailable ? '–' : html`${batteryLevel}%`);
                 case 'battery_time':
                     if (batteryMinutes === null) return '';
-                    return marker(entityIds.battery_time, 'mdi:battery-clock', batteryColor, t(hass, 'chip_battery_time'), batteryTimeValue);
+                    return marker(entityIds.battery_time, 'mdi:battery-clock', batteryTimeColor, t(hass, 'chip_battery_time'), batteryTimeValue);
                 case 'pressure':
                     if (!pressureEntity) return '';
                     return glyphMarker(pressureEntity, this._pressureBars(pressureClass),
