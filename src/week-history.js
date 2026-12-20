@@ -13,6 +13,8 @@ export const SESSION_SERVICES = {
     philips_sonicare_ble: 'get_sessions',
     // Same request and answer; it holds the runs it read back from the handle.
     quip_ble: 'get_sessions',
+    // From v1.8.0: the sessions it read in the last 30 days, at most 100.
+    oclean_ble: 'get_sessions',
 };
 
 /**

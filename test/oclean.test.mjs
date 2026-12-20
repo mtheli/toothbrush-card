@@ -4,8 +4,8 @@
 // integration's next poll, so the card works from the record alone, as for
 // quip: Last Session is the main entity, the duration is the last session's,
 // nothing is live. Two things are new here: the duration arrives in minutes
-// by default, and the week comes from the long-term statistics the
-// integration writes, as it offers no get_sessions.
+// by default, and the week comes from get_sessions (v1.8.0 on) or, on older
+// versions, from the long-term statistics the integration writes.
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,6 +24,7 @@ const DUR = `sensor.${P}_duration`;
 const iso = (ms) => new Date(ms).toISOString();
 const settle = () => new Promise((r) => setTimeout(r, 20));
 const HOUR = 3600000;
+const statQueries = (asked) => asked.filter((m) => m.type === 'recorder/statistics_during_period');
 
 async function card(hass, config = {}) {
     const Card = await loadCard();
@@ -155,9 +156,41 @@ describe('oclean_ble charging', () => {
 });
 
 describe('oclean_ble sessions from long-term statistics', () => {
-    test('no service, a statistic instead', () => {
-        assert.equal(SESSION_SERVICES.oclean_ble, undefined);
+    test('get_sessions from v1.8.0, the statistic for older versions', () => {
+        assert.equal(SESSION_SERVICES.oclean_ble, 'get_sessions');
         assert.equal(SESSION_STATISTICS.oclean_ble.duration(statisticSlug(MAC)), DURATION_STATISTIC);
+    });
+
+    test('with get_sessions the card asks the integration, by entity, not the statistic', async () => {
+        resetStorage();
+        const stamp = Date.now() - 10 * 60000;
+        const hass = ocleanHass({ stamp: iso(stamp), duration: 150 });
+        hass.services = { oclean_ble: { get_sessions: {} } };
+        const asked = [];
+        hass.callWS = async (msg) => {
+            asked.push(msg);
+            if (msg.type !== 'call_service') return {};
+            return { response: { status: 'ok', sessions: [
+                { started_at: iso(stamp - 24 * HOUR), duration: 128, duration_scheduled: 150,
+                    routine_length: 150, score: 92 },
+                { started_at: iso(stamp), duration: 150, duration_scheduled: 180, routine_length: 180 },
+            ] } };
+        };
+        const el = await card(hass, {});
+        el.render(); await settle(); el.render();
+        const q = asked.find((m) => m.type === 'call_service');
+        assert.equal(q?.domain, 'oclean_ble');
+        assert.equal(q.service, 'get_sessions');
+        assert.equal(q.return_response, true);
+        assert.match(q.service_data.entity_id, /^sensor\.oclean_x_pro_elite_/);
+        assert.equal(statQueries(asked).length, 0);
+        assert.equal(el._daily.source, 'service');
+        const list = el._dailySessionList();
+        assert.equal(list.filter((s) => s.endedAt > stamp).length, 1);
+        // Yesterday's session comes from the list alone, with its programme length.
+        const yesterday = list.find((s) => s.startedAt === stamp - 24 * HOUR);
+        assert.equal(yesterday?.duration, 128);
+        assert.equal(yesterday.target, 150);
     });
 
     test('addresses are spelt as the integration spells them', () => {
@@ -270,8 +303,6 @@ describe('oclean_ble sessions from long-term statistics', () => {
         const q = asked.find((m) => m.type === 'recorder/statistics_during_period');
         assert.deepEqual(q?.statistic_ids, [DURATION_STATISTIC]);
     });
-
-    const statQueries = (asked) => asked.filter((m) => m.type === 'recorder/statistics_during_period');
 
     test('a query that failed is asked again', async () => {
         resetStorage();
