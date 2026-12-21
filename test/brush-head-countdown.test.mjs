@@ -159,6 +159,12 @@ describe('how the two counters are written', () => {
         assert.doesNotMatch(text, /12\.3/);
     });
 
+    test('with the decimal sign of the profile', async () => {
+        const hass = { ...oralbHass(), locale: { language: 'de' } };
+        const text = await render(hass, { layout: { corners: { top_left: 'head_time' } } });
+        assert.match(text, /5,0 h/);
+    });
+
     test('days are whole', async () => {
         const text = await render(oralbHass({ days: '40.6' }));
         assert.match(text, /41 d/);

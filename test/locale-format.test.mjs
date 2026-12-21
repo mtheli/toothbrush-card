@@ -13,7 +13,7 @@ import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
-import { useAmPm, formatDateTime } from '../src/locale.js';
+import { useAmPm, formatDateTime, formatDecimal } from '../src/locale.js';
 
 // Local components on purpose: the assertions are about which clock was
 // used, and a UTC instant would drag the machine's time zone into them.
@@ -115,5 +115,30 @@ describe('the card using it', () => {
         const twentyFour = markup((await cardWithRecap({ language: 'de', time_format: '24' })).render());
         assert.match(twelve, /title="[^"]*\b8:55\b/);
         assert.match(twentyFour, /title="[^"]*08:55/);
+    });
+});
+
+describe('which decimal sign the profile asks for', () => {
+    const one = (locale) => formatDecimal({ locale }, 2.345, 1);
+
+    test('the language decides when nothing else is chosen', () => {
+        assert.equal(one({ language: 'de' }), '2,3');
+        assert.equal(one({ language: 'en' }), '2.3');
+        assert.equal(one({ language: 'de', number_format: 'language' }), '2,3');
+    });
+
+    test('an explicit format overrides the language', () => {
+        assert.equal(one({ language: 'de', number_format: 'comma_decimal' }), '2.3');
+        assert.equal(one({ language: 'en', number_format: 'decimal_point' }), '2,3');
+        assert.equal(one({ language: 'en', number_format: 'space_comma' }), '2,3');
+    });
+
+    test('"system" and "none" answer without throwing', () => {
+        assert.match(one({ language: 'de', number_format: 'system' }), /^2[.,]3$/);
+        assert.equal(one({ language: 'de', number_format: 'none' }), '2,3');
+    });
+
+    test('a hass without a locale still gets a number', () => {
+        assert.match(formatDecimal(undefined, 2.345, 1), /^2[.,]3$/);
     });
 });

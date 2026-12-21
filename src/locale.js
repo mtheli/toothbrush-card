@@ -89,3 +89,36 @@ export function formatDayMonth(hass, timestampMs) {
         return new Date(timestampMs).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     }
 }
+
+// The profile's number format, as the frontend resolves it: the two explicit
+// choices stand for a locale that writes numbers that way, 'system' leaves
+// it to the browser, and 'language' (or a missing setting) follows the
+// chosen language.
+const NUMBER_FORMAT_LOCALES = {
+    comma_decimal: ['en-US', 'en'],
+    decimal_point: ['de', 'es', 'it'],
+    space_comma: ['fr', 'sv', 'cs'],
+};
+
+function numberTag(hass) {
+    const format = hass?.locale?.number_format ?? 'language';
+    if (format === 'system') return undefined;
+    return NUMBER_FORMAT_LOCALES[format] ?? tag(hass);
+}
+
+/**
+ * A number with a fixed count of decimals - "2.3" or "2,3" - in the
+ * profile's number format, so a value the card writes reads like the
+ * sensor states beside it.
+ */
+export function formatDecimal(hass, value, digits) {
+    const options = {
+        minimumFractionDigits: digits, maximumFractionDigits: digits,
+        useGrouping: hass?.locale?.number_format !== 'none',
+    };
+    try {
+        return new Intl.NumberFormat(numberTag(hass), options).format(value);
+    } catch {
+        return value.toFixed(digits);
+    }
+}

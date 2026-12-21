@@ -141,3 +141,23 @@ describe('when there is nothing to show', () => {
         assert.match(text, /78%/);
     });
 });
+
+describe('the decimal sign', () => {
+    // The hours are written by the card, not by Home Assistant, so the card
+    // has to follow the profile's number format itself: "2.3 h" next to
+    // German sensor states reads like a typo.
+    const shownIn = async (locale) => {
+        const hass = { ...oralbHass({ runtime: '8422' }), locale };
+        return (await render(hass, asCorner)).match(/corner-val[^>]*>\s*([^<]+?)\s*</)?.[1];
+    };
+
+    test('follows the language', async () => {
+        assert.equal(await shownIn({ language: 'de' }), '2,3 h');
+        assert.equal(await shownIn({ language: 'en' }), '2.3 h');
+    });
+
+    test('and the number format the profile chose over it', async () => {
+        assert.equal(await shownIn({ language: 'de', number_format: 'comma_decimal' }), '2.3 h');
+        assert.equal(await shownIn({ language: 'en', number_format: 'decimal_point' }), '2,3 h');
+    });
+});

@@ -3,7 +3,7 @@ import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { t } from './translations.js';
-import { formatDateTime, formatClock, formatWeekday, formatDayMonth } from './locale.js';
+import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
@@ -429,11 +429,14 @@ export function batteryTimeAssumed(st) {
     return st?.attributes?.assumed_state === true;
 }
 
-/** Minutes under an hour, otherwise hours the way the head counter writes them. */
-export function formatBatteryTime(minutes) {
+/**
+ * Minutes under an hour, otherwise hours the way the head counter writes
+ * them, with the decimal sign of the profile's number format.
+ */
+export function formatBatteryTime(minutes, hass) {
     if (minutes < 59.5) return `${Math.round(minutes)} min`;
     const hours = minutes / 60;
-    return `${hours < 9.95 ? hours.toFixed(1) : Math.round(hours)} h`;
+    return `${hours < 9.95 ? formatDecimal(hass, hours, 1) : Math.round(hours)} h`;
 }
 
 export function findDeviceEntities(hass, deviceId) {
@@ -3243,8 +3246,8 @@ export class ToothbrushCard extends LitElement {
         const daysValue = refillDays === null ? '' : `${Math.round(refillDays)} d`;
         const hoursValue = refillHours === null
             ? ''
-            : `${refillHours < 10 ? refillHours.toFixed(1) : Math.round(refillHours)} h`;
-        const batteryTimeValue = batteryMinutes === null ? '' : formatBatteryTime(batteryMinutes);
+            : `${refillHours < 10 ? formatDecimal(hass, refillHours, 1) : Math.round(refillHours)} h`;
+        const batteryTimeValue = batteryMinutes === null ? '' : formatBatteryTime(batteryMinutes, hass);
         // Oral-B Live marks the estimate as assumed after a restart and while
         // the brush sleeps, which is most of the time between sessions. Hidden
         // it would hardly ever be seen; greyed it is the last known value.
