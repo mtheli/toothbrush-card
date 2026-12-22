@@ -233,6 +233,8 @@ export function mergeSession(list, session, slackMs, { recorderRuns = false } = 
                 out[key] = other[key];
             }
         }
+        // The brush head: null says that none was read, which is an answer.
+        if (out.head === undefined && other.head !== undefined) out.head = other.head;
         // Remembered out of sight (not enumerable, so the session itself
         // compares as before): which accounts already went into it.
         Object.defineProperty(out, ACCOUNTS, {

@@ -93,7 +93,7 @@ charging station and the way into the device page. These are **transport** state
 card is hearing from the handle, never what the handle is doing, which is why
 they are the only icons that stay put while a session runs.
 
-All four are card-own SVG at 18 px, and all of them separate their states by
+These four are card-own SVG at 18 px, and all of them separate their states by
 weight *and* shape rather than by colour alone: the active tone and the theme
 primary can be the same blue, so colour on its own could not carry it. Full
 strength means data is actually crossing; a quieter draw means the link exists
@@ -107,6 +107,19 @@ gateway icon follows the same rule for a handle reached through a gateway such
 as a phone app; the gateway reports its own availability, so the Bluetooth icon
 beside it stands for the link between handle and gateway. The charger icon
 likewise appears only once `oralb_live` reports a `charger_address`.
+
+A card with a `person` set adds a **brush head**, the one icon here that is not
+a transport state. It is blue (`#0082fc`) while the head on the handle is that
+person's and grey while it is not, so of several cards the one in use stands
+out in every view. The handle reads a head when it is put on; asleep, the last
+one read stands. It opens the list of that person's heads, where the same symbol
+and colours mark the one on the handle, and carries a badge when there is something to do:
+
+| Badge | Meaning |
+| --- | --- |
+| none | the card shows one person's sessions, nothing to do |
+| **+** | there is a head nobody has been named for yet, on the handle or used in the last 30 days |
+| **!** | the integration does not record the heads: switch the option on, or update it |
 
 ## Chips and corner markers
 
@@ -128,6 +141,10 @@ only that the reading is there and how full the battery is; the minutes are in
 the wide layout's value. While the integration marks the estimate as assumed
 (after a restart, and while the brush sleeps between sessions) it turns grey:
 the last known value, not a fresh one.
+
+On a card with a `person`, brush head and head type are those of the person's
+own head. While another head is on the handle they are drawn paler,
+still in the colour of the wear, so a worn head shows either way.
 
 ## Done badge
 
@@ -262,6 +279,7 @@ filled as far as its session ran against the routine that session was running:
 | not brushed | the empty track | theme divider (`#e5e7eb`) |
 | still to come | dashed outline | secondary text, 70 % |
 | no data that far back | dotted outline | secondary text, 50 % |
+| brush head not known or not assigned (`person` only) | dashed outline with a **?** | secondary text |
 
 A complete pill carries a white ✓, one stopped early a dash (dark red when
 it stops short of half, so it stays on the red part's contrast). The sign
@@ -322,7 +340,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,5000 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,5700 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in

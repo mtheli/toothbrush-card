@@ -1634,3 +1634,49 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     vertical-align: -0.12em;
     margin-right: 1px;
 }
+
+/* Whose brush heads (person) */
+.heads-btn { position: relative; display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.heads-btn .conn-icon { pointer-events: none; }
+.heads-btn .conn-icon.away { color: var(--secondary-text-color, #888); opacity: 0.6; }
+.heads-badge {
+    position: absolute; right: -5px; bottom: -4px; min-width: 12px; height: 12px;
+    border-radius: 6px; font-size: 11px; line-height: 12px; font-weight: 700; text-align: center;
+    background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff);
+}
+.heads-hint, .heads-panel {
+    box-sizing: border-box; margin: 12px 14px 0; border-radius: 12px; font: inherit; font-size: 13px;
+    color: var(--primary-text-color); background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+}
+.heads-hint { display: block; width: calc(100% - 28px); padding: 8px 12px; border: 0; text-align: left; cursor: pointer; }
+.heads-panel { padding: 10px 12px; display: grid; gap: 8px; }
+.heads-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.heads-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
+.heads-about { display: grid; flex: 1; min-width: 0; }
+.heads-mark { flex: none; align-self: flex-start; width: 20px; height: 20px; color: var(--secondary-text-color, #888); opacity: 0.6; }
+.heads-mark.on { color: #0082fc; opacity: 1; }
+.heads-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.heads-on { padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #0082fc; color: #fff; }
+/* One button stays beside its head, the text wraps instead; two go below. */
+.heads-row:not(.new) { flex-wrap: nowrap; }
+.heads-row > .heads-act { flex: none; }
+.heads-serial { font-family: var(--code-font-family, monospace); }
+.heads-sub, .heads-note { font-size: 12px; color: var(--secondary-text-color, #888); }
+.heads-note.error { color: var(--error-color, #dc2626); }
+.heads-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; padding-left: 30px; box-sizing: border-box; }
+.heads-act {
+    padding: 5px 10px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4)); border-radius: 14px;
+    background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer;
+}
+.heads-act.heads-all { justify-self: start; }
+.heads-act.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }
+/* The person's head while it is not on the handle: the content, not the frame. */
+.chip.head-away > *, .card-corner.head-away > * { opacity: 0.6; }
+button.week-place.unsure .week-pill {
+    background: none; border: 1.5px dashed var(--secondary-text-color, #888); box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+}
+.week-unsure, .head-unsure-sign { font-weight: 700; font-size: calc(11px * var(--tb-scale, 1)); line-height: 1; color: var(--secondary-text-color, #888); }
+.daily-ring.unsure { color: var(--secondary-text-color, #888); }
+.heads-hint.heads-progress { width: auto; cursor: default; }
+.heads-progress .sync-bar { width: 100%; margin-top: 6px; }

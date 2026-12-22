@@ -123,7 +123,7 @@ Regenerate after touching the script:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,5500 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,5700 --hide-scrollbars docs/icon-overview.html
 ```
 
 The window height has to cover the whole page, and it grows as sections are

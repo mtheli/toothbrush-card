@@ -4,6 +4,7 @@ import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          findDeviceEntities, readRingColor,
          CARD_VERSION, BUILD_DATE } from './toothbrush-card.js';
 import { t } from './translations.js';
+import { HEAD_INTEGRATIONS } from './brush-heads.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 
 export class ToothbrushCardEditor extends LitElement {
@@ -80,6 +81,12 @@ export class ToothbrushCardEditor extends LitElement {
         // works out itself - but only from its own record of the session, so
         // that entity is what makes the switch worth showing.
         return !!(ids.smiley || ids.score || ids.last_session);
+    }
+
+    /** Whether the sessions of this device say which brush head was on. */
+    _filesHeads() {
+        if (!this.hass || !this._config?.device_id) return false;
+        return HEAD_INTEGRATIONS.has(this._deviceIds()?.integration);
     }
 
     /** Whether this device keeps a record of its own sessions. */
@@ -592,6 +599,19 @@ export class ToothbrushCardEditor extends LitElement {
                         @value-changed=${this._deviceChanged}
                     ></ha-selector>
                 </div>
+
+                ${this._filesHeads() ? html`
+                <div class="field">
+                    <ha-selector
+                        .hass=${this.hass}
+                        .selector=${{ entity: { filter: { domain: 'person' } } }}
+                        .required=${false}
+                        .value=${this._config.person || ''}
+                        .label=${t(this.hass, 'config_person')}
+                        @value-changed=${(ev) => this._valueChanged('person', ev.detail.value || '')}
+                    ></ha-selector>
+                    <div class="sector-mode-hint">${t(this.hass, 'config_person_hint')}</div>
+                </div>` : ''}
 
                 <div class="group-label">${t(this.hass, 'group_header')}</div>
                 <div class="field row">

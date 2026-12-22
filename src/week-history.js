@@ -7,6 +7,7 @@
 
 import { BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
 import { startOfDay, sameDuration } from './daily-history.js';
+import { headsFromService, sameHead } from './brush-heads.js';
 
 /** Integrations that answer get_sessions, by platform. */
 export const SESSION_SERVICES = {
@@ -141,10 +142,13 @@ export function sessionsFromService(response) {
             source: 'device',
             // Unknown stays unknown: a missing value is not "never too hard".
             pressureSeconds: typeof seconds === 'number' && Number.isFinite(seconds) ? seconds : null,
+            // Without the key the head was not asked for; null: none read.
+            ...(s.brushhead_serial !== undefined ? { head: s.brushhead_serial } : {}),
         });
     }
     out.sort((a, b) => a.endedAt - b.endedAt);
     Object.defineProperty(out, 'answered', { value: { count, oldest } });
+    Object.defineProperty(out, 'heads', { value: headsFromService(response) });
     return out;
 }
 
@@ -268,7 +272,7 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
  * Touch-ups folded into the run before them: a run that starts at most
  * `gapMs` after the previous one ended, in the same place (morning or
  * evening), counts as part of it - as a handle that resumes a paused session
- * does. The folded session ends with its last part, runs as long as its
+ * does. Not with another brush head: that is somebody else. The folded session ends with its last part, runs as long as its
  * parts together and keeps them in `parts` ({duration, endedAt}); its high
  * pressure is the parts' sum only where every part reports one. The list
  * given is not changed.
@@ -278,7 +282,7 @@ export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS) {
     for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
         const prev = out[out.length - 1];
         const start = sessionStart(s);
-        if (prev && start - prev.endedAt <= gapMs) {
+        if (prev && start - prev.endedAt <= gapMs && sameHead(prev, s)) {
             const a = slotOf(sessionStart(prev));
             const b = slotOf(start);
             if (a.day === b.day && a.part === b.part) {
@@ -297,6 +301,7 @@ export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS) {
                     pressure: prev.pressure === 'high' || s.pressure === 'high'
                         ? 'high' : (prev.pressure ?? s.pressure ?? null),
                     parts,
+                    ...(prev.head === undefined && s.head !== undefined ? { head: s.head } : {}),
                 };
                 continue;
             }
@@ -325,6 +330,8 @@ export function touchUpSplit(session) {
  *               is the session its line describes - unless the place was
  *               already brushed in full (`complete`, a test on a session):
  *               a short run after that does not undo it,
+ *   'unsure'  - only sessions nobody can be named for (`unsure`, see
+ *               brush-heads.js); one of the person's own goes first,
  *   'open'    - nothing yet, and the place is not over,
  *   'missed'  - nothing, the place is over and the data reaches back to it,
  *   'unknown' - nothing, and the data does not reach back that far
@@ -341,7 +348,9 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
         byPlace.get(key).push(s);
     }
     const place = (day, part) => {
-        const list = byPlace.get(`${day}|${part}`) || [];
+        const all = byPlace.get(`${day}|${part}`) || [];
+        const own = all.filter((s) => !s.unsure);
+        const list = own.length ? own : all;
         const bounds = slotBounds(day, part);
         if (list.length) {
             // The nearest within the slack: two runs a minute apart are both
@@ -358,7 +367,7 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
             if (preferred && complete && !complete(preferred)
                 && list.some((s) => s !== preferred && complete(s))) preferred = null;
             const shown = preferred || longest;
-            return { state: 'done', session: shown, count: list.length, ...bounds };
+            return { state: own.length ? 'done' : 'unsure', session: shown, count: all.length, ...bounds };
         }
         if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };
         if (bounds.start < coverage) return { state: 'unknown', session: null, count: 0, ...bounds };
@@ -386,7 +395,8 @@ export function pageDays(now, page = 0) {
 /**
  * How many days in a row both places were brushed, up to today. Today counts
  * once both its places are brushed; a place of today's still to come neither
- * counts nor breaks the run, a morning gone by unbrushed does. `from` is
+ * counts nor breaks the run, and neither does one brushed by nobody knows
+ * whom; a morning gone by unbrushed does. `from` is
  * where the loaded sessions begin: a run that reaches it, or a place the data
  * cannot answer for, is `capped` - it may go on further back.
  */
@@ -399,6 +409,7 @@ export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinit
         const states = [d.morning.state, d.evening.state];
         if (states.includes('unknown')) return { days, capped: true };
         if (states.every((s) => s === 'done')) days++;
+        else if (states.includes('unsure') && !states.includes('missed')) { /* neither */ }
         else if (i > 0 || states.includes('missed')) return { days, capped: false };
         const prev = new Date(day);
         prev.setDate(prev.getDate() - 1);

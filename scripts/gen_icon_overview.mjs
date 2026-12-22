@@ -8,7 +8,7 @@
 //
 // Usage:  node scripts/gen_icon_overview.mjs
 // PNG:    chromium --headless --screenshot=docs/icon-overview.png \
-//           --window-size=1120,5140 --hide-scrollbars docs/icon-overview.html
+//           --window-size=1120,5700 --hide-scrollbars docs/icon-overview.html
 //         The height has to cover the whole page - Chrome captures exactly the
 //         window - so it grows with the reference. See docs/ICONS.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
@@ -164,6 +164,17 @@ header.push(section('Charger', ['oralb_live'], 'Shown only when the handle is pa
     cell(svg(conn.charger, C.primary, 0.55), 'charger paired, idle', 'card-own SVG (CONN_ICONS.charger)', 'var(--primary-color) op.0.55'),
 ]));
 
+// The brush head of a card for one person, with the badge it can carry.
+const headPath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const HEAD_PATH = '([^']+)'/)[1];
+const headBadge = (sign, on = false) => `<span style="position:relative;display:inline-flex">${svg(headPath, on ? C.btActive : '#6b7280', on ? 1 : 0.6)}${sign
+    ? `<span style="position:absolute;right:-6px;bottom:-4px;width:16px;height:16px;border-radius:8px;font-size:13px;line-height:16px;font-weight:700;text-align:center;background:${C.primary};color:#fff">${sign}</span>` : ''}</span>`;
+header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'], 'Shown only on a card with a person set. Opens the list of that person\'s brush heads. Not a transport state like its neighbours: it says whether the head on the handle is this person\'s, so of several cards the one in use stands out in every view, and with a badge that there is something to do.', [
+    cell(headBadge('', true), 'their head is on the handle', 'card-own SVG (HEAD_PATH)', '#0082fc op.1'),
+    cell(headBadge(''), 'another head, or none', 'card-own SVG (HEAD_PATH)', 'var(--secondary-text-color) op.0.6'),
+    cell(headBadge('+'), 'a head to assign', 'badge, either colour', 'var(--primary-color)'),
+    cell(headBadge('!'), 'heads are not recorded', 'badge', 'var(--primary-color)'),
+]));
+
 header.push(section('Device menu', ['all integrations'], 'Opens the Home Assistant device page. Card-own dots rather than an MDI glyph, so it matches the other header icons in weight.', [
     cell(`<svg width="28" height="28" viewBox="0 0 24 24" style="opacity:.5"><g fill="#6b7280"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></g></svg>`, 'more info (⋮)', 'card-own dots', 'var(--secondary-text-color) op.0.5'),
 ]));
@@ -241,6 +252,7 @@ chips.push(section('Brush head', ['philips_sonicare_ble · sub-device', 'xiaomi_
     cell(headSvg(2, C.amber), '40–26 %', '2/4 segments', '#d97706'),
     cell(headSvg(1, C.amber), '25–21 %', '1/4 segments', '#d97706'),
     cell(headSvg(1, C.red), '20–0 %', '1/4 segments', '#dc2626'),
+    cell(`<span style="opacity:.6">${headSvg(3, C.green, 28, 'a')}</span>`, 'a person\'s head, not on the handle', 'any step, paler', 'colour follows wear, op.0.6'),
 ]));
 
 // The same slot, filled by a countdown instead of a wear reading. Oral-B

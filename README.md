@@ -125,6 +125,12 @@ While nobody brushes — the [last seven days](#while-nobody-brushes) with a mor
 | :---: | :---: | :---: |
 | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
+One card per person — [told apart by brush head](#several-people-one-toothbrush), here two people sharing one handle, and a new head waiting to be added:
+
+| Alex | Sam | A new brush head |
+| :---: | :---: | :---: |
+| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
+
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
 | Oral-B | Philips Sonicare | Xiaomi |
@@ -253,6 +259,22 @@ The card is configured via the UI — just add it and select your toothbrush dev
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
+| person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see below). `philips_sonicare_ble` only |
+
+#### Several people, one toothbrush
+
+Where everybody has a brush head of their own, each can have a card of their own: one card per person, all for the same device, each with its `person`.
+
+It needs an integration version of `philips_sonicare_ble` that offers **Record the brush head of each session**, with that option switched on, and heads with a chip the handle can read.
+
+- The brush head in the header is blue while the head on the handle is that person's, and grey while it is not. It opens the list of that person's heads. A **+** on it says that there is a head nobody has been named for, on the handle or used in the last 30 days: add it to the person, or say it is not theirs. Of more than four heads it shows the one on the handle and the last used, the rest with **Show all**. Without the header, a line above the card says so.
+- Wear and type of the brush head are those of the person's own head: the one on the handle if it is theirs, else, drawn paler, the one they brushed with last.
+- Assigning a head also settles the sessions already brushed with it.
+- Sessions whose head was not recognised, or is not assigned yet, appear on every person's card as **?**. They do not count towards goal, average or streak, and do not break a streak either.
+- After the option is switched on, the heads of the sessions already held are fetched once, up to a few minutes for several hundred. Meanwhile a line on the card counts them, or asks to wake the brush, and the sessions stand as **?**.
+- While somebody brushes with another person's head, the card stays on its week, day or teeth.
+
+<a href="screenshots/PersonFetching.png"><img src="screenshots/PersonFetching.png" alt="Fetching the brush heads of the sessions already held" width="500"></a>
 
 ### Header
 
