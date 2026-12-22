@@ -3,6 +3,7 @@ import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
+import { chargingUntil } from './charging.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
@@ -2756,13 +2757,16 @@ export class ToothbrushCard extends LitElement {
         // place of the teeth or the day view: the battery is what changes
         // then. Not while a recap is still held, and not on a link that is
         // down - a handle keeps reporting "charge" from its last connect.
+        // oralb_live has no link sensor, but marks a state it only retained.
+        // And only up to charging_until: see chargingUntil.
         const chargingNow = ['charging', 'charge'].includes(String(statusSlug).toLowerCase());
-        const linkUp = !entityIds.ble_connected
-            || hass.states[entityIds.ble_connected]?.state === 'on';
+        const linkUp = entityIds.ble_connected
+            ? hass.states[entityIds.ble_connected]?.state === 'on'
+            : hass.states[entityIds.base_entity]?.attributes?.assumed_state !== true;
         if (!chargingNow) this._chargingDismissed = false;
         const showCharging = config.show_charging !== false && chargingNow && linkUp
             && !active && !opened && !batteryUnavailable && !this._chargingDismissed
-            && Number.isFinite(Number(batteryLevel))
+            && Number(batteryLevel) <= chargingUntil(config)
             && (!latchedRecap || recapPutAway);
         // In the day views a brush at rest says nothing the view does not:
         // "ready", "off", "charging" go. What is out of the ordinary -

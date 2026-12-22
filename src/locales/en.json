@@ -232,5 +232,8 @@
   "daily_verdict_full": "complete",
   "daily_verdict_stopped": "stopped early",
   "daily_verdict_high": "brushed too hard",
-  "daily_pressure_ok": "pressure ok"
+  "daily_pressure_ok": "pressure ok",
+  "group_charging": "Charging display",
+  "config_show_charging": "Show the battery while the brush charges",
+  "config_charging_until": "Show it up to a battery level of"
 }

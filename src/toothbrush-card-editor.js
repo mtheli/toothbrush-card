@@ -4,6 +4,7 @@ import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          findDeviceEntities, readRingColor,
          CARD_VERSION, BUILD_DATE } from './toothbrush-card.js';
 import { t } from './translations.js';
+import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 
 export class ToothbrushCardEditor extends LitElement {
 
@@ -145,6 +146,21 @@ export class ToothbrushCardEditor extends LitElement {
 
     _idleViewChanged(value) {
         this._valueChanged('idle_view', value === 'teeth' || value === 'today' ? value : '');
+    }
+
+    /**
+     * Whether the brush can say it is charging. A state that lists its
+     * options without it never will, and the section would do nothing.
+     */
+    _reportsCharging() {
+        if (!this.hass || !this._config?.device_id) return false;
+        const options = this.hass.states[this._deviceIds().base_entity]?.attributes?.options;
+        return !Array.isArray(options)
+            || options.some((o) => ['charging', 'charge'].includes(String(o).toLowerCase()));
+    }
+
+    _chargingUntilChanged(value) {
+        this._valueChanged('charging_until', Number(value) === CHARGING_UNTIL ? '' : value);
     }
 
     // The end screen of the day views: '20' (default) writes no key,
@@ -822,6 +838,28 @@ export class ToothbrushCardEditor extends LitElement {
                             @value-changed=${(ev) => this._idleViewChanged(ev.detail.value)}
                         ></ha-selector>
                     </div>
+                ` : ''}
+
+                ${this._reportsCharging() ? html`
+                    <div class="group-label">${t(this.hass, 'group_charging')}</div>
+                    <div class="field row">
+                        <ha-switch
+                            .checked=${this._config.show_charging !== false}
+                            @change=${(ev) => this._valueChanged('show_charging', ev.target.checked ? '' : false)}
+                        ></ha-switch>
+                        <span>${t(this.hass, 'config_show_charging')}</span>
+                    </div>
+                    ${this._config.show_charging !== false ? html`
+                        <div class="field indented">
+                            <ha-selector
+                                .hass=${this.hass}
+                                .selector=${{ number: { min: 10, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } }}
+                                .label=${t(this.hass, 'config_charging_until')}
+                                .value=${chargingUntil(this._config)}
+                                @value-changed=${(ev) => this._chargingUntilChanged(ev.detail.value)}
+                            ></ha-selector>
+                        </div>
+                    ` : ''}
                 ` : ''}
 
                 <button class="reset-all-btn" ?disabled=${!this._hasCustomOptions}

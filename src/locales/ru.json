@@ -232,5 +232,8 @@
   "daily_verdict_full": "полностью",
   "daily_verdict_stopped": "завершено раньше",
   "daily_verdict_high": "слишком сильное давление",
-  "daily_pressure_ok": "давление в норме"
+  "daily_pressure_ok": "давление в норме",
+  "group_charging": "Индикация зарядки",
+  "config_show_charging": "Показывать батарею, пока щётка заряжается",
+  "config_charging_until": "Показывать до уровня заряда"
 }

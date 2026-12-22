@@ -232,5 +232,8 @@
   "daily_verdict_full": "fuldført",
   "daily_verdict_stopped": "stoppet for tidligt",
   "daily_verdict_high": "børstet for hårdt",
-  "daily_pressure_ok": "tryk ok"
+  "daily_pressure_ok": "tryk ok",
+  "group_charging": "Opladningsvisning",
+  "config_show_charging": "Vis batteriet, mens børsten oplader",
+  "config_charging_until": "Vis op til et batteriniveau på"
 }

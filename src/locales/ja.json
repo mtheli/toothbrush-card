@@ -232,5 +232,8 @@
   "daily_verdict_full": "完了",
   "daily_verdict_stopped": "途中で終了",
   "daily_verdict_high": "強く磨きすぎ",
-  "daily_pressure_ok": "圧力 OK"
+  "daily_pressure_ok": "圧力 OK",
+  "group_charging": "充電表示",
+  "config_show_charging": "充電中にバッテリーを表示",
+  "config_charging_until": "表示するバッテリー残量の上限"
 }

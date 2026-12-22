@@ -232,5 +232,8 @@
   "daily_verdict_full": "пълно миене",
   "daily_verdict_stopped": "прекъснато",
   "daily_verdict_high": "твърде силен натиск",
-  "daily_pressure_ok": "добър натиск"
+  "daily_pressure_ok": "добър натиск",
+  "group_charging": "Показване на зареждането",
+  "config_show_charging": "Показване на батерията, докато четката се зарежда",
+  "config_charging_until": "Показване до ниво на батерията"
 }

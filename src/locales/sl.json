@@ -232,5 +232,8 @@
   "daily_verdict_full": "v celoti",
   "daily_verdict_stopped": "prekinjeno prezgodaj",
   "daily_verdict_high": "premočan pritisk",
-  "daily_pressure_ok": "pritisk v redu"
+  "daily_pressure_ok": "pritisk v redu",
+  "group_charging": "Prikaz polnjenja",
+  "config_show_charging": "Prikaži baterijo, ko se ščetka polni",
+  "config_charging_until": "Prikaži do ravni baterije"
 }

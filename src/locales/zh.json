@@ -232,5 +232,8 @@
   "daily_verdict_full": "完成",
   "daily_verdict_stopped": "提前结束",
   "daily_verdict_high": "用力过大",
-  "daily_pressure_ok": "压力正常"
+  "daily_pressure_ok": "压力正常",
+  "group_charging": "充电显示",
+  "config_show_charging": "牙刷充电时显示电池",
+  "config_charging_until": "显示至电量"
 }

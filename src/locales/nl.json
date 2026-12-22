@@ -232,5 +232,8 @@
   "daily_verdict_full": "volledig",
   "daily_verdict_stopped": "te vroeg gestopt",
   "daily_verdict_high": "te hard gepoetst",
-  "daily_pressure_ok": "druk ok"
+  "daily_pressure_ok": "druk ok",
+  "group_charging": "Laadweergave",
+  "config_show_charging": "Batterij tonen terwijl de borstel oplaadt",
+  "config_charging_until": "Tonen tot een batterijniveau van"
 }

@@ -232,5 +232,8 @@
   "daily_verdict_full": "vollständig",
   "daily_verdict_stopped": "zu früh beendet",
   "daily_verdict_high": "zu fest gedrückt",
-  "daily_pressure_ok": "Druck ok"
+  "daily_pressure_ok": "Druck ok",
+  "group_charging": "Ladeanzeige",
+  "config_show_charging": "Batterie anzeigen, während die Bürste lädt",
+  "config_charging_until": "Anzeigen bis zu einem Ladestand von"
 }

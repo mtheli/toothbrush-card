@@ -232,5 +232,8 @@
   "daily_verdict_full": "completa",
   "daily_verdict_stopped": "terminada antes",
   "daily_verdict_high": "demasiada presión",
-  "daily_pressure_ok": "presión ok"
+  "daily_pressure_ok": "presión ok",
+  "group_charging": "Indicador de carga",
+  "config_show_charging": "Mostrar la batería mientras el cepillo se carga",
+  "config_charging_until": "Mostrar hasta un nivel de batería de"
 }
