@@ -2,7 +2,7 @@ import { LitElement, html, svg, css, unsafeCSS } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
-import { t } from './translations.js';
+import { readsEnglish, t } from './translations.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
@@ -3340,7 +3340,7 @@ export class ToothbrushCard extends LitElement {
                     return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.refill_brushing_time)}">
                         <div class="chip-icon">${headSvg(TIER_HEX[hoursColor], countdownSteps[hoursColor])}</div>
                         <span class="chip-label">${t(hass, 'chip_head_time')}</span>
-                        <div class="chip-value ${hoursColor}">${hoursValue}</div>
+                        <div class="chip-value prose ${hoursColor}">${hoursValue}</div>
                     </div>`;
                 case 'battery_time':
                     if (batteryMinutes === null) return '';
@@ -3447,7 +3447,7 @@ export class ToothbrushCard extends LitElement {
         const showTeeth = config.tooth_style !== 'none';
 
         return html`
-            <ha-card style="${this._cardStyle()}">
+            <ha-card class="${readsEnglish(hass) ? 'title-case' : ''}" style="${this._cardStyle()}">
                 <!-- Header -->
                 ${showHeader ? html`
                 <div class="card-header">

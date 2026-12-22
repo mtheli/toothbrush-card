@@ -14,8 +14,17 @@ const LOCALES = { en, de, nl, ru, da, sl, es, zh, ja, bg };
 // Home Assistant reports Simplified Chinese as `zh-Hans`.
 const ALIASES = { 'zh-Hans': 'zh' };
 
-export function t(hass, key) {
+function localeFor(hass) {
   const lang = hass?.language || 'en';
-  const locale = LOCALES[lang] || LOCALES[ALIASES[lang]] || LOCALES.en;
+  return LOCALES[lang] || LOCALES[ALIASES[lang]] || LOCALES.en;
+}
+
+/** Whether the texts shown are the English ones, also as the fallback. */
+export function readsEnglish(hass) {
+  return localeFor(hass) === LOCALES.en;
+}
+
+export function t(hass, key) {
+  const locale = localeFor(hass);
   return locale[key] || LOCALES.en[key] || key;
 }

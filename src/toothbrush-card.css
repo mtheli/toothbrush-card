@@ -252,7 +252,6 @@ ha-card {
     font-weight: 700;
     color: var(--primary-text-color);
     line-height: 1;
-    text-transform: capitalize;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -266,9 +265,19 @@ ha-card {
 .chip-value.int-high { color: #db2777; }
 .chip-value.gold { color: #c47f16; }
 .chip-value.muted { color: var(--disabled-text-color, #9ca3af); }
-/* Prose values (head type): keep the given casing ("All-in-One", not
-   "All-In-One"); long fallback labels additionally wrap to two lines. */
-.chip-value.prose { text-transform: none; }
+/* Status, zone and chip values start with a capital. Title Case is an English
+   habit ("Lower Front"), so only English texts get it on every word. */
+.chip-value:not(.prose)::first-letter,
+.status-main::first-letter,
+.status-sub::first-letter,
+.progress-labels span:first-child::first-letter { text-transform: uppercase; }
+.title-case .chip-value:not(.prose),
+.title-case .status-main,
+.title-case .status-sub,
+.title-case .progress-labels span:first-child { text-transform: capitalize; }
+/* Prose values (head type, times): keep the given casing ("All-in-One", not
+   "All-In-One", and "6 h", not "6 H"); long fallback labels additionally
+   wrap to two lines. */
 .chip-value.wrap {
     white-space: normal;
     font-size: 11px;
@@ -514,7 +523,6 @@ ha-card {
     font-size: calc(14px * var(--tb-scale, 1));
     font-weight: 600;
     color: var(--primary-text-color);
-    text-transform: capitalize;
     transition: color 0.4s;
 }
 .status-main.active {
@@ -524,7 +532,6 @@ ha-card {
     font-size: calc(11px * var(--tb-scale, 1));
     color: var(--secondary-text-color);
     margin-top: 1px;
-    text-transform: capitalize;
 }
 
 /* ── PROGRESS BAR ── */
@@ -573,8 +580,6 @@ ha-card {
     color: var(--secondary-text-color);
     margin-top: 4px;
 }
-/* Sector label matches the capitalized status-sub ("Lower Front"). */
-.progress-labels span:first-child { text-transform: capitalize; }
 
 /* ── DONE BADGE ── */
 .done-badge {
