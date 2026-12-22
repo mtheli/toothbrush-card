@@ -809,6 +809,18 @@ export class ToothbrushCard extends LitElement {
         return this._hass;
     }
 
+    /**
+     * hass to write texts with: config.language stands in for the profile
+     * language (#17), in the dates as well. An explicit clock or number
+     * format in the profile stays.
+     */
+    get _textHass() {
+        const hass = this._hass;
+        const language = this.config?.language;
+        if (!hass || !language) return hass;
+        return Object.assign(Object.create(hass), { language, locale: { ...hass.locale, language } });
+    }
+
     constructor() {
         super();
         this._applySectorState(initialSectorState());
@@ -2205,9 +2217,9 @@ export class ToothbrushCard extends LitElement {
     }
 
     _getSectorLabel(sector, activeIndex, sectorOrder) {
-        if (sector === 'success') return t(this._hass, 'complete');
+        if (sector === 'success') return t(this._textHass, 'complete');
         if (activeIndex >= 0 && activeIndex < sectorOrder.length) {
-            return t(this._hass, 'zone_' + sectorOrder[activeIndex]);
+            return t(this._textHass, 'zone_' + sectorOrder[activeIndex]);
         }
         return '';
     }
@@ -2401,10 +2413,7 @@ export class ToothbrushCard extends LitElement {
 
     render() {
         const config = this.config;
-        // config.language overrides the HA profile language for this card (#17)
-        const hass = config?.language && this._hass
-            ? Object.assign(Object.create(this._hass), { language: config.language })
-            : this._hass;
+        const hass = this._textHass;
 
         if (!hass || !config || !this._entityIds) {
             if (hass && config?.device_id) {
@@ -4266,7 +4275,7 @@ export class ToothbrushCard extends LitElement {
     _getModeLabel(mode) {
         const cleanMode = String(mode).toLowerCase().replace(/ /g, '_');
         const key = 'mode_' + cleanMode;
-        const translated = t(this._hass, key);
+        const translated = t(this._textHass, key);
         return translated !== key ? translated : mode.replace(/_/g, ' ');
     }
 

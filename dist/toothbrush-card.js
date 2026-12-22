@@ -2860,6 +2860,22 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
     get hass() {
         return this._hass;
     }
+    /**
+     * hass to write texts with: config.language stands in for the profile
+     * language (#17), in the dates as well. An explicit clock or number
+     * format in the profile stays.
+     */ get _textHass() {
+        const hass = this._hass;
+        const language = this.config?.language;
+        if (!hass || !language) return hass;
+        return Object.assign(Object.create(hass), {
+            language: language,
+            locale: {
+                ...hass.locale,
+                language: language
+            }
+        });
+    }
     constructor(){
         super();
         this._applySectorState((0, $19924b6af6e06bb0$export$e4cc5c0ab851a015)());
@@ -4113,8 +4129,8 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         return sectorClassMaps;
     }
     _getSectorLabel(sector, activeIndex, sectorOrder) {
-        if (sector === 'success') return (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._hass, 'complete');
-        if (activeIndex >= 0 && activeIndex < sectorOrder.length) return (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._hass, 'zone_' + sectorOrder[activeIndex]);
+        if (sector === 'success') return (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._textHass, 'complete');
+        if (activeIndex >= 0 && activeIndex < sectorOrder.length) return (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._textHass, 'zone_' + sectorOrder[activeIndex]);
         return '';
     }
     _getBatteryChipColor(level) {
@@ -4292,10 +4308,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
     }
     render() {
         const config = this.config;
-        // config.language overrides the HA profile language for this card (#17)
-        const hass = config?.language && this._hass ? Object.assign(Object.create(this._hass), {
-            language: config.language
-        }) : this._hass;
+        const hass = this._textHass;
         if (!hass || !config || !this._entityIds) {
             if (hass && config?.device_id) this._entityIds = this._findAndMapEntitiesInConfig(hass, config.device_id);
             else throw new Error('Please enter the device id');
@@ -5914,7 +5927,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
     _getModeLabel(mode) {
         const cleanMode = String(mode).toLowerCase().replace(/ /g, '_');
         const key = 'mode_' + cleanMode;
-        const translated = (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._hass, key);
+        const translated = (0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this._textHass, key);
         return translated !== key ? translated : mode.replace(/_/g, ' ');
     }
     _handleModeChipClick() {
