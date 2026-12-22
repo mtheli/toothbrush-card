@@ -186,6 +186,7 @@
   "config_idle_view": "When not brushing, show",
   "config_idle_view_teeth": "Teeth",
   "config_idle_view_today": "Today's sessions",
+  "people_all": "All",
   "week_title": "Last 7 days",
   "week_count": "Brushed {n}×",
   "week_pressure_high": "brushed too hard",
