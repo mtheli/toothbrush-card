@@ -1305,6 +1305,14 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 .legend-btn.open, .legend-btn:hover { color: var(--primary-color, #03a9f4); }
 /* The legend: in place of the view, over all of it, so nothing below moves. */
 .legend-backdrop { position: absolute; inset: 0; z-index: 2; }
+
+/* A theme's card background can be see-through, so it does not cover the view:
+   the view itself is hidden while the legend is open. It keeps its room, and
+   the card's own background shows as it does everywhere else. */
+.visual-area:has(.legend-sheet) { visibility: hidden; }
+.visual-area:has(.legend-sheet) .legend-backdrop,
+.visual-area:has(.legend-sheet) .legend-sheet { visibility: visible; }
+.visual-area:has(.legend-sheet) .legend-sheet { background: none; }
 .legend-sheet {
     position: absolute;
     inset: 0;
