@@ -117,17 +117,30 @@ More of them under [Screenshots](#screenshots).
 
 ## What the Symbols Mean
 
+**The brush**
+
 | | | | |
 | :---: | :--- | :---: | :--- |
-| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | connected, a session is running | <img src="docs/icons/place_complete.svg" alt="full green pill" width="48"> | week: brushed to the end |
-| <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red | <img src="docs/icons/place_stopped.svg" alt="red pill" width="48"> | week: stopped early |
-| <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/place_firm.svg" alt="pill with a dot" width="48"> | week: a little too firm |
-| <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard | <img src="docs/icons/place_hard.svg" alt="pill with a bar" width="48"> | week: much too hard |
-| <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/place_missed.svg" alt="grey pill" width="48"> | week: not brushed |
-| <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
-| <img src="docs/icons/face_excellent.svg" alt="star eyes" width="28"> | full routine, brushed gently | <img src="docs/icons/face_fair.svg" alt="neutral face" width="28"> | not quite finished, or pressed too hard for long |
-| <img src="docs/icons/face_good.svg" alt="smile" width="28"> | full routine, a little firm or pressure unknown | <img src="docs/icons/face_poor.svg" alt="sad face" width="28"> | less than half the routine |
-| <img src="docs/icons/score.svg" alt="star" width="28"> | score of the session, in place of the face (Xiaomi, Oclean): full from 85, half from 60, else an outline | <img src="docs/icons/place_unknown.svg" alt="dashed pill with a question mark" width="48"> | week, with a `person`: brush head not recognised or not assigned |
+| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | connected, a session is running | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
+| <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard |
+| <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle |
+
+**The week**, a morning and an evening place per day
+
+| | | | |
+| :---: | :--- | :---: | :--- |
+| <img src="docs/icons/place_complete.svg" alt="full green pill" width="48"> | brushed to the end | <img src="docs/icons/place_stopped.svg" alt="red pill" width="48"> | stopped early |
+| <img src="docs/icons/place_firm.svg" alt="pill with a dot" width="48"> | a little too firm | <img src="docs/icons/place_hard.svg" alt="pill with a bar" width="48"> | much too hard |
+| <img src="docs/icons/place_missed.svg" alt="grey pill" width="48"> | not brushed | <img src="docs/icons/place_open.svg" alt="dashed pill" width="48"> | still to come |
+| <img src="docs/icons/place_unknown.svg" alt="dashed pill with a question mark" width="48"> | with a `person`: brush head not recognised or not assigned | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
+
+**The finished session**
+
+| | | | |
+| :---: | :--- | :---: | :--- |
+| <img src="docs/icons/face_excellent.svg" alt="star eyes" width="28"> | full routine, brushed gently | <img src="docs/icons/face_good.svg" alt="smile" width="28"> | full routine, a little firm or pressure unknown |
+| <img src="docs/icons/face_fair.svg" alt="neutral face" width="28"> | not quite finished, or pressed too hard for long | <img src="docs/icons/face_poor.svg" alt="sad face" width="28"> | less than half the routine |
+| <img src="docs/icons/score.svg" alt="star" width="28"> | Xiaomi and Oclean: a score of 85 or more | <img src="docs/icons/score_half.svg" alt="half star" width="28"> | a score from 60 to 84; below that an outline |
 
 The card works the faces out from time and pressure; with `oralb_live` they are the ones the Oral-B handle showed itself. A Xiaomi or an Oclean reports a score instead, so its recap carries the star.
 

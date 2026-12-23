@@ -486,9 +486,11 @@ const readmeIcons = {
     place_firm: place({ fill: C.green, sign: CHECK, mark: 'dot' }),
     place_hard: place({ fill: C.green, sign: CHECK, mark: 'bar' }),
     place_missed: place({ rest: TRACK }),
+    place_open: place({ dash: '4 3', opacity: 0.7 }),
     place_unknown: place({ dash: '4 3', sign: '?' }),
     streak: svg(own.FIRE_PATH, C.amber),
     score: svg(mdiStar, C.gold),
+    score_half: svg(mdiStarHalfFull, C.amber),
 };
 mkdirSync(join(repoRoot, 'docs/icons'), { recursive: true });
 for (const [name, drawing] of Object.entries(readmeIcons)) {
