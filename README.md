@@ -36,7 +36,6 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   - [Session recap](#session-recap)
   - [Misc](#misc)
   - [YAML Example](#yaml-example)
-- [Several people, one toothbrush](#several-people-one-toothbrush)
 - [Known Issues](#known-issues)
 - [Development](#development)
 
@@ -85,7 +84,7 @@ What the card can show depends on what each integration provides:
 ⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
 ⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth\
 ⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, not for as long as the handle is in reach. The integration's per-zone values are not shown yet: what they measure differs between models, and the quadrants of a recap stay time-based\
-¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; not available for Sonicare for Kids ([setup](#several-people-one-toothbrush))
+¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; not available for Sonicare for Kids ([setup](docs/SEVERAL_PEOPLE.md))
 
 **Tested devices**
 
@@ -158,7 +157,7 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-One card per person — two people sharing one Philips Sonicare handle, their sessions [told apart by brush head](#several-people-one-toothbrush), and a new head waiting to be added:
+One card per person — two people sharing one Philips Sonicare handle, their sessions [told apart by brush head](docs/SEVERAL_PEOPLE.md), and a new head waiting to be added:
 
 | Alex | Sam | A new brush head |
 | :---: | :---: | :---: |
@@ -208,7 +207,7 @@ The card automatically detects the language configured in your Home Assistant in
 ## Features
 
 - Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
-- [One card per person](#several-people-one-toothbrush) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
+- [One card per person](docs/SEVERAL_PEOPLE.md) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
 - Chip-based display for battery, pressure/intensity, brushing mode, score, brush head and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
@@ -297,7 +296,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
-| person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](#several-people-one-toothbrush)). `philips_sonicare_ble` only |
+| person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)). `philips_sonicare_ble` only |
 
 ### Header
 
@@ -450,21 +449,6 @@ layout:
 ```
 
 A screenshot of the compact view is in the [Overview](#overview) at the top.
-
-## Several people, one toothbrush
-
-Where everybody has a brush head of their own, each can have a card of their own: one card per person, all for the same device, each with its `person`.
-
-It needs `philips_sonicare_ble` 0.43.0 or later with the option **Record the brush head of each session** switched on, and heads with a chip the handle can read.
-
-- The brush head in the header is blue while the head on the handle is that person's, and grey while it is not. It opens the list of that person's heads. A **+** on it says that there is a head nobody has been named for, on the handle or used in the last 30 days: add it to the person, or say it is not theirs. Of more than four heads it shows the one on the handle and the last used, the rest with **Show all**. Without the header, a line above the card says so.
-- Wear and type of the brush head are those of the person's own head: the one on the handle if it is theirs, else, drawn paler, the one they brushed with last.
-- Assigning a head also settles the sessions already brushed with it.
-- Sessions whose head was not recognised, or is not assigned yet, appear on every person's card as **?**. They do not count towards goal, average or streak, and do not break a streak either.
-- After the option is switched on, the heads of the sessions already held are fetched once, up to a few minutes for several hundred. Meanwhile a line on the card counts them, or asks to wake the brush, and the sessions stand as **?**.
-- While somebody brushes with another person's head, the card stays on its week, day or teeth.
-
-<a href="screenshots/PersonFetching.png"><img src="screenshots/PersonFetching.png" alt="Fetching the brush heads of the sessions already held" width="500"></a>
 
 ## Known Issues
 
