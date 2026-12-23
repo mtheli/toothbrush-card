@@ -17,8 +17,19 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
 </p>
 
+## 🆕 One card per person
+
+Two people, one toothbrush handle? Each gets a card with their own sessions, week and streak, and the wear of their own brush head. The sessions are told apart by the brush head, so there is nothing to switch before brushing. A new head is added with a tap on the card.
+
+| Alex | Sam | A new brush head |
+| :---: | :---: | :---: |
+| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
+
+Currently with Philips Sonicare handles that store the brush head with each session. See [how to set it up](#several-people-one-toothbrush).
+
 ## Table of Contents
 
+- [One card per person](#-one-card-per-person)
 - [Toothbrush Integrations](#toothbrush-integrations)
 - [Screenshots](#screenshots)
 - [Supported Languages](#supported-languages)
@@ -27,6 +38,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 - [Installation](#installation)
 - [Configuration](#configuration)
   - [Device](#device)
+    - [Several people, one toothbrush](#several-people-one-toothbrush)
   - [Header](#header)
   - [Visualization](#visualization)
   - [Sectors](#sectors)
@@ -52,30 +64,37 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 
 ✅ supported · ⏸️ not yet sensible
 
-The readings the card can show depend on what each integration provides:
+What the card can show depends on what each integration provides:
 
-| Reading | Oral-B ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ | Oclean ⁹ |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Live timer | ✓ | ✓ | ○ ¹ | ✓ | — | — |
-| Sectors | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
-| Battery | ✓ + time left ⁵ | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
-| Pressure | ✓ | ✓ | — | ✓ ³ | — | — |
-| Intensity | — | ✓ | — | — | — | — |
-| Mode | ✓ | ✓ + select | — | ✓ + select | — | — |
-| Score | — | — | ✓ | — | — | ✓ |
-| Brush head | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — | — |
-| Ring color | ✓ ⁶ | — | — | — | — | — |
-| Connection | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ |
+| | Oral-B<br>`oralb` | Oral-B<br>`oralb_live` ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ | Oclean ⁹ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **While brushing** | | | | | | | |
+| Live timer | ✓ | ✓ | ✓ | ○ ¹ | ✓ | — | — |
+| Sectors | device-reported | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
+| Pressure | ✓ | ✓ | ✓ | — | ✓ ³ | — | — |
+| Intensity | — | — | ✓ | — | — | — | — |
+| Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | — |
+| **Sessions and history** | | | | | | | |
+| Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions |
+| Catches up on sessions brushed out of range | — | — | ✓ | — | — | ✓ | ✓ |
+| One card per person | — | — | ✓ ¹⁰ | — | — | — | — |
+| Score or face from the handle | — | ✓ face | — | ✓ score | — | — | ✓ score |
+| **Brush and handle** | | | | | | | |
+| Battery | ✓ | ✓ + time left | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
+| Brush head | — | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — | — |
+| Ring color | — | ✓ ⁶ | — | — | — | — | — |
+| Connection | ✓ | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ |
 
 ¹ the Xiaomi broadcast has no live timer/sectors — the card synthesizes a session timer with time-based quadrants\
 ² aligned with the handle's 30s pacer when enabled; the routine length comes from the Brushing Duration sensor (Wave Pro; Wave with laifen_ble 3.0.5+), on older Wave releases from the number entity (3.0.3+)\
 ³ pressure warning, Wave Pro only (needs laifen_ble 3.0.2+)\
 ⁴ anatomical sectors provided by the integration's sector sensor, including revisit modes (e.g. White+); the card falls back to its own time-based calculation if the sensor is absent. Where the integration also publishes how the routine paces itself, the progress bar is divided into one segment per pacing step rather than per zone — a mode that revisits takes more steps than it has zones (Gum Health: ten over six), so a segment per zone would put every boundary in the wrong place\
-⁵ applies to both `oralb` and `oralb_live` — the latter mirrors the built-in integration's entities, so the card reads it identically. Its smiley sensor is shown in the done badge as the handle's own verdict on the finished session ([icon reference](docs/ICONS.md#done-badge)); values that are not decoded yet display their raw name so they can be reported in [#20](https://github.com/mtheli/toothbrush-card/issues/20). Its battery time remaining can be placed as `battery_time` (see [Layout](#layout)): it is converted from the unit the sensor reports, hidden while the sensor is unknown or unavailable, and greyed while the integration marks it as assumed (after a restart, and while the brush sleeps between sessions), as the last known value\
+⁵ mirrors the entities of the built-in `oralb`, so the card reads those identically. From 0.7.51 on it also hands over the sessions it kept since that update, which the week merges with the recorder; a session it did not see itself is not among them. Its smiley sensor is shown in the done badge as the handle's own verdict on the finished session ([icon reference](docs/ICONS.md#done-badge)); values that are not decoded yet display their raw name so they can be reported in [#20](https://github.com/mtheli/toothbrush-card/issues/20). Its battery time remaining can be placed as `battery_time` (see [Layout](#layout)): it is converted from the unit the sensor reports, hidden while the sensor is unknown or unavailable, and greyed while the integration marks it as assumed (after a restart, and while the brush sleeps between sessions), as the last known value\
 ⁶ `oralb_live` 0.7.22+ only — the color the handle's own light ring is set to; the card paints it as the accent when no accent color is configured (see [Header](#header))\
 ⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
 ⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth\
-⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, not for as long as the handle is in reach. The integration's per-zone values are not shown yet: what they measure differs between models, and the quadrants of a recap stay time-based
+⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, not for as long as the handle is in reach. The integration's per-zone values are not shown yet: what they measure differs between models, and the quadrants of a recap stay time-based\
+¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; not available for Sonicare for Kids ([setup](#several-people-one-toothbrush))
 
 **Tested devices**
 
@@ -125,12 +144,6 @@ While nobody brushes — the [last seven days](#while-nobody-brushes) with a mor
 | :---: | :---: | :---: |
 | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-One card per person — [told apart by brush head](#several-people-one-toothbrush), here two people sharing one handle, and a new head waiting to be added:
-
-| Alex | Sam | A new brush head |
-| :---: | :---: | :---: |
-| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
-
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
 | Oral-B | Philips Sonicare | Xiaomi |
@@ -171,12 +184,13 @@ The card automatically detects the language configured in your Home Assistant in
 ## Features
 
 - Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
+- [One card per person](#several-people-one-toothbrush) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
 - Chip-based display for battery, pressure/intensity, brushing mode, score, brush head and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
 - Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
-- The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration offers it (Philips Sonicare BLE), otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
+- The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
 - After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts
 - Charging view: while the brush charges and stays connected, a battery filling up with the level under it, up to a level you can set (80 % by default). A Philips Sonicare is kept awake on its charger for this by the Philips Sonicare BLE integration
 - Session recap banner: green when the routine was completed, red with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
@@ -265,7 +279,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 
 Where everybody has a brush head of their own, each can have a card of their own: one card per person, all for the same device, each with its `person`.
 
-It needs an integration version of `philips_sonicare_ble` that offers **Record the brush head of each session**, with that option switched on, and heads with a chip the handle can read.
+It needs `philips_sonicare_ble` 0.43.0 or later with the option **Record the brush head of each session** switched on, and heads with a chip the handle can read.
 
 - The brush head in the header is blue while the head on the handle is that person's, and grey while it is not. It opens the list of that person's heads. A **+** on it says that there is a head nobody has been named for, on the handle or used in the last 30 days: add it to the person, or say it is not theirs. Of more than four heads it shows the one on the handle and the last used, the rest with **Show all**. Without the header, a line above the card says so.
 - Wear and type of the brush head are those of the person's own head: the one on the handle if it is theirs, else, drawn paler, the one they brushed with last.
