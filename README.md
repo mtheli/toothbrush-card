@@ -90,7 +90,7 @@ What the card can show depends on what each integration provides:
 | | Brand | Models |
 | :---: | :--- | :--- |
 | <img src="images/integrations/oralb.png" alt="Oral-B" width="40"> | Oral-B | iO Series 6 · iO 7/8/9 (Type 3758) · iO 10 · Pro Series D601 |
-| <img src="images/integrations/philips_sonicare_ble.png" alt="Philips Sonicare" width="40"> | Philips Sonicare | DiamondClean Prestige 9900 (HX999x) · DiamondClean Smart (HX992x, HX993x) · DiamondClean 9000 (HX991x) · ExpertClean 7300 (HX960x) · Series 7100 (HX742x) · Series 6500 (HX741x) · Sonicare for Kids (HX6340) |
+| <img src="images/integrations/philips_sonicare_ble.png" alt="Philips Sonicare" width="40"> | Philips Sonicare | DiamondClean Prestige 9900 (HX999x) · DiamondClean Smart (HX992x, HX993x) · DiamondClean 9000 (HX991x) · ExpertClean 7300 (HX960x) · Series 7100 (HX742x) · Series 6500 (HX741x) · Sonicare for Kids (HX6340, HX6600) |
 | <img src="images/integrations/xiaomi_ble.png" alt="Xiaomi" width="40"> | Xiaomi | T700<br>T500 uses the same integration and is expected to work — test reports welcome! |
 | <img src="images/integrations/laifen_ble.png" alt="Laifen" width="40"> | Laifen | Wave · Wave Pro<br>Supported, but no report from a real handle yet — test reports welcome! |
 | <img src="images/integrations/quip_ble.png" alt="quip" width="40"> | quip | Rev Smart (firmware 2.6.4.0) |
