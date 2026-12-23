@@ -311,6 +311,27 @@ integration side would be corrected twice.
 | num_sectors   | 4 \| 6   | auto    | Override sector count. Auto-detected from the integration (Oral-B and Sonicare both expose it); manual override only needed as a fallback (e.g. unknown model or the diagnostic entity disabled) |
 | sector_order  | string[] | —       | Custom sector order (drag & drop in UI)      |
 
+### Sharing one brush
+
+The handle cannot tell who holds it, so `people` says it by rule. Every run of a morning (03:00–14:00) or an evening goes to the first person whose `match` fits, otherwise to the first person without a `match`. The card then offers a button for each person above the day views; `All` is the default.
+
+```yaml
+# Two runs in the same morning or evening: the first is Alex, the second Sam.
+# A single run is Sam's.
+people:
+  - name: Alex
+    match: { order: 1, min_runs: 2 }
+  - name: Sam
+```
+
+| match    | meaning |
+|----------|---------|
+| order    | the run's position in its morning or evening, from 1 |
+| min_runs | that morning or evening has at least this many runs |
+| part     | `morning` or `evening` |
+
+With `merge_touch_ups`, only a run shorter than a minute counts as a touch-up here, so two people brushing back to back stay two runs. A run is attributed with what is known so far: in the example a first run counts for Sam until the second one arrives. History, streak and the line below follow the selection; the live view and the other entities stay per handle.
+
 ### Layout
 
 | Option        | Type     | Default | Description                                  |
@@ -325,6 +346,8 @@ integration side would be corrected twice.
 | idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
 | summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The banner below then stays, for the newest session, in its colour. |
 | pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it is marked — for the week's marks, the line and the recap's verdict alike. As in the manufacturer's app there are two steps: above this share a little firm (a faint amber frame), above 40 % too hard. |
+| people | list    | —       | (YAML only) With `week` or `today`: several people sharing one handle. See [Sharing one brush](#sharing-one-brush). |
+| person | string  | —       | (YAML only) Fix the day views of this card to one of `people`, e.g. one card each. |
 | merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same morning or evening, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
 | show_legend | boolean | true | With `week` or `today`: an ⓘ beside the heading opens a legend over the view, saying what the pills, rings and frames mean. `false` leaves the ⓘ out. Tapping a session explains it in the line below either way. |
 | streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with both places brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |

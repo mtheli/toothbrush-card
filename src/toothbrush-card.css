@@ -1634,3 +1634,28 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     vertical-align: -0.12em;
     margin-right: 1px;
 }
+
+.people-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px 4px;
+}
+
+.person {
+    border: 1px solid var(--divider-color, #e0e0e0);
+    border-radius: 14px;
+    background: none;
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 12px;
+    cursor: pointer;
+}
+
+.person.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+}

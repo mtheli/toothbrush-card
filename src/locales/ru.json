@@ -186,6 +186,7 @@
   "config_idle_view": "Когда не чистят, показывать",
   "config_idle_view_teeth": "Зубы",
   "config_idle_view_today": "Сеансы за сегодня",
+  "people_all": "Все",
   "week_title": "Последние 7 дней",
   "week_count": "Чистка: {n}×",
   "week_pressure_high": "слишком сильный нажим",

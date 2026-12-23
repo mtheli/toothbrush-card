@@ -11,6 +11,7 @@ import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFrom
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
     foldTouchUps, touchUpSplit, brushStreak } from './week-history.js';
+import { PERSON_RUN_S, peopleNames, sessionsForPerson } from './people.js';
 
 // Morning and evening, in the week's rows and under today's rings.
 // The legend's ⓘ (mdi information-outline).
@@ -1474,13 +1475,21 @@ export class ToothbrushCard extends LitElement {
      * of the same session. null while there is nothing to show (not loaded,
      * or no recorder data), which keeps the teeth on screen.
      */
-    _dailySessionList() {
+    _dailySessionList(everybody = false) {
         const base = this._daily?.sessions;
         if (!base) return null;
         // Touch-ups are folded in last, on what is shown only: the loaded
         // list and the latched session stay as they were, so a record of
         // either still finds its own run.
-        const fold = (list) => (this._mergesTouchUps() ? foldTouchUps(list) : list);
+        const person = everybody ? null : this._shownPerson();
+        // Sharing the handle, only a short run is a touch-up: a full one soon
+        // after is the next person.
+        const shorterThan = peopleNames(this.config?.people).length ? PERSON_RUN_S : undefined;
+        const fold = (list) => {
+            const merge = this._mergesTouchUps();
+            if (person) return sessionsForPerson(list, this.config.people, person, merge);
+            return merge ? foldTouchUps(list, undefined, shorterThan) : list;
+        };
         if (!this._completed || !(this._completedAt > 0)) return fold(base);
         this._settleReadingTime(base);
         return fold(mergeSession(base, {
@@ -1490,6 +1499,37 @@ export class ToothbrushCard extends LitElement {
             source: this._completedSource || 'live',
             pressureSeconds: this._completedPressure ?? null,
         }, this.constructor.RECORD_CLOCK_SLACK_MS));
+    }
+
+    /** Whether the held recap is of a run that is not the shown person's. */
+    _latchedIsSomebodyElses() {
+        if (!this._shownPerson()) return false;
+        return !(this._dailySessionList() || []).some((s) => this._isNearest(s, this._completedAt));
+    }
+
+    /** Whose sessions the day views show (`person`, else the one picked); null = everybody. */
+    _shownPerson() {
+        const names = peopleNames(this.config?.people);
+        const name = this.config?.person || this._person;
+        return names.includes(name) ? name : null;
+    }
+
+    _pickPerson(name) {
+        this._person = name;
+        // What was open or picked may be somebody else's session.
+        this._pick = null;
+        this._dailyOpen = null;
+        this.requestUpdate();
+    }
+
+    /** One button per person above the day views, unless the card is fixed to one. */
+    _renderPeople(hass) {
+        const names = peopleNames(this.config?.people);
+        if (!names.length || names.includes(this.config.person)) return '';
+        const shown = this._shownPerson();
+        const button = (name, label) => html`<button type="button" class="person${shown === name ? ' active' : ''}"
+            aria-pressed="${shown === name}" @click="${() => this._pickPerson(name)}">${label}</button>`;
+        return html`<div class="people-row">${button(null, t(hass, 'people_all'))}${names.map((n) => button(n, n))}</div>`;
     }
 
     /**
@@ -1745,7 +1785,7 @@ export class ToothbrushCard extends LitElement {
         if (Math.abs(session.endedAt - at) > slack) return false;
         let best = null;
         let gap = Infinity;
-        for (const s of this._dailySessionList() || []) {
+        for (const s of this._dailySessionList(true) || []) {
             const d = Math.abs(s.endedAt - at);
             if (d <= slack && d < gap) { best = s; gap = d; }
         }
@@ -2748,9 +2788,10 @@ export class ToothbrushCard extends LitElement {
         // The recap still in its hold time stays, unless it was put away.
         // Matched with the same slack as a record of the session, which can
         // shift its ending once more after it was put away.
-        const recapPutAway = latchedRecap && this._dailyClosedFor > 0
+        const recapPutAway = latchedRecap && ((this._dailyClosedFor > 0
             && Math.abs(this._dailyClosedFor - this._completedAt)
-                <= this.constructor.RECORD_CLOCK_SLACK_MS;
+                <= this.constructor.RECORD_CLOCK_SLACK_MS)
+            || (dailySessions !== null && this._latchedIsSomebodyElses()));
         const dailyView = dailyEnabled && !active && !opened && dailySessions !== null
             && (!latchedRecap || recapPutAway);
         // On its charger, with the link up, the brush is shown charging in
@@ -3524,6 +3565,8 @@ export class ToothbrushCard extends LitElement {
 
                 <!-- Chips: configurable via layout.chips (omitted when empty) -->
                 ${chipEls.length ? html`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}
+
+                ${dailyView && !showCharging ? this._renderPeople(hass) : ''}
 
                 <!-- Tooth visual -->
                 <div class="visual-area">

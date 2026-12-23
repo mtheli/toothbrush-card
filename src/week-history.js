@@ -273,12 +273,12 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
  * pressure is the parts' sum only where every part reports one. The list
  * given is not changed.
  */
-export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS) {
+export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = Infinity) {
     const out = [];
     for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
         const prev = out[out.length - 1];
         const start = sessionStart(s);
-        if (prev && start - prev.endedAt <= gapMs) {
+        if (prev && start - prev.endedAt <= gapMs && Math.min(prev.duration, s.duration) < shorterThan) {
             const a = slotOf(sessionStart(prev));
             const b = slotOf(start);
             if (a.day === b.day && a.part === b.part) {
