@@ -297,8 +297,17 @@ same size and nothing overlaps:
 Today's column (weekday, date and both places) is framed in the theme's
 primary colour; every other column keeps the same room for the frame, so
 nothing moves when paging. A day with more sessions than its two places
-shows `+N` beside its date. The streak in the line under the heading is an
-amber flame (`mdi:fire`) with the days.
+shows `+N` beside its date.
+
+The icons around the week:
+
+| Icon | Meaning | Colour |
+| --- | --- | --- |
+| flame (`mdi:fire`) | the streak: how many days in a row both places were brushed, shown from `streak_min` days on | amber `#d97706` |
+| sun, moon (card-own SVG) | the morning and the evening places | secondary text |
+| `mdi:information-outline` | opens the legend of the marks | secondary text |
+| `mdi:tooth-outline` | in the banner: opens the session with its teeth | secondary text |
+| `mdi:calendar-week-outline`, `mdi:calendar-today-outline` | in the same corner: back to the week or to today | secondary text |
 
 The steps are the ones the [done badge](#done-badge) uses, so a week and the
 verdict on its newest session never disagree. A handle without a pressure
@@ -340,7 +349,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,5700 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,6420 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in

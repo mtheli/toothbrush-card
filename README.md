@@ -20,6 +20,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 ## Table of Contents
 
 - [Toothbrush Integrations](#toothbrush-integrations)
+- [Overview](#overview)
+- [What the Symbols Mean](#what-the-symbols-mean)
 - [Screenshots](#screenshots)
 - [Supported Languages](#supported-languages)
 - [Features](#features)
@@ -103,19 +105,40 @@ These entries are only as current as the version they were read against, so each
 
 Want support for another brush? [Open an issue](https://github.com/mtheli/toothbrush-card/issues) — an integration with a live brushing state, or one that hands over the sessions the brush stored (a `get_sessions` service, as `philips_sonicare_ble` and `quip_ble` offer), is what the card needs.
 
+## Overview
+
+While brushing, while nobody brushes, and the compact view (`tooth_style: none`):
+
+| Brushing | Last seven days | Compact |
+| :---: | :---: | :---: |
+| <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
+
+More of them under [Screenshots](#screenshots).
+
+## What the Symbols Mean
+
+| | | | |
+| :---: | :--- | :---: | :--- |
+| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | connected, a session is running | <img src="docs/icons/place_complete.svg" alt="full green pill" width="48"> | week: brushed to the end |
+| <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red | <img src="docs/icons/place_stopped.svg" alt="red pill" width="48"> | week: stopped early |
+| <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/place_firm.svg" alt="pill with a dot" width="48"> | week: a little too firm |
+| <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard | <img src="docs/icons/place_hard.svg" alt="pill with a bar" width="48"> | week: much too hard |
+| <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/place_missed.svg" alt="grey pill" width="48"> | week: not brushed |
+| <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
+| <img src="docs/icons/face_excellent.svg" alt="star eyes" width="28"> | full routine, brushed gently | <img src="docs/icons/face_fair.svg" alt="neutral face" width="28"> | not quite finished, or pressed too hard for long |
+| <img src="docs/icons/face_good.svg" alt="smile" width="28"> | full routine, a little firm or pressure unknown | <img src="docs/icons/face_poor.svg" alt="sad face" width="28"> | less than half the routine |
+
+The same colour always means the same thing: green is fine, amber deserves a look, red is a warning or a session stopped early.
+
+📖 **[Icon & colour reference](docs/ICONS.md)**: every icon the card can show, with its condition and colour.
+
 ## Screenshots
-
-<a href="screenshots/OralB.png"><img src="screenshots/OralB.png" alt="Oral-B" width="500"></a> <a href="screenshots/Sonicare.png"><img src="screenshots/Sonicare.png" alt="Sonicare" width="424"></a>
-
-The compact view (`tooth_style: none`) — shown here with the header and chips still enabled:
-
-<a href="screenshots/Compact.png"><img src="screenshots/Compact.png" alt="Compact" width="424"></a>
 
 During a session — sectors fill in as you brush, and the pressure chip turns red when you press too hard:
 
 | Brushing | Too much pressure | Compact |
 | :---: | :---: | :---: |
-| <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
+| <a href="screenshots/Sonicare.png"><img src="screenshots/Sonicare.png" alt="Sonicare" width="270"></a> | <a href="screenshots/SonicarePressureHigh.png"><img src="screenshots/SonicarePressureHigh.png" alt="Pressure high" width="270"></a> | <a href="screenshots/Compact.png"><img src="screenshots/Compact.png" alt="Compact" width="270"></a> |
 
 Connecting, syncing and charging — the card waits while the brush connects and while it hands over the sessions it stored, and shows the battery filling up while the brush charges:
 
@@ -125,21 +148,27 @@ Connecting, syncing and charging — the card waits while the brush connects and
 
 After a session — the [recap](#session-recap) banner, green for a full routine and red when brushing stopped early:
 
-| Complete | Stopped early | Oral-B |
-| :---: | :---: | :---: |
-| <a href="screenshots/RecapComplete.png"><img src="screenshots/RecapComplete.png" alt="Recap after a complete session" width="270"></a> | <a href="screenshots/RecapAborted.png"><img src="screenshots/RecapAborted.png" alt="Recap after a session that stopped early" width="270"></a> | <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> |
+| Complete | Stopped early |
+| :---: | :---: |
+| <a href="screenshots/RecapComplete.png"><img src="screenshots/RecapComplete.png" alt="Recap after a complete session" width="270"></a> | <a href="screenshots/RecapAborted.png"><img src="screenshots/RecapAborted.png" alt="Recap after a session that stopped early" width="270"></a> |
 
-While nobody brushes — the [last seven days](#while-nobody-brushes) with a morning and an evening place per day, a tap on a weekday for all of its sessions, and today's sessions as rings with `idle_view: today`:
+While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes) shows all of its sessions, and `idle_view: today` draws today's sessions as rings:
 
-| Week | One day | Today |
-| :---: | :---: | :---: |
-| <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
+| One day | Today |
+| :---: | :---: |
+| <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
 One card per person — two people sharing one Philips Sonicare handle, their sessions [told apart by brush head](#several-people-one-toothbrush), and a new head waiting to be added:
 
 | Alex | Sam | A new brush head |
 | :---: | :---: | :---: |
 | <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
+
+Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header):
+
+| Dark theme | Dark theme, week | Accent colour |
+| :---: | :---: | :---: |
+| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="270"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="270"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header in a configured accent colour" width="270"></a> |
 
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
@@ -151,13 +180,11 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
-Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header) or, on an Oral-B handle with `oralb_live`, from the colour its light ring is set to:
+Only on an Oral-B — the handle's own display face in the recap, and with `oralb_live` the header in the colour its light ring is set to:
 
-| Dark theme | Dark theme, week | Accent colour | Oral-B ring colour |
-| :---: | :---: | :---: | :---: |
-| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="199"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="199"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header in a configured accent colour" width="199"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="199"></a> |
-
-Wondering what a specific icon or colour means? The [icon & colour reference](docs/ICONS.md) shows every state icon the card can display, with its trigger condition and colour.
+| Recap | Ring colour |
+| :---: | :---: |
+| <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="270"></a> |
 
 ## Supported Languages
 
@@ -422,7 +449,7 @@ layout:
     bottom_right: mode
 ```
 
-A screenshot of the compact view is in the [Screenshots](#screenshots) section at the top.
+A screenshot of the compact view is in the [Overview](#overview) at the top.
 
 ## Several people, one toothbrush
 

@@ -6,9 +6,11 @@
 // _getPressureClass, _intensityFraction, MODE_ICONS, score tiers, headSvg)
 // and must be kept in sync when that logic changes.
 //
+// Also writes the icons the README shows to docs/icons/.
+//
 // Usage:  node scripts/gen_icon_overview.mjs
 // PNG:    chromium --headless --screenshot=docs/icon-overview.png \
-//           --window-size=1120,5700 --hide-scrollbars docs/icon-overview.html
+//           --window-size=1120,6420 --hide-scrollbars docs/icon-overview.html
 //         The height has to cover the whole page - Chrome captures exactly the
 //         window - so it grows with the reference. See docs/ICONS.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
@@ -39,6 +41,18 @@ const smiley = {};
 for (const key of ['SMILEY_STAR_EYES', 'SMILEY_MEDAL', 'SMILEY_HAPPY',
                    'SMILEY_NEUTRAL', 'SMILEY_SAD', 'SMILEY_UNKNOWN']) {
     smiley[key] = iconsJs.match(new RegExp(`const ${key} = '([^']+)'`))[1];
+}
+
+// Week and today: the ways through the banner live in icons.js, the rest are
+// constants of the card itself.
+const nav = {};
+for (const key of ['open', 'week', 'today']) {
+    nav[key] = iconsJs.match(new RegExp(`NAV_ICONS = \\{[\\s\\S]*?\\b${key}: "([^"]+)"`))[1];
+}
+const cardJs = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8');
+const own = {};
+for (const key of ['FIRE_PATH', 'SUN_PATH', 'MOON_PATH', 'INFO_PATH']) {
+    own[key] = cardJs.match(new RegExp(`const ${key} = '([^']+)'`))[1];
 }
 
 // Card palette (chip colour classes)
@@ -355,6 +369,42 @@ other.push(section('Other colour roles (not state icons)', null, 'Design tones �
     swatch('#9ca3af', 'Muted', 'unavailable states, disconnected icons'),
 ]));
 
+// What stands in place of the teeth while nobody brushes. Mirrors the week in
+// _renderWeek and the .week-* rules in toothbrush-card.css.
+const week = [];
+const TRACK = '#e5e7eb', SECONDARY = '#727272';
+const line = (path) =>
+    `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${SECONDARY}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const place = ({ fill = 'none', ran = 1, rest = 'none', dash = '', opacity = 1, sign = '', signColor = '#fff', mark = '' }) => `
+    <svg width="48" height="32" viewBox="0 0 48 32">
+      <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="7"/></clipPath>
+      <g clip-path="url(#place)"><rect x="2" y="3" width="44" height="18" fill="${rest}"/><rect x="2" y="3" width="${44 * ran}" height="18" fill="${fill}"/></g>
+      ${dash ? `<rect x="2.5" y="3.5" width="43" height="17" rx="6.5" fill="none" stroke="${SECONDARY}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>` : ''}
+      ${sign === '?' ? `<text x="24" y="16.5" font-size="12" font-weight="600" text-anchor="middle" fill="${SECONDARY}">?</text>`
+        : sign ? `<path d="${sign}" fill="none" stroke="${signColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${mark === 'dot' ? `<circle cx="24" cy="27" r="2.5" fill="${C.amber}"/>` : mark === 'bar' ? `<rect x="8" y="25.5" width="32" height="3" rx="1.5" fill="${C.amber}"/>` : ''}
+    </svg>`;
+const CHECK = 'M20 12.2l3 3 5.5-6', DASH = 'M9 12h6';
+week.push(section('Around the week', ['all integrations'], 'The streak stands in the line under the heading, from streak_min days in a row on. Tooth and calendar share one corner of the banner and swap, so it always offers the one way that leads somewhere.', [
+    cell(svg(own.FIRE_PATH, C.amber), 'streak', 'mdi:fire — days in a row with both places brushed', '#d97706'),
+    cell(line(own.SUN_PATH), 'morning', 'card-own SVG', 'theme text colour (secondary)'),
+    cell(line(own.MOON_PATH), 'evening', 'card-own SVG', 'theme text colour (secondary)'),
+    cell(svg(own.INFO_PATH, SECONDARY), 'legend', 'mdi:information-outline — explains the marks', 'theme text colour (secondary)'),
+    cell(svg(nav.open, SECONDARY), 'open the session', 'mdi:tooth-outline — shows it with its teeth', 'theme text colour (secondary)'),
+    cell(svg(nav.week, SECONDARY), 'back to the week', 'mdi:calendar-week-outline', 'theme text colour (secondary)'),
+    cell(svg(nav.today, SECONDARY), 'back to today', 'mdi:calendar-today-outline — with idle_view: today', 'theme text colour (secondary)'),
+]));
+week.push(section('Places', ['all integrations'], 'One pill per morning and evening, filled as far as the session ran. Red means stopped early and nothing else; how hard it was brushed is the amber mark underneath.', [
+    cell(place({ fill: C.green, sign: CHECK }), 'complete', 'full pill with a ✓', '#16a34a'),
+    cell(place({ fill: C.red, ran: 0.6, rest: 'rgba(220,38,38,.22)', sign: DASH }), 'stopped early', 'filled as far as it ran, with a dash', '#dc2626'),
+    cell(place({ fill: C.green, sign: CHECK, mark: 'dot' }), 'a little firm', 'dot — more than pressure_limit (10 %) too hard', '#d97706'),
+    cell(place({ fill: C.green, sign: CHECK, mark: 'bar' }), 'too hard', 'bar — more than 40 % too hard', '#d97706'),
+    cell(place({ rest: TRACK }), 'not brushed', 'the empty track', '#e5e7eb (theme divider)'),
+    cell(place({ dash: '4 3', opacity: 0.7 }), 'still to come', 'dashed outline', 'theme text colour (secondary)'),
+    cell(place({ dash: '0.5 3', opacity: 0.5 }), 'no data', 'dotted outline — older than the data reaches', 'theme text colour (secondary)'),
+    cell(place({ dash: '4 3', sign: '?' }), 'brush head unknown', 'with a person set: not recognised or not assigned', 'theme text colour (secondary)'),
+]));
+
 const html = `<!doctype html>
 <html>
 <head>
@@ -409,12 +459,39 @@ ${group('Chips &amp; corner markers',
 ${group('Done badge',
     'Not a chip, and the one exception to the grid above: a single verdict on the session that just finished, latched at its end and cleared at the next start. There is one slot for it, and exactly one of the two below fills it - which of them depends on the handle, not on a setting.',
     badge)}
+${group('Week and today',
+    'What stands in place of the teeth while nobody brushes (idle_view: week or today). Marks rather than icons in the MDI sense, in the same palette as everything above.',
+    week)}
 ${group('Palette',
     'Tones that carry no state of their own.',
     other)}
 </body>
 </html>
 `;
-mkdirSync(join(repoRoot, 'docs'), { recursive: true });
+// The few icons the README explains, as files of their own: a README cannot
+// hold inline SVG. Same drawings as above.
+const readmeIcons = {
+    bluetooth: svg(conn.bluetooth_transfer, C.btActive),
+    battery: svg(mdiBattery80, C.green),
+    pressure_ok: pressureBars(2, C.green),
+    pressure_high: pressureBars('all', C.red),
+    head: headSvg(3, C.green),
+    head_person: svg(headPath, C.btActive),
+    face_excellent: svg(smiley.SMILEY_STAR_EYES, C.green),
+    face_good: svg(smiley.SMILEY_HAPPY, C.green),
+    face_fair: svg(smiley.SMILEY_NEUTRAL, C.amber),
+    face_poor: svg(smiley.SMILEY_SAD, C.red),
+    place_complete: place({ fill: C.green, sign: CHECK }),
+    place_stopped: place({ fill: C.red, ran: 0.6, rest: 'rgba(220,38,38,.22)', sign: DASH }),
+    place_firm: place({ fill: C.green, sign: CHECK, mark: 'dot' }),
+    place_hard: place({ fill: C.green, sign: CHECK, mark: 'bar' }),
+    place_missed: place({ rest: TRACK }),
+    streak: svg(own.FIRE_PATH, C.amber),
+};
+mkdirSync(join(repoRoot, 'docs/icons'), { recursive: true });
+for (const [name, drawing] of Object.entries(readmeIcons)) {
+    writeFileSync(join(repoRoot, `docs/icons/${name}.svg`),
+        drawing.trim().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') + '\n');
+}
 writeFileSync(join(repoRoot, 'docs/icon-overview.html'), html);
 console.log('written: docs/icon-overview.html,', html.length, 'bytes');
