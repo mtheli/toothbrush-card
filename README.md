@@ -17,6 +17,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
 </p>
 
+> 🆕 **Beta: one card per person.** Two people, one toothbrush handle? Each can have a card with their own sessions, week and streak, told apart by the brush head. It works with Philips Sonicare handles that store the brush head with each session. How to try it: [#37](https://github.com/mtheli/toothbrush-card/issues/37).
+
 ## Table of Contents
 
 - [Toothbrush Integrations](#toothbrush-integrations)
