@@ -23,6 +23,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 - [Overview](#overview)
 - [What the Symbols Mean](#what-the-symbols-mean)
 - [Screenshots](#screenshots)
+- [One Card per Person](#one-card-per-person)
 - [Supported Languages](#supported-languages)
 - [Features](#features)
 - [Community](#community)
@@ -157,12 +158,6 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-One card per person — two people sharing one Philips Sonicare handle, their sessions [told apart by brush head](docs/SEVERAL_PEOPLE.md), and a new head waiting to be added:
-
-| Alex | Sam | A new brush head |
-| :---: | :---: | :---: |
-| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
-
 Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header):
 
 | Dark theme | Dark theme, week | Accent colour |
@@ -184,6 +179,20 @@ Only on an Oral-B — the handle's own display face in the recap, and with `oral
 | Recap | Ring colour |
 | :---: | :---: |
 | <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="270"></a> |
+
+## One Card per Person
+
+Two people, one handle? Give each of them a card of their own. The card tells the sessions apart by the brush head, so each shows that person's own week, average, streak and brush head wear:
+
+| Alex | Sam | A new brush head |
+| :---: | :---: | :---: |
+| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
+
+Set `person` on each card and assign the brush heads right there: a **+** on the card points out a new one. Sessions already brushed with that head are sorted in as well.
+
+This works with a Philips Sonicare whose brush heads carry a chip, and needs `philips_sonicare_ble` 0.43.0 or later.
+
+👥 **[Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)**: how to set it up, and what happens to heads and sessions nobody is named for.
 
 ## Supported Languages
 
@@ -207,7 +216,7 @@ The card automatically detects the language configured in your Home Assistant in
 ## Features
 
 - Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
-- [One card per person](docs/SEVERAL_PEOPLE.md) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
+- [One card per person](#one-card-per-person) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
 - Chip-based display for battery, pressure/intensity, brushing mode, score, brush head and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
