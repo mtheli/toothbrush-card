@@ -127,8 +127,9 @@ More of them under [Screenshots](#screenshots).
 | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
 | <img src="docs/icons/face_excellent.svg" alt="star eyes" width="28"> | full routine, brushed gently | <img src="docs/icons/face_fair.svg" alt="neutral face" width="28"> | not quite finished, or pressed too hard for long |
 | <img src="docs/icons/face_good.svg" alt="smile" width="28"> | full routine, a little firm or pressure unknown | <img src="docs/icons/face_poor.svg" alt="sad face" width="28"> | less than half the routine |
+| <img src="docs/icons/score.svg" alt="star" width="28"> | score of the session, in place of the face (Xiaomi, Oclean): full from 85, half from 60, else an outline | <img src="docs/icons/place_unknown.svg" alt="dashed pill with a question mark" width="48"> | week, with a `person`: brush head not recognised or not assigned |
 
-The card works the faces out from time and pressure; with `oralb_live` they are the ones the Oral-B handle showed itself.
+The card works the faces out from time and pressure; with `oralb_live` they are the ones the Oral-B handle showed itself. A Xiaomi or an Oclean reports a score instead, so its recap carries the star.
 
 The same colour always means the same thing: green is fine, amber deserves a look, red is a warning or a session stopped early.
 
