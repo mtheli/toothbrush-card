@@ -128,6 +128,8 @@ More of them under [Screenshots](#screenshots).
 | <img src="docs/icons/face_excellent.svg" alt="star eyes" width="28"> | full routine, brushed gently | <img src="docs/icons/face_fair.svg" alt="neutral face" width="28"> | not quite finished, or pressed too hard for long |
 | <img src="docs/icons/face_good.svg" alt="smile" width="28"> | full routine, a little firm or pressure unknown | <img src="docs/icons/face_poor.svg" alt="sad face" width="28"> | less than half the routine |
 
+The card works the faces out from time and pressure; with `oralb_live` they are the ones the Oral-B handle showed itself.
+
 The same colour always means the same thing: green is fine, amber deserves a look, red is a warning or a session stopped early.
 
 📖 **[Icon & colour reference](docs/ICONS.md)**: every icon the card can show, with its condition and colour.
@@ -174,7 +176,7 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
-Only on an Oral-B — the handle's own display face in the recap, and with `oralb_live` the header in the colour its light ring is set to:
+On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare the card works it out from time and pressure. The header can take the colour the light ring is set to:
 
 | Recap | Ring colour |
 | :---: | :---: |
