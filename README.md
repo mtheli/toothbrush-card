@@ -177,7 +177,7 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
-On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare the card works it out from time and pressure. The header can take the colour the light ring is set to:
+On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header can take the colour the light ring is set to:
 
 | Recap | Ring colour |
 | :---: | :---: |
@@ -378,7 +378,7 @@ integration side would be corrected twice.
 |---------------|----------|---------|----------------------------------------------|
 | idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
 | summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The banner below then stays, for the newest session, in its colour. |
-| pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it is marked — for the week's marks, the line and the recap's verdict alike. As in the manufacturer's app there are two steps: above this share a little firm (a faint amber frame), above 40 % too hard. |
+| pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it is marked — for the week's marks, the line and the recap's verdict alike. There are two steps: above this share a little firm (an amber dot under the pill), above 40 % too hard (an amber bar). |
 | merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same morning or evening, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
 | show_legend | boolean | true | With `week` or `today`: an ⓘ beside the heading opens a legend over the view, saying what the pills, rings and frames mean. `false` leaves the ⓘ out. Tapping a session explains it in the line below either way. |
 | streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with both places brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |
