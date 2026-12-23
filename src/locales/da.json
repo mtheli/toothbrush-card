@@ -278,6 +278,7 @@
   "order_unsaved": "Ikke gemt endnu.",
   "order_two": "Tilføj en person mere.",
   "order_half": "Vælg lige så mange personer, som der var sessioner, eller „Uklart“.",
+  "order_edit": "Et skøn. Kan ændres i korteditoren.",
   "order_admin": "Kun en administrator kan ændre dette.",
   "order_unsupported": "Kræver Home Assistant 2025.12 eller nyere.",
   "order_setup": "Angiv i korteditoren under „Delt børste“, hvem der børster først.",

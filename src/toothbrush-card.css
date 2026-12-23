@@ -1700,5 +1700,10 @@ button.week-place.unsure .week-pill {
 .week-pill.tentative .week-sign.minus { background: #dc2626; }
 .daily-ring.tentative .daily-arc { opacity: 0.55; }
 .heads-hint.order-hint { cursor: default; }
+.order-row { display: flex; align-items: center; gap: 10px; }
+.order-no {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; font-weight: 700;
+    text-align: center; background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff);
+}
 .heads-hint.heads-progress { width: auto; cursor: default; }
 .heads-progress .sync-bar { width: 100%; margin-top: 6px; }

@@ -278,6 +278,7 @@
   "order_unsaved": "尚未保存。",
   "order_two": "请添加第二个人。",
   "order_half": "请选择与刷牙次数相同的人数，或选择“不确定”。",
+  "order_edit": "仅为估计，可在卡片编辑器中更改。",
   "order_admin": "只有管理员可以更改。",
   "order_unsupported": "需要 Home Assistant 2025.12 或更高版本。",
   "order_setup": "请在卡片编辑器的“共用牙刷”中设置谁先刷牙。",

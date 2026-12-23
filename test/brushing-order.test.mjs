@@ -158,7 +158,7 @@ describe('a card per person without brush heads', () => {
         assert.match(sam, /tentative/);
         assert.match(alex, /more sessions than people/);
         // Nothing about brush heads on a handle that has none to tell.
-        assert.doesNotMatch(alex + sam, /heads-btn|brush head/i);
+        assert.doesNotMatch(alex + sam, /heads-btn"|brush head/i);
     });
     test('a change made once reaches every card', async (t) => {
         const h = home(days());
@@ -246,6 +246,19 @@ describe('a card per person without brush heads', () => {
         const alone = await card(t, home(list, null), null);
         await alone.show();
         assert.equal(alone.el._dailySessionList().length, 1);
+    });
+    test('the people in the header show the order, and only that', async (t) => {
+        const a = await card(t, home(days(), three), ALEX);
+        const shut = await a.show();
+        assert.match(shut, /order-btn/);
+        assert.doesNotMatch(shut, /order-panel/);
+        a.el._toggleHeads();
+        const open = await a.show();
+        assert.match(open, /order-panel[\s\S]*Alex[\s\S]*brushes first[\s\S]*Kim[\s\S]*Unclear[\s\S]*Alex, Kim/);
+        assert.doesNotMatch(open, /Remove|undefined/);
+        for (const [rule, person] of [[null, ALEX], [two, null]]) {
+            assert.doesNotMatch(await (await card(t, home(days(), rule), person)).show(), /order-btn/);
+        }
     });
     test('says what is missing', async (t) => {
         assert.match(await (await card(t, home(days(), null), ALEX)).show(), /Set who brushes first/);

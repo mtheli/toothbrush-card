@@ -278,6 +278,7 @@
   "order_unsaved": "Aún sin guardar.",
   "order_two": "Añade una segunda persona.",
   "order_half": "Elige tantas personas como sesiones hubo, o «No está claro».",
+  "order_edit": "Es una estimación. Se cambia en el editor de la tarjeta.",
   "order_admin": "Solo un administrador puede cambiarlo.",
   "order_unsupported": "Requiere Home Assistant 2025.12 o posterior.",
   "order_setup": "Indica quién se cepilla primero en el editor de la tarjeta, en «Cepillo compartido».",

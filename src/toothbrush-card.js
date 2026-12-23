@@ -22,6 +22,7 @@ const CHEVRON_RIGHT_PATH = 'M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z';
 const CHECK_PATH = 'M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z';
 const FIRE_PATH = 'M17.66 11.2c-.23-.3-.51-.56-.77-.82-.67-.6-1.43-1.03-2.07-1.66C13.33 7.26 13 4.85 13.95 3c-.95.23-1.78.75-2.49 1.32-2.59 2.08-3.61 5.75-2.39 8.9.04.1.08.2.08.33 0 .22-.15.42-.35.5-.23.1-.47.04-.66-.12a.6.6 0 0 1-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78 10 4.87 12.3 5 14.47c.06.5.12 1 .29 1.5.14.6.41 1.2.71 1.73 1.08 1.73 2.95 2.97 4.96 3.22 2.14.27 4.43-.12 6.07-1.6 1.83-1.66 2.47-4.32 1.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16 6.3c-.28.24-.74.5-1.1.6-1.12.4-2.24-.16-2.9-.82 1.19-.28 1.9-1.16 2.11-2.05.17-.8-.15-1.46-.28-2.23-.12-.74-.1-1.37.17-2.06.19.38.39.76.63 1.06.77 1 1.98 1.44 2.24 2.8.04.14.06.28.06.43.03.82-.33 1.72-.93 2.27z';
 // A brush head: bristles on a neck.
+const PEOPLE_PATH = 'M16 17v2H2v-2s0-4 7-4 7 4 7 4m-3.5-9.5A3.5 3.5 0 1 0 9 11a3.5 3.5 0 0 0 3.5-3.5m3.44 5.5A5.32 5.32 0 0 1 18 17v2h4v-2s0-3.63-6.06-4M15 4a3.39 3.39 0 0 0-1.93.59 5 5 0 0 1 0 5.82A3.39 3.39 0 0 0 15 11a3.5 3.5 0 0 0 0-7z';
 const HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0 0 1-3-3V3a1 1 0 0 1 1-1zm1 2v2h1.4V4zm2.3 0v2h1.4V4zM13.6 4v2H15V4z';
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
@@ -1541,6 +1542,32 @@ export class ToothbrushCard extends LitElement {
             : !this._rule.order.includes(person) ? 'order_not_in' : null;
         return key ? html`<div class="heads-hint order-hint">${t(hass, key)
             .replace('{name}', this._personName(hass, person))}</div>` : '';
+    }
+
+    /** The people in the header: opens the order the sessions went by. */
+    _orderButton(hass) {
+        if (!this._rule) return '';
+        const label = t(hass, 'order_title');
+        return html`<button class="heads-btn order-btn" title="${label}"
+                aria-label="${label}" aria-expanded="${!!this._headsOpen}" @click=${() => this._toggleHeads()}>
+            <svg class="conn-icon active" viewBox="0 0 24 24" fill="currentColor"><path d="${PEOPLE_PATH}"/></svg></button>`;
+    }
+
+    /** The order as set, to look up why a session is whose; changed in the card editor. */
+    _orderPanel(hass) {
+        if (!this._headsOpen || !this._rule) return '';
+        const { order, fewer } = this._rule;
+        const text = (key) => t(hass, key);
+        return html`<div class="heads-panel order-panel" role="group" aria-label="${text('order_title')}">
+            <div class="heads-head"><span>${text('order_title')}</span>
+                <button class="legend-close" aria-label="${text('heads_close')}" @click=${() => this._toggleHeads(false)}>×</button></div>
+            ${order.map((p, i) => html`<div class="order-row"><span class="order-no">${i + 1}</span>
+                <span>${this._personName(hass, p)} <span class="heads-sub">${text(i ? 'order_next' : 'order_first')}</span></span></div>`)}
+            ${order.slice(1).map((_, i) => html`<div><div class="heads-sub">${
+                text(i ? 'order_some' : 'order_one').replace('{n}', i + 1)}</div>${
+                fewer[i + 1]?.map((p) => this._personName(hass, p)).join(', ') || text('order_open')}</div>`)}
+            <div class="heads-note">${text('order_edit')}</div>
+        </div>`;
     }
 
     /** The head on the handle, as the integration last read it. */
@@ -3754,7 +3781,7 @@ export class ToothbrushCard extends LitElement {
                         ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
                     </div>
                     <div class="header-icons">
-                        ${headPerson ? this._headButton(hass, person) : ''}
+                        ${headPerson ? this._headButton(hass, person) : person ? this._orderButton(hass) : ''}
                         <svg class="conn-icon ${btActive || btReading ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
                              viewBox="0 0 24 24" fill="currentColor">
                             <title>${!btConnected ? t(hass, 'conn_bt_disconnected')
@@ -3810,6 +3837,7 @@ export class ToothbrushCard extends LitElement {
                 ${headPerson ? this._headProgress(hass, btConnected) : ''}
                 ${headPerson ? this._headPanel(hass, person, showHeader) : ''}
                 ${person ? this._orderHint(hass, person) : ''}
+                ${person && !headPerson ? this._orderPanel(hass) : ''}
 
                 <!-- Chips: configurable via layout.chips (omitted when empty) -->
                 ${chipEls.length ? html`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}

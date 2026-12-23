@@ -278,6 +278,7 @@
   "order_unsaved": "Noch nicht gespeichert.",
   "order_two": "Füge eine zweite Person hinzu.",
   "order_half": "Wähle so viele Personen, wie geputzt haben, oder „Unklar“.",
+  "order_edit": "Eine Schätzung. Änderbar im Karten-Editor.",
   "order_admin": "Das kann nur ein Administrator ändern.",
   "order_unsupported": "Benötigt Home Assistant 2025.12 oder neuer.",
   "order_setup": "Lege im Karten-Editor unter „Gemeinsame Bürste“ fest, wer zuerst putzt.",

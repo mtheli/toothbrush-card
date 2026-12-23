@@ -278,6 +278,7 @@
   "order_unsaved": "Not saved yet.",
   "order_two": "Add a second person.",
   "order_half": "Choose as many people as there were sessions, or Unclear.",
+  "order_edit": "An estimate. Can be changed in the card editor.",
   "order_admin": "Only an administrator can change this.",
   "order_unsupported": "Needs Home Assistant 2025.12 or later.",
   "order_setup": "Set who brushes first in the card editor, under Shared brush.",

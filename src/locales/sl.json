@@ -278,6 +278,7 @@
   "order_unsaved": "Še ni shranjeno.",
   "order_two": "Dodaj drugo osebo.",
   "order_half": "Izberi toliko oseb, kolikor je bilo ščetkanj, ali »Nejasno«.",
+  "order_edit": "Ocena. Spremeniti jo je mogoče v urejevalniku kartice.",
   "order_admin": "To lahko spremeni samo skrbnik.",
   "order_unsupported": "Zahteva Home Assistant 2025.12 ali novejši.",
   "order_setup": "V urejevalniku kartice pod »Skupna ščetka« določi, kdo si zobe ščetka prvi.",

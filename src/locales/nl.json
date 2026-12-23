@@ -278,6 +278,7 @@
   "order_unsaved": "Nog niet opgeslagen.",
   "order_two": "Voeg een tweede persoon toe.",
   "order_half": "Kies evenveel personen als er sessies waren, of ‘Onduidelijk’.",
+  "order_edit": "Een schatting. Te wijzigen in de kaarteditor.",
   "order_admin": "Alleen een beheerder kan dit wijzigen.",
   "order_unsupported": "Vereist Home Assistant 2025.12 of nieuwer.",
   "order_setup": "Stel in de kaarteditor onder ‘Gedeelde borstel’ in wie eerst poetst.",

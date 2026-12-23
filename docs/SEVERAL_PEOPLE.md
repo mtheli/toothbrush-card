@@ -52,6 +52,7 @@ For handles that do not tell their brush heads apart, such as an Oral-B. It need
 | fewer | whoever you named for that number, else **?** |
 | more | nobody, all of them are **?** |
 
+- The people symbol in the header shows the order that applies, and who it was when not everybody brushed.
 - A swapped order goes unnoticed: the first session is always the first person's.
 - While the morning or evening is not over, a session that may still change hands has a dashed outline. It counts already.
 - A run of less than a minute, within five minutes of the last one, is a touch-up by the same person. A longer one is the next person.
