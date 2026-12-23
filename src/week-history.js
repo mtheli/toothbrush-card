@@ -275,14 +275,15 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
  * does. Not with another brush head: that is somebody else. The folded session ends with its last part, runs as long as its
  * parts together and keeps them in `parts` ({duration, endedAt}); its high
  * pressure is the parts' sum only where every part reports one. The list
- * given is not changed.
+ * given is not changed. `shorterThan` (seconds): a run that long or longer is
+ * no touch-up, for people brushing right after one another.
  */
-export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS) {
+export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = Infinity) {
     const out = [];
     for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
         const prev = out[out.length - 1];
         const start = sessionStart(s);
-        if (prev && start - prev.endedAt <= gapMs && sameHead(prev, s)) {
+        if (prev && start - prev.endedAt <= gapMs && s.duration < shorterThan && sameHead(prev, s)) {
             const a = slotOf(sessionStart(prev));
             const b = slotOf(start);
             if (a.day === b.day && a.part === b.part) {

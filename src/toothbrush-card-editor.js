@@ -5,6 +5,7 @@ import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          CARD_VERSION, BUILD_DATE } from './toothbrush-card.js';
 import { t } from './translations.js';
 import { HEAD_INTEGRATIONS } from './brush-heads.js';
+import { cleanRule, MAX_PEOPLE, saveRule, usesOrder, watchRule } from './brush-order.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 
 export class ToothbrushCardEditor extends LitElement {
@@ -15,6 +16,9 @@ export class ToothbrushCardEditor extends LitElement {
             _config: { state: true },
             _dragIndex: { state: true },
             _overIndex: { state: true },
+            _rule: { state: true },
+            _ruleDraft: { state: true },
+            _ruleNote: { state: true },
         };
     }
 
@@ -22,9 +26,18 @@ export class ToothbrushCardEditor extends LitElement {
         super();
         this._dragIndex = -1;
         this._overIndex = -1;
+        // The order people brush in: `_rule` as stored for the handle, not
+        // part of this card's config; `_ruleDraft` while it is being changed.
+        this._unwatchRule();
+    }
+
+    disconnectedCallback() {
+        super.disconnectedCallback?.();
+        this._unwatchRule();
     }
 
     setConfig(config) {
+        if (this._ruleFor && this._ruleFor !== config.device_id) this._unwatchRule();
         this._config = config;
     }
 
@@ -87,6 +100,140 @@ export class ToothbrushCardEditor extends LitElement {
     _filesHeads() {
         if (!this.hass || !this._config?.device_id) return false;
         return HEAD_INTEGRATIONS.has(this._deviceIds()?.integration);
+    }
+
+    /** Whether they can be told apart by the order people brush in instead. */
+    _usesOrder() {
+        if (!this.hass || !this._config?.device_id) return false;
+        return usesOrder(this._deviceIds());
+    }
+
+    _watchRule() {
+        const id = this._config.device_id;
+        if (this.isConnected === false || this._ruleFor === id) return;
+        this._unwatchRule();
+        this._ruleFor = id;
+        this._endRule = watchRule(this.hass, id, (rule, supported) => {
+            this._rule = rule;
+            this._ruleSupported = supported;
+        });
+    }
+
+    _unwatchRule() {
+        this._endRule?.();
+        this._endRule = null;
+        this._ruleFor = null;
+        // undefined: not answered yet.
+        this._rule = undefined;
+        this._ruleSupported = true;
+        this._ruleDraft = null;
+        this._ruleNote = null;
+    }
+
+    /** The order on screen: as being changed, as stored, or begun with this card's person. */
+    _shownRule() {
+        return this._ruleDraft || this._rule
+            || { order: this._config.person ? [this._config.person] : [], fewer: {} };
+    }
+
+    _changeRule(order, fewer = this._shownRule().fewer) {
+        // Somebody taken out is taken out everywhere. A choice begun but not
+        // finished is kept while editing; only a whole one is saved.
+        const kept = {};
+        for (let n = 1; n < order.length; n++) {
+            kept[n] = (fewer[n] || []).filter((p) => order.includes(p));
+        }
+        this._ruleDraft = { order, fewer: kept };
+        this._ruleNote = null;
+    }
+
+    _moveInRule(i, by) {
+        const order = [...this._shownRule().order];
+        [order[i], order[i + by]] = [order[i + by], order[i]];
+        this._changeRule(order);
+    }
+
+    /** Who it was when only `n` brushed: tapped on or off, the first one tapped gives way. */
+    _pickFewer(n, person) {
+        const { order, fewer } = this._shownRule();
+        const now = fewer[n] || [];
+        const picked = person === null ? []
+            : now.includes(person) ? now.filter((p) => p !== person) : [...now, person].slice(-n);
+        this._changeRule(order, { ...fewer, [n]: picked });
+    }
+
+    async _saveRule() {
+        if (this._ruleSaving) return;
+        this._ruleSaving = true;
+        const id = this._config.device_id;
+        const draft = this._shownRule();
+        let note = 'heads_saved';
+        try {
+            await saveRule(this.hass, id, cleanRule(draft));
+            // Changed again meanwhile: that is still to save.
+            if (this._ruleDraft === draft) this._ruleDraft = null;
+        } catch (e) {
+            console.warn('toothbrush-card: the brushing order was not saved', e);
+            note = 'heads_failed';
+        }
+        this._ruleSaving = false;
+        if (this._config.device_id === id) this._ruleNote = note;
+    }
+
+    /** The people sharing the handle: once for all its cards, with a button of its own. */
+    _renderRule() {
+        this._watchRule();
+        if (!this._config.person && !this._rule && !this._ruleDraft) return '';
+        const text = (key) => t(this.hass, key);
+        const box = (content) => html`<div class="field rule-box">
+            <div class="rule-title">${text('order_title')}</div>
+            <div class="rule-note">${text('order_note')}</div>${content}</div>`;
+        if (this._rule === undefined) return box('');
+        if (!this._ruleSupported) return box(html`<div class="rule-note">${text('order_unsupported')}</div>`);
+        const { order, fewer } = this._shownRule();
+        const admin = this.hass.user?.is_admin !== false;
+        const name = (p) => this.hass.states[p]?.attributes?.friendly_name || p.replace(/^person\./, '');
+        const counts = Array.from({ length: Math.max(0, order.length - 1) }, (_, i) => i + 1);
+        // One alone needs no order; nobody takes the rule away.
+        const half = counts.some((n) => fewer[n]?.length && fewer[n].length < n);
+        const ready = !!this._ruleDraft && order.length !== 1 && !half;
+        return box(html`
+            ${order.map((p, i) => html`<div class="rule-row">
+                <span class="rule-no">${i + 1}</span>
+                <span class="rule-who">${name(p)} <span>${text(i ? 'order_next' : 'order_first')}</span></span>
+                ${admin ? html`
+                    <button class="rule-btn" ?disabled=${!i} title="${text('order_up')}" aria-label="${text('order_up')}: ${name(p)}"
+                        @click=${() => this._moveInRule(i, -1)}>↑</button>
+                    <button class="rule-btn" ?disabled=${i === order.length - 1} title="${text('order_down')}" aria-label="${text('order_down')}: ${name(p)}"
+                        @click=${() => this._moveInRule(i, 1)}>↓</button>
+                    <button class="rule-btn" aria-label="${text('heads_remove')}: ${name(p)}"
+                        @click=${() => this._changeRule(order.filter((x) => x !== p))}>${text('heads_remove')}</button>` : ''}
+            </div>`)}
+            ${admin && order.length < MAX_PEOPLE ? html`<ha-selector
+                .hass=${this.hass}
+                .selector=${{ entity: { filter: { domain: 'person' }, exclude_entities: order } }}
+                .required=${false}
+                .value=${''}
+                .label=${text('order_add')}
+                @value-changed=${(ev) => {
+                    ev.stopPropagation?.();
+                    const p = ev.detail.value;
+                    if (p && !order.includes(p)) this._changeRule([...order, p]);
+                }}
+            ></ha-selector>` : ''}
+            ${counts.map((n) => {
+                const picked = fewer[n] || [];
+                const chip = (label, on, person) => html`<button class="rule-btn ${on ? 'on' : ''}" aria-pressed="${on}"
+                    ?disabled=${!admin} @click=${() => this._pickFewer(n, person)}>${label}</button>`;
+                return html`<div class="rule-ask">${text(n === 1 ? 'order_one' : 'order_some').replace('{n}', n)}</div>
+                    <div class="rule-chips">${order.map((p) => chip(name(p), picked.includes(p), p))}${
+                        chip(text('order_open'), !picked.length, null)}</div>`;
+            })}
+            ${admin ? html`<div class="rule-end">
+                <span class="rule-note" role="status">${order.length === 1 ? text('order_two') : half ? text('order_half')
+                    : this._ruleNote ? text(this._ruleNote) : this._ruleDraft ? text('order_unsaved') : ''}</span>
+                <button class="rule-btn save" ?disabled=${!ready} @click=${() => this._saveRule()}>${text('order_save')}</button>
+            </div>` : html`<div class="rule-note">${text('order_admin')}</div>`}`);
     }
 
     /** Whether this device keeps a record of its own sessions. */
@@ -600,7 +747,7 @@ export class ToothbrushCardEditor extends LitElement {
                     ></ha-selector>
                 </div>
 
-                ${this._filesHeads() ? html`
+                ${this._filesHeads() || this._usesOrder() ? html`
                 <div class="field">
                     <ha-selector
                         .hass=${this.hass}
@@ -610,8 +757,9 @@ export class ToothbrushCardEditor extends LitElement {
                         .label=${t(this.hass, 'config_person')}
                         @value-changed=${(ev) => this._valueChanged('person', ev.detail.value || '')}
                     ></ha-selector>
-                    <div class="sector-mode-hint">${t(this.hass, 'config_person_hint')}</div>
+                    <div class="sector-mode-hint">${t(this.hass, this._filesHeads() ? 'config_person_hint' : 'config_person_hint_order')}</div>
                 </div>` : ''}
+                ${this._usesOrder() ? this._renderRule() : ''}
 
                 <div class="group-label">${t(this.hass, 'group_header')}</div>
                 <div class="field row">
@@ -1004,6 +1152,74 @@ export class ToothbrushCardEditor extends LitElement {
                 border-radius: 50%;
                 border: 1px solid var(--divider-color, #e0e0e0);
                 vertical-align: baseline;
+            }
+            .rule-box {
+                border: 1px solid var(--divider-color, #e0e0e0);
+                border-radius: 12px;
+                padding: 14px;
+                display: grid;
+                gap: 10px;
+            }
+            .rule-title, .rule-ask {
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--primary-text-color);
+            }
+            .rule-note {
+                font-size: 12px;
+                color: var(--secondary-text-color, #888);
+            }
+            .rule-row, .rule-chips, .rule-end {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+            .rule-no {
+                flex: none;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 22px;
+                text-align: center;
+                background: var(--primary-color, #03a9f4);
+                color: var(--text-primary-color, #fff);
+            }
+            .rule-who {
+                flex: 1;
+                min-width: 0;
+                font-size: 14px;
+                color: var(--primary-text-color);
+            }
+            .rule-who span {
+                font-size: 13px;
+                color: var(--secondary-text-color, #888);
+            }
+            .rule-end {
+                justify-content: flex-end;
+            }
+            .rule-btn {
+                background: none;
+                border: 1px solid var(--divider-color, #e0e0e0);
+                border-radius: 16px;
+                padding: 6px 12px;
+                font: inherit;
+                font-size: 13px;
+                cursor: pointer;
+                color: var(--primary-text-color);
+            }
+            .rule-btn.on, .rule-btn.save:not([disabled]) {
+                background: var(--primary-color, #03a9f4);
+                border-color: transparent;
+                color: var(--text-primary-color, #fff);
+            }
+            .rule-btn[disabled] {
+                cursor: default;
+            }
+            .rule-btn[disabled]:not(.on) {
+                opacity: 0.4;
             }
             .sub-label {
                 font-size: 13px;

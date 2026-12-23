@@ -117,6 +117,8 @@ export function shortSerial(serial) {
 
 /** Why nobody can be named for a session, as a text key. */
 export function unsureReason(session) {
+    // Told apart by order instead (brush-order.js), which says it itself.
+    if (session.why) return session.why;
     // Not asked for yet, which the next connection does, is not "none read".
     if (session.head === undefined) return 'head_pending';
     return session.head ? 'head_unassigned' : 'head_unread';

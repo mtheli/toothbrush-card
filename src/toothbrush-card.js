@@ -8,6 +8,7 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecim
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { HEAD_INTEGRATIONS, headAsks, headFromSelect, headOwner, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
+import { assignByOrder, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
@@ -1081,7 +1082,7 @@ export class ToothbrushCard extends LitElement {
             ? attrs.display_face : null;
         const recordFilesFace = attrs.display_face !== undefined;
         // Somebody else's session does not take the place of this person's.
-        if (this._completed && this._ownerAt(endedAt, duration) === 'other'
+        if (this._completed && this._ownerAt(endedAt, duration, true) === 'other'
             && this._ownerAt(this._completedAt, this._completedDuration) !== 'other') return false;
         // Already on the badge, unchanged. The branch that offers a record
         // now runs on every render for as long as a better one could still
@@ -1491,13 +1492,55 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
-     * The person this card is for (`person`), or null for everybody's. Only
-     * where the integration files the brush head with each session.
+     * The person this card is for (`person`), or null for everybody's: told
+     * apart by the brush head where the integration files it with each
+     * session, else by the order people brush in.
      */
     _person() {
         const person = this.config?.person;
         return typeof person === 'string' && person.startsWith('person.')
-            && HEAD_INTEGRATIONS.has(this._entityIds?.integration) ? person : null;
+            && (HEAD_INTEGRATIONS.has(this._entityIds?.integration) || usesOrder(this._entityIds))
+            ? person : null;
+    }
+
+    /** That person, where it is the brush head that tells. */
+    _headPerson() {
+        return HEAD_INTEGRATIONS.has(this._entityIds?.integration) ? this._person() : null;
+    }
+
+    /**
+     * Follow the order people brush in, stored once for all cards of the
+     * handle. `_rule`: undefined until it answered, null for none.
+     */
+    _watchRule(hass, config, entityIds) {
+        if (!usesOrder(entityIds) || this.isConnected === false
+            || this._ruleFor === config.device_id) return;
+        this._unwatchRule();
+        this._ruleFor = config.device_id;
+        this._endRule = watchRule(hass, config.device_id, (rule, supported) => {
+            this._rule = rule;
+            this._ruleSupported = supported;
+            // The lists may have been joined before the order was known.
+            this._joinAccounts();
+            this.requestUpdate();
+        });
+    }
+
+    _unwatchRule() {
+        this._endRule?.();
+        this._endRule = null;
+        this._ruleFor = null;
+        this._rule = undefined;
+        this._ruleSupported = true;
+    }
+
+    /** What is still to set up, on a card for one person told apart by order. */
+    _orderHint(hass, person) {
+        if (this._headPerson() || this._rule === undefined) return '';
+        const key = !this._ruleSupported ? 'order_unsupported' : !this._rule ? 'order_setup'
+            : !this._rule.order.includes(person) ? 'order_not_in' : null;
+        return key ? html`<div class="heads-hint order-hint">${t(hass, key)
+            .replace('{name}', this._personName(hass, person))}</div>` : '';
     }
 
     /** The head on the handle, as the integration last read it. */
@@ -1556,10 +1599,11 @@ export class ToothbrushCard extends LitElement {
      * Whose the session of this length that ended at `at` was: 'mine',
      * 'other' or 'open' (nobody known).
      */
-    _ownerAt(at, duration) {
+    _ownerAt(at, duration, added = false) {
         const person = this._person();
         if (!person) return 'mine';
         const slack = this.constructor.RECORD_CLOCK_SLACK_MS;
+        if (!this._headPerson()) return this._ownerByOrder(person, at, duration, slack, added);
         let near = null;
         for (const s of this._daily?.sessions || []) {
             const d = Math.abs(s.endedAt - at);
@@ -1571,6 +1615,24 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
+     * The same by order. `added`: a session just reported, which the list may
+     * not hold yet - without it the order would be counted one short.
+     */
+    _ownerByOrder(person, at, duration, slack, added) {
+        if (!this._rule || !Number.isFinite(at)) return 'open';
+        let list = this._mergedSessions();
+        if (!list) return 'open';
+        if (added) list = mergeSession(list, { duration, endedAt: at, source: 'device' }, slack, this._apart());
+        let near = null;
+        let gap = slack;
+        for (const s of assignByOrder(list, this._rule, Date.now(), false)) {
+            const d = Math.abs(s.endedAt - at);
+            if (d <= gap && sameDuration(s.duration, duration)) { near = s; gap = d; }
+        }
+        return !near?.who ? 'open' : near.who === person ? 'mine' : 'other';
+    }
+
+    /**
      * The sessions to show, and those left out as somebody else's. On a card
      * for one person, a session nobody can be named for is shown too, marked
      * `unsure`.
@@ -1578,8 +1640,20 @@ export class ToothbrushCard extends LitElement {
     _sessionLists() {
         const merged = this._mergedSessions();
         if (!merged) return null;
-        const fold = (list) => (this._mergesTouchUps() ? foldTouchUps(list) : list);
+        // Where several people brush one after the other, a full run soon
+        // after another is the next person, on everybody's card as well.
+        const fold = (list) => (this._mergesTouchUps()
+            ? foldTouchUps(list, undefined, this._rule ? PERSON_RUN_S : undefined) : list);
         const person = this._person();
+        if (person && !this._headPerson()) {
+            if (this._rule === undefined) return null;
+            const all = assignByOrder(merged, this._rule, Date.now(), this._mergesTouchUps());
+            return {
+                shown: all.filter((s) => !s.who || s.who === person)
+                    .map((s) => (s.who ? s : { ...s, unsure: true })),
+                others: all.filter((s) => s.who && s.who !== person),
+            };
+        }
         // Which head it was matters to touch-ups on every card.
         if (!person) return { shown: fold(merged), others: [] };
         const heads = this._heads();
@@ -1608,7 +1682,21 @@ export class ToothbrushCard extends LitElement {
             target: this._completedTarget || BRUSHING_DURATION,
             source: this._completedSource || 'live',
             pressureSeconds: this._completedPressure ?? null,
-        }, this.constructor.RECORD_CLOCK_SLACK_MS);
+        }, this.constructor.RECORD_CLOCK_SLACK_MS, this._apart());
+    }
+
+    /** How sessions close in time are told apart where people take turns. */
+    _apart() {
+        return this._rule ? { nextPersonS: PERSON_RUN_S } : {};
+    }
+
+    /** The integration's list and the recorder's runs as one. */
+    _joinAccounts(daily = this._daily) {
+        if (!daily?.accounts) return;
+        const { fromService, fromRecorder } = daily.accounts;
+        daily.sessions = (fromRecorder || []).reduce((list, s) =>
+            mergeSession(list, s, this.constructor.RECORD_CLOCK_SLACK_MS, { recorderRuns: true, ...this._apart() }),
+            fromService);
     }
 
     /**
@@ -1838,7 +1926,8 @@ export class ToothbrushCard extends LitElement {
                     ${row(week ? pill('stopped') : ring('stopped', 0.55), t(hass, 'legend_stopped'))}
                     ${week ? row(pill('missed'), t(hass, 'week_legend_missed')) : ''}
                     ${week ? row(pill('unknown'), t(hass, 'week_no_older')) : ''}
-                    ${this._person() ? row(html`<span class="head-unsure-sign">?</span>`, t(hass, 'legend_unsure')) : ''}
+                    ${this._person() ? row(html`<span class="head-unsure-sign">?</span>`, t(hass, this._headPerson() ? 'legend_unsure' : 'order_legend')) : ''}
+                    ${week && this._person() && !this._headPerson() ? row(pill('tentative'), t(hass, 'order_legend_tentative')) : ''}
                     ${empties.map((state) => row(empty(state), t(hass, `week_place_${state}`)))}
                     ${!week && this._mergesTouchUps() ? row(html`<span class="legend-touchup">2:00<br>+ 0:30</span>`,
                         t(hass, 'legend_touchup')) : ''}
@@ -2070,11 +2159,11 @@ export class ToothbrushCard extends LitElement {
         daily.heads = fromService?.heads ?? null;
         if (fromService) {
             daily.source = 'service';
-            daily.sessions = (fromRecorder || []).reduce((list, s) =>
-                mergeSession(list, s, this.constructor.RECORD_CLOCK_SLACK_MS, { recorderRuns: true }),
-                fromService);
+            daily.accounts = { fromService, fromRecorder };
+            this._joinAccounts(daily);
         } else {
             daily.source = 'recorder';
+            daily.accounts = null;
             // No rows at all: the duration entity is not recorded (excluded
             // from the recorder, or brand new). That is "no data", not "no
             // sessions" - the card keeps its teeth rather than claiming
@@ -2179,6 +2268,7 @@ export class ToothbrushCard extends LitElement {
 
     disconnectedCallback() {
         super.disconnectedCallback();
+        this._unwatchRule();
         clearTimeout(this._legendTimer);
         this._legendOpen = false;
         if (this._interval) {
@@ -2198,6 +2288,7 @@ export class ToothbrushCard extends LitElement {
         this.config = config;
         if (deviceChanged || idleViewChanged) this._resetDailyHistory();
         if (deviceChanged) {
+            this._unwatchRule();
             // Remap entities and drop the previous device's session state so a
             // held recap from device A never renders for device B; then adopt
             // device B's own persisted hold, if any.
@@ -2574,7 +2665,9 @@ export class ToothbrushCard extends LitElement {
         const modelNumber = entityIds.model_number
             ? hass.states[entityIds.model_number]?.state || ''
             : '';
+        this._watchRule(hass, config, entityIds);
         const person = this._person();
+        const headPerson = this._headPerson();
         const headerTitle = config.title
             || (person && this._personName(hass, person))
             || manufacturer || deviceName;
@@ -2605,10 +2698,10 @@ export class ToothbrushCard extends LitElement {
         // The head on the handle is read as it connects, a moment into the
         // session, so until then the one before may still stand.
         const inUse = this._isActive(ownStatus);
-        const currentHead = person ? this._currentHead() : null;
+        const currentHead = headPerson ? this._currentHead() : null;
         const foreignLive = inUse && !!currentHead
             && headOwner(currentHead.serial, this._heads(), person) === 'other';
-        if (person) this._noteHead(inUse);
+        if (headPerson) this._noteHead(inUse);
         const status = foreignLive ? 'idle' : ownStatus;
         // The built-in oralb integration reports its states with spaces
         // ("post brushing statistics"), oralb_live underscored — the slug is
@@ -2686,9 +2779,9 @@ export class ToothbrushCard extends LitElement {
 
         // One person's card shows their head, also while another is on the
         // handle; the sensors only ever speak of that one.
-        const myHead = person ? ownHead(this._heads(), person, currentHead) : null;
+        const myHead = headPerson ? ownHead(this._heads(), person, currentHead) : null;
         // Where no heads are recorded there is nothing to tell them apart by.
-        const headOnHandle = !person || this._headsOff() || (!!myHead && myHead.serial === currentHead?.serial);
+        const headOnHandle = !headPerson || this._headsOff() || (!!myHead && myHead.serial === currentHead?.serial);
 
         // A brand-new head legitimately reports 0.0 wear (issue #12), so only
         // a non-numeric state (unavailable/unknown) hides the reading.
@@ -3661,7 +3754,7 @@ export class ToothbrushCard extends LitElement {
                         ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
                     </div>
                     <div class="header-icons">
-                        ${person ? this._headButton(hass, person) : ''}
+                        ${headPerson ? this._headButton(hass, person) : ''}
                         <svg class="conn-icon ${btActive || btReading ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
                              viewBox="0 0 24 24" fill="currentColor">
                             <title>${!btConnected ? t(hass, 'conn_bt_disconnected')
@@ -3714,8 +3807,9 @@ export class ToothbrushCard extends LitElement {
                     </div>
                 </div>` : ''}
 
-                ${person ? this._headProgress(hass, btConnected) : ''}
-                ${person ? this._headPanel(hass, person, showHeader) : ''}
+                ${headPerson ? this._headProgress(hass, btConnected) : ''}
+                ${headPerson ? this._headPanel(hass, person, showHeader) : ''}
+                ${person ? this._orderHint(hass, person) : ''}
 
                 <!-- Chips: configurable via layout.chips (omitted when empty) -->
                 ${chipEls.length ? html`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}
@@ -3931,7 +4025,7 @@ export class ToothbrushCard extends LitElement {
                     <text x="60" y="62" class="daily-ring-text">?</text>
                     <text x="60" y="84" class="daily-ring-touchup">${this._durationText(s)}</text></svg>`;
             }
-            return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}" viewBox="0 0 120 120"
+            return html`<svg class="daily-ring ${v.full ? 'full' : 'stopped'}${s.tentative ? ' tentative' : ''}" viewBox="0 0 120 120"
                     role="img" aria-label="${this._durationText(s)} · ${t(hass, v.full ? 'week_legend_full' : 'week_legend_stopped')}${high ? ` · ${t(hass, pv === 'firm' ? 'week_pressure_firm' : 'week_pressure_high')}` : ''}">
                 <!-- No mark for the newest: two rings and the line below say
                      which it is, and a second circle beside the red one read
@@ -4356,8 +4450,8 @@ export class ToothbrushCard extends LitElement {
             return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}${todayCol(d, part)}" @click=${() => this._pickSession(s)}
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._durationText(s)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'firm' ? 'week_pressure_firm' : p === 'normal'
-                            ? 'week_pressure_ok' : 'week_pressure_unknown')}`}">
-                <span class="${['week-pill', v.full ? '' : 'stopped', p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''].filter(Boolean).join(' ')}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
+                            ? 'week_pressure_ok' : 'week_pressure_unknown')}`}${s.tentative ? ` · ${t(hass, 'order_tentative')}` : ''}">
+                <span class="${['week-pill', v.full ? '' : 'stopped', s.tentative ? 'tentative' : '', p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''].filter(Boolean).join(' ')}"><span class="week-fill ${v.full ? 'full' : 'stopped'}"
                     style="width: ${fill.toFixed(1)}%"></span>${sign}</span>${mark(p)}
             </button>`;
         };
@@ -4465,7 +4559,7 @@ export class ToothbrushCard extends LitElement {
                     <p><span>${aborted ? t(hass, 'aborted_title') : html`&#10003; ${t(hass, 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
                     <span>${this._durationText(last)} · ${zonesText}${recapPressure
-                        || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}</span>
+                        || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}${last.tentative ? ` · ${t(hass, 'order_tentative')}` : ''}</span>
                 </div>
                 ${this._openButton(hass, last)}
             </div>

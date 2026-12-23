@@ -221,9 +221,18 @@ const accountsOf = (s) => s[ACCOUNTS] || new Set([s.source || 'history']);
 /**
  * Folds one account of a session into a list of sessions. `recorderRuns`:
  * the list is being built from the recorder's rebuild, which names every
- * run once - two of its runs are never one session.
+ * run once - two of its runs are never one session. `nextPersonS`: several
+ * people brush one after the other, so a run this long or longer that ended
+ * about its own length after the other began only once that was over: the
+ * next person's, however alike. Not judged by a reading left standing, whose
+ * time is not the session's.
  */
-export function mergeSession(list, session, slackMs, { recorderRuns = false } = {}) {
+export function mergeSession(list, session, slackMs, { recorderRuns = false, nextPersonS = Infinity } = {}) {
+    const nextPerson = (a, b) => {
+        const later = (a.endedAt > b.endedAt ? a : b).duration;
+        return later >= nextPersonS && a.source !== 'reading' && b.source !== 'reading'
+            && Math.abs(a.endedAt - b.endedAt) >= later * 900;
+    };
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
     const combine = (winner, other) => {
         const out = { ...winner };
@@ -255,7 +264,7 @@ export function mergeSession(list, session, slackMs, { recorderRuns = false } = 
         // those runs.
         const twice = recorderRuns && session.source === 'history'
             && accountsOf(existing).has('history');
-        if (d <= slackMs && d < gap && !twice && oneRun(existing, session)) {
+        if (d <= slackMs && d < gap && !twice && oneRun(existing, session) && !nextPerson(existing, session)) {
             match = i; gap = d;
         }
     });

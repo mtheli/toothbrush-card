@@ -1690,5 +1690,15 @@ button.week-place.unsure .week-pill {
 }
 .week-unsure, .head-unsure-sign { font-weight: 700; font-size: calc(11px * var(--tb-scale, 1)); line-height: 1; color: var(--secondary-text-color, #888); }
 .daily-ring.unsure { color: var(--secondary-text-color, #888); }
+/* Whose it is can still change: its sign and an outline, not filled. */
+.week-pill.tentative, .week-panel .week-pill.tentative, .week-key-pill.tentative {
+    background: none; border: 1.5px dashed #16a34a;
+}
+.week-pill.tentative.stopped { border-color: #dc2626; }
+.week-pill.tentative .week-fill { opacity: 0.2; }
+.week-pill.tentative .week-sign { color: #16a34a; fill: #16a34a; }
+.week-pill.tentative .week-sign.minus { background: #dc2626; }
+.daily-ring.tentative .daily-arc { opacity: 0.55; }
+.heads-hint.order-hint { cursor: default; }
 .heads-hint.heads-progress { width: auto; cursor: default; }
 .heads-progress .sync-bar { width: 100%; margin-top: 6px; }

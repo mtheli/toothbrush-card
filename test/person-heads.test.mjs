@@ -566,7 +566,7 @@ test('each person puts a recap away for themselves', async (t) => {
 test('every language has every text of the brush heads, with the name in it', () => {
     const dir = new URL('../src/locales/', import.meta.url);
     const en = JSON.parse(readFileSync(new URL('en.json', dir)));
-    const keys = Object.keys(en).filter((k) => /^(heads_|head_(un|pending)|legend_unsure|config_person)/.test(k));
+    const keys = Object.keys(en).filter((k) => /^(heads_|head_(un|pending)|legend_unsure|config_person(_hint)?$)/.test(k));
     assert.equal(keys.length, 27);
     for (const file of readdirSync(dir)) {
         const texts = JSON.parse(readFileSync(new URL(file, dir)));

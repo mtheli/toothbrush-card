@@ -68,7 +68,7 @@ What the card can show depends on what each integration provides:
 | **Sessions and history** | | | | | | | |
 | Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions |
 | Catches up on sessions brushed out of range | — | — | ✓ | — | — | ✓ | ✓ |
-| One card per person | — | — | ✓ ¹⁰ | — | — | — | — |
+| One card per person | by order ¹¹ | by order ¹¹ | by brush head ¹⁰ | — | by order ¹¹ | by order ¹¹ | by order ¹¹ |
 | Score or face from the handle | — | ✓ face | — | ✓ score | — | — | ✓ score |
 | **Brush and handle** | | | | | | | |
 | Battery | ✓ | ✓ + time left | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
@@ -85,7 +85,8 @@ What the card can show depends on what each integration provides:
 ⁷ `oralb_live` only — the handle counts a brush head down rather than up, in days and in brushing hours, and reports no lifetime total behind either, so the card shows the remainder itself instead of deriving a wear percentage from it ([icon reference](docs/ICONS.md#chips-and-corner-markers))\
 ⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth, and the recap does not show there: the record arrives after the 20 seconds of `summary_duration` have run out, so `idle_view: teeth` is the setting for the recap. The quadrants of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth\
 ⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, not for as long as the handle is in reach. The integration's per-zone values are not shown yet: what they measure differs between models, and the quadrants of a recap stay time-based\
-¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; not available for Sonicare for Kids ([setup](docs/SEVERAL_PEOPLE.md))
+¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; not available for Sonicare for Kids ([setup](docs/SEVERAL_PEOPLE.md#by-the-brush-head))\
+¹¹ an estimate from the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-the-order-you-brush-in))
 
 **Tested devices**
 
@@ -132,7 +133,7 @@ More of them under [Screenshots](#screenshots).
 | <img src="docs/icons/place_complete.svg" alt="full green pill" width="48"> | brushed to the end | <img src="docs/icons/place_stopped.svg" alt="red pill" width="48"> | stopped early |
 | <img src="docs/icons/place_firm.svg" alt="pill with a dot" width="48"> | a little too firm | <img src="docs/icons/place_hard.svg" alt="pill with a bar" width="48"> | much too hard |
 | <img src="docs/icons/place_missed.svg" alt="grey pill" width="48"> | not brushed | <img src="docs/icons/place_open.svg" alt="dashed pill" width="48"> | still to come |
-| <img src="docs/icons/place_unknown.svg" alt="dashed pill with a question mark" width="48"> | with a `person`: brush head not recognised or not assigned | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
+| <img src="docs/icons/place_unknown.svg" alt="dashed pill with a question mark" width="48"> | with a `person`: not clear whose session it was | <img src="docs/icons/streak.svg" alt="flame" width="28"> | days in a row with morning and evening brushed |
 
 **The finished session**
 
@@ -207,6 +208,8 @@ Two people, one handle? Give each of them a card of their own. The card tells th
 Set `person` on each card and assign the brush heads right there: a **+** on the card points out a new one. Sessions already brushed with that head are sorted in as well.
 
 This works with a Philips Sonicare whose brush heads carry a chip, and needs `philips_sonicare_ble` 0.43.0 or later.
+
+On other brushes, such as an Oral-B, the card can go by the order you brush in: set it once in the card editor, under **Shared brush**. That is an estimate, and what the order does not settle is marked **?**.
 
 👥 **[Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)**: how to set it up, and what happens to heads and sessions nobody is named for.
 
@@ -323,7 +326,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
-| person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)). `philips_sonicare_ble` only |
+| person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head on `philips_sonicare_ble`, by brushing order elsewhere (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)) |
 
 ### Header
 
