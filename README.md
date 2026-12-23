@@ -17,19 +17,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
 </p>
 
-## 🆕 One card per person
-
-Two people, one toothbrush handle? Each gets a card with their own sessions, week and streak, and the wear of their own brush head. The sessions are told apart by the brush head, so there is nothing to switch before brushing. A new head is added with a tap on the card.
-
-| Alex | Sam | A new brush head |
-| :---: | :---: | :---: |
-| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
-
-Currently with Philips Sonicare handles that store the brush head with each session. See [how to set it up](#several-people-one-toothbrush).
-
 ## Table of Contents
 
-- [One card per person](#-one-card-per-person)
 - [Toothbrush Integrations](#toothbrush-integrations)
 - [Screenshots](#screenshots)
 - [Supported Languages](#supported-languages)
@@ -143,6 +132,12 @@ While nobody brushes — the [last seven days](#while-nobody-brushes) with a mor
 | Week | One day | Today |
 | :---: | :---: | :---: |
 | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
+
+One card per person — two people sharing one Philips Sonicare handle, their sessions [told apart by brush head](#several-people-one-toothbrush), and a new head waiting to be added:
+
+| Alex | Sam | A new brush head |
+| :---: | :---: | :---: |
+| <a href="screenshots/PersonAlex.png"><img src="screenshots/PersonAlex.png" alt="The week of one person" width="270"></a> | <a href="screenshots/PersonSam.png"><img src="screenshots/PersonSam.png" alt="The week of another person on the same handle" width="270"></a> | <a href="screenshots/PersonNewHead.png"><img src="screenshots/PersonNewHead.png" alt="The list of brush heads with a new one to add" width="270"></a> |
 
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
