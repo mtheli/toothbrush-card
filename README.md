@@ -157,6 +157,7 @@ Wondering what a specific icon or colour means? The [icon & colour reference](do
 | Deutsch     | de | |
 | Ελληνικά    | el | |
 | Español     | es | |
+| Italiano    | it | |
 | 日本語      | ja | |
 | Nederlands  | nl | |
 | Русский     | ru | |
@@ -377,7 +378,7 @@ it does.
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | routine_length | number  | auto    | Override the routine length in seconds (YAML only). Normally read from the device; mainly for brushes without one (e.g. Xiaomi, default `120`) whose session timer is synthesized. Also the way out when a device *has* a routine-length reading but cannot fill it in: the card declines to judge a session against a guess, so the summary stays away until this is set. |
-| language      | string   | auto    | Force the card language (YAML only): `en`, `bg`, `da`, `de`, `el`, `es`, `ja`, `nl`, `ru`, `sl` or `zh`. Defaults to your Home Assistant profile language. Useful for shared wall panels or trying out a translation without changing your profile. |
+| language      | string   | auto    | Force the card language (YAML only): `en`, `bg`, `da`, `de`, `el`, `es`, `it`, `ja`, `nl`, `ru`, `sl` or `zh`. Defaults to your Home Assistant profile language. Useful for shared wall panels or trying out a translation without changing your profile. |
 
 ### YAML Example
 ```yaml
