@@ -631,6 +631,18 @@ ha-card {
     font-weight: 400;
     color: var(--secondary-text-color, #888);
 }
+/* The last session's record being fetched from the handle: what the banner
+   says, the pressure above all, may still change. */
+.done-reading {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    color: var(--primary-color, #3b82f6);
+    animation: sync-turn 2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .done-reading { animation: none; }
+}
 /* Aborted-session variant: amber instead of green. */
 .done-badge.aborted {
     border-top-color: #fde68a;

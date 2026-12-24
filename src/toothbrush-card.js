@@ -3282,6 +3282,11 @@ export class ToothbrushCard extends LitElement {
         const hasCharger = !!baseAttrs.charger_address;
         const viaCharger = baseAttrs.data_source === 'charger_bridge';
 
+        // Its record, with the pressure, may still be on its way from the
+        // handle. An older one opened from the day views has all it will get.
+        const recapReading = !dailyView
+            && (!opened || (this._completed && rec.at === this._completedAt))
+            ? this._readingSign(hass) : '';
         // Age line under the done badge ("2 h ago") — a held recap must not
         // read as a just-finished session the next morning. Ticks via the
         // existing 1 s interval.
@@ -3359,7 +3364,7 @@ export class ToothbrushCard extends LitElement {
         // the card gives the best its data supports rather than the best
         // there is - and never praises a session brushed hard throughout for
         // having lasted, which is what a duration-only top mark would do.
-        const { recapFace, recapScore, recapHigh, badgeToneClass } =
+        const { recapFace, recapScore, recapPressure, badgeToneClass } =
             this._verdictOf(hass, rec, targetDuration, showVerdict, showAborted);
 
         // Brush head type (issue #13): the type sensor carries the short
@@ -3830,10 +3835,10 @@ export class ToothbrushCard extends LitElement {
                             <span>${t(hass, numSectors === 6 ? 'aborted_sextants' : 'aborted_quadrants')
                                 .replace('{x}', Math.min(numSectors || 4, Math.floor(
                                     displayDuration / (recapTarget / (numSectors || 4)))))
-                                .replace('{y}', numSectors || 4)}${recapHigh}</span>` : html`
+                                .replace('{y}', numSectors || 4)}${recapPressure}${recapReading}</span>` : html`
                             <p><span title="${completedSourceLabel}">&#10003; ${t(hass, 'done_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapHigh}</span>`}
+                            <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapPressure}${recapReading}</span>`}
                         </div>
                     </div>
                 </div>
@@ -4179,8 +4184,12 @@ export class ToothbrushCard extends LitElement {
         // Short, as in the week's key: the line already says how far it got.
         const recapHard = recapHighPct !== null
             && recapHighPct / 100 > Math.max(this._pressureShare(), PRESSURE_HARD_SHARE);
-        const recapHigh = recapHighPct !== null ? html` · <span class="done-high">${
-            t(hass, recapHard ? 'week_legend_high' : 'week_legend_firm')} (${recapHighPct} %)</span>` : '';
+        // A reading with nothing to mark down is said as well; without a
+        // reading nothing is.
+        const recapPressure = recapHighPct !== null ? html` · <span class="done-high">${
+            t(hass, recapHard ? 'week_legend_high' : 'week_legend_firm')} (${recapHighPct} %)</span>`
+            : Number.isFinite(rec.pressure) && rec.duration > 0
+                ? ` · ${t(hass, 'daily_pressure_ok')}` : '';
         const TONE_RANK = { green: 0, gold: 0, muted: 0, amber: 1, red: 2 };
         const verdictTone = recapFace?.color ?? recapScore?.color ?? null;
         // Stopped early is red, as in the week and the day; amber is left
@@ -4189,7 +4198,7 @@ export class ToothbrushCard extends LitElement {
             showAborted ? 2 : 0, TONE_RANK[verdictTone] ?? 0,
         );
         const badgeToneClass = ['', 'aborted', 'severe'][badgeTone];
-        return { recapFace, recapScore, recapHigh, badgeToneClass };
+        return { recapFace, recapScore, recapPressure, badgeToneClass };
     }
 
     /**
@@ -4413,9 +4422,11 @@ export class ToothbrushCard extends LitElement {
         const newest = this._newestSession(sessions);
         const picked = this._pick ? sessions.find((x) => this._isPicked(x)) || null : null;
         const today = sessionsOnDay(sessions, startOfDay(now));
+        // Not on an older session picked: what is being read is not about it.
+        const reading = !picked || picked === newest ? this._readingSign(hass) : '';
         const plain = (title, sub, open) => html`<div class="done-badge show day quiet">
             <div class="done-body text-only">
-                <div class="done-text"><p>${title}</p>${sub ? html`<span>${sub}</span>` : ''}</div>
+                <div class="done-text"><p>${title}${sub ? '' : reading}</p>${sub ? html`<span>${sub}${reading}</span>` : ''}</div>
                 ${open ? this._openButton(hass, open) : ''}
             </div></div>`;
         if (!newest) return plain(t(hass, 'daily_not_yet'), '', null);
@@ -4432,7 +4443,7 @@ export class ToothbrushCard extends LitElement {
         }
         const rec = this._recFor(last, zones);
         const aborted = !rec.isFull;
-        const { recapFace, recapScore, recapHigh, badgeToneClass } = this._verdictOf(
+        const { recapFace, recapScore, recapPressure, badgeToneClass } = this._verdictOf(
             hass, rec, rec.target || last.target, this.config?.show_verdict !== false, aborted);
         const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
@@ -4453,12 +4464,25 @@ export class ToothbrushCard extends LitElement {
                 <div class="done-text">
                     <p><span>${aborted ? t(hass, 'aborted_title') : html`&#10003; ${t(hass, 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
-                    <span>${this._durationText(last)} · ${zonesText}${recapHigh
-                        || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}</span>
+                    <span>${this._durationText(last)} · ${zonesText}${recapPressure
+                        || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}</span>
                 </div>
                 ${this._openButton(hass, last)}
             </div>
         </div>`;
+    }
+
+    /**
+     * The turning arrows in the banner while the integration fetches the
+     * handle's record of the last session, which brings its pressure: they
+     * stand where that is about to be. Not for older sessions or brush heads
+     * being caught up on.
+     */
+    _readingSign(hass) {
+        const id = this._entityIds?.session_history;
+        return id && hass.states[id]?.attributes?.fetching ? html` · <svg class="done-reading" viewBox="0 0 24 24"
+            fill="currentColor" role="img" aria-label="${t(hass, 'conn_bt_reading')}"><title>${
+            t(hass, 'conn_bt_reading')}</title><path d="${CONN_ICONS.sync}"/></svg>` : '';
     }
 
     /**

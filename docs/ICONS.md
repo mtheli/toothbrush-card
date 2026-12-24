@@ -332,6 +332,12 @@ and the banner below shows that session instead of the newest — a ground
 rather than another frame, because frames already mean pressure. A second tap
 or 30 seconds untouched returns it.
 
+While a Sonicare hands over the record of the session that just ended, turning
+arrows (`mdi:sync`, 13px, `--primary-color`) stand in the banner's second line,
+where the pressure is about to be. The record done, they give way to it:
+"pressure ok", or how hard it was. Driven by `fetching` on the session history
+sensor (`philips_sonicare_ble` only).
+
 The banner under both views carries two icons in its right corner: the
 **tooth** opens the session it shows with its teeth, and the **calendar** in
 the same place leads back to the week or the day. They swap rather than sit

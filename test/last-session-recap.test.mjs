@@ -1015,6 +1015,8 @@ describe('a verdict the card works out itself', () => {
     test('pressure within the limit is not mentioned', async () => {
         const { text } = await verdict({ duration: 120, routine: 120, pressure: 6 });
         assert.ok(!text.includes('done-high'));
+        // Said all the same: the fetch of the reading ends in something to see.
+        assert.match(text, /quadrants finished · pressure ok/);
     });
 
     test('the badge says the verdict is the card\'s own', async () => {
