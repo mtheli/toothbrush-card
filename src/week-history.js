@@ -337,10 +337,11 @@ export function touchUpSplit(session) {
  *   'missed'  - nothing, the place is over and the data reaches back to it,
  *   'unknown' - nothing, and the data does not reach back that far
  *               (`coverage`: the earliest moment any source answers for),
+ *   'off'     - nothing, and nothing due: a part of the day in `off`,
  * and `extra`, how many more sessions the day had than it shows.
  */
 export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000,
-    complete = null) {
+    complete = null, off = []) {
     const byPlace = new Map();
     for (const s of sessions || []) {
         const { day, part } = slotOf(sessionStart(s));
@@ -370,6 +371,7 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
             const shown = preferred || longest;
             return { state: own.length ? 'done' : 'unsure', session: shown, count: all.length, ...bounds };
         }
+        if (off.includes(part)) return { state: 'off', session: null, count: 0, ...bounds };
         if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };
         if (bounds.start < coverage) return { state: 'unknown', session: null, count: 0, ...bounds };
         return { state: 'missed', session: null, count: 0, ...bounds };
@@ -399,17 +401,18 @@ export function pageDays(now, page = 0) {
  * counts nor breaks the run, and neither does one brushed by nobody knows
  * whom; a morning gone by unbrushed does. `from` is
  * where the loaded sessions begin: a run that reaches it, or a place the data
- * cannot answer for, is `capped` - it may go on further back.
+ * cannot answer for, is `capped` - it may go on further back. `off`: parts of
+ * the day this person does not use the brush in, which a day does not need.
  */
-export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60) {
+export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60, off = []) {
     let day = slotOf(now).day;
     let days = 0;
     for (let i = 0; i < maxDays; i++) {
         if (day < from) return { days, capped: true };
-        const [d] = weekSlots(sessions, [day], now, coverage);
-        const states = [d.morning.state, d.evening.state];
+        const [d] = weekSlots(sessions, [day], now, coverage, null, undefined, null, off);
+        const states = [d.morning.state, d.evening.state].filter((s) => s !== 'off');
         if (states.includes('unknown')) return { days, capped: true };
-        if (states.every((s) => s === 'done')) days++;
+        if (states.length && states.every((s) => s === 'done')) days++;
         else if (states.includes('unsure') && !states.includes('missed')) { /* neither */ }
         else if (i > 0 || states.includes('missed')) return { days, capped: false };
         const prev = new Date(day);

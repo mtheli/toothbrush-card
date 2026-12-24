@@ -1699,6 +1699,13 @@ button.week-place.unsure .week-pill {
 .week-pill.tentative .week-sign { color: #16a34a; fill: #16a34a; }
 .week-pill.tentative .week-sign.minus { background: #dc2626; }
 .daily-ring.tentative .daily-arc { opacity: 0.55; }
+/* Nothing due in this part of the day: a dash, no place to fill. */
+.week-panel .week-place.off .week-pill {
+    background: linear-gradient(var(--secondary-text-color, #888), var(--secondary-text-color, #888)) center / 8px 1.5px no-repeat;
+    opacity: 0.6;
+}
+.daily-slot.off .daily-ring { opacity: 0.4; }
+.order-when { display: block; }
 .heads-hint.order-hint { cursor: default; }
 .order-row { display: flex; align-items: center; gap: 10px; }
 .order-no {

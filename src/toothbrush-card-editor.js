@@ -1,12 +1,20 @@
 import { LitElement, html, css } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          LAYOUT_PROPS, CORNER_SLOTS, normalizeLayout, resolveLayoutForDevice,
          findDeviceEntities, readRingColor,
          CARD_VERSION, BUILD_DATE } from './toothbrush-card.js';
 import { t } from './translations.js';
 import { HEAD_INTEGRATIONS } from './brush-heads.js';
-import { cleanRule, MAX_PEOPLE, saveRule, usesOrder, watchRule } from './brush-order.js';
+import { assignSessions, cleanRule, heldSessions, MAX_PEOPLE, onSessions, PART_MINUTES, PARTS, saveRule,
+         timeProblem, usesOrder, watchRule, windowOf } from './brush-order.js';
+import { sessionStart, slotOf } from './week-history.js';
+import { formatClock } from './locale.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
+
+// The people of a shared brush, in the preview of whose session was whose.
+const PEOPLE_COLORS = ['#0089b3', '#8250c4', '#c25a00', '#2e7d32'];
+const PREVIEW_DAYS = 14;
 
 export class ToothbrushCardEditor extends LitElement {
 
@@ -19,6 +27,7 @@ export class ToothbrushCardEditor extends LitElement {
             _rule: { state: true },
             _ruleDraft: { state: true },
             _ruleNote: { state: true },
+            _ruleOpen: { state: true },
         };
     }
 
@@ -26,7 +35,7 @@ export class ToothbrushCardEditor extends LitElement {
         super();
         this._dragIndex = -1;
         this._overIndex = -1;
-        // The order people brush in: `_rule` as stored for the handle, not
+        // Whose session is whose on a shared brush: `_rule` as stored for the handle, not
         // part of this card's config; `_ruleDraft` while it is being changed.
         this._unwatchRule();
     }
@@ -117,23 +126,28 @@ export class ToothbrushCardEditor extends LitElement {
             this._rule = rule;
             this._ruleSupported = supported;
         });
+        this._endSessions = onSessions((device) => { if (device === id) this.requestUpdate(); });
     }
 
     _unwatchRule() {
         this._endRule?.();
         this._endRule = null;
+        this._endSessions?.();
+        this._endSessions = null;
         this._ruleFor = null;
         // undefined: not answered yet.
         this._rule = undefined;
         this._ruleSupported = true;
         this._ruleDraft = null;
         this._ruleNote = null;
+        // Opened or shut by hand; until then open while nothing is set up.
+        this._ruleOpen = null;
     }
 
-    /** The order on screen: as being changed, as stored, or begun with this card's person. */
+    /** The rule on screen: as being changed, as stored, or begun with this card's person. */
     _shownRule() {
         return this._ruleDraft || this._rule
-            || { order: this._config.person ? [this._config.person] : [], fewer: {} };
+            || { mode: 'time', order: this._config.person ? [this._config.person] : [], fewer: {}, times: {} };
     }
 
     _changeRule(order, fewer = this._shownRule().fewer) {
@@ -143,8 +157,21 @@ export class ToothbrushCardEditor extends LitElement {
         for (let n = 1; n < order.length; n++) {
             kept[n] = (fewer[n] || []).filter((p) => order.includes(p));
         }
-        this._ruleDraft = { order, fewer: kept };
+        this._draftRule({ order, fewer: kept });
+    }
+
+    _draftRule(change) {
+        this._ruleDraft = { ...this._shownRule(), ...change };
         this._ruleNote = null;
+        this._ruleOpen = true;
+    }
+
+    /** Somebody's time, `i` 0 from and 1 until; both empty for none. */
+    _setTime(person, part, i, value) {
+        const { times = {} } = this._shownRule();
+        const time = [...(times[person]?.[part] || ['', ''])];
+        time[i] = value;
+        this._draftRule({ times: { ...times, [person]: { ...times[person], [part]: time } } });
     }
 
     _moveInRule(i, by) {
@@ -186,30 +213,48 @@ export class ToothbrushCardEditor extends LitElement {
         if (!this._config.person && !this._rule && !this._ruleDraft) return '';
         const text = (key) => t(this.hass, key);
         const box = (content) => html`<div class="field rule-box">
-            <div class="rule-title">${text('order_title')}</div>
-            <div class="rule-note">${text('order_note')}</div>${content}</div>`;
+            <div class="rule-title">${text('order_title')}</div>${content}</div>`;
         if (this._rule === undefined) return box('');
         if (!this._ruleSupported) return box(html`<div class="rule-note">${text('order_unsupported')}</div>`);
-        const { order, fewer } = this._shownRule();
+        const rule = this._shownRule();
+        const { order } = rule;
+        const byTime = rule.mode === 'time';
         const admin = this.hass.user?.is_admin !== false;
         const name = (p) => this.hass.states[p]?.attributes?.friendly_name || p.replace(/^person\./, '');
-        const counts = Array.from({ length: Math.max(0, order.length - 1) }, (_, i) => i + 1);
-        // One alone needs no order; nobody takes the rule away.
-        const half = counts.some((n) => fewer[n]?.length && fewer[n].length < n);
-        const ready = !!this._ruleDraft && order.length !== 1 && !half;
-        return box(html`
+        const open = this._ruleOpen ?? !this._rule;
+        const head = html`<button class="rule-head" aria-expanded="${open}" @click=${() => { this._ruleOpen = !open; }}>
+            <span class="rule-title">${text('order_title')}</span>
+            ${open ? '' : html`<span class="rule-note">${text(byTime ? 'order_by_time' : 'order_by_order')} · ${order.map(name).join(', ')}${
+                this._ruleDraft ? ` · ${text('order_unsaved')}` : ''}</span>`}
+            <span class="rule-fold" aria-hidden="true">${open ? '▴' : '▾'}</span></button>`;
+        if (!open) return html`<div class="field rule-box">${head}</div>`;
+        const problem = byTime ? timeProblem(rule) : null;
+        const half = !byTime && order.some((_, n) => n && rule.fewer[n]?.length && rule.fewer[n].length < n);
+        // One alone needs no rule; nobody takes it away.
+        const ready = !!this._ruleDraft && order.length !== 1 && !half && !(problem && order.length);
+        const wrong = problem && html`${problem.part ? `${text(`week_${problem.part}`)}: ` : ''}${text(problem.key)
+            .replace('{name}', name(problem.who[0])).replace('{other}', problem.who[1] ? name(problem.who[1]) : '')}`;
+        const mode = (key, on) => html`<button class="rule-mode ${on ? 'on' : ''}" aria-pressed="${on}" ?disabled=${!admin}
+            @click=${() => { if (!on) this._draftRule({ mode: key }); }}>${text(`order_by_${key}`)}</button>`;
+        return html`<div class="field rule-box">${head}
+            <div class="rule-note">${text('order_note')}</div>
+            <div class="rule-modes" role="group">${mode('time', byTime)}${mode('order', !byTime)}</div>
+            <div class="rule-note">${text(byTime ? 'order_by_time_hint' : 'order_by_order_hint')}</div>
             ${order.map((p, i) => html`<div class="rule-row">
-                <span class="rule-no">${i + 1}</span>
-                <span class="rule-who">${name(p)} <span>${text(i ? 'order_next' : 'order_first')}</span></span>
+                <span class="rule-no" style="background: ${PEOPLE_COLORS[i]}">${byTime ? name(p).charAt(0).toUpperCase() : i + 1}</span>
+                <span class="rule-who">${name(p)} ${byTime ? '' : html`<span>${text(i ? 'order_next' : 'order_first')}</span>`}</span>
                 ${admin ? html`
+                    ${byTime ? '' : html`
                     <button class="rule-btn" ?disabled=${!i} title="${text('order_up')}" aria-label="${text('order_up')}: ${name(p)}"
                         @click=${() => this._moveInRule(i, -1)}>↑</button>
                     <button class="rule-btn" ?disabled=${i === order.length - 1} title="${text('order_down')}" aria-label="${text('order_down')}: ${name(p)}"
-                        @click=${() => this._moveInRule(i, 1)}>↓</button>
+                        @click=${() => this._moveInRule(i, 1)}>↓</button>`}
                     <button class="rule-btn" aria-label="${text('heads_remove')}: ${name(p)}"
                         @click=${() => this._changeRule(order.filter((x) => x !== p))}>${text('heads_remove')}</button>` : ''}
-            </div>`)}
-            ${admin && order.length < MAX_PEOPLE ? html`<ha-selector
+            </div>
+            ${byTime ? this._renderTimes(p, name(p), rule.times?.[p], problem, admin) : ''}`)}
+            ${/* A new one each time: the picker goes on showing who was just added. */''}
+            ${admin && order.length < MAX_PEOPLE ? keyed(order.join(), html`<ha-selector
                 .hass=${this.hass}
                 .selector=${{ entity: { filter: { domain: 'person' }, exclude_entities: order } }}
                 .required=${false}
@@ -220,7 +265,36 @@ export class ToothbrushCardEditor extends LitElement {
                     const p = ev.detail.value;
                     if (p && !order.includes(p)) this._changeRule([...order, p]);
                 }}
-            ></ha-selector>` : ''}
+            ></ha-selector>`) : ''}
+            ${byTime || order.length < 2 ? '' : this._renderFewer(rule, name, admin)}
+            ${this._renderPreview(rule, name)}
+            ${admin ? html`<div class="rule-end">
+                <span class="rule-note" role="status">${order.length === 1 ? text('order_two') : half ? text('order_half')
+                    : wrong && order.length ? wrong
+                    : this._ruleNote ? text(this._ruleNote) : this._ruleDraft ? text('order_unsaved') : ''}</span>
+                <button class="rule-btn save" ?disabled=${!ready} @click=${() => this._saveRule()}>${text('order_save')}</button>
+            </div>` : html`<div class="rule-note">${text('order_admin')}</div>`}</div>`;
+    }
+
+    /** When somebody brushes, in the morning and in the evening. */
+    _renderTimes(person, name, times, problem, admin) {
+        const text = (key) => t(this.hass, key);
+        return html`<div class="rule-times">${PARTS.map((part) => {
+            const bad = problem?.part === part && problem.who.includes(person);
+            const field = (i) => html`<input type="time" class="${bad ? 'bad' : ''}" .value=${times?.[part]?.[i] || ''} ?disabled=${!admin}
+                aria-label="${name}, ${text(`week_${part}`)}, ${text(i ? 'order_until' : 'order_from')}" aria-invalid="${bad}"
+                @change=${(ev) => this._setTime(person, part, i, ev.target.value)}>`;
+            return html`<span class="rule-part">${text(`week_${part}`)}</span><span class="rule-span">${field(0)} – ${field(1)}</span>`;
+        })}</div>`;
+    }
+
+    /** Who it was when not everybody brushed: left unclear unless said, so out of the way. */
+    _renderFewer({ order, fewer }, name, admin) {
+        const text = (key) => t(this.hass, key);
+        const counts = order.slice(1).map((_, i) => i + 1);
+        const said = counts.some((n) => fewer[n]?.length);
+        return html`<details class="rule-fewer">
+            <summary>${text('order_when_fewer')}${said ? '' : `: ${text('order_open')}`}</summary>
             ${counts.map((n) => {
                 const picked = fewer[n] || [];
                 const chip = (label, on, person) => html`<button class="rule-btn ${on ? 'on' : ''}" aria-pressed="${on}"
@@ -228,12 +302,43 @@ export class ToothbrushCardEditor extends LitElement {
                 return html`<div class="rule-ask">${text(n === 1 ? 'order_one' : 'order_some').replace('{n}', n)}</div>
                     <div class="rule-chips">${order.map((p) => chip(name(p), picked.includes(p), p))}${
                         chip(text('order_open'), !picked.length, null)}</div>`;
-            })}
-            ${admin ? html`<div class="rule-end">
-                <span class="rule-note" role="status">${order.length === 1 ? text('order_two') : half ? text('order_half')
-                    : this._ruleNote ? text(this._ruleNote) : this._ruleDraft ? text('order_unsaved') : ''}</span>
-                <button class="rule-btn save" ?disabled=${!ready} @click=${() => this._saveRule()}>${text('order_save')}</button>
-            </div>` : html`<div class="rule-note">${text('order_admin')}</div>`}`);
+            })}</details>`;
+    }
+
+    /** The rule tried out on the last sessions, before it is saved. */
+    _renderPreview(rule, name) {
+        const now = Date.now();
+        const from = now - PREVIEW_DAYS * 86400000;
+        const sessions = heldSessions(this._config.device_id).filter((s) => s.endedAt >= from);
+        if (!sessions.length || !rule.order.length) return '';
+        const text = (key) => t(this.hass, key);
+        const { order } = rule;
+        const list = assignSessions(sessions, rule.mode === 'time' ? rule : cleanRule(rule), now);
+        const bar = (part) => {
+            const [first, last] = PART_MINUTES[part];
+            const x = (minute) => (((minute - first) / (last - first)) * 100).toFixed(1);
+            const clock = (minute) => formatClock(this.hass, new Date(2026, 0, 1, 0, minute).getTime());
+            return html`<div class="rule-note">${text(`week_${part}`)}</div>
+                <div class="rule-bar">${rule.mode !== 'time' ? '' : order.map((p, i) => {
+                    const w = windowOf(part, rule.times?.[p]?.[part]);
+                    return w ? html`<span class="rule-band" style="left: ${x(w[0])}%; width: ${(x(w[1]) - x(w[0])).toFixed(1)}%; background: ${PEOPLE_COLORS[i]}"></span>` : '';
+                })}${list.filter((s) => slotOf(sessionStart(s)).part === part).map((s, i) => {
+                    const d = new Date(sessionStart(s));
+                    let minute = d.getHours() * 60 + d.getMinutes();
+                    if (minute < first) minute += 1440;
+                    // In four rows, or sessions at the same time of day hide one another.
+                    return html`<span class="rule-dot ${s.who ? '' : 'open'}" title="${formatClock(this.hass, d.getTime())} · ${s.who ? name(s.who) : text(s.why)}"
+                        style="left: ${x(minute)}%; top: ${4 + (i % 4) * 5}px;${s.who ? ` background: ${PEOPLE_COLORS[order.indexOf(s.who)]}` : ''}"></span>`;
+                })}</div>
+                <div class="rule-axis"><span>${clock(first)}</span><span>${clock((first + last) / 2)}</span><span>${clock(last)}</span></div>`;
+        };
+        const count = (who) => list.filter((s) => s.who === who).length;
+        return html`<div class="rule-preview">
+            <div class="rule-ask">${text('order_preview')}</div>
+            ${PARTS.map(bar)}
+            <div class="rule-sums">${order.map((p, i) => html`<span><span class="rule-key" style="background: ${PEOPLE_COLORS[i]}"></span>${name(p)} ${count(p)}</span>`)}
+                <span><span class="rule-key open"></span>${text('order_open')} ${count(null)}</span></div>
+        </div>`;
     }
 
     /** Whether this device keeps a record of its own sessions. */
@@ -1197,6 +1302,91 @@ export class ToothbrushCardEditor extends LitElement {
                 font-size: 13px;
                 color: var(--secondary-text-color, #888);
             }
+            .rule-head {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 2px 8px;
+                padding: 0;
+                border: 0;
+                background: none;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+                color: var(--primary-text-color);
+            }
+            .rule-fold { margin-left: auto; }
+            .rule-modes {
+                display: flex;
+                border: 1px solid var(--divider-color, #e0e0e0);
+                border-radius: 20px;
+                overflow: hidden;
+            }
+            .rule-mode {
+                flex: 1;
+                min-height: 40px;
+                border: 0;
+                background: none;
+                font: inherit;
+                font-size: 14px;
+                cursor: pointer;
+                color: var(--primary-text-color);
+            }
+            .rule-mode.on {
+                background: var(--primary-color, #03a9f4);
+                color: var(--text-primary-color, #fff);
+            }
+            .rule-mode[disabled] { cursor: default; }
+            .rule-times {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                align-items: center;
+                gap: 8px 12px;
+                padding-left: 30px;
+                font-size: 13px;
+                color: var(--secondary-text-color, #888);
+            }
+            .rule-span { white-space: nowrap; }
+            .rule-times input {
+                box-sizing: border-box;
+                width: 104px;
+                max-width: 44%;
+                height: 36px;
+                padding: 0 6px;
+                border: 0;
+                border-bottom: 1px solid var(--secondary-text-color, #888);
+                border-radius: 4px 4px 0 0;
+                background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+                color: var(--primary-text-color);
+                color-scheme: light dark;
+                font: inherit;
+                font-size: 14px;
+            }
+            .rule-times input.bad { border-bottom: 2px solid var(--error-color, #dc2626); }
+            .rule-fewer summary { font-size: 14px; cursor: pointer; color: var(--primary-text-color); }
+            .rule-fewer .rule-ask { margin: 10px 0 6px; font-weight: 400; }
+            .rule-preview { display: grid; gap: 4px; }
+            .rule-bar {
+                position: relative;
+                height: 34px;
+                border-radius: 6px;
+                overflow: hidden;
+                background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+            }
+            .rule-band { position: absolute; top: 0; bottom: 0; opacity: 0.25; }
+            .rule-dot {
+                position: absolute;
+                box-sizing: border-box;
+                width: 10px;
+                height: 10px;
+                margin-left: -5px;
+                border-radius: 50%;
+                border: 1.5px solid var(--card-background-color, #fff);
+            }
+            .rule-dot.open, .rule-key.open { border: 2px solid var(--primary-text-color, #212121); background: var(--card-background-color, #fff); }
+            .rule-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary-text-color, #888); }
+            .rule-sums { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--primary-text-color); }
+            .rule-key { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; }
             .rule-end {
                 justify-content: flex-end;
             }

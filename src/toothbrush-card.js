@@ -8,7 +8,7 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecim
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { HEAD_INTEGRATIONS, headAsks, headFromSelect, headOwner, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
-import { assignByOrder, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
+import { assignSessions, noteSessions, PARTS, partsOff, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
@@ -1556,14 +1556,22 @@ export class ToothbrushCard extends LitElement {
     /** The order as set, to look up why a session is whose; changed in the card editor. */
     _orderPanel(hass) {
         if (!this._headsOpen || !this._rule) return '';
-        const { order, fewer } = this._rule;
+        const { mode, order, fewer, times } = this._rule;
         const text = (key) => t(hass, key);
+        const byTime = mode === 'time';
+        const clock = (time) => {
+            const [h, m] = time.split(':');
+            return formatClock(hass, new Date(2026, 0, 1, h, m).getTime());
+        };
+        const when = (p, part) => html`<span class="order-when heads-sub">${text(`week_${part}`)} ${times[p]?.[part]
+            ? times[p][part].map(clock).join(' – ') : text('order_off')}</span>`;
         return html`<div class="heads-panel order-panel" role="group" aria-label="${text('order_title')}">
-            <div class="heads-head"><span>${text('order_title')}</span>
+            <div class="heads-head"><span>${text('order_title')} · ${text(byTime ? 'order_by_time' : 'order_by_order')}</span>
                 <button class="legend-close" aria-label="${text('heads_close')}" @click=${() => this._toggleHeads(false)}>×</button></div>
-            ${order.map((p, i) => html`<div class="order-row"><span class="order-no">${i + 1}</span>
-                <span>${this._personName(hass, p)} <span class="heads-sub">${text(i ? 'order_next' : 'order_first')}</span></span></div>`)}
-            ${order.slice(1).map((_, i) => html`<div><div class="heads-sub">${
+            ${order.map((p, i) => html`<div class="order-row">${byTime ? '' : html`<span class="order-no">${i + 1}</span>`}
+                <span>${this._personName(hass, p)} ${byTime ? PARTS.map((part) => when(p, part))
+                    : html`<span class="heads-sub">${text(i ? 'order_next' : 'order_first')}</span>`}</span></div>`)}
+            ${byTime ? '' : order.slice(1).map((_, i) => html`<div><div class="heads-sub">${
                 text(i ? 'order_some' : 'order_one').replace('{n}', i + 1)}</div>${
                 fewer[i + 1]?.map((p) => this._personName(hass, p)).join(', ') || text('order_open')}</div>`)}
             <div class="heads-note">${text('order_edit')}</div>
@@ -1652,7 +1660,7 @@ export class ToothbrushCard extends LitElement {
         if (added) list = mergeSession(list, { duration, endedAt: at, source: 'device' }, slack, this._apart());
         let near = null;
         let gap = slack;
-        for (const s of assignByOrder(list, this._rule, Date.now(), false)) {
+        for (const s of assignSessions(list, this._rule, Date.now(), false)) {
             const d = Math.abs(s.endedAt - at);
             if (d <= gap && sameDuration(s.duration, duration)) { near = s; gap = d; }
         }
@@ -1669,12 +1677,13 @@ export class ToothbrushCard extends LitElement {
         if (!merged) return null;
         // Where several people brush one after the other, a full run soon
         // after another is the next person, on everybody's card as well.
-        const fold = (list) => (this._mergesTouchUps()
-            ? foldTouchUps(list, undefined, this._rule ? PERSON_RUN_S : undefined) : list);
+        const fold = (list) => (!this._mergesTouchUps() ? list
+            : this._rule?.mode === 'time' ? assignSessions(list, this._rule, Date.now()).map(({ who, why, ...s }) => s)
+                : foldTouchUps(list, undefined, this._rule ? PERSON_RUN_S : undefined));
         const person = this._person();
         if (person && !this._headPerson()) {
             if (this._rule === undefined) return null;
-            const all = assignByOrder(merged, this._rule, Date.now(), this._mergesTouchUps());
+            const all = assignSessions(merged, this._rule, Date.now(), this._mergesTouchUps());
             return {
                 shown: all.filter((s) => !s.who || s.who === person)
                     .map((s) => (s.who ? s : { ...s, unsure: true })),
@@ -1693,6 +1702,12 @@ export class ToothbrushCard extends LitElement {
             else shown.push({ ...s, head, ...(owner === 'open' ? { unsure: true } : {}) });
         }
         return { shown: fold(shown), others };
+    }
+
+    /** The parts of the day the person of this card does not use the brush in. */
+    _partsOff() {
+        const person = this._person();
+        return person && !this._headPerson() ? partsOff(this._rule, person) : [];
     }
 
     _mergedSessions() {
@@ -1954,7 +1969,7 @@ export class ToothbrushCard extends LitElement {
                     ${week ? row(pill('missed'), t(hass, 'week_legend_missed')) : ''}
                     ${week ? row(pill('unknown'), t(hass, 'week_no_older')) : ''}
                     ${this._person() ? row(html`<span class="head-unsure-sign">?</span>`, t(hass, this._headPerson() ? 'legend_unsure' : 'order_legend')) : ''}
-                    ${week && this._person() && !this._headPerson() ? row(pill('tentative'), t(hass, 'order_legend_tentative')) : ''}
+                    ${week && this._person() && !this._headPerson() && this._rule?.mode !== 'time' ? row(pill('tentative'), t(hass, 'order_legend_tentative')) : ''}
                     ${empties.map((state) => row(empty(state), t(hass, `week_place_${state}`)))}
                     ${!week && this._mergesTouchUps() ? row(html`<span class="legend-touchup">2:00<br>+ 0:30</span>`,
                         t(hass, 'legend_touchup')) : ''}
@@ -2197,6 +2212,7 @@ export class ToothbrushCard extends LitElement {
             // nobody brushed.
             daily.sessions = fromRecorder;
         }
+        if (usesOrder(entityIds)) noteSessions(forDevice, daily.sessions, start.getTime());
         this.requestUpdate();
     }
 
@@ -4109,14 +4125,15 @@ export class ToothbrushCard extends LitElement {
         const own = list.filter((s) => !s.unsure);
         const last = own.length ? own.reduce((a, b) => (b.endedAt > a.endedAt ? b : a)) : null;
         const fresh = last && !page && this._placeOpen(last) ? last : null;
+        const off = this._partsOff();
         const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
-            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
+            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS, null, off);
         const total = own.reduce((sum, s) => sum + s.duration, 0);
         const icon = (path) => html`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
         const item = (p, path, part) => {
             const label = html`<span class="daily-when">${icon(path)}${p.session
                 ? formatClock(hass, p.session.endedAt)
-                : t(hass, p.state === 'open' ? 'week_place_open'
+                : t(hass, p.state === 'off' ? 'order_off' : p.state === 'open' ? 'week_place_open'
                     : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1
                 ? html` <span class="daily-extra" role="button" title="${t(hass, 'day_all_open')}"
                     @click=${(e) => { e.stopPropagation(); this._showDayAll(day); }}>+${p.count - 1}</span>` : ''}</span>`;
@@ -4131,7 +4148,8 @@ export class ToothbrushCard extends LitElement {
             <div class="daily-head">${(() => {
                 const nav = this._dayNav(hass, day, page);
                 const placed = [today.morning, today.evening].filter((p) => p.state === 'done').map((p) => p.session);
-                return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', placed, 2, zones)}${own.length
+                return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', placed,
+                    [today.morning, today.evening].filter((p) => p.state !== 'off').length, zones)}${own.length
                     ? html` · ${this._formatTime(total)}` : ''}`, nav.buttons);
             })()}</div>
             <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
@@ -4423,9 +4441,10 @@ export class ToothbrushCard extends LitElement {
         const last = this._newestSession(sessions);
         // As the line does: a session of today's, until it is dismissed.
         const fresh = last && this._placeOpen(last) ? last : null;
+        const off = this._partsOff();
         const week = weekSlots(list, days, now, coverage,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
-            (s) => classifySession(s.duration, s.target, zones).full);
+            (s) => classifySession(s.duration, s.target, zones).full, off);
         let done = 0;
         let complete = 0;
         let due = 0;
@@ -4448,7 +4467,7 @@ export class ToothbrushCard extends LitElement {
         // Days in a row brushed twice, on the current week only.
         const streakMin = this._streakMin();
         const streak = !page && streakMin > 0
-            ? brushStreak(sessions, now, coverage, this._daily?.from ?? -Infinity) : null;
+            ? brushStreak(sessions, now, coverage, this._daily?.from ?? -Infinity, undefined, off) : null;
         const streakText = streak && streak.days >= streakMin
             ? html` <span class="week-streak" title="${t(hass, 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
                 .replace('{n}', streak.days)}</span>` : '';
@@ -4463,7 +4482,7 @@ export class ToothbrushCard extends LitElement {
                     <span class="week-pill"><span class="week-unsure">?</span></span>${mark(null)}</button>`;
             }
             if (place.state !== 'done') {
-                return html`<span class="week-place ${place.state}${todayCol(d, part)}" title="${label}: ${t(hass, `week_place_${place.state}`)}">
+                return html`<span class="week-place ${place.state}${todayCol(d, part)}" title="${label}: ${t(hass, place.state === 'off' ? 'order_off' : `week_place_${place.state}`)}">
                     <span class="week-pill"></span>${mark(null)}</span>`;
             }
             const s = place.session;

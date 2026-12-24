@@ -1,14 +1,14 @@
-// Whose session it was, by the order people brush in.
+// Whose session it was, by the time of day or by the order people brush in.
 //
 // For a shared handle that cannot tell its brush heads apart: who brushes
-// first and who next is said once per handle, for all its cards, and kept in
-// Home Assistant's own store (`frontend/set_system_data`, from 2025.12; any
-// user reads it, an administrator writes it). What comes out is an estimate -
-// a swapped order goes unnoticed - so whatever the order does not settle is
-// left open rather than guessed.
+// when, or who first and who next, is said once per handle, for all its
+// cards, and kept in Home Assistant's own store (`frontend/set_system_data`,
+// from 2025.12; any user reads it, an administrator writes it). What comes
+// out is an estimate - a swapped order goes unnoticed - so whatever the rule
+// does not settle is left open rather than guessed.
 
 import { HEAD_INTEGRATIONS } from './brush-heads.js';
-import { foldTouchUps, sessionStart, slotBounds, slotOf } from './week-history.js';
+import { EVENING_FROM_HOUR, foldTouchUps, MORNING_FROM_HOUR, sessionStart, slotBounds, slotOf } from './week-history.js';
 
 /**
  * A run shorter than this, soon after another, is a touch-up; a longer one is
@@ -19,7 +19,7 @@ export const PERSON_RUN_S = 60;
 /** More people than this do not fit into one morning's order. */
 export const MAX_PEOPLE = 4;
 
-/** Whether the sessions of this handle are told apart by order: where no head says it. */
+/** Whether the sessions of this handle are told apart by such a rule: where no head says it. */
 export function usesOrder(entityIds) {
     return !!entityIds?.integration && !!entityIds.duration
         && !HEAD_INTEGRATIONS.has(entityIds.integration);
@@ -28,10 +28,62 @@ export function usesOrder(entityIds) {
 /** One entry per handle: writing replaces the whole of it. */
 export const orderKey = (deviceId) => `toothbrush-card-order-${deviceId}`;
 
+export const PARTS = ['morning', 'evening'];
+
 /**
- * A rule as stored, checked: {order: [person, ...], fewer: {n: [person, ...]}},
- * `fewer` saying who it was when only n of them brushed, in their order. null
- * for none. What does not fit the order any more is dropped.
+ * '06:45' as minutes into its day, or null. An evening runs on past midnight,
+ * so its small hours count on from 24:00.
+ */
+export function minuteOf(part, time) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(time || '');
+    if (!m || m[1] > 23 || m[2] > 59) return null;
+    const minute = m[1] * 60 + Number(m[2]);
+    return part === 'evening' && minute <= MORNING_FROM_HOUR * 60 ? minute + 1440 : minute;
+}
+
+/** First and last minute a time in this part of the day can have. */
+export const PART_MINUTES = {
+    morning: [MORNING_FROM_HOUR * 60, EVENING_FROM_HOUR * 60],
+    evening: [EVENING_FROM_HOUR * 60, 1440 + MORNING_FROM_HOUR * 60],
+};
+
+/** A person's time as [from, until) in minutes, or null where it is none. */
+export function windowOf(part, time) {
+    const from = minuteOf(part, time?.[0]);
+    const until = minuteOf(part, time?.[1]);
+    const [first, last] = PART_MINUTES[part];
+    return from !== null && until !== null && from < until && from >= first && until <= last
+        ? [from, until] : null;
+}
+
+/**
+ * What keeps times from being saved: {key, part, who: [person, ...]}, or null.
+ * One morning cannot belong to two people, and everybody needs some time.
+ */
+export function timeProblem({ order, times }) {
+    for (const part of PARTS) {
+        const taken = [];
+        for (const p of order) {
+            const said = times?.[p]?.[part];
+            if (!said?.[0] && !said?.[1]) continue;
+            const w = windowOf(part, said);
+            if (!w) return { key: 'order_time_bad', part, who: [p] };
+            const other = taken.find((o) => w[0] < o.w[1] && o.w[0] < w[1]);
+            if (other) return { key: 'order_overlap', part, who: [other.p, p] };
+            taken.push({ p, w });
+        }
+    }
+    const none = order.find((p) => !PARTS.some((part) => windowOf(part, times?.[p]?.[part])));
+    return none ? { key: 'order_time_none', part: null, who: [none] } : null;
+}
+
+/**
+ * A rule as stored, checked: {mode, order: [person, ...], fewer, times}.
+ * `mode` 'time' goes by `times` ({person: {morning: [from, until], evening}},
+ * a part left out where they do not use this brush then); 'order' by `order`,
+ * with `fewer` ({n: [person, ...]}) saying who it was when only n of them
+ * brushed. Both are kept, so going back to the other loses nothing. null for
+ * none. What does not fit the people any more is dropped.
  */
 export function cleanRule(value) {
     const order = [...new Set((Array.isArray(value?.order) ? value.order : [])
@@ -43,7 +95,67 @@ export function cleanRule(value) {
         const who = order.filter((p) => said.includes(p));
         if (who.length === n) fewer[n] = who;
     }
-    return { order, fewer };
+    const times = {};
+    for (const p of order) {
+        for (const part of PARTS) {
+            const said = value.times?.[p]?.[part];
+            if (windowOf(part, said)) (times[p] ||= {})[part] = [said[0].slice(0, 5), said[1].slice(0, 5)];
+        }
+    }
+    return { mode: value.mode === 'time' ? 'time' : 'order', order, fewer, times };
+}
+
+/** The parts of the day this person does not use the brush in, as their times say. */
+export function partsOff(rule, person) {
+    if (rule?.mode !== 'time' || !rule.times[person]) return [];
+    return PARTS.filter((part) => !rule.times[person][part]);
+}
+
+/** A run again as the sessions it was folded from. */
+const unfold = (run, sessions) => (!run.parts ? [run]
+    : sessions.filter((s) => run.parts.some((p) => p.endedAt === s.endedAt && p.duration === s.duration)));
+
+/** The sessions with whose they are, see `assignByTime` and `assignByOrder`. */
+export function assignSessions(sessions, rule, now, merge = true) {
+    return rule?.mode === 'time' ? assignByTime(sessions, rule, merge)
+        : assignByOrder(sessions, rule, now, merge);
+}
+
+/** Whose time it was at that moment, or null. */
+function personAt(rule, ms) {
+    const { part } = slotOf(ms);
+    const d = new Date(ms);
+    let minute = d.getHours() * 60 + d.getMinutes();
+    if (part === 'evening' && minute < MORNING_FROM_HOUR * 60) minute += 1440;
+    return rule.order.find((p) => {
+        const w = windowOf(part, rule.times?.[p]?.[part]);
+        return w && minute >= w[0] && minute < w[1];
+    }) ?? null;
+}
+
+/**
+ * By the time a session began: `who`, or null with `why` outside everybody's.
+ * A touch-up is its session's, also just past the end of that time. Nothing
+ * here is provisional: what others do later changes nothing.
+ */
+export function assignByTime(sessions, rule, merge = true) {
+    const mine = new Map();
+    for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S)) {
+        const start = sessionStart(run);
+        // Known to the hour only: whose the whole hour is.
+        const who = personAt(rule, start);
+        const sure = !run.hourOnly || personAt(rule, start + 59 * 60_000) === who;
+        const about = who && sure ? { who } : { who: null, why: sure ? 'order_outside' : 'order_vague' };
+        if (!mine.has(about.who)) mine.set(about.who, []);
+        for (const s of unfold(run, sessions)) mine.get(about.who).push({ ...s, ...about });
+    }
+    const out = [];
+    for (const [who, list] of mine) {
+        // One person pausing for long is still one session; of two runs
+        // nobody can be named for, the second may be somebody else.
+        out.push(...(merge ? foldTouchUps(list, undefined, who ? undefined : PERSON_RUN_S) : list));
+    }
+    return out.sort((a, b) => a.endedAt - b.endedAt);
 }
 
 /**
@@ -74,9 +186,7 @@ export function assignByOrder(sessions, rule, now, merge = true) {
         const why = !rule ? 'order_unset' : n > people ? 'order_more' : vague ? 'order_vague' : 'order_fewer';
         runs.forEach((run, i) => {
             const about = who ? { who: who[i], ...(open ? { tentative: true } : {}) } : { who: null, why };
-            const parts = merge || !run.parts ? [run]
-                : sessions.filter((s) => run.parts.some((p) => p.endedAt === s.endedAt && p.duration === s.duration));
-            for (const s of parts) out.push({ ...s, ...about });
+            for (const s of merge ? [run] : unfold(run, sessions)) out.push({ ...s, ...about });
         });
     }
     return out.sort((a, b) => a.endedAt - b.endedAt);
@@ -114,4 +224,27 @@ export function watchRule(hass, deviceId, onRule) {
 /** Store a handle's rule for all its cards; null takes it away. */
 export function saveRule(hass, deviceId, rule) {
     return hass.callWS({ type: 'frontend/set_system_data', key: orderKey(deviceId), value: rule });
+}
+
+// The sessions the cards on this page hold, by handle: the card editor tries
+// a rule out on those the card beside it has loaded, rather than ask again.
+const held = new Map();
+const readers = new Set();
+
+/** `from`: how far back they were asked for. The list reaching furthest stays, unless it is behind. */
+export function noteSessions(deviceId, sessions, from = -Infinity) {
+    if (!deviceId || !sessions) return;
+    const had = held.get(deviceId);
+    const newest = sessions.at(-1)?.endedAt ?? 0;
+    if (had && from > had.from && newest <= had.newest) return;
+    held.set(deviceId, { sessions, from, newest });
+    for (const read of readers) read(deviceId);
+}
+
+export const heldSessions = (deviceId) => held.get(deviceId)?.sessions || [];
+
+/** Call `read(deviceId)` whenever a card has loaded. Returns what ends it. */
+export function onSessions(read) {
+    readers.add(read);
+    return () => readers.delete(read);
 }

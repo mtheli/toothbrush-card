@@ -3,7 +3,7 @@
 One card per person, all for the same device, each with its `person`. Whose session it was is told
 
 - [by the brush head](#by-the-brush-head) on a Philips Sonicare, or
-- [by the order you brush in](#by-the-order-you-brush-in) on other brushes that report how long you brushed, which a Xiaomi does not. That is an estimate.
+- [by the time of day, or by the order you brush in](#by-time-or-by-order) on other brushes that report how long you brushed, which a Xiaomi does not. That is an estimate.
 
 ## By the brush head
 
@@ -33,32 +33,47 @@ Everybody needs a brush head of their own. It needs `philips_sonicare_ble` 0.43.
 
 <a href="../screenshots/PersonFetching.png"><img src="../screenshots/PersonFetching.png" alt="Fetching the brush heads of the sessions already held" width="500"></a>
 
-## By the order you brush in
+## By time or by order
 
 For handles that do not tell their brush heads apart, such as an Oral-B. It needs Home Assistant 2025.12 or later.
 
 ### Setup
 
 1. Add one card per person, all for the same device, each with its `person`.
-2. In the editor of one of them, under **Shared brush**, put everybody in the order you brush in.
-3. Say whose session it was when not everybody brushed, or leave it **Unclear**.
+2. In the editor of one of them, open **Shared brush** and choose:
+   - **By time**, if everybody brushes at a time of their own. Give each person a time for the morning, the evening or both.
+   - **By order**, if you always brush one after the other in the same order. Put everybody in that order.
+3. Look at the preview: it tries the setting out on the sessions of the last 14 days.
 4. Press **Save for all cards**. This is kept once per handle in Home Assistant, not in the card, and only an administrator can change it.
 
-### How it behaves
+The people symbol in the header of each card shows what is set.
+
+### By time
+
+- The start of a session decides. Outside everybody's times it is marked **?**.
+- Somebody skipping a session, or the integration missing one, does not affect the others.
+- A time left empty means that the person does not use this brush then: the place shows a dash, does not count towards the goal and does not break a streak.
+- Times of two people cannot overlap. If you brush right after one another, a few minutes' delay is enough for the wrong person; **By order** may suit you better.
+- A pause of up to five minutes is still the same session. A touch-up of less than a minute counts for the session before it, also just past the end of a time.
+- The morning goes from 3:00 to 14:00, the evening from 14:00 to 3:00.
+- A session known only to the hour counts if the whole hour is one person's.
+
+### By order
 
 | Sessions in one morning or evening | Counted for |
 | :--- | :--- |
 | as many as there are people | each in turn, in your order |
-| fewer | whoever you named for that number, else **?** |
+| fewer | nobody (**?**), unless you say who it was under **When not everybody brushed** |
 | more | nobody, all of them are **?** |
 
-- The people symbol in the header shows the order that applies, and who it was when not everybody brushed.
-- A swapped order goes unnoticed: the first session is always the first person's.
+- The same order applies to mornings and evenings. A swapped order goes unnoticed: the first session is always the first person's.
 - While the morning or evening is not over, a session that may still change hands has a dashed outline. It counts already.
-- A run of less than a minute, within five minutes of the last one, is a touch-up by the same person. A longer one is the next person.
-- Sessions marked **?** appear on every person's card. They do not count towards goal, average or streak, and do not break a streak either.
-- Changing the order sorts the sessions already brushed again.
-  So whoever pauses and then goes on for a minute or more counts as two people, and so does a short false start before the full run.
+- A run of less than a minute, within five minutes of the last one, is a touch-up by the same person. A longer one is the next person, so whoever pauses and then goes on for a minute or more counts as two people, and so does a short false start before the full run.
 - A session the integration missed shifts the others.
 - Sessions known only to the hour have no order and stay **?**.
+
+### Both
+
+- Sessions marked **?** appear on every person's card. They do not count towards goal, average or streak, and do not break a streak either.
+- Changing the setting sorts the sessions already brushed again.
 - While somebody brushes, every card shows it.

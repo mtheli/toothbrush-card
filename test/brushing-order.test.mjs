@@ -1,12 +1,13 @@
 // A shared handle that cannot tell its brush heads apart: whose session it
-// was, by the order people brush in, kept once for all cards of the handle.
+// was, by the time of day or the order people brush in, kept once for all
+// cards of the handle.
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
-import { assignByOrder, cleanRule, orderKey, usesOrder, watchRule } from '../src/brush-order.js';
+import { assignByOrder, assignByTime, cleanRule, orderKey, partsOff, timeProblem, usesOrder, watchRule } from '../src/brush-order.js';
 
 const ALEX = 'person.alex';
 const SAM = 'person.sam';
@@ -83,6 +84,57 @@ describe('whose session, by order', () => {
         // Of two in one hour only one was kept, so one alone says nothing.
         assert.deepEqual(who([run(8, 7, 0, 120, hour)], two), [null]);
         assert.equal(assignByOrder([run(8, 7, 0)], null, NOW)[0].why, 'order_unset');
+    });
+});
+
+const clock = cleanRule({ mode: 'time', order: [ALEX, SAM], times: {
+    [ALEX]: { morning: ['06:00', '06:45'], evening: ['21:30', '01:00'] },
+    [SAM]: { morning: ['06:45', '08:30'] } } });
+const whoAt = (list, merge) => assignByTime(list, clock, merge).map((s) => s.who);
+
+describe('whose session, by time', () => {
+    test('the start decides, the end of a time is the next one\'s', () => {
+        assert.deepEqual(whoAt([run(8, 6, 0), run(8, 6, 44), run(8, 6, 51), run(8, 8, 29)]), [ALEX, ALEX, SAM, SAM]);
+        assert.deepEqual(whoAt([run(8, 6, 44), run(8, 6, 46)]), [ALEX, SAM]);
+    });
+    test('outside everybody\'s it is open, and one left out shifts nobody', () => {
+        const [early, sam, late] = assignByTime([run(8, 5, 59), run(8, 7, 0), run(8, 8, 30)], clock);
+        assert.deepEqual([early.who, sam.who, late.who], [null, SAM, null]);
+        assert.equal(late.why, 'order_outside');
+    });
+    test('an evening past midnight', () => {
+        assert.deepEqual(whoAt([run(8, 23, 0), run(9, 0, 30), run(9, 1, 0)]), [ALEX, ALEX, null]);
+    });
+    test('a touch-up past the end is its session\'s, a long pause one session', () => {
+        const list = [run(8, 6, 42), run(8, 6, 46, 30)];
+        assert.deepEqual(assignByTime(list, clock).map((s) => [s.who, s.duration]), [[ALEX, 150]]);
+        assert.deepEqual(whoAt(list, false), [ALEX, ALEX]);
+        assert.deepEqual(assignByTime([run(8, 7, 0, 60), run(8, 7, 2, 60)], clock).map((s) => s.duration), [120]);
+        assert.equal(assignByTime([run(8, 10, 0), run(8, 10, 3)], clock).length, 2, 'nobody known: may be two');
+    });
+    test('known to the hour only: whose the whole hour is', () => {
+        const hour = { hourOnly: true };
+        const [six, seven] = assignByTime([run(8, 6, 0, 120, hour), run(8, 7, 0, 120, hour)], clock);
+        assert.deepEqual([six.who, six.why, seven.who], [null, 'order_vague', SAM]);
+    });
+    test('checked: what does not fit is dropped, both ways are kept', () => {
+        const rule = cleanRule({ mode: 'time', order: [ALEX, SAM], fewer: { 1: [SAM] }, times: {
+            [ALEX]: { morning: ['06:00:00', '07:00:00'], evening: ['22:00', '20:00'] },
+            [SAM]: { morning: ['13:00', '15:00'] }, [KIM]: { morning: ['06:00', '07:00'] } } });
+        assert.deepEqual(rule.times, { [ALEX]: { morning: ['06:00', '07:00'] } });
+        assert.deepEqual(rule.fewer, { 1: [SAM] });
+        assert.deepEqual(partsOff(clock, SAM), ['evening']);
+        assert.deepEqual([partsOff(clock, ALEX), partsOff(two, SAM), partsOff(null, SAM)], [[], [], []]);
+    });
+    test('what keeps times from being saved', () => {
+        const say = (a, b) => timeProblem({ order: [ALEX, SAM], times: { [ALEX]: a, [SAM]: b } });
+        assert.equal(timeProblem(clock), null);
+        assert.equal(say({ morning: ['06:00', '07:00'] }, { morning: ['06:59', '08:00'] }).key, 'order_overlap');
+        assert.equal(say({ morning: ['06:00', '07:00'] }, { morning: ['07:00', '08:00'] }), null);
+        for (const bad of [['06:00', ''], ['07:00', '06:00'], ['02:00', '06:00'], ['13:00', '14:01']]) {
+            assert.equal(say({ morning: bad }, { morning: ['08:00', '09:00'] }).key, 'order_time_bad', bad.join());
+        }
+        assert.deepEqual(say({ morning: ['06:00', '07:00'] }, { morning: ['', ''] }).who, [SAM]);
     });
 });
 
@@ -261,8 +313,8 @@ describe('a card per person without brush heads', () => {
         }
     });
     test('says what is missing', async (t) => {
-        assert.match(await (await card(t, home(days(), null), ALEX)).show(), /Set who brushes first/);
-        assert.match(await (await card(t, home(days()), KIM)).show(), /Kim is not in the brushing order/);
+        assert.match(await (await card(t, home(days(), null), ALEX)).show(), /Set who brushes when/);
+        assert.match(await (await card(t, home(days()), KIM)).show(), /Kim is not among the people/);
         assert.match(await (await card(t, home(days(), two, { subscribe: false }), ALEX)).show(), /2025\.12/);
         assert.doesNotMatch(await (await card(t, home(days()), ALEX)).show(), /order-hint/);
     });
@@ -283,6 +335,47 @@ describe('a card per person without brush heads', () => {
     });
 });
 
+describe('a card per person by time', () => {
+    const days = () => [run(7, 6, 10), run(7, 7, 0), run(7, 22, 0), run(8, 6, 10), run(8, 7, 0), run(8, 22, 0),
+        run(9, 6, 20), run(9, 7, 0), run(9, 9, 0)];
+    test('each their own, nothing provisional', async (t) => {
+        const h = home(days(), clock);
+        const [a, s] = [await card(t, h, ALEX), await card(t, h, SAM)];
+        const [alex, sam] = [await a.show(), await s.show()];
+        assert.deepEqual(times(a.el), ['6', '22', '6', '22', '6', '9?']);
+        assert.deepEqual(times(s.el), ['7', '7', '7', '9?']);
+        // A place with one of their own shows that; the open one is one more.
+        assert.equal(a.el._dailySessionList().at(-1).why, 'order_outside');
+        assert.doesNotMatch(alex + sam, /tentative|provisional/);
+        assert.equal(a.el._ownerAt(ms(9, 7, 2), 120), 'other');
+        assert.equal(s.el._ownerAt(ms(9, 7, 2), 120), 'mine');
+    });
+    test('a part of the day without a time is not due and breaks no streak', async (t) => {
+        const s = await card(t, home(days(), clock), SAM, { streak_min: 2 });
+        const sam = await s.show();
+        assert.match(sam, /week-place off[^"]*" title="[^"]*not with this brush/);
+        assert.match(sam, /week-place evening off|week-place off/);
+        assert.match(sam, /week-streak/);
+        assert.match(sam, />?3 of 3/);
+        const today = await (await card(t, home(days(), clock), SAM, { idle_view: 'today' })).show();
+        assert.match(today, /1 of 1/);
+        assert.match(today, /not with this brush/);
+    });
+    test('the panel in the header shows the times', async (t) => {
+        const a = await card(t, home(days(), clock), ALEX);
+        await a.show();
+        a.el._toggleHeads();
+        const open = await a.show();
+        assert.match(open, /order-panel[\s\S]*By time[\s\S]*06:00 – 06:45[\s\S]*21:30 – 01:00[\s\S]*06:45 – 08:30[\s\S]*not with this brush/);
+        assert.doesNotMatch(open, /brushes first|undefined/);
+    });
+    test('the card for everybody folds one person\'s pause, not two people', async (t) => {
+        const c = await card(t, home([run(9, 6, 42), run(9, 6, 46), run(9, 7, 30, 60), run(9, 7, 32, 60)], clock), null);
+        await c.show();
+        assert.deepEqual(c.el._dailySessionList().map((s) => s.duration), [120, 120, 120]);
+    });
+});
+
 describe('the order in the card editor', () => {
     async function editor(h, config = { person: ALEX }) {
         const Editor = await loadEditor();
@@ -300,13 +393,50 @@ describe('the order in the card editor', () => {
         const { el, emitted, show } = await editor(h);
         assert.match(show(), /Shared brush/);
         assert.match(show(), /Add a second person/);
+        el._draftRule({ mode: 'order' });
         el._changeRule([ALEX, SAM]);
         el._pickFewer(1, SAM);
         assert.match(show(), /Not saved yet/);
         await el._saveRule();
-        assert.deepEqual(h.world.store, { order: [ALEX, SAM], fewer: { 1: [SAM] } });
+        assert.deepEqual(h.world.store, { mode: 'order', order: [ALEX, SAM], fewer: { 1: [SAM] }, times: {} });
         assert.match(show(), /Saved\./);
         assert.deepEqual(emitted, []);
+    });
+    test('times from nothing, tried out on the sessions the card holds', async (t) => {
+        const h = home([run(7, 6, 10), run(7, 7, 10), run(7, 9, 10)], null);
+        const { el, show } = await editor(h);
+        assert.match(show(), /By time/);
+        el._changeRule([ALEX, SAM]);
+        assert.match(show(), /Enter at least one time for Alex/);
+        el._setTime(ALEX, 'morning', 0, '06:00');
+        assert.match(show(), /morning: Alex: enter a start and an end/);
+        el._setTime(ALEX, 'morning', 1, '07:00');
+        el._setTime(SAM, 'morning', 0, '06:30');
+        el._setTime(SAM, 'morning', 1, '08:00');
+        assert.match(show(), /morning: Alex and Sam overlap/);
+        assert.match(show(), /save" disabled|disabled[^>]*>Save for all|Save for all cards/);
+        el._setTime(SAM, 'morning', 0, '07:00');
+        // The card beside the editor loads them, as far back as any before it:
+        // of two lists for one handle the one reaching further is kept.
+        await (await card(t, h, ALEX, { streak_min: 2 })).show();
+        const text = show();
+        assert.match(text, /Tried on the last sessions/);
+        assert.match(text.replace(/<[^>]*>/g, ''), /Alex 1\s*Sam 1\s*Unclear 1/);
+        assert.match(text, /Not saved yet/);
+        await el._saveRule();
+        assert.deepEqual(h.world.store.times, { [ALEX]: { morning: ['06:00', '07:00'] }, [SAM]: { morning: ['07:00', '08:00'] } });
+        // Over to the order and back: the times are still there.
+        el._draftRule({ mode: 'order' });
+        await el._saveRule();
+        assert.equal(h.world.store.mode, 'order');
+        assert.ok(h.world.store.times[SAM]);
+    });
+    test('shut once set up, in one line', async () => {
+        const { el, show } = await editor(home([], clock));
+        assert.match(show(), /By time · Alex, Sam/);
+        assert.doesNotMatch(show(), /type="time"/);
+        el._ruleOpen = true;
+        assert.match(show(), /type="time"/);
     });
     test('order, choices and somebody taken out', async () => {
         const { el, show } = await editor(home([], three));
@@ -321,7 +451,7 @@ describe('the order in the card editor', () => {
         el._pickFewer(2, null);
         el._pickFewer(1, KIM);
         el._changeRule([SAM, ALEX]);
-        assert.deepEqual(cleanRule(el._shownRule()), { order: [SAM, ALEX], fewer: {} });
+        assert.deepEqual(cleanRule(el._shownRule()), { mode: 'order', order: [SAM, ALEX], fewer: {}, times: {} });
     });
     test('a failed save says so and keeps the change', async () => {
         const h = home([], two);
@@ -333,7 +463,8 @@ describe('the order in the card editor', () => {
         assert.deepEqual(el._shownRule().order, [SAM, ALEX]);
     });
     test('only an administrator can change it', async () => {
-        const { show } = await editor(home([], two, { admin: false }));
+        const { el, show } = await editor(home([], two, { admin: false }));
+        el._ruleOpen = true;
         assert.match(show(), /Only an administrator/);
         assert.doesNotMatch(show(), /Save for all cards/);
     });
