@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32">
-      <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="7"/></clipPath>
-      <g clip-path="url(#place)"><rect x="2" y="3" width="44" height="18" fill="#e5e7eb"/><rect x="2" y="3" width="44" height="18" fill="none"/></g>
+      <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="9"/></clipPath>
+      <g clip-path="url(#place)"><rect x="2" y="3" width="44" height="18" fill="rgba(189,189,189,.55)"/><rect x="2" y="3" width="44" height="18" fill="none"/></g>
       
       
       
