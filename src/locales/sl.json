@@ -130,7 +130,7 @@
   "config_num_sectors": "Število sektorjev",
   "config_sector_order": "Vrstni red sektorjev",
   "config_layout": "Postavitev",
-  "config_layout_hint": "Vsako vrednost postavite kot čip (zgornja vrstica, največ 4) ali kot kotno oznako. Vsako vrednost lahko uporabite enkrat.",
+  "config_layout_hint": "Vsako vrednost postavite kot čip (spodnja vrstica, največ 4) ali kot kotno oznako. Vsako vrednost lahko uporabite enkrat.",
   "config_layout_chips": "Čipi (največ 4)",
   "config_layout_chip": "Čip",
   "config_layout_corners": "Kotne oznake",

@@ -1,6 +1,17 @@
 ha-card {
     container-type: inline-size;
     overflow: visible;
+    font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    /* All palette tokens derive from the active HA theme; tinted fills mix with
+       transparent so they adapt cleanly to both light and dark cards. */
+    --tb-primary: var(--primary-color, #009ac7);
+    --tb-good: var(--success-color, #43a047);
+    --tb-warn: var(--warning-color, #ffa600);
+    --tb-bad: var(--error-color, #db4437);
+    --tb-fill: color-mix(in srgb, var(--disabled-color, #bdbdbd) 20%, transparent);
+    --tb-track: color-mix(in srgb, var(--disabled-color, #bdbdbd) 55%, transparent);
+    --tb-radius: var(--ha-card-features-border-radius, var(--ha-border-radius-lg, 12px));
 }
 
 /* ── HEADER ── */
@@ -10,94 +21,116 @@ ha-card {
     font-size: 13px;
 }
 .card-header {
-    padding: 16px 18px 12px;
+    padding: 10px 4px 0 12px;
+    min-height: 56px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--divider-color, #f3f4f6);
-    position: relative;
-    overflow: hidden;
-    /* Match the card's rounded top corners so the accent tint below
-       doesn't bleed past them (issue #6). */
-    border-top-left-radius: var(--ha-card-border-radius, 12px);
-    border-top-right-radius: var(--ha-card-border-radius, 12px);
-}
-.card-header::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--accent-color, transparent);
-    opacity: 0.12;
-    pointer-events: none;
-    transition: background 0.5s ease;
-}
-.header-accent {
-    width: 4px;
-    height: 28px;
-    border-radius: 3px;
-    background: var(--accent-color);
-    flex-shrink: 0;
-    transition: background 0.4s ease;
-}
-.header-title {
-    display: flex;
-    align-items: center;
     gap: 8px;
 }
-.header-title h2 {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--primary-text-color);
-    letter-spacing: -0.01em;
-    margin: 0;
+.header-accent {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ha-tile-icon-border-radius, var(--ha-border-radius-pill, 9999px));
+    color: var(--state-inactive-color, #9e9e9e);
+    --mdc-icon-size: 24px;
+    transition: color 180ms ease-in-out;
 }
-.header-sub {
-    font-size: 12px;
-    font-weight: 400;
+/* Tinted circular icon background layer, matching HA tile cards. */
+.header-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0.2;
+}
+.header-accent > * { position: relative; }
+.header-accent.active { color: var(--tb-primary); }
+/* Render the configured accent or handle light-ring color around the header icon. */
+.header-accent.ringed { box-shadow: 0 0 0 2px var(--accent-color); }
+.header-title:focus-visible { box-shadow: 0 0 0 2px var(--tb-primary); }
+.header-accent.hard { color: var(--tb-bad); }
+.header-text { min-width: 0; }
+.header-state {
+    display: block;
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 16px;
+    letter-spacing: 0.4px;
     color: var(--secondary-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.header-icons {
+.header-state::first-letter { text-transform: uppercase; }
+.header-title {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 10px;
+    cursor: pointer;
+    border-radius: var(--tb-radius);
+    outline: none;
 }
+.header-title h2 {
+    margin: 0;
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    color: var(--primary-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.header-icons {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+.header-icons [role="button"], .heads-btn { border-radius: var(--ha-border-radius-md, 8px); }
 .header-icons svg:not(.conn-icon) {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+    padding: 8px;
 }
 /* Three states, told apart by presence rather than by hue.
-   Colour alone could not do it: "active" used to be #0082fc against
-   --primary-color, and the two are a 1.02:1 contrast when the theme leaves
-   primary at its default blue - indistinguishable. Worse, --primary-color is
-   the user's, so how different the two looked depended on their theme.
-   Now the connection that is carrying something reads at full strength, one
-   that is merely established is quieter, and a broken one fades out. */
+   The connection that is carrying something takes the accent color, one that
+   is merely established the quiet text color, and a broken one fades out.
+   The icon itself differs as well, so none of this rests on color alone. */
 .conn-icon {
-    width: 18px;
-    height: 18px;
-    color: var(--primary-color, #3b82f6);
+    width: 20px;
+    height: 20px;
+    padding: 8px 6px;
+    color: var(--secondary-text-color);
     fill: currentColor;
     cursor: pointer;
     /* Established, but nothing flowing through it right now. */
-    opacity: 0.55;
-    transition: color 0.4s, opacity 0.4s;
+    opacity: 0.7;
+    transition: color 180ms ease-in-out, opacity 180ms ease-in-out;
 }
 .conn-icon.active {
-    color: #0082fc;
+    color: var(--tb-primary);
     opacity: 1;
 }
 .conn-icon.disconnected {
-    color: var(--disabled-text-color, #9ca3af);
-    opacity: 0.3;
+    color: var(--disabled-text-color, #bdbdbd);
+    opacity: 1;
 }
 .more-info-btn {
     cursor: pointer;
-    opacity: 0.5;
-    transition: opacity 0.2s;
-    color: var(--secondary-text-color) !important;
+    color: var(--secondary-text-color);
 }
 .more-info-btn:hover {
-    opacity: 1;
+    color: var(--primary-text-color);
 }
 
 /* ── INITIALIZING ── */
@@ -121,7 +154,7 @@ ha-card {
 .init-ring {
     position: absolute;
     border-radius: 50%;
-    border: 2px solid var(--primary-color, #3b82f6);
+    border: 2px solid var(--tb-primary);
     opacity: 0;
     animation: initPulse 3s ease-out infinite;
 }
@@ -148,17 +181,17 @@ ha-card {
     50% { opacity: 1; transform: scale(1.05); }
 }
 .init-label {
-    font-size: 13px;
-    color: var(--primary-color, #3b82f6);
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    color: var(--primary-text-color);
     margin-top: 6px;
-    font-weight: 500;
 }
 
 /* Syncing: the arrows turn, with how many stored sessions are fetched. */
 .init-sync svg { animation: sync-turn 2s linear infinite; }
 @keyframes sync-turn { to { transform: rotate(-360deg); } }
 .sync-count {
-    font-size: 12px;
+    font-size: var(--ha-font-size-s, 12px);
     color: var(--secondary-text-color);
     margin-top: 4px;
     font-variant-numeric: tabular-nums;
@@ -167,46 +200,64 @@ ha-card {
     width: 140px;
     height: 4px;
     border-radius: 2px;
-    background: var(--divider-color, rgba(127, 127, 127, 0.25));
+    background: var(--tb-track);
     margin-top: 8px;
     overflow: hidden;
 }
 .sync-bar-fill {
     height: 100%;
-    background: var(--primary-color, #3b82f6);
+    background: var(--tb-primary);
     transition: width 0.6s ease;
 }
 
 /* ── CHIPS: Battery / Pressure / Mode ── */
 .chips-row {
     /* Flex instead of a fixed 3-column grid: 1–4 chips always share the
-       row evenly, with no empty slot when fewer are configured. */
+    row evenly, with no empty slot when fewer are configured. */
     display: flex;
     gap: 8px;
-    padding: 12px 14px;
+    padding: 0 12px 12px;
 }
 /* Every chip is a direct child, including the mode chip that anchors its
    dropdown, so padding and borders take part in the same flex calculation. */
 .chips-row > * {
-    flex: 1;
+    /* Size tiles from their content so longer translations can use space left by
+       shorter ones; named tiles shrink first since they can wrap to two lines. */
+    flex: 1 1 auto;
     min-width: 0;
 }
 .chip {
-    background: var(--card-background-color, #f9fafb);
-    border: 1px solid var(--divider-color, #e5e7eb);
-    border-radius: 10px;
-    padding: 8px 10px;
+    align-content: center;
+    background: var(--tb-fill);
+    border-radius: var(--tb-radius);
+    padding: 8px;
     cursor: pointer;
     display: grid;
     /* The text track must be allowed to shrink below its contents. Without
-       minmax(0, ...), an unbreakable label can make the grid wider than the
-       chip even though the chip itself is allowed to shrink in the flex row. */
+    minmax(0, ...), an unbreakable label can make the grid wider than the
+    chip even though the chip itself is allowed to shrink in the flex row. */
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
-    column-gap: 8px;
-    row-gap: 1px;
+    column-gap: 6px;
     align-items: center;
+    transition: background 180ms ease-in-out;
 }
+/* Tint the full tile on alert states (high pressure or low battery) for at-a-glance visibility. */
+.chip:has(> .p-high),
+.chip:has(> .chip-icon.red) { background: color-mix(in srgb, var(--tb-bad) 20%, transparent); }
+/* Mute active mode, intensity, and non-alert pressure colors while idle. */
+[data-resting] .chip .chip-icon.blue,
+[data-resting] .chip [class*="chip-icon int-"] { color: var(--secondary-text-color); }
+[data-resting] :is(.chip, .card-corner) .pressure-bars:is(.p-normal, .p-low) .pb { background: var(--tb-track); }
+.chip:focus-visible,
+.header-icons [role="button"]:focus-visible,
+.heads-btn:focus-visible,
+.heads-act:focus-visible,
+.charging-wrap:focus-visible,
+.done-body[role="button"]:focus-visible,
+.card-corner:focus-visible,
+.mode-option:focus-visible,
+.center-info:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: 1px; }
 .chip-icon {
     grid-row: 1 / 3;
     display: flex;
@@ -216,72 +267,72 @@ ha-card {
 .chip-icon ha-icon {
     --mdc-icon-size: 24px;
 }
-/* Head-type family letter: shown as a small badge tucked under the brush
-   icon, only in the compact icon-only layout (container query below). */
-.head-type-letter {
-    display: none;
-    font-weight: 800;
-    color: var(--primary-text-color);
-}
 .chip-icon .brushhead-svg {
     width: 19px;
     height: 24px;
 }
-.chip-icon.green { color: #16a34a; }
-.chip-icon.blue  { color: #2563eb; }
-.chip-icon.amber { color: #d97706; }
-.chip-icon.red   { color: #dc2626; }
-.chip-icon.muted { color: var(--disabled-text-color, #9ca3af); }
-.chip-icon.int-low  { color: #0891b2; }
-.chip-icon.int-med  { color: #7c3aed; }
-.chip-icon.int-high { color: #db2777; }
-.chip-icon.gold { color: #c47f16; }
+.chip-icon.green { color: var(--tb-good); }
+.chip-icon.blue  { color: var(--tb-primary); }
+.chip-icon.amber { color: var(--tb-warn); }
+.chip-icon.red   { color: var(--tb-bad); }
+.chip-icon.muted { color: var(--disabled-text-color, #bdbdbd); }
+.chip-icon.int-low  { color: var(--cyan-color, #00bcd4); }
+.chip-icon.int-med  { color: var(--purple-color, #926bc7); }
+.chip-icon.int-high { color: var(--pink-color, #e91e63); }
+.chip-icon.gold { color: var(--amber-color, #ffc107); }
+/* Allow text-heavy tiles (mode, head type) to shrink first and wrap up to two lines. */
+.chip.mode-chip-wrap,
+.chip.named { flex-shrink: 1000; min-width: 92px; }
+.mode-chip-wrap .chip-value,
+.chip.named .chip-value {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+/* 1 px buffer prevents subpixel ellipsis clipping when a tile matches its text width. */
+.chip-label,
+.chip-value { padding-right: 1px; }
 .chip-label {
-    font-size: 9px;
-    font-weight: 600;
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 16px;
+    letter-spacing: 0.4px;
     color: var(--secondary-text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 .chip-value {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 20px;
+    letter-spacing: 0.1px;
     color: var(--primary-text-color);
-    line-height: 1;
+    font-variant-numeric: tabular-nums;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.chip-value.green { color: #16a34a; }
-.chip-value.blue  { color: #2563eb; }
-.chip-value.amber { color: #d97706; }
-.chip-value.red   { color: #dc2626; }
-.chip-value.int-low  { color: #0891b2; }
-.chip-value.int-med  { color: #7c3aed; }
-.chip-value.int-high { color: #db2777; }
-.chip-value.gold { color: #c47f16; }
-.chip-value.muted { color: var(--disabled-text-color, #9ca3af); }
+.chip-value.muted { color: var(--disabled-text-color, #bdbdbd); }
 /* Status, zone and chip values start with a capital. Title Case is an English
    habit ("Lower Front"), so only English texts get it on every word. */
 .chip-value:not(.prose)::first-letter,
-.status-main::first-letter,
-.status-sub::first-letter,
-.progress-labels span:first-child::first-letter { text-transform: uppercase; }
+.status-main::first-letter { text-transform: uppercase; }
 .title-case .chip-value:not(.prose),
 .title-case .status-main,
-.title-case .status-sub,
-.title-case .progress-labels span:first-child { text-transform: capitalize; }
+.title-case .zone-label { text-transform: capitalize; }
 /* Prose values (head type, times): keep the given casing ("All-in-One", not
    "All-In-One", and "6 h", not "6 H"); long fallback labels additionally
    wrap to two lines. */
 .chip-value.wrap {
     white-space: normal;
-    font-size: 11px;
-    line-height: 1.15;
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 1.2;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -293,30 +344,33 @@ ha-card {
     grid-row: 1 / 3;
     display: flex;
     gap: 2px;
+    /* Match the 24 px height of adjacent icons so labels align horizontally. */
+    height: 24px;
+    padding-bottom: 3px;
+    box-sizing: border-box;
     align-items: flex-end;
     justify-content: center;
 }
 .pb {
     width: 4px;
     border-radius: 2px;
-    background: var(--divider-color, #e5e7eb);
+    background: var(--tb-track);
     transition: background 0.3s;
 }
 .pb:nth-child(1) { height: 5px; }
 .pb:nth-child(2) { height: 9px; }
 .pb:nth-child(3) { height: 13px; }
 .pb:nth-child(4) { height: 18px; }
-.p-low .pb:nth-child(1) { background: #d97706; }
+.p-low .pb:nth-child(1) { background: var(--tb-warn); }
 .p-normal .pb:nth-child(1),
-.p-normal .pb:nth-child(2) { background: #16a34a; }
-.p-high .pb { background: #dc2626; }
+.p-normal .pb:nth-child(2) { background: var(--tb-good); }
+.p-high .pb { background: var(--tb-bad); }
 
 /* Intensity gauge: a drawn dial rather than an icon. MDI offers three
    speedometer variants, and a Laifen handle reports a level of 1-10 (11-20 in
    the high-frequency mode) - three steps would throw nearly all of it away.
    The needle carries the value, the arc behind it is held back so the two read
-   as instrument and reading rather than as one thick stroke. Both survive the
-   icon-only layout, where the label and value are hidden. */
+   as instrument and reading rather than as one thick stroke. */
 .intensity-dial {
     width: 24px;
     height: 24px;
@@ -324,7 +378,7 @@ ha-card {
 }
 .id-track {
     fill: none;
-    stroke: var(--divider-color, #e5e7eb);
+    stroke: var(--tb-track);
     stroke-width: 2.8;
     stroke-linecap: round;
 }
@@ -353,11 +407,7 @@ ha-card {
     cursor: pointer;
 }
 .mode-caret {
-    font-size: 10px;
-    opacity: 0.5;
-}
-.chip-select-hint {
-    display: none;
+    opacity: 0.6;
 }
 .dropdown-backdrop {
     position: fixed;
@@ -366,15 +416,21 @@ ha-card {
 }
 .mode-dropdown {
     position: absolute;
-    top: calc(100% + 4px);
+    /* Open upward over the main view since the reading row sits at the bottom of the card. */
+    bottom: calc(100% + 4px);
     right: 0;
-    min-width: 160px;
+    max-height: 264px;
+    overflow-y: auto;
+    min-width: 180px;
     z-index: 10;
-    background: var(--card-background-color, #fff);
-    border: 1px solid var(--divider-color, #e5e7eb);
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-    overflow: hidden;
+    padding: 4px;
+    /* Keep the dropdown opaque even when the active theme uses translucent card backgrounds. */
+    background: linear-gradient(var(--card-background-color, #fff) 0 0), var(--primary-background-color, #fafafa);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+    border-radius: var(--ha-border-radius-lg, 12px);
+    box-shadow: var(--ha-box-shadow-l, 0 16px 32px -6px rgba(0, 0, 0, 0.2));
     animation: dropdown-in 0.15s ease-out;
 }
 @keyframes dropdown-in {
@@ -384,48 +440,60 @@ ha-card {
 .mode-option {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 12px;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 4px 12px;
+    border-radius: var(--ha-border-radius-md, 8px);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--ha-font-size-m, 14px);
     color: var(--primary-text-color);
     transition: background 0.15s;
 }
 .mode-option:hover {
-    background: var(--secondary-background-color, #f3f4f6);
+    background: var(--tb-fill);
 }
 .mode-option.active {
-    color: #2563eb;
-    font-weight: 600;
+    background: color-mix(in srgb, var(--tb-primary) 12%, transparent);
+    font-weight: var(--ha-font-weight-medium, 500);
 }
 .mode-option ha-icon {
     --mdc-icon-size: 20px;
-    color: inherit;
+    color: var(--secondary-text-color);
 }
-.mode-option:not(:last-child) {
-    border-bottom: 1px solid var(--divider-color, #f3f4f6);
-}
+.mode-option.active ha-icon { color: var(--tb-primary); }
 
 /* ── TOOTH VISUAL ── */
 .visual-area {
-    padding: 4px 14px 10px;
+    padding: 8px 12px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
 }
-/* Without the chips row the visual area directly follows the header (or,
-   with show_header off, opens the card) — give the teeth some breathing
+/* With show_header off the view opens the card - give it some breathing
    room at the top. */
-.card-header + .visual-area,
 .visual-area:first-child {
     padding-top: 16px;
 }
+/* Main stage: tooth ring with corner markers, or standalone timer flanked by markers. */
+.stage {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+.stage.standalone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+}
+.stage.standalone .card-corner { position: static; max-width: 100%; margin: 0 auto; }
+.stage.standalone .card-corner + .card-corner { margin-top: 8px; }
 .tooth-wrap {
     position: relative;
-    width: calc(210px * var(--tb-scale, 1));
-    height: calc(210px * var(--tb-scale, 1));
+    width: calc(224px * var(--tb-scale, 1));
+    height: calc(224px * var(--tb-scale, 1));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -437,67 +505,95 @@ ha-card {
 
 /* Zone states.
    Colors are overridable via card config (issue #6):
-   --tb-tooth-color  → idle tooth fill (defaults to divider color)
-   --tb-active-color → currently-brushing sector
-   --tb-done-color   → completed sector */
+   --tb-tooth-color  → idle tooth fill (defaults to the neutral track)
+   --tb-active-color → currently-brushing sector (the accent, pulsing)
+   --tb-done-color   → completed sector (the accent, green once all are) */
 .zone {
-    fill: var(--tb-tooth-color, var(--divider-color, #f3f4f6));
+    fill: var(--tb-tooth-color, var(--tb-track));
     transition: fill 0.3s ease;
 }
 .brushing .zone {
-    fill: var(--tb-active-color, #93c5fd);
-    animation: brush-zone 0.8s ease-in-out infinite alternate;
+    fill: var(--tb-active-color, var(--tb-primary));
+    animation: brush-zone 1s ease-in-out infinite alternate;
 }
 @keyframes brush-zone {
-    from { opacity: 0.6; }
-    to { opacity: 1; }
+    from { opacity: 0.25; }
+    to { opacity: 0.6; }
 }
 .done .zone {
-    fill: var(--tb-done-color, #bbf7d0) !important;
+    fill: var(--tb-done-color, var(--tb-primary)) !important;
+}
+
+.tooth-wrap.complete .done .zone { fill: var(--tb-done-color, var(--tb-good)) !important; }
+.tooth-wrap.hard .brushing .zone { fill: var(--tb-bad); animation-name: brush-zone-hard; }
+@keyframes brush-zone-hard {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .brushing .zone { animation: none; opacity: 0.45; }
 }
 
 /* Center info overlay */
 .center-info {
+    /* Keep the timer centered inside the ring regardless of zone text above it. */
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
-    pointer-events: none;
+    cursor: pointer;
+    border-radius: var(--ha-border-radius-md, 8px);
 }
-.session-label {
-    font-size: calc(9px * var(--tb-scale, 1));
-    font-weight: 600;
-    color: var(--secondary-text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+.zone-label {
     display: block;
-    margin-bottom: 2px;
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1.3;
+    letter-spacing: 0.1px;
+    color: var(--primary-text-color);
+}
+.zone-label.complete { color: var(--tb-good); }
+.zone-label.hard { color: var(--tb-bad); }
+.zone-label::first-letter { text-transform: uppercase; }
+.tooth-wrap .zone-label {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(118px * var(--tb-scale, 1));
+    text-wrap: balance;
+}
+.timer-target {
+    display: block;
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    line-height: 1.3;
+    letter-spacing: 0.1px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary-text-color);
+}
+.tooth-wrap .timer-target {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
 }
 .timer-display {
-    font-size: calc(30px * var(--tb-scale, 1));
-    font-weight: 400;
+    font-size: calc(var(--ha-font-size-5xl, 40px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-normal, 400);
     color: var(--primary-text-color);
-    line-height: 1;
-    letter-spacing: -1px;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
-    transition: color 0.4s ease;
-}
-.timer-display.active {
-    color: var(--primary-color, #2563eb);
 }
 /* tooth_style: none — the timer stands alone instead of sitting inside the
    tooth ring, so it grows for at-a-distance readability (panel setups). */
 .center-info.standalone {
     position: static;
     transform: none;
-    pointer-events: auto;
-    cursor: pointer;
-    padding: 10px 0 4px;
 }
 .center-info.standalone .timer-display {
-    font-size: calc(52px * var(--tb-scale, 1));
-    letter-spacing: -2px;
+    font-size: calc(56px * var(--tb-scale, 1));
 }
 
 /* ── STATUS ── */
@@ -505,48 +601,35 @@ ha-card {
    always share the same line and nothing shifts when the progress row below
    appears or disappears. */
 .status-row {
-    /* Extends 4px past the visual-area padding (14px) so the 66px columns
-       start at 10px — the same offset as the absolute top corners, putting
-       top and bottom markers on one vertical axis. */
-    width: calc(100% + 8px);
-    margin: 2px -4px 10px;
+    width: 100%;
+    margin: 4px 0 8px;
     display: grid;
-    grid-template-columns: calc(66px * var(--tb-scale, 1)) 1fr calc(66px * var(--tb-scale, 1));
+    grid-template-columns: auto 1fr auto;
     align-items: center;
 }
 .status-row .card-corner { position: static; }
-.status-text-wrap {
-    text-align: center;
-    cursor: pointer;
-}
 .status-main {
-    font-size: calc(14px * var(--tb-scale, 1));
-    font-weight: 600;
+    text-align: center;
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1.43;
+    letter-spacing: 0.1px;
     color: var(--primary-text-color);
-    transition: color 0.4s;
-}
-.status-main.active {
-    color: var(--primary-color, #2563eb);
-}
-.status-sub {
-    font-size: calc(11px * var(--tb-scale, 1));
-    color: var(--secondary-text-color);
-    margin-top: 1px;
 }
 
 /* ── PROGRESS BAR ── */
 .progress-wrap {
     width: 100%;
+    box-sizing: border-box;
     opacity: 0;
     height: 0;
     overflow: hidden;
     transition: opacity 0.4s, height 0.4s;
-    padding: 0 14px;
 }
 .progress-wrap.visible {
     opacity: 1;
     height: auto;
-    padding: 0 14px 10px;
+    margin-top: 12px;
 }
 /* The track is sliced into one sub-bar per pacing step (small gaps mark the
    boundaries), so the divisions fall where the handle moves the user on -
@@ -555,58 +638,67 @@ ha-card {
 .progress-track {
     height: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1));
     display: flex;
-    gap: 3px;
+    gap: 4px;
 }
 /* progress_size option (issue #8): a more prominent bar for wall panels. */
 .progress-wrap.bar-bold { --tb-bar-height: 8px; }
 .progress-wrap.bar-xl { --tb-bar-height: 12px; }
 .progress-seg {
     flex: 1;
-    background: var(--divider-color, #e5e7eb);
+    background: var(--tb-track);
     border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);
     overflow: hidden;
 }
-/* Fill background is set inline: each sub-bar gets its slice of the
-   full-track blue→green gradient. */
+/* Primary accent while brushing, success green on completion (matching the teeth). */
 .progress-fill {
     height: 100%;
     border-radius: calc(var(--tb-bar-height, 4px) * var(--tb-scale, 1) / 2);
+    background: var(--tb-done-color, var(--tb-primary));
     transition: width 0.5s ease;
 }
-.progress-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: calc(10px * var(--tb-scale, 1));
-    color: var(--secondary-text-color);
-    margin-top: 4px;
-}
+.progress-wrap.complete .progress-fill { background: var(--tb-done-color, var(--tb-good)); }
 
 /* ── DONE BADGE ── */
 .done-badge {
     display: none;
     position: relative;
-    background: var(--card-background-color, #f0fdf4);
-    border-top: 1px solid #bbf7d0;
-    padding: 10px 14px;
-    text-align: center;
-    /* The card does not clip (its menus reach outside it), so the banner,
-       last in it and with a ground of its own, rounds the corners itself. */
-    border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px);
+    margin: 0 12px 12px;
+    padding: 8px 4px 8px 12px;
+    min-height: 56px;
+    box-sizing: border-box;
+    border-radius: var(--tb-radius);
+    overflow: hidden;
+    color: var(--tb-tone);
+    --tb-tone: var(--tb-good);
+}
+/* Tinted status background layer behind banner text, matching ha-alert. */
+.done-badge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--tb-tone);
+    opacity: 0.12;
+    pointer-events: none;
 }
 .done-dismiss {
     position: absolute;
-    top: 6px;
-    right: 10px;
+    z-index: 1;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    padding: 0;
     background: none;
     border: none;
-    padding: 2px 4px;
+    border-radius: 50%;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 20px;
     line-height: 1;
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .done-dismiss:hover {
-    color: var(--primary-text-color, #333);
+    color: var(--primary-text-color);
 }
 .done-badge.show {
     display: block;
@@ -617,19 +709,25 @@ ha-card {
     to { opacity: 1; transform: scaleY(1); }
 }
 .done-badge p {
-    font-size: 13px;
-    font-weight: 600;
-    color: #15803d;
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    color: var(--primary-text-color);
     margin: 0;
 }
 .done-badge span {
-    font-size: 11px;
-    color: #16a34a;
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    color: var(--secondary-text-color);
 }
+.done-badge p > span:first-child { font-size: inherit; letter-spacing: inherit; color: inherit; }
 .done-age {
-    font-size: 11px;
-    font-weight: 400;
-    color: var(--secondary-text-color, #888);
+    display: inline-block;
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-normal, 400);
+    color: var(--secondary-text-color);
 }
 /* The last session's record being fetched from the handle: what the banner
    says, the pressure above all, may still change. */
@@ -637,43 +735,32 @@ ha-card {
     width: 13px;
     height: 13px;
     vertical-align: -2px;
-    color: var(--primary-color, #3b82f6);
+    color: var(--tb-primary);
     animation: sync-turn 2s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
     .done-reading { animation: none; }
 }
-/* Aborted-session variant: amber instead of green. */
-.done-badge.aborted {
-    border-top-color: #fde68a;
-}
-.done-badge.aborted p { color: #b45309; }
-.done-badge.aborted span { color: #d97706; }
 /* The verdict outranks both where it is harsher than they are: a session
    that ran its course but was brushed hard, or one cut so short that
-   "stopped early" understates it. The glyph and the words then read as one
-   statement instead of two colours disagreeing beside each other. */
-.done-badge.severe {
-    border-top-color: #fecaca;
-}
-.done-badge.severe p { color: #b91c1c; }
-.done-badge.severe span { color: #dc2626; }
+   "stopped early" understates it. The glyph and the ground behind it then read
+   as one statement. */
+.done-badge.aborted { --tb-tone: var(--tb-warn); }
+.done-badge.severe { --tb-tone: var(--tb-bad); }
 
 /* Oral-B display face (issue #20): the handle's own verdict, beside the text
    rather than as a chip — it is a session result, and between sessions the
-   sensor reads `off`. 34px, well above the 24px chip size: the star-eyes face
-   collapses to dots below that. padding-right reserves room for the
-   absolutely positioned dismiss button, which the longest aborted_title (ru)
-   would otherwise run under. */
+   sensor reads `off`. 32px, well above the 24px chip size: the star-eyes face
+   collapses to dots below that. */
 .done-body {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 11px;
-    /* Both sides, so the room kept clear for the dismiss button does not
-       pull the centred content off centre by half of it. */
-    padding-left: 16px;
-    padding-right: 16px;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 40px;
+    /* Reserve right-side space even when no action button is shown to avoid text reflow. */
+    padding-right: 44px;
 }
 .done-face {
     display: flex;
@@ -682,17 +769,12 @@ ha-card {
     gap: 1px;
     flex: 0 0 auto;
 }
-.done-smiley { width: 34px; height: 34px; }
-/* With a face or a score, both go to the left edge: centred, the pair
-   left the text too little width and a reason such as "brushed too hard
-   (16 %)" broke onto a third line. */
-.done-body {
-    justify-content: flex-start;
-    padding-left: 2px;
+.done-smiley {
+    width: 32px; height: 32px;
 }
 /* Ranged against a face or a score, so the lines start on one edge beside
    it rather than drifting around it. */
-.done-text { text-align: left; }
+.done-text { text-align: left; text-wrap: pretty; }
 /* Without a face the text starts where the face would: the banner under
    the week and the day changes between the two, and must not jump. */
 /* Raw sensor value under an undecoded face, so it can be reported. */
@@ -701,26 +783,28 @@ ha-card {
     font-size: 8.5px;
     line-height: 1;
     letter-spacing: -0.02em;
-    color: var(--disabled-text-color, #9ca3af);
+    color: var(--disabled-text-color, #bdbdbd);
 }
-.done-smiley.green { color: #16a34a; }
-.done-smiley.amber { color: #d97706; }
-.done-smiley.red   { color: #dc2626; }
-.done-smiley.muted { color: var(--disabled-text-color, #9ca3af); }
+.done-smiley.green { color: var(--tb-good); }
+.done-smiley.amber { color: var(--tb-warn); }
+.done-smiley.red   { color: var(--tb-bad); }
+.done-smiley.muted { color: var(--disabled-text-color, #bdbdbd); }
 
 /* The score shares the badge's glyph slot with the face - the two can never
    appear together, one being oralb_live and the other Xiaomi. Unlike the raw
    code under an undecoded face this is a real reading, so it is set at the
    size of a value rather than of a debug note. */
-.done-score { --mdc-icon-size: 30px; width: 30px; height: 30px; }
+.done-score {
+    --mdc-icon-size: 28px; width: 28px; height: 28px;
+}
 .done-face-value {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: var(--ha-font-weight-medium, 500);
     line-height: 1;
 }
-.done-score.red,   .done-face-value.red   { color: #dc2626; }
-.done-score.amber, .done-face-value.amber { color: #d97706; }
-.done-score.gold,  .done-face-value.gold  { color: #c47f16; }
+.done-score.red,   .done-face-value.red   { color: var(--tb-bad); }
+.done-score.amber, .done-face-value.amber { color: var(--tb-warn); }
+.done-score.gold,  .done-face-value.gold  { color: var(--amber-color, #ffc107); }
 
 /* ── BRUSH HEAD INDICATOR ── */
 /* Configurable corner markers (inline icon + value in any of 4 corners) */
@@ -729,19 +813,16 @@ ha-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1px;
     /* Fixed width so all four markers share the same center axis regardless
-       of how wide their value text is (e.g. "0%" vs "Gum Care"). */
-    width: calc(66px * var(--tb-scale, 1));
+    of how wide their value text is (e.g. "0%" vs "Gum Care"). */
+    width: calc(76px * var(--tb-scale, 1));
     cursor: pointer;
-    opacity: 0.85;
-    transition: opacity 0.2s;
     z-index: 1;
 }
-.card-corner:hover { opacity: 1; }
-.card-corner.tl { top: 6px; left: 10px; }
-.card-corner.tr { top: 6px; right: 10px; }
-/* bl/br carry no offsets: bottom markers render inside .status-row. */
+.card-corner.tl { top: 0; left: -4px; }
+.card-corner.tr { top: 0; right: -4px; }
+.card-corner.bl { bottom: 0; left: -4px; }
+.card-corner.br { bottom: 0; right: -4px; }
 /* The two drawn readings sit in the marker's icon box like any glyph. The
    dial is an SVG and simply fills it. The staircase is built from fixed pixel
    heights, which would not follow `scale:` on their own, so it is scaled
@@ -755,43 +836,58 @@ ha-card {
 }
 .corner-ico { --mdc-icon-size: calc(22px * var(--tb-scale, 1)); width: calc(22px * var(--tb-scale, 1)); height: calc(22px * var(--tb-scale, 1)); }
 .corner-lbl {
-    font-size: calc(8px * var(--tb-scale, 1)); letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--secondary-text-color); font-weight: 700;
+    margin-top: 2px;
+    font-size: calc(var(--ha-font-size-xs, 10px) * var(--tb-scale, 1));
+    line-height: 1.4;
+    letter-spacing: 0.1px;
+    color: var(--secondary-text-color);
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .corner-val {
-    font-size: calc(11px * var(--tb-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1.25;
+    color: var(--primary-text-color);
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    text-align: center;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 .corner-val.wrap {
     white-space: normal; font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.15; text-align: center;
     display: -webkit-box; -webkit-box-orient: vertical;
     -webkit-line-clamp: 2; line-clamp: 2;
 }
-.corner-ico.green,.corner-val.green { color: #16a34a; }
-.corner-ico.blue,.corner-val.blue { color: #2563eb; }
-.corner-ico.amber,.corner-val.amber { color: #d97706; }
-.corner-ico.red,.corner-val.red { color: #dc2626; }
-.corner-ico.muted,.corner-val.muted { color: var(--disabled-text-color, #9ca3af); }
-.corner-ico.int-low,.corner-val.int-low { color: #0891b2; }
-.corner-ico.int-med,.corner-val.int-med { color: #7c3aed; }
-.corner-ico.int-high,.corner-val.int-high { color: #db2777; }
-.corner-ico.gold,.corner-val.gold { color: #c47f16; }
+.corner-ico.green { color: var(--tb-good); }
+.corner-ico.blue { color: var(--tb-primary); }
+.corner-ico.amber { color: var(--tb-warn); }
+.corner-ico.red { color: var(--tb-bad); }
+.corner-ico.muted,.corner-val.muted { color: var(--disabled-text-color, #bdbdbd); }
+.corner-ico.int-low { color: var(--cyan-color, #00bcd4); }
+.corner-ico.int-med { color: var(--purple-color, #926bc7); }
+.corner-ico.int-high { color: var(--pink-color, #e91e63); }
+.corner-ico.gold { color: var(--amber-color, #ffc107); }
 .brushhead-svg {
     width: calc(17px * var(--tb-scale, 1));
     height: calc(22px * var(--tb-scale, 1));
 }
 .brushhead-pct {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--ha-font-weight-medium, 500);
     color: var(--secondary-text-color);
 }
 
 /* ── RESPONSIVE ── */
 /* Four readings leave too little room for icon + text side by side at phone
    widths. Stack only that dense row until the ordinary two-column chips have
-   enough room again. The existing <=350px icon-only layout still wins below. */
-@container (min-width: 351px) and (max-width: 450px) {
+   enough room again. The <=350px layout still wins below. */
+@container (min-width: 351px) and (max-width: 560px) {
     .chips-row.four-chips .chip {
         grid-template-columns: 1fr;
         grid-template-rows: auto auto auto;
@@ -821,28 +917,13 @@ ha-card {
     .chip-icon, .pressure-bars {
         grid-row: auto;
     }
-    .chip-label, .chip-value {
-        display: none;
-    }
-    /* Subscript tucked into the brush glyph's free lower-right corner, so
-       icon + letter read as one glyph and the chip keeps its height. */
-    .chip-icon.has-letter { position: relative; }
-    .chip-icon.has-letter .head-type-letter {
-        display: block;
-        position: absolute;
-        bottom: -1px;
-        right: -4px;
-        font-size: 10px;
-        line-height: 1;
-    }
-    .chip-select-hint {
-        display: block;
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        --mdc-icon-size: 12px;
-        color: #2563eb;
-        opacity: 0.6;
+    .chip-label { display: none; }
+    .chip-value,
+    .chip-value.wrap {
+        max-width: 100%;
+        font-size: var(--ha-font-size-s, 12px);
+        line-height: 16px;
+        text-align: center;
     }
     .tooth-wrap {
         width: calc(180px * var(--tb-scale, 1));
@@ -850,15 +931,30 @@ ha-card {
     }
     .timer-display { font-size: calc(26px * var(--tb-scale, 1)); }
     /* Nudge the corner markers outward so they clear the tooth arc. */
-    .card-corner { width: calc(54px * var(--tb-scale, 1)); }
-    .card-corner.tl { left: 2px; }
-    .card-corner.tr { right: 2px; }
-    .status-row {
-        grid-template-columns: calc(54px * var(--tb-scale, 1)) 1fr calc(54px * var(--tb-scale, 1));
-        width: calc(100% + 24px);
-        margin-left: -12px;
-        margin-right: -12px;
+    .card-corner { width: calc(62px * var(--tb-scale, 1)); }
+    .card-corner.tl, .card-corner.bl { left: -8px; }
+    .card-corner.tr, .card-corner.br { right: -8px; }
+}
+
+/* Narrow container adjustments (two cards side by side on phones or small wall panels). */
+@container (max-width: 270px) {
+    .tooth-wrap {
+        width: calc(152px * var(--tb-scale, 1));
+        height: calc(152px * var(--tb-scale, 1));
     }
+    .tooth-wrap .timer-display { font-size: calc(22px * var(--tb-scale, 1)); }
+    .tooth-wrap .zone-label {
+        width: calc(88px * var(--tb-scale, 1));
+        font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    }
+    .tooth-wrap .timer-target { font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1)); }
+    .card-corner { width: calc(52px * var(--tb-scale, 1)); }
+    .chips-row { gap: 6px; }
+    .chip.mode-chip-wrap,
+    .chip.named { min-width: 64px; }
+    /* Shrink the verdict icon at narrow widths to preserve space for text. */
+    .done-body { gap: 8px; }
+    .done-smiley { width: 24px; height: 24px; }
 }
 
 /* ---- Daily view (idle_view: today) ----
@@ -869,7 +965,7 @@ ha-card {
     display: grid;
     grid-template-rows: auto 1fr;
     align-items: center;
-    padding: 8px 12px 0;
+    padding: 4px 0 0;
     box-sizing: border-box;
 }
 .daily-head { text-align: center; }
@@ -886,6 +982,16 @@ ha-card {
     align-items: center;
     gap: calc(18px * var(--tb-scale, 1));
 }
+/* Keep 3 or 4 daily rings on a single row regardless of card width. */
+.daily-rings:has(> :nth-child(3)):not(.many) { gap: 8px; }
+.daily-rings:has(> :nth-child(3)):not(.many) .daily-ring {
+    width: min(calc(104px * var(--tb-scale, 1)), calc(33cqi - 28px));
+    height: min(calc(104px * var(--tb-scale, 1)), calc(33cqi - 28px));
+}
+.daily-rings:has(> :nth-child(4)):not(.many) .daily-ring {
+    width: min(calc(104px * var(--tb-scale, 1)), calc(25cqi - 26px));
+    height: min(calc(104px * var(--tb-scale, 1)), calc(25cqi - 26px));
+}
 .daily-slot {
     display: grid;
     justify-items: center;
@@ -898,21 +1004,27 @@ ha-card {
     color: inherit;
 }
 button.daily-slot { cursor: pointer; }
-button.daily-slot:active { background: rgba(127, 127, 127, 0.12); }
-button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
+button.daily-slot:active { background: var(--tb-fill); }
+button.daily-slot:focus-visible { outline: 2px solid var(--tb-primary); }
 .daily-ring {
-    width: calc(104px * var(--tb-scale, 1));
-    height: calc(104px * var(--tb-scale, 1));
-    color: #16a34a;
+    width: min(calc(104px * var(--tb-scale, 1)), calc(50cqi - 44px));
+    height: min(calc(104px * var(--tb-scale, 1)), calc(50cqi - 44px));
+    color: var(--tb-good);
 }
-.daily-ring.stopped { color: #dc2626; }
-.daily-ring.stopped .daily-track { stroke: rgba(220, 38, 38, 0.22); }
+.daily-ring.stopped { color: var(--tb-bad); }
+.daily-ring.stopped .daily-track { stroke: color-mix(in srgb, var(--tb-bad) 20%, transparent); }
 .daily-track {
     fill: none;
-    stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb));
+    stroke: var(--tb-tooth-color, var(--tb-track));
     stroke-width: 9;
 }
-.daily-track.dashed { stroke-dasharray: 6 7; }
+.daily-track.dashed {
+    /* Upcoming slot: dashed circular track. */
+    stroke: var(--disabled-text-color, #bdbdbd);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.01 11.51;
+}
 .daily-arc {
     fill: none;
     stroke: currentColor;
@@ -921,7 +1033,7 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .daily-high {
     fill: none;
-    stroke: #d97706;
+    stroke: var(--tb-warn);
     /* One screen pixel, as the week's frame: the ring is 104px for 120 units. */
     stroke-width: 1.15;
 }
@@ -932,12 +1044,12 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     fill: var(--primary-text-color);
     font-variant-numeric: tabular-nums;
 }
-.daily-ring.empty .daily-ring-text { fill: var(--secondary-text-color, #888); }
+.daily-ring.empty .daily-ring-text { fill: var(--secondary-text-color); }
 /* A touch-up after the run it belongs to: "+ 0:15" under the first part. */
 .daily-ring-touchup {
     font-size: 15px;
     text-anchor: middle;
-    fill: var(--secondary-text-color, #888);
+    fill: var(--secondary-text-color);
     font-variant-numeric: tabular-nums;
 }
 .timer-touchup {
@@ -957,19 +1069,23 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 }
 .daily-extra { font-size: 0.9em; }
 /* As the week has it: a place gone by unbrushed is the empty track, one
-   with no data that far back a faint dotted line - neither a gap nor a
-   place still to come (dashed). */
-.daily-slot.missed .daily-track { stroke-dasharray: none; }
+   with no data that far back a faint line of fine dots - neither a gap nor a
+   place still to come (larger dots). */
+.daily-slot.missed .daily-track {
+    stroke: var(--tb-tooth-color, var(--tb-track));
+    stroke-width: 9;
+    stroke-dasharray: none;
+}
 .daily-slot.missed .daily-when { color: var(--primary-text-color); }
 .daily-slot.unknown .daily-track {
-    stroke: var(--secondary-text-color, #888);
     stroke-width: 2.5;
-    stroke-dasharray: 2 5;
 }
 .daily-slot.unknown .daily-ring { opacity: 0.5; }
 .daily-when {
-    font-size: calc(12px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    line-height: 1.35;
+    letter-spacing: 0.4px;
+    color: var(--secondary-text-color);
     font-variant-numeric: tabular-nums;
 }
 /* ---- Week view (idle_view: week, the default) ----
@@ -981,27 +1097,28 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     min-height: calc(210px * var(--tb-scale, 1));
     display: grid;
     align-content: center;
-    /* Edge to edge of the visual area, in line with the chips above. */
+    /* Edge to edge of the visual area, in line with the chips. */
     padding: 4px 0 0;
     box-sizing: border-box;
 }
 .week-nav {
     /* As a Home Assistant card heading: title and its line on the left,
-       the icon buttons on the right. */
+    the icon buttons on the right. */
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 4px;
     text-align: left;
-    padding: 0 4px 0 8px;
 }
 .view-head-lead { grid-column: 1; grid-row: 1 / 3; }
 .view-head-text { grid-column: 2; grid-row: 1; min-width: 0; display: grid; justify-items: start; }
-.view-head-actions { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 2px; }
+.view-head-actions { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 2px; margin: -4px -8px -4px 0; }
 .week-nav > .daily-sum { grid-column: 2 / -1; grid-row: 2; }
 .view-title {
-    font-size: calc(15px * var(--tb-scale, 1));
-    font-weight: 500;
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1.43;
+    letter-spacing: 0.1px;
     color: var(--primary-text-color);
 }
 .week-arrow,
@@ -1017,27 +1134,29 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     flex: none;
     display: grid;
     place-items: center;
-    width: calc(32px * var(--tb-scale, 1));
-    height: calc(32px * var(--tb-scale, 1));
+    width: calc(36px * var(--tb-scale, 1));
+    height: calc(36px * var(--tb-scale, 1));
     border-radius: 50%;
     line-height: 1;
     padding: 0;
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .week-arrow svg {
     width: calc(22px * var(--tb-scale, 1));
     height: calc(22px * var(--tb-scale, 1));
     fill: currentColor;
 }
-.week-arrow:not(:disabled):hover { background: rgba(127, 127, 127, 0.12); color: var(--primary-text-color); }
+.week-arrow:not(:disabled):hover { background: var(--tb-fill); color: var(--primary-text-color); }
 .week-arrow:disabled { opacity: 0.35; cursor: default; }
-.week-title { padding: 0; text-align: left; }
+.week-title { padding: 10px 0; margin: -10px 0; text-align: left; }
 .week-title:disabled { cursor: default; color: inherit; }
-.week-title.paged .view-title { color: var(--primary-color, #03a9f4); }
+.week-title.paged .view-title { color: var(--tb-primary); }
 .week-nav .daily-sum {
-    font-size: calc(13px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
-    margin-top: 1px;
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    line-height: 1.35;
+    letter-spacing: 0.4px;
+    color: var(--secondary-text-color);
+    margin-top: 0;
 }
 .week-avg { color: inherit; white-space: nowrap; }
 .week-grid {
@@ -1050,12 +1169,14 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-row-icon {
     display: flex;
     justify-content: center;
+    /* Align with the pill itself, excluding the pressure mark underneath. */
+    padding-bottom: calc(8px * var(--tb-scale, 1));
 }
 .week-row-icon svg {
     width: calc(14px * var(--tb-scale, 1));
     height: calc(14px * var(--tb-scale, 1));
     fill: none;
-    stroke: var(--secondary-text-color, #888);
+    stroke: var(--secondary-text-color);
     stroke-width: 2;
 }
 .week-place {
@@ -1075,8 +1196,8 @@ button.daily-slot:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     color: inherit;
 }
 button.week-place { cursor: pointer; }
-button.week-place:active { background: rgba(127, 127, 127, 0.12); }
-button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); }
+button.week-place:active { background: var(--tb-fill); }
+button.week-place:focus-visible { outline: 2px solid var(--tb-primary); }
 .week-pill {
     position: relative;
     display: block;
@@ -1087,29 +1208,37 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     height: calc(14px * var(--tb-scale, 1));
     border-radius: 7px;
     box-sizing: border-box;
-    background: var(--divider-color, #e5e7eb);
+    background: var(--tb-track);
     overflow: hidden;
 }
 .week-fill {
     display: block;
     height: 100%;
-    background: #16a34a;
+    background: var(--tb-good);
+    opacity: 0.25;
 }
-.week-fill.stopped { background: #dc2626; }
-/* Stopped early is red throughout (too hard is amber). What it left out is
-   pale red, not the grey that means no data. */
-.week-pill.stopped { background-color: rgba(220, 38, 38, 0.22); }
+.week-fill.stopped {
+    background: var(--tb-bad); opacity: 0.35;
+}
+/* Use tinted pill fills with full-strength status marks so a 14-slot week stays balanced.
+   Stopped-early slots use error red for elapsed time and a paler tint for the remainder
+   (distinct from grey no-data slots); high pressure uses an amber indicator below. */
+.week-pill.stopped {
+    background-color: color-mix(in srgb, var(--tb-bad) 20%, transparent);
+}
+.week-place.done .week-pill:not(.stopped) { background: color-mix(in srgb, var(--tb-good) 20%, transparent); }
+.week-place.done .week-fill.full { opacity: 0; }
 /* Nobody brushed: the empty track, a pill brushed to nothing. A hatch
    restarted at every pill's edge and the pills differ by fractions of a
    pixel, so its stripes never lined up from one place to the next. */
 .week-place.missed .week-pill,
 .week-key-pill.missed {
-    background: var(--divider-color, #e5e7eb);
+    background: var(--tb-track);
 }
 /* Still to come: an outline. */
 .week-place.open .week-pill {
     background: transparent;
-    border: 1.5px dashed var(--secondary-text-color, #888);
+    border: 1.5px dashed var(--secondary-text-color);
     opacity: 0.7;
 }
 /* No data that far back: a faint dotted outline, neither a gap nor a
@@ -1117,14 +1246,14 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-place.unknown .week-pill,
 .week-key-pill.unknown {
     background: transparent;
-    border: 1.5px dotted var(--secondary-text-color, #888);
+    border: 1.5px dotted var(--secondary-text-color);
     opacity: 0.5;
 }
 .week-extra {
     text-align: center;
     min-height: calc(12px * var(--tb-scale, 1));
     font-size: calc(10px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .week-key {
     display: grid;
@@ -1132,7 +1261,7 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     gap: 2px;
     margin-top: 6px;
     font-size: calc(11px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .week-key-row {
     display: flex;
@@ -1148,46 +1277,47 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .week-key-pill {
     display: inline-block;
     box-sizing: border-box;
-    width: calc(16px * var(--tb-scale, 1));
-    height: calc(9px * var(--tb-scale, 1));
+    width: calc(18px * var(--tb-scale, 1));
+    height: calc(10px * var(--tb-scale, 1));
     border-radius: 5px;
-    background: #16a34a;
+    background: color-mix(in srgb, var(--tb-good) 45%, transparent);
 }
-.week-key-pill.stopped { background: linear-gradient(90deg, #dc2626 55%, rgba(220, 38, 38, 0.22) 55%); }
+.week-key-pill.stopped {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tb-bad) 60%, transparent) 55%, color-mix(in srgb, var(--tb-bad) 20%, transparent) 55%);
+}
 .week-label {
     text-align: center;
     font-size: calc(12px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .week-label.today {
     color: var(--primary-text-color);
-    font-weight: 600;
+    font-weight: var(--ha-font-weight-medium, 500);
 }
 .week-note {
-    min-height: calc(15px * var(--tb-scale, 1));
-    margin: 2px 0 6px;
+    min-height: calc(16px * var(--tb-scale, 1));
+    margin-top: 2px;
     text-align: center;
-    font-size: calc(11px * var(--tb-scale, 1));
-    color: var(--secondary-text-color, #888);
-    opacity: 0.85;
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    line-height: 1.35;
+    letter-spacing: 0.4px;
+    color: var(--secondary-text-color);
 }
 
 /* The end screen of the day views running down. */
 .done-countdown {
     position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 4px;
+    left: -12px;
+    right: -4px;
+    bottom: -8px;
     height: 3px;
-    border-radius: 2px;
-    background: var(--divider-color, #e5e7eb);
     overflow: hidden;
 }
 .done-countdown > span {
     display: block;
     height: 100%;
     width: 100%;
-    background: currentColor;
+    background: var(--tb-tone);
     opacity: 0.6;
     transform-origin: left;
     animation-name: done-countdown;
@@ -1204,7 +1334,7 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     width: 16px;
     height: 16px;
     fill: none;
-    stroke: var(--secondary-text-color, #888);
+    stroke: var(--secondary-text-color);
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -1212,26 +1342,25 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
 .done-body .daily-chevron {
     position: absolute;
     right: 12px;
-    bottom: 10px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 
 /* The reason a finished session was marked down, in the badge's own colour. */
-.done-badge span.done-high { color: inherit; font-weight: 600; white-space: nowrap; }
+.done-badge span.done-high { color: var(--primary-text-color); font-weight: var(--ha-font-weight-medium, 500); white-space: nowrap; }
 /* The banner under the day views once its session's place is over, and
    while nothing was brushed today: history, in grey. */
-.done-badge.quiet { border-top-color: var(--divider-color, #e5e7eb); }
-.done-badge.quiet p,
-.done-badge.quiet span,
-.done-badge.quiet .done-smiley { color: var(--secondary-text-color, #888); }
-.done-badge.quiet p { font-weight: 500; }
+.done-badge.quiet { --tb-tone: var(--disabled-color, #bdbdbd); }
+.done-badge.quiet::before { opacity: 0.2; }
 /* The arrow that opens a session: the banner's one way into its detail. */
 .done-open {
     position: absolute;
-    right: 4px;
-    bottom: 2px;
-    width: 32px;
-    height: 32px;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     padding: 0;
@@ -1240,33 +1369,38 @@ button.week-place:focus-visible { outline: 2px solid var(--primary-color, #03a9f
     border-radius: 50%;
     cursor: pointer;
 }
-/* No ground on hover: a circle that size runs into the card's rounded
-   corner. The picture lightens instead, as the banner's calendar does. */
 .done-open:hover .daily-nav,
 .done-open:focus-visible .daily-nav,
 .done-body.tap:hover .daily-nav { fill: var(--primary-text-color, #fff); }
-.done-open:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
-.done-open .daily-chevron { position: static; }
+.done-open:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: -2px; }
+.done-open .daily-chevron,
+.done-open .daily-nav { position: static; transform: none; }
+/* Place the dismiss button and return-to-calendar button side by side. */
+.done-dismiss + .done-body.tap { padding-right: 84px; }
+.done-dismiss + .done-body.tap > .daily-nav { right: 50px; }
 /* Where the banner's buttons lead: the teeth, or back to the calendar. */
 .daily-nav {
     flex: none;
     width: 20px;
     height: 20px;
-    fill: var(--secondary-text-color, #888);
+    fill: var(--secondary-text-color);
 }
 .done-body .daily-nav {
     position: absolute;
     right: 10px;
-    bottom: 8px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 /* The session picked in the week or the day: a soft ground behind it,
    not another frame. */
 .week-place.picked,
 .daily-slot.picked {
-    background: rgba(127, 127, 127, 0.16);
+    background: var(--tb-fill);
 }
-.week-place.picked { border-radius: 9px; }
-.daily-slot.picked { border-radius: 14px; background: rgba(127, 127, 127, 0.10); }
+.week-panel .week-place.picked {
+    border-radius: var(--ha-border-radius-lg, 12px);
+}
+.daily-slot.picked { border-radius: 14px; background: var(--tb-fill); }
 
 /* A weekday and its "+N" open the day with all its sessions. */
 button.week-label,
@@ -1277,12 +1411,12 @@ button.week-extra {
     font: inherit;
     cursor: pointer;
 }
-button.week-label { font-size: calc(12px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+button.week-label { font-size: calc(12px * var(--tb-scale, 1)); color: var(--secondary-text-color); }
 button.week-label.today { color: var(--primary-text-color); }
 button.week-label:hover,
 button.week-extra:hover,
 .daily-extra:hover { color: var(--primary-text-color); text-decoration: underline; }
-button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--secondary-text-color); }
 .daily-extra { cursor: pointer; }
 /* back · ‹ · day · › · room as wide as back, so the day stays centred */
 .day-all-back { display: grid; place-items: center; }
@@ -1291,18 +1425,18 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     width: calc(14px * var(--tb-scale, 1));
     height: calc(14px * var(--tb-scale, 1));
     flex: none;
-    color: #16a34a;
+    color: var(--tb-good);
 }
-.key-ring.stopped { color: #dc2626; }
+.key-ring.stopped { color: var(--tb-bad); }
 .key-ring.empty .key-ring-track { stroke-dasharray: 2.4 2.6; }
 .key-ring.empty.missed .key-ring-track { stroke-dasharray: none; }
 .key-ring.empty.unknown { opacity: 0.6; }
-.key-ring.empty.unknown .key-ring-track { stroke: var(--secondary-text-color, #888); stroke-width: 2; stroke-dasharray: 0.8 2.6; }
+.key-ring.empty.unknown .key-ring-track { stroke: var(--secondary-text-color); stroke-width: 2; stroke-dasharray: 0.8 2.6; }
 .key-ring-track, .key-ring-arc { fill: none; stroke-width: 3.2; }
-.key-ring-track { stroke: var(--tb-tooth-color, var(--divider-color, #e5e7eb)); }
-.key-ring.stopped .key-ring-track { stroke: rgba(220, 38, 38, 0.22); }
+.key-ring-track { stroke: var(--tb-tooth-color, var(--tb-track)); }
+.key-ring.stopped .key-ring-track { stroke: color-mix(in srgb, var(--tb-bad) 20%, transparent); }
 .key-ring-arc { stroke: currentColor; stroke-linecap: round; }
-.key-ring-frame { fill: none; stroke: #d97706; stroke-width: 1.2; }
+.key-ring-frame { fill: none; stroke: var(--tb-warn); stroke-width: 1.2; }
 .key-ring-frame.high { stroke-width: 2.4; }
 .day-all-back:hover .daily-nav { fill: var(--primary-text-color, #fff); }
 .daily-rings.many { gap: calc(8px * var(--tb-scale, 1)); }
@@ -1316,10 +1450,10 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 .legend-btn {
     display: grid;
     place-items: center;
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .legend-btn svg { width: calc(18px * var(--tb-scale, 1)); height: calc(18px * var(--tb-scale, 1)); fill: currentColor; }
-.legend-btn.open, .legend-btn:hover { color: var(--primary-color, #03a9f4); }
+.legend-btn.open, .legend-btn:hover { color: var(--tb-primary); }
 /* The legend: in place of the view, over all of it, so nothing below moves. */
 .legend-backdrop { position: absolute; inset: 0; z-index: 2; }
 
@@ -1348,35 +1482,35 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: calc(16px * var(--tb-scale, 1));
-    font-weight: 600;
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-medium, 500);
+    letter-spacing: 0.1px;
     margin-bottom: 2px;
 }
 .legend-close {
     background: none;
     border: 0;
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
     font-size: calc(22px * var(--tb-scale, 1));
     line-height: 1;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
+    margin-right: -12px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 50%;
 }
 .legend-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 .legend-sheet li { display: grid; grid-template-columns: calc(30px * var(--tb-scale, 1)) 1fr; align-items: center; gap: 8px; line-height: 1.25; }
 .legend-signs { display: inline-flex; align-items: center; gap: 5px; }
-.legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color, #888); }
+.legend-touchup { font-size: calc(10px * var(--tb-scale, 1)); line-height: 1.1; text-align: center; color: var(--secondary-text-color); }
 .legend-head + .legend-sub { margin-top: 2px; }
 .legend-sub {
     margin: 14px 0 6px;
-    font-size: calc(11px * var(--tb-scale, 1));
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--secondary-text-color, #888);
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1));
+    letter-spacing: 0.4px;
+    color: var(--secondary-text-color);
 }
-.legend-tip { margin-top: 9px; color: var(--secondary-text-color, #888); }
+.legend-tip { margin-top: 9px; color: var(--secondary-text-color); }
 
 /* ── CHARGING ──
    The brush on its charger, in place of the teeth: a battery filling up.
@@ -1389,7 +1523,7 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     min-height: calc(210px * var(--tb-scale, 1));
     box-sizing: border-box;
     cursor: pointer;
-    --charge-color: #16a34a;
+    --charge-color: var(--tb-good);
 }
 .charging-battery {
     position: relative;
@@ -1398,37 +1532,37 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 }
 .charging-body {
     position: absolute;
-    inset: 0 calc(20px * var(--tb-scale, 1)) 0 0;
-    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
-    border-radius: calc(8px * var(--tb-scale, 1));
+    inset: 0 calc(16px * var(--tb-scale, 1)) 0 0;
+    border-radius: calc(20px * var(--tb-scale, 1));
     overflow: hidden;
-    background: var(--tb-tooth-color, var(--divider-color, #f3f4f6));
+    background: var(--tb-tooth-color, var(--tb-track));
 }
 .charging-cap {
     position: absolute;
     top: 50%;
-    right: calc(6px * var(--tb-scale, 1));
+    right: calc(2px * var(--tb-scale, 1));
     transform: translateY(-50%);
-    width: calc(14px * var(--tb-scale, 1));
-    height: 40%;
-    border: calc(3px * var(--tb-scale, 1)) solid var(--secondary-text-color, #9ca3af);
-    border-left: none;
-    border-radius: 0 5px 5px 0;
+    width: calc(10px * var(--tb-scale, 1));
+    height: 36%;
+    border-radius: 0 calc(6px * var(--tb-scale, 1)) calc(6px * var(--tb-scale, 1)) 0;
+    background: var(--tb-tooth-color, var(--tb-track));
 }
 .charging-liquid {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 0;
+    /* Offset left by half a wave period so the leading wave edge aligns cleanly. */
+    left: -3.5px;
     background: var(--charge-color);
-    opacity: 0.9;
     transition: width 1s ease;
 }
+.charging-wrap.full .charging-liquid { left: 0; }
 .charging-wave {
     position: absolute;
     top: 0;
     bottom: 0;
-    right: -7px;
+    /* Align wave troughs with the fill boundary so crests do not bulge off a flat edge. */
+    right: -10.5px;
     width: 14px;
     overflow: hidden;
 }
@@ -1468,10 +1602,8 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     display: block;
     width: calc(36px * var(--tb-scale, 1));
     height: calc(36px * var(--tb-scale, 1));
-    fill: #fff;
-    stroke: rgba(0, 0, 0, 0.45);
-    stroke-width: 1.2;
-    paint-order: stroke;
+    fill: var(--text-primary-color, #fff);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
     animation: chargingBolt 2s ease-in-out infinite;
 }
 .charging-wrap.full .charging-bolt svg { animation: none; }
@@ -1480,20 +1612,20 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     50% { opacity: 1; transform: scale(1.08); }
 }
 .charging-pct {
-    font-size: calc(30px * var(--tb-scale, 1));
-    font-weight: 600;
-    line-height: 1;
+    font-size: calc(var(--ha-font-size-4xl, 32px) * var(--tb-scale, 1));
+    font-weight: var(--ha-font-weight-normal, 400);
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
     color: var(--primary-text-color);
     margin-top: 12px;
 }
 .charging-sub {
-    font-size: 12px;
+    font-size: var(--ha-font-size-s, 12px);
+    letter-spacing: 0.4px;
     color: var(--secondary-text-color);
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 6px;
 }
 .charging-dots {
     display: inline-flex;
@@ -1522,11 +1654,9 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     .charging-liquid { transition: none; }
 }
 
-/* The today and day views sit inset; their heading lines up with the week's. */
-.daily-panel .week-nav { margin: 0 -12px; }
 
 /* ---- The week, filling its height ----
-   Large places, the date under the weekday, today as a framed column, a
+   Large places, the date under the weekday, today as a tinted column, a
    sign in every pill and the pressure as a mark under it. */
 .week-panel {
     display: flex;
@@ -1538,30 +1668,26 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     row-gap: 0;
     margin-top: 8px;
 }
-.week-panel button.week-label,
-.week-panel .week-place {
-    /* Every column keeps room for today's frame, so nothing moves when
-       today pages out of sight. */
-    border: 1.5px solid transparent;
-    box-sizing: border-box;
-}
 .week-panel button.week-label {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 4px 0 2px;
+    padding: 6px 0 2px;
     border-bottom: 0;
-    border-radius: 10px 10px 0 0;
+    border-radius: var(--ha-border-radius-lg, 12px) var(--ha-border-radius-lg, 12px) 0 0;
     margin: 0 1px;
 }
-.week-wd { font-size: calc(11px * var(--tb-scale, 1)); color: var(--secondary-text-color, #888); }
+.week-wd {
+    font-size: calc(var(--ha-font-size-s, 12px) * var(--tb-scale, 1)); line-height: 1.35; letter-spacing: 0.4px; color: var(--secondary-text-color);
+}
 .week-dn {
     position: relative;
-    font-size: calc(15px * var(--tb-scale, 1));
+    font-size: calc(var(--ha-font-size-m, 14px) * var(--tb-scale, 1));
+    line-height: 1.43;
     color: var(--primary-text-color);
     font-variant-numeric: tabular-nums;
 }
-.week-label.today .week-wd { color: var(--primary-color, #03a9f4); font-weight: 600; }
+.week-label.today .week-wd { color: var(--tb-primary); font-weight: var(--ha-font-weight-medium, 500); }
 .week-dn .week-extra {
     position: absolute;
     left: 100%;
@@ -1569,7 +1695,7 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     margin-left: 1px;
     font-size: calc(9px * var(--tb-scale, 1));
     min-height: 0;
-    color: var(--secondary-text-color, #888);
+    color: var(--secondary-text-color);
 }
 .week-panel .week-place {
     align-self: stretch;
@@ -1584,9 +1710,11 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     border-bottom: 0;
     border-radius: 0;
 }
-.week-panel .week-place.evening { border-bottom: 1.5px solid transparent; border-radius: 0 0 10px 10px; }
+.week-panel .week-place.evening {
+    border-radius: 0 0 var(--ha-border-radius-lg, 12px) var(--ha-border-radius-lg, 12px);
+}
 .week-panel button.week-label.today,
-.week-panel .week-place.today-col { border-color: var(--primary-color, #03a9f4); }
+.week-panel .week-place.today-col { background: color-mix(in srgb, var(--tb-primary) 12%, transparent); }
 .week-panel .week-pill {
     flex: none;
     width: 100%;
@@ -1600,33 +1728,30 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: calc(14px * var(--tb-scale, 1));
-    height: calc(14px * var(--tb-scale, 1));
-    fill: #fff;
+    width: calc(16px * var(--tb-scale, 1));
+    height: calc(16px * var(--tb-scale, 1));
+    fill: var(--tb-good);
 }
 .week-sign.minus {
     width: calc(8px * var(--tb-scale, 1));
     height: 2.5px;
     border-radius: 2px;
-    background: #fff;
+    background: var(--tb-bad);
 }
-/* Short of half: the sign stands on the pale rest, so it is drawn dark. */
-.week-sign.minus.dark { background: #b91c1c; }
 /* Pressure under the pill: a dot for a little firm, a bar for too hard,
    both amber; nothing where it was fine or not measured. The mark keeps its
    room either way, so every row stays level. */
 .week-mark {
     display: block;
     flex: none;
-    height: calc(5px * var(--tb-scale, 1));
-    width: calc(5px * var(--tb-scale, 1));
-    border-radius: 3px;
+    height: calc(4px * var(--tb-scale, 1));
+    width: calc(4px * var(--tb-scale, 1));
+    border-radius: 2px;
 }
-.week-mark.firm { background: #d97706; }
+.week-mark.firm { background: var(--tb-warn); }
 .week-mark.high {
     width: calc(26px * var(--tb-scale, 1));
-    height: calc(4px * var(--tb-scale, 1));
-    background: #d97706;
+    background: var(--tb-warn);
 }
 .week-key-stack {
     display: inline-flex;
@@ -1638,57 +1763,60 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 .week-key-stack .week-key-pill { flex: none; }
 .week-key-stack .week-mark.high { width: calc(14px * var(--tb-scale, 1)); height: 3px; }
 .week-key-stack .week-mark.firm { width: 4px; height: 4px; }
-.week-streak { white-space: nowrap; color: #d97706; }
+.week-streak {
+    white-space: nowrap;
+}
 .week-streak svg {
+    color: var(--tb-warn);
     width: 1em;
     height: 1em;
     fill: currentColor;
     vertical-align: -0.12em;
-    margin-right: 1px;
+    margin-right: 3px;
 }
 
 /* Whose brush heads (person) */
 .heads-btn { position: relative; display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .heads-btn .conn-icon { pointer-events: none; }
-.heads-btn .conn-icon.away { color: var(--secondary-text-color, #888); opacity: 0.6; }
+.heads-btn .conn-icon.away { color: var(--secondary-text-color); opacity: 0.6; }
 .heads-badge {
-    position: absolute; right: -5px; bottom: -4px; min-width: 12px; height: 12px;
-    border-radius: 6px; font-size: 11px; line-height: 12px; font-weight: 700; text-align: center;
-    background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff);
+    position: absolute; right: 1px; bottom: 4px; min-width: 12px; height: 12px;
+    border-radius: 6px; font-size: 11px; line-height: 12px; font-weight: var(--ha-font-weight-medium, 500); text-align: center;
+    background: var(--tb-primary); color: var(--text-primary-color, #fff);
 }
 .heads-hint, .heads-panel {
-    box-sizing: border-box; margin: 12px 14px 0; border-radius: 12px; font: inherit; font-size: 13px;
-    color: var(--primary-text-color); background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+    box-sizing: border-box; margin: 12px 12px 0; border-radius: var(--tb-radius); font: inherit; font-size: var(--ha-font-size-m, 14px);
+    color: var(--primary-text-color); background: var(--tb-fill);
 }
-.heads-hint { display: block; width: calc(100% - 28px); padding: 8px 12px; border: 0; text-align: left; cursor: pointer; }
+.heads-hint { display: block; width: calc(100% - 24px); padding: 8px 12px; border: 0; text-align: left; cursor: pointer; }
 .heads-panel { padding: 10px 12px; display: grid; gap: 8px; }
-.heads-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.heads-head { margin: -6px -8px -6px 0; display: flex; justify-content: space-between; align-items: center; font-weight: var(--ha-font-weight-medium, 500); }
 .heads-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
 .heads-about { display: grid; flex: 1; min-width: 0; }
-.heads-mark { flex: none; align-self: flex-start; width: 20px; height: 20px; color: var(--secondary-text-color, #888); opacity: 0.6; }
-.heads-mark.on { color: #0082fc; opacity: 1; }
+.heads-mark { flex: none; align-self: flex-start; width: 20px; height: 20px; color: var(--secondary-text-color); opacity: 0.6; }
+.heads-mark.on { color: var(--tb-primary); opacity: 1; }
 .heads-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.heads-on { padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; background: #0082fc; color: #fff; }
+.heads-on { padding: 1px 8px; border-radius: 9px; font-size: var(--ha-font-size-xs, 10px); line-height: 16px; font-weight: var(--ha-font-weight-medium, 500); background: var(--tb-primary); color: var(--text-primary-color, #fff); }
 /* One button stays beside its head, the text wraps instead; two go below. */
 .heads-row:not(.new) { flex-wrap: nowrap; }
 .heads-row > .heads-act { flex: none; }
 .heads-serial { font-family: var(--code-font-family, monospace); }
-.heads-sub, .heads-note { font-size: 12px; color: var(--secondary-text-color, #888); }
+.heads-sub, .heads-note { font-size: var(--ha-font-size-s, 12px); line-height: 16px; color: var(--secondary-text-color); }
 .heads-note.error { color: var(--error-color, #dc2626); }
 .heads-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; padding-left: 30px; box-sizing: border-box; }
 .heads-act {
-    padding: 5px 10px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4)); border-radius: 14px;
-    background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer;
+    min-height: 32px; padding: 0 12px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4)); border-radius: 16px;
+    background: none; color: inherit; font: inherit; font-size: var(--ha-font-size-s, 12px); cursor: pointer;
 }
 .heads-act.heads-all { justify-self: start; }
-.heads-act.primary { background: var(--primary-color, #03a9f4); border-color: transparent; color: var(--text-primary-color, #fff); }
+.heads-act.primary { background: var(--tb-primary); border-color: transparent; color: var(--text-primary-color, #fff); }
 /* The person's head while it is not on the handle: the content, not the frame. */
 .chip.head-away > *, .card-corner.head-away > * { opacity: 0.6; }
 button.week-place.unsure .week-pill {
-    background: none; border: 1.5px dashed var(--secondary-text-color, #888); box-sizing: border-box;
+    background: none; border: 1.5px dashed var(--secondary-text-color); box-sizing: border-box;
     display: flex; align-items: center; justify-content: center;
 }
-.week-unsure, .head-unsure-sign { font-weight: 700; font-size: calc(11px * var(--tb-scale, 1)); line-height: 1; color: var(--secondary-text-color, #888); }
-.daily-ring.unsure { color: var(--secondary-text-color, #888); }
+.week-unsure, .head-unsure-sign { font-weight: var(--ha-font-weight-medium, 500); font-size: calc(11px * var(--tb-scale, 1)); line-height: 1; color: var(--secondary-text-color); }
+.daily-ring.unsure { color: var(--secondary-text-color); }
 .heads-hint.heads-progress { width: auto; cursor: default; }
 .heads-progress .sync-bar { width: 100%; margin-top: 6px; }
