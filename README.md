@@ -17,6 +17,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
 </p>
 
+> 🆕 **Beta: one card per person.** Two people, one toothbrush handle? Each can have a card with their own sessions, week and streak, told apart by the brush head. It works with Philips Sonicare handles that store the brush head with each session. How to try it: [#37](https://github.com/mtheli/toothbrush-card/issues/37).
+
 ## Table of Contents
 
 - [Toothbrush Integrations](#toothbrush-integrations)
@@ -218,7 +220,9 @@ This works with a Philips Sonicare whose brush heads carry a chip, and needs `ph
 | Български   | bg | |
 | Dansk       | da | |
 | Deutsch     | de | |
+| Ελληνικά    | el | |
 | Español     | es | |
+| Italiano    | it | |
 | 日本語      | ja | |
 | Nederlands  | nl | |
 | Русский     | ru | |
@@ -441,7 +445,7 @@ it does.
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | routine_length | number  | auto    | Override the routine length in seconds (YAML only). Normally read from the device; mainly for brushes without one (e.g. Xiaomi, default `120`) whose session timer is synthesized. Also the way out when a device *has* a routine-length reading but cannot fill it in: the card declines to judge a session against a guess, so the summary stays away until this is set. |
-| language      | string   | auto    | Force the card language (YAML only): `en`, `bg`, `da`, `de`, `es`, `ja`, `nl`, `ru`, `sl` or `zh`. Defaults to your Home Assistant profile language. Useful for shared wall panels or trying out a translation without changing your profile. |
+| language      | string   | auto    | Force the card language (YAML only): `en`, `bg`, `da`, `de`, `el`, `es`, `it`, `ja`, `nl`, `ru`, `sl` or `zh`. Defaults to your Home Assistant profile language. Useful for shared wall panels or trying out a translation without changing your profile. |
 
 ### YAML Example
 ```yaml

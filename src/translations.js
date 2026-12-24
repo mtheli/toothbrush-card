@@ -8,8 +8,10 @@ import es from './locales/es.json';
 import zh from './locales/zh.json';
 import ja from './locales/ja.json';
 import bg from './locales/bg.json';
+import el from './locales/el.json';
+import it from './locales/it.json';
 
-const LOCALES = { en, de, nl, ru, da, sl, es, zh, ja, bg };
+const LOCALES = { en, de, nl, ru, da, sl, es, zh, ja, bg, el, it };
 
 // Home Assistant reports Simplified Chinese as `zh-Hans`.
 const ALIASES = { 'zh-Hans': 'zh' };
