@@ -60,7 +60,7 @@ describe('the banner while the last session is fetched', () => {
         await show('run', 120);
         // In the second line, where the pressure is about to be.
         assert.match(await show('standby', 0, { fetching: true }),
-            /quadrants finished ·\s*<svg class="done-reading"/);
+            /zones finished ·\s*<svg class="done-reading"/);
         const html = await show('standby', 0, { fetching: false, syncing: false });
         assert.match(html, /Brushing complete/);
         assert.doesNotMatch(html, SIGN);

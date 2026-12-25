@@ -3682,7 +3682,7 @@ export class ToothbrushCard extends LitElement {
         // card only knows which zones were brushed if it was open at the
         // time - reload the page and that is gone, while the recap itself
         // survives in the reading or the record. The badge then said "4 of 6
-        // sextants finished" over a ring with nothing marked at all.
+        // zones finished" over a ring with nothing marked at all.
         //
         // The count is the one the badge prints, worked out the same way, so
         // the two cannot disagree. Which zones those were is the routine's
@@ -4349,13 +4349,13 @@ export class ToothbrushCard extends LitElement {
                             ${showAborted ? html`
                             <p><span title="${completedSourceLabel}">${t(hass, 'aborted_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, numSectors === 6 ? 'aborted_sextants' : 'aborted_quadrants')
+                            <span>${t(hass, 'aborted_zones')
                                 .replace('{x}', Math.min(numSectors || 4, Math.floor(
                                     displayDuration / (recapTarget / (numSectors || 4)))))
                                 .replace('{y}', numSectors || 4)}${recapPressure}${recapReading}</span>` : html`
                             <p><span title="${completedSourceLabel}">${recapFace || recapScore ? '' : html`&#10003; `}${t(hass, 'done_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapPressure}${recapReading}</span>`}
+                            <span>${t(hass, 'done_zones')}${recapPressure}${recapReading}</span>`}
                         </div>
                     </div>
                 </div>
@@ -4727,7 +4727,7 @@ export class ToothbrushCard extends LitElement {
         // What the badge is coloured by: the harsher of what happened and how
         // it was judged. A session cut short is amber whatever face it wears,
         // and one judged badly is red even where the words only say it ended
-        // early - "1 of 6 sextants" beside a red face reads as one verdict,
+        // early - "1 of 6 zones" beside a red face reads as one verdict,
         // an amber sentence beside a red face as two that disagree.
         //
         // Only ever harsher: a friendly face must not paint an aborted
@@ -5030,9 +5030,9 @@ export class ToothbrushCard extends LitElement {
         const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
         const zonesText = aborted
-            ? t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
+            ? t(hass, 'aborted_zones')
                 .replace('{x}', v.zonesDone).replace('{y}', v.zones)
-            : t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
+            : t(hass, 'done_zones');
         return withList(html`<div class="${['done-badge show day', badgeToneClass, picked ? 'picked' : '']
             .filter(Boolean).join(' ')}">
             <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">

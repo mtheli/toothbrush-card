@@ -1003,7 +1003,7 @@ describe('a verdict the card works out itself', () => {
         const { text } = await verdict({ duration: 120, routine: 120, pressure: 60 });
         assert.match(text, /done-badge[^"]*aborted/,
             'amber, the tone of the verdict, on a session the words call finished');
-        assert.match(text, /All 4 quadrants finished · <span class="done-high">too hard \(50 %\)/);
+        assert.match(text, /All zones finished · <span class="done-high">too hard \(50 %\)/);
     });
 
     test('a little firm is named, the badge stays green', async () => {
@@ -1016,7 +1016,7 @@ describe('a verdict the card works out itself', () => {
         const { text } = await verdict({ duration: 120, routine: 120, pressure: 6 });
         assert.ok(!text.includes('done-high'));
         // Said all the same: the fetch of the reading ends in something to see.
-        assert.match(text, /quadrants finished · pressure ok/);
+        assert.match(text, /zones finished · pressure ok/);
     });
 
     test('the badge says the verdict is the card\'s own', async () => {
@@ -1071,7 +1071,7 @@ describe('a verdict the card works out itself', () => {
 });
 
 describe('the ring under a session that stopped early', () => {
-    // The badge says "4 of 6 sextants finished" over a set of teeth with
+    // The badge says "4 of 6 zones finished" over a set of teeth with
     // nothing marked on it at all. Which zones were brushed is something the
     // card only knows while it is watching - reload the page and that is
     // gone - but the recap itself survives, in the record or in the reading,
@@ -1111,7 +1111,7 @@ describe('the ring under a session that stopped early', () => {
 
         el.hass = hass;
         const text = markup(el.render());
-        const badge = text.match(/(\d+) of (\d+) sextants finished/);
+        const badge = text.match(/(\d+) of (\d+) zones finished/);
         return {
             el,
             done: Object.values(zones).filter(zone => zone.done).length,

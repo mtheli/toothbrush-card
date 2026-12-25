@@ -139,7 +139,7 @@ describe('the daily view', () => {
         const html = await settle(el);
         assert.ok(html.includes('daily-ring stopped'));
         assert.ok(html.includes('Brushing stopped early'), 'the banner says so');
-        assert.ok(html.includes('2:27 · 3 of 4 quadrants finished'), 'with how long and how far');
+        assert.ok(html.includes('2:27 · 3 of 4 zones finished'), 'with how long and how far');
     });
 });
 
@@ -355,7 +355,7 @@ describe('the banner under the day views', () => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
         const html = await settle(el);
         assert.ok(html.includes('Brushing complete!'));
-        assert.ok(html.includes('2:04 · All 4 quadrants finished'));
+        assert.ok(html.includes('2:04 · All zones finished'));
         assert.ok(!html.includes('done-dismiss'), 'nothing to put away');
     });
 
@@ -450,7 +450,7 @@ describe('picking a session in the day', () => {
         assert.ok(html.includes('daily-panel'), 'the day stays');
         assert.equal(el._dailyOpen, null);
         assert.ok(html.includes('Brushing stopped early'), 'the banner is the morning\'s');
-        assert.ok(html.includes('1:04 · 2 of 4 quadrants finished'));
+        assert.ok(html.includes('1:04 · 2 of 4 zones finished'));
         assert.equal((html.match(/daily-slot picked/g) || []).length, 1, 'one ring marked');
         assert.ok(html.includes('done-open'), 'the arrow opens it');
     });
