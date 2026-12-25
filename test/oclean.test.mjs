@@ -137,7 +137,7 @@ describe('oclean_ble charging', () => {
         const html = markup(el.render());
         return {
             battery: /mdi:battery-charging/.test(html),
-            transfer: /conn-icon active/.test(html),
+            transfer: /Live data over Bluetooth/.test(html),
         };
     }
 
@@ -146,12 +146,12 @@ describe('oclean_ble charging', () => {
         assert.equal((await icons(false)).battery, false);
     });
 
-    test('but does not claim a transfer on the Bluetooth icon', async () => {
+    test('but does not claim a transfer on the Bluetooth badge', async () => {
         assert.equal((await icons(true)).transfer, false);
-        // The icon is there to be lit: the check above can fail.
+        // The badge is there to say so: the check above can fail.
         resetStorage();
         const el = await card(ocleanHass({ charging: true }), {});
-        assert.match(markup(el.render()), /class="conn-icon /);
+        assert.match(markup(el.render()), /class="link-badge /);
     });
 });
 

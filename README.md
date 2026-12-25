@@ -39,6 +39,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   - [YAML Example](#yaml-example)
 - [Known Issues](#known-issues)
 - [Development](#development)
+- [Credits](#credits)
 
 ### Toothbrush Integrations
 
@@ -122,7 +123,7 @@ More of them under [Screenshots](#screenshots).
 
 | | | | |
 | :---: | :--- | :---: | :--- |
-| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | connected, a session is running | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
+| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | the brush is connected | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
 | <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard |
 | <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle |
 
@@ -241,7 +242,7 @@ The card automatically detects the language configured in your Home Assistant in
 - Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
-- Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
+- Connection status as badges on the header icon: whether the brush is connected, and below it the ESP bridge, MQTT gateway or charging station it is reached through ([icon reference](docs/ICONS.md#header))
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
 - The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
 - After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts
@@ -334,7 +335,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
-| show_header   | boolean  | true    | `false` hides the whole card header (title, connection icons, menu) — useful for compact wall-panel dashboards |
+| show_header   | boolean  | true    | `false` hides the whole card header (title, connection badge, menu) — useful for compact wall-panel dashboards |
 | title         | string   | —       | Custom title (default: manufacturer)         |
 | show_subtitle | boolean  | true    | Show device name as subtitle                 |
 | accent_color  | string   | —       | Header color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
@@ -504,6 +505,37 @@ dependencies beyond Node itself — see [`test/`](test/).
 
 Contributing a BLE capture for a protocol issue? See [`scripts/oralb/`](scripts/oralb/).
 Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
+
+## Credits
+
+### Ideas
+
+- **The tooth ring:** the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed
+- **The session rings in the day views:** [@iamdabe](https://github.com/iamdabe) with the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings
+
+Have a look at both if you like to build your cards yourself.
+
+### Design and code
+
+- [@fabioscarparo](https://github.com/fabioscarparo): the design in the style of Home Assistant's own cards
+- [@ciaran-png](https://github.com/ciaran-png): support for the quip Rev Smart
+- [@thomasgregg](https://github.com/thomasgregg): fixes, and the work on Oral-B Live together with this card
+- [@deniskie](https://github.com/deniskie): the stored sessions of Oclean brushes
+- [@rudizl](https://github.com/rudizl): a readable legend on transparent themes
+
+### Translations
+
+- **Bulgarian:** [@rudizl](https://github.com/rudizl)
+- **Chinese:** [@shaoyou11](https://github.com/shaoyou11)
+- **Danish:** reviewed by [@BalooDK](https://github.com/BalooDK)
+- **Dutch:** [@mhoogenbosch](https://github.com/mhoogenbosch)
+- **Greek:** [@gchrisak](https://github.com/gchrisak)
+- **Italian:** mode names with the help of [@antonio-pier](https://github.com/antonio-pier)
+- **Japanese:** [@rogervokma-stack](https://github.com/rogervokma-stack)
+- **Russian:** reviewed by [@dengi76](https://github.com/dengi76)
+- **Spanish:** [@JonyBCN](https://github.com/JonyBCN)
+
+Thank you, and thanks to everyone who reported problems, sent captures of their brush or tested a beta!
 
 ## Disclaimer
 

@@ -138,7 +138,7 @@
   "config_num_sectors": "Número de sectores",
   "config_sector_order": "Orden de los sectores",
   "config_layout": "Diseño",
-  "config_layout_hint": "Coloca cada lectura como una tarjeta/chip (fila inferior, máx. 4) o como un marcador de esquina. Cada lectura se puede usar una sola vez.",
+  "config_layout_hint": "Coloca cada lectura como una tarjeta/chip (máx. 4) o como un marcador de esquina. Cada lectura se puede usar una sola vez.",
   "config_layout_chips": "Tarjetas/Chips (máx. 4)",
   "config_layout_chip": "Tarjeta/Chip",
   "config_layout_corners": "Marcadores de esquina",

@@ -1,7 +1,7 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
-import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
+import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
@@ -32,7 +32,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.47.0-beta.2";
+export const CARD_VERSION = "0.47.0-beta.3";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -2400,16 +2400,44 @@ export class ToothbrushCard extends LitElement {
      * accent or handle light-ring color tints the header, or rings the icon with
      * `accent_style: icon`.
      */
-    _headerTile({ title, sub, brand = '' }, state, tone = '') {
+    _headerTile({ title, sub, brand = '' }, state, tone = '', link = null) {
         const open = () => this._showMoreInfo();
+        const badge = (cls, text, path) => html`
+                <span class="link-badge ${cls}" role="img" title="${text}" aria-label="${text}"><svg
+                    viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>`;
         return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
-            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon></div>
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? badge(link.kind, link.text, LINK_ICONS[link.kind]) : ''}${link?.path
+                ? badge(`path ${link.path.on ? 'on' : 'off'}`, link.path.text, PATH_ICONS[link.path.icon]) : ''}</div>
             <div class="header-text">
                 <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
                     title === brand ? ' ' : ' · '}<span class="header-sub">${sub}</span>` : ''}</h2>
                 ${state ? html`<span class="header-state">${state}</span>` : ''}
             </div>
         </div>`;
+    }
+
+    /**
+     * How the card hears from the handle, for the two badges on the header
+     * icon: `kind` and `text` for the handle itself, and `path` for the bridge,
+     * gateway or charging station it is reached through, if there is one.
+     * None of it is a warning: a sleeping handle and a bridge that is switched
+     * off are normal for most of the day.
+     */
+    _link(hass, entityIds, { bluetooth, charger = '', connected, reading, live }) {
+        // philips_sonicare_ble only creates these where the handle is reached
+        // through one.
+        const via = (id, name) => {
+            const on = hass.states[id]?.state === 'on';
+            return { icon: on ? name : `${name}_off`, on,
+                text: t(hass, `conn_${name}_${!on ? 'offline' : live ? 'active' : 'online'}`) };
+        };
+        return {
+            kind: !connected ? 'off' : reading ? 'reading' : 'on',
+            text: t(hass, bluetooth),
+            path: entityIds.esp_bridge_alive ? via(entityIds.esp_bridge_alive, 'bridge')
+                : entityIds.gateway_online ? via(entityIds.gateway_online, 'gateway')
+                : charger ? { icon: 'charger', on: true, text: t(hass, charger) } : null,
+        };
     }
 
     /** Format the idle header summary (e.g. "Today · 1 of 2 brushed"). */
@@ -3155,18 +3183,6 @@ export class ToothbrushCard extends LitElement {
             this._showModeDropdown = false;
         }
 
-        // ESP Bridge
-        const espConnected = entityIds.esp_bridge_alive
-            ? hass.states[entityIds.esp_bridge_alive]?.state === 'on'
-            : false;
-
-        // MQTT gateway (philips_sonicare_ble, e.g. a phone app holding the
-        // BLE link): shown like the ESP bridge, next to the Bluetooth icon,
-        // which then stands for the brush's link to the gateway.
-        const gatewayOnline = entityIds.gateway_online
-            ? hass.states[entityIds.gateway_online]?.state === 'on'
-            : false;
-
         // Sonicare: show initializing screen while connecting
         const activity = entityIds.activity ? hass.states[entityIds.activity]?.state : null;
         if (activity === 'initializing' || activity === 'syncing') {
@@ -3184,30 +3200,16 @@ export class ToothbrushCard extends LitElement {
             const initBtConnected = entityIds.ble_connected
                 ? hass.states[entityIds.ble_connected]?.state === 'on'
                 : false;
+            const initLink = this._link(hass, entityIds, {
+                bluetooth: !initBtConnected ? 'conn_bt_disconnected' : syncing ? 'conn_bt_reading' : 'conn_bt_connected',
+                connected: initBtConnected, reading: syncing, live: false,
+            });
             return html`
                 <ha-card style="${this._cardStyle()}">
                     ${config.show_header === false ? '' : html`
                     <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
-                        ${this._headerTile(headerName, '')}
+                        ${this._headerTile(headerName, '', '', initLink)}
                         <div class="header-icons" @keydown=${pressKey}>
-                            <svg class="conn-icon ${initBtConnected && syncing ? 'active' : ''} ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
-                                <title>${!initBtConnected ? t(hass, 'conn_bt_disconnected')
-                                    : syncing ? t(hass, 'conn_bt_reading') : t(hass, 'conn_bt_connected')}</title>
-                                <path d="${!initBtConnected ? CONN_ICONS.bluetooth_off
-                                    : syncing ? CONN_ICONS.bluetooth_settings : CONN_ICONS.bluetooth}"/>
-                            </svg>
-                            ${entityIds.esp_bridge_alive ? html`
-                            <svg class="conn-icon ${espConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
-                                 @click="${() => this._showMoreInfo(entityIds.esp_bridge_alive)}">
-                                <title>${espConnected ? t(hass, 'conn_bridge_online') : t(hass, 'conn_bridge_offline')}</title>
-                                <path d="${espConnected ? CONN_ICONS.network : CONN_ICONS.network_off}"/>
-                            </svg>` : ''}
-                            ${entityIds.gateway_online ? html`
-                            <svg class="conn-icon ${gatewayOnline ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
-                                 @click="${() => this._showMoreInfo(entityIds.gateway_online)}">
-                                <title>${gatewayOnline ? t(hass, 'conn_gateway_online') : t(hass, 'conn_gateway_offline')}</title>
-                                <path d="${gatewayOnline ? CONN_ICONS.gateway : CONN_ICONS.gateway_off}"/>
-                            </svg>` : ''}
                             <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none" role="button" tabindex="0"
                                  @click="${() => this._showDeviceInfo()}">
                                 <title>${t(hass, 'conn_device_info')}</title>
@@ -3224,7 +3226,7 @@ export class ToothbrushCard extends LitElement {
                             <div class="init-ring init-ring-3"></div>
                             <div class="init-bt ${syncing ? 'init-sync' : ''}">
                                 <svg viewBox="0 0 24 24" fill="var(--primary-color, #009ac7)">
-                                    <path d="${syncing ? CONN_ICONS.sync
+                                    <path d="${syncing ? LINK_ICONS.reading
                                         : 'M14.5 12.5l4-4-5.5-5.5v8.5l-4-4-1.5 1.5 5 5-5 5 1.5 1.5 4-4v8.5l5.5-5.5z'}"/>
                                 </svg>
                             </div>
@@ -3822,21 +3824,31 @@ export class ToothbrushCard extends LitElement {
         const todayOnScreen = dailyView && !showCharging && !this._dayAll && this._idleView(config) !== 'week';
         const restingNow = ['idle', 'standby', 'off', 'sleeping', 'sleep', 'charging', 'charge',
             'shutdown', 'background'].includes(String(statusSlug).toLowerCase());
-        const headerState = !active && restingNow && dailySessions !== null && !todayOnScreen
-            ? this._todayText(hass, dailySessions)
-            : pressingHard ? `${displayStatus} · ${t(hass, 'week_legend_high')}` : displayStatus;
+        const link = this._link(hass, entityIds, {
+            bluetooth: !btConnected ? 'conn_bt_disconnected'
+                : viaCharger ? (btActive ? 'conn_bt_charger_active' : 'conn_bt_charger_connected')
+                : btReading ? 'conn_bt_reading'
+                : btActive ? 'conn_bt_active' : 'conn_bt_connected',
+            charger: !hasCharger ? '' : viaCharger ? 'conn_via_charger' : 'conn_charger_paired',
+            connected: btConnected, reading: btReading, live: btConnected && btActive,
+        });
+        // The warning stands alone: next to the status it was cut off on narrow cards.
+        const headerState = pressingHard ? t(hass, 'week_legend_high')
+            : !active && restingNow && dailySessions !== null && !todayOnScreen
+                ? this._todayText(hass, dailySessions) : displayStatus;
         // Show the active zone above the timer, falling back to brush status when the header is hidden.
-        // Too much pressure colors the zone red and is named in the header, so the
-        // zone stays readable; without either of the two the warning stands here.
-        const zoneText = pressingHard && !(sectorLabel && showHeader)
-            ? [sectorLabel, t(hass, 'week_legend_high')].filter(Boolean).join(': ')
-            : sectorLabel || (showHeader ? '' : displayStatus);
+        const zoneText = sectorLabel || (showHeader ? '' : displayStatus);
+        // Too much pressure colors the zone red and is named in the header. Without
+        // either of the two it is named under the timer, in place of the target: a
+        // line of its own would run into the teeth.
+        const warnAtTimer = pressingHard && !(sectorLabel && showHeader);
         const timer = html`
             ${zoneText ? html`<span class="zone-label ${pressingHard ? 'hard' : isSuccess ? 'complete' : ''}">${zoneText}</span>` : ''}
             <div class="timer-display" title="${t(hass, 'session')}">
                 ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
             </div>
-            <span class="timer-target">${touchUp
+            <span class="timer-target ${warnAtTimer ? 'hard' : ''}">${warnAtTimer ? t(hass, 'week_legend_high')
+                : touchUp
                 // Not beside the target: "/ 2:00 + 0:35" reads as a target of 2:35.
                 ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>`
                 : recapTarget > 0 ? `/ ${this._formatTime(recapTarget)}` : ''}</span>`;
@@ -3854,51 +3866,9 @@ export class ToothbrushCard extends LitElement {
                 <!-- Header -->
                 ${showHeader ? html`
                 <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
-                    ${this._headerTile(headerName, headerState, pressingHard ? 'active hard' : active ? 'active' : '')}
+                    ${this._headerTile(headerName, headerState, pressingHard ? 'active hard' : active ? 'active' : '', link)}
                     <div class="header-icons" @keydown=${pressKey}>
                         ${headPerson ? this._headButton(hass, person) : person ? this._orderButton(hass) : ''}
-                        <svg class="conn-icon ${btActive || btReading ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
-                             viewBox="0 0 24 24" fill="currentColor">
-                            <title>${!btConnected ? t(hass, 'conn_bt_disconnected')
-                                : viaCharger
-                                    ? (btActive ? t(hass, 'conn_bt_charger_active')
-                                        : t(hass, 'conn_bt_charger_connected'))
-                                : btReading ? t(hass, 'conn_bt_reading')
-                                : btActive ? t(hass, 'conn_bt_active')
-                                : t(hass, 'conn_bt_connected')}</title>
-                            <path d="${!btConnected ? CONN_ICONS.bluetooth_off
-                                : btReading ? CONN_ICONS.bluetooth_settings
-                                : btActive ? CONN_ICONS.bluetooth_transfer
-                                : CONN_ICONS.bluetooth}"/>
-                        </svg>
-                        ${hasCharger ? html`
-                        <svg class="conn-icon ${viaCharger ? 'active' : ''}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
-                             @click="${() => this._showMoreInfo(entityIds.base_entity)}">
-                            <title>${viaCharger ? t(hass, 'conn_via_charger') : t(hass, 'conn_charger_paired')}</title>
-                            <path d="${CONN_ICONS.charger}"/>
-                        </svg>` : ''}
-                        ${entityIds.esp_bridge_alive ? html`
-                        <svg class="conn-icon ${espConnected && btActive ? 'active' : ''} ${espConnected ? '' : 'disconnected'}"
-                             viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
-                             @click="${() => this._showMoreInfo(entityIds.esp_bridge_alive)}">
-                            <title>${!espConnected ? t(hass, 'conn_bridge_offline')
-                                : btActive ? t(hass, 'conn_bridge_active')
-                                : t(hass, 'conn_bridge_online')}</title>
-                            <path d="${!espConnected ? CONN_ICONS.network_off
-                                : btActive ? CONN_ICONS.network_active
-                                : CONN_ICONS.network}"/>
-                        </svg>` : ''}
-                        ${entityIds.gateway_online ? html`
-                        <svg class="conn-icon ${gatewayOnline && btConnected && btActive ? 'active' : ''} ${gatewayOnline ? '' : 'disconnected'}"
-                             viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
-                             @click="${() => this._showMoreInfo(entityIds.gateway_online)}">
-                            <title>${!gatewayOnline ? t(hass, 'conn_gateway_offline')
-                                : btConnected && btActive ? t(hass, 'conn_gateway_active')
-                                : t(hass, 'conn_gateway_online')}</title>
-                            <path d="${!gatewayOnline ? CONN_ICONS.gateway_off
-                                : btConnected && btActive ? CONN_ICONS.gateway_active
-                                : CONN_ICONS.gateway}"/>
-                        </svg>` : ''}
                         <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none" role="button" tabindex="0"
                              @click="${() => this._showDeviceInfo()}">
                             <title>${t(hass, 'conn_device_info')}</title>
@@ -4559,7 +4529,7 @@ export class ToothbrushCard extends LitElement {
         const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || coverage > days[0];
         const rangeText = `${formatDayMonth(hass, days[0])} – ${formatDayMonth(hass, days[6])}`;
         const swatch = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
-        // One line, always there so the card keeps its height: where the
+        // One line, only where there is something to say: where the
         // data stops first (the plain places need saying), else that the
         // recorder only saw what was in range.
         const note = anyUnknown ? t(hass, 'week_no_older')
@@ -4591,7 +4561,7 @@ export class ToothbrushCard extends LitElement {
                 ${rowIcon(moon, 'week_evening')}
                 ${week.map((d) => cell(d, d.evening, 'evening'))}
             </div>
-            <div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>
+            ${anyUnknown || note ? html`<div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>` : ''}
             ${this._legendPanel(hass, dots, true)}
         </div>`;
     }
@@ -4671,7 +4641,7 @@ export class ToothbrushCard extends LitElement {
         const id = this._entityIds?.session_history;
         return id && hass.states[id]?.attributes?.fetching ? html` · <svg class="done-reading" viewBox="0 0 24 24"
             fill="currentColor" role="img" aria-label="${t(hass, 'conn_bt_reading')}"><title>${
-            t(hass, 'conn_bt_reading')}</title><path d="${CONN_ICONS.sync}"/></svg>` : '';
+            t(hass, 'conn_bt_reading')}</title><path d="${LINK_ICONS.reading}"/></svg>` : '';
     }
 
     /**

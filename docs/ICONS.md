@@ -36,7 +36,7 @@ markers](#chips-and-corner-markers), [done badge](#done-badge), [week and
 today](#week-and-today) — because that
 is the question a reader arrives with: they have seen something on their card
 and want to know what it means. Grouping by reading instead would scatter the
-four header icons across the page and leave the badge looking like a chip,
+header icons across the page and leave the badge looking like a chip,
 which is exactly what it is not.
 
 ## Which integration provides what
@@ -58,9 +58,9 @@ integration documents.
 | Head time | — | ● hours left | — | — | — | — | — |
 | Head type | — | — | ● sub-device | — | — | — | — |
 | Sector | reported | reported | derived | from time | from time | from time, recap only | from time, recap only |
-| ESP bridge icon | — | — | ● | — | — | — | — |
-| MQTT gateway icon | — | — | ● | — | — | — | — |
-| Charger icon | — | ● | — | — | — | — | — |
+| ESP bridge as second badge | — | — | ● | — | — | — | — |
+| MQTT gateway as second badge | — | — | ● | — | — | — | — |
+| Charging station as second badge | — | ● | — | — | — | — | — |
 | Display face | — | ● | — | — | — | — | — |
 | Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed | ● the score |
 
@@ -97,27 +97,33 @@ session, `--error-color` while it is pressed too hard. The accent color - set as
 tints the whole header, or draws a ring around the icon with
 `accent_style: icon`.
 
-The strip along the top: Bluetooth, the ESP bridge or MQTT gateway, the
-charging station and the way into the device page. These are **transport** states — they say how the
-card is hearing from the handle, never what the handle is doing, which is why
-they are the only icons that stay put while a session runs.
+The badge at its top right tells whether the brush is connected, the way the
+tile card of Home Assistant marks where a person is:
 
-These four are custom card SVGs at 20 px, and each distinguishes its states by
-both shape and colour. Active data transfer uses `--primary-color`, an
-established idle link uses `--secondary-text-color`, and a disconnected link
-fades to `--disabled-text-color`.
+| Badge | Meaning |
+| --- | --- |
+| blue, Bluetooth | connected |
+| blue, arrows in a circle | connected, stored sessions are being read |
+| grey, Bluetooth crossed out | not connected - for most handles the normal state between sessions |
 
-Which of them a card shows depends on the transport, not on a setting. The
-bridge icon only exists where `philips_sonicare_ble` created the entity, and it
-creates it for no other transport — which is what makes its third state honest:
-if the bridge is there at all, a running session is data crossing it. The MQTT
-gateway icon follows the same rule for a handle reached through a gateway such
-as a phone app; the gateway reports its own availability, so the Bluetooth icon
-beside it stands for the link between handle and gateway. The charger icon
-likewise appears only once `oralb_live` reports a `charger_address`.
+A second badge at the bottom right appears only where the brush is reached
+through something else:
 
-On `philips_sonicare_ble` a card with a `person` set adds a **brush head**, the one icon here that is not
-a transport state. It is blue (`--primary-color`) while the head on the handle is that
+| Badge | Meaning |
+| --- | --- |
+| screen on a network line | the ESP bridge (`philips_sonicare_ble`) |
+| router | the MQTT gateway (`philips_sonicare_ble`) |
+| plug | the charging station of an Oral-B (`oralb_live`), once it reports a `charger_address` |
+
+It is blue while the bridge or gateway is online, and grey and crossed out while
+it is offline. That is not shown as a warning, because a bridge may well be
+switched off for most of the day. A charging station is always blue. The tooltip
+of each badge says the same in words, and whether live data is coming in.
+
+At the right is the way into the device page.
+
+On `philips_sonicare_ble` a card with a `person` set adds a **brush head** at
+the right. It is blue (`--primary-color`) while the head on the handle is that
 person's and grey while it is not, so of several cards the one in use stands
 out in every view. The handle reads a head when it is put on; asleep, the last
 one read stands. It opens the list of that person's heads, where the same symbol
@@ -367,7 +373,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,6860 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,6400 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in
