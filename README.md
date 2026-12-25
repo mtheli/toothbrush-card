@@ -39,6 +39,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   - [YAML Example](#yaml-example)
 - [Known Issues](#known-issues)
 - [Development](#development)
+- [Credits](#credits)
 
 ### Toothbrush Integrations
 
@@ -279,14 +280,6 @@ The card automatically detects the language configured in your Home Assistant in
 
 [tessera-toothbrush](https://github.com/Heronimonimo/tessera-toothbrush) by [@Heronimonimo](https://github.com/Heronimonimo) brings the card's brushing ring to [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) touch screens on ESP32 panels, for example a small display in the bathroom. It supports the same integrations as this card.
 
-### Inspiration
-
-**The tooth ring:** the idea came from the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed.
-
-**The session rings in the day views:** the idea came from [@iamdabe](https://github.com/iamdabe) and the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings.
-
-Thank you both! Have a look there if you like to build your cards yourself.
-
 ## Installation
 
 ### Marketplace (recommended)
@@ -509,6 +502,37 @@ dependencies beyond Node itself — see [`test/`](test/).
 
 Contributing a BLE capture for a protocol issue? See [`scripts/oralb/`](scripts/oralb/).
 Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
+
+## Credits
+
+### Ideas
+
+- **The tooth ring:** the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed
+- **The session rings in the day views:** [@iamdabe](https://github.com/iamdabe) with the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings
+
+Have a look at both if you like to build your cards yourself.
+
+### Design and code
+
+- [@fabioscarparo](https://github.com/fabioscarparo): the design in the style of Home Assistant's own cards
+- [@ciaran-png](https://github.com/ciaran-png): support for the quip Rev Smart
+- [@thomasgregg](https://github.com/thomasgregg): fixes, and the work on Oral-B Live together with this card
+- [@deniskie](https://github.com/deniskie): the stored sessions of Oclean brushes
+- [@rudizl](https://github.com/rudizl): a readable legend on transparent themes
+
+### Translations
+
+- **Bulgarian:** [@rudizl](https://github.com/rudizl)
+- **Chinese:** [@shaoyou11](https://github.com/shaoyou11)
+- **Danish:** reviewed by [@BalooDK](https://github.com/BalooDK)
+- **Dutch:** [@mhoogenbosch](https://github.com/mhoogenbosch)
+- **Greek:** [@gchrisak](https://github.com/gchrisak)
+- **Italian:** mode names with the help of [@antonio-pier](https://github.com/antonio-pier)
+- **Japanese:** [@rogervokma-stack](https://github.com/rogervokma-stack)
+- **Russian:** reviewed by [@dengi76](https://github.com/dengi76)
+- **Spanish:** [@JonyBCN](https://github.com/JonyBCN)
+
+Thank you, and thanks to everyone who reported problems, sent captures of their brush or tested a beta!
 
 ## Disclaimer
 
