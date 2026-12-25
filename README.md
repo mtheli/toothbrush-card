@@ -118,13 +118,21 @@ More of them under [Screenshots](#screenshots).
 
 ## What the Symbols Mean
 
+**The connection**, as badges on the toothbrush icon
+
+| | | | |
+| :---: | :--- | :---: | :--- |
+| <img src="docs/icons/bluetooth.svg" alt="blue Bluetooth badge" width="28"> | the brush is connected | <img src="docs/icons/bluetooth_off.svg" alt="grey crossed-out Bluetooth badge" width="28"> | not connected, normal between sessions |
+| <img src="docs/icons/bridge.svg" alt="blue badge with a screen on a network line" width="28"> | reached through the ESP bridge | <img src="docs/icons/gateway.svg" alt="blue badge with a router" width="28"> | reached through the MQTT gateway |
+| <img src="docs/icons/bridge_off.svg" alt="grey crossed-out bridge badge" width="28"> | the bridge is offline; the gateway is crossed out the same way | <img src="docs/icons/charger.svg" alt="blue badge with a plug" width="28"> | Oral-B Live: reached through the charging station |
+
 **The brush**
 
 | | | | |
 | :---: | :--- | :---: | :--- |
-| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | the brush is connected | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
 | <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard |
 | <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle |
+| <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red | | |
 
 **The week**, a morning and an evening place per day
 

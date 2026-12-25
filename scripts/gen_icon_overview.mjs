@@ -474,6 +474,11 @@ ${group('Palette',
 // hold inline SVG. Same drawings as above.
 const readmeIcons = {
     bluetooth: linkBadge('on', C.primary, 28),
+    bluetooth_off: linkBadge('off', '#9e9e9e', 28),
+    bridge: linkBadge('bridge', C.primary, 28),
+    bridge_off: linkBadge('bridge_off', '#9e9e9e', 28),
+    gateway: linkBadge('gateway', C.primary, 28),
+    charger: linkBadge('charger', C.primary, 28),
     battery: svg(mdiBattery80, C.green),
     pressure_ok: pressureBars(2, C.green),
     pressure_high: pressureBars('all', C.red),
