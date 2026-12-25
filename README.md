@@ -279,6 +279,10 @@ The card automatically detects the language configured in your Home Assistant in
 
 [tessera-toothbrush](https://github.com/Heronimonimo/tessera-toothbrush) by [@Heronimonimo](https://github.com/Heronimonimo) brings the card's brushing ring to [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) touch screens on ESP32 panels, for example a small display in the bathroom. It supports the same integrations as this card.
 
+### Inspiration
+
+[oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) by [@iamdabe](https://github.com/iamdabe) is a set of `button-card` templates that shows today's Oral-B sessions as rings. The rings in this card's day views go back to that idea. Have a look if you like to build your cards yourself.
+
 ## Installation
 
 ### Marketplace (recommended)
