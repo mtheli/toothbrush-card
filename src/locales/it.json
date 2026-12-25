@@ -130,7 +130,7 @@
   "config_num_sectors": "Numero di settori",
   "config_sector_order": "Ordine dei settori",
   "config_layout": "Disposizione",
-  "config_layout_hint": "Posiziona ogni valore come chip (riga in alto, max 4) o come indicatore d'angolo. Ogni valore può essere usato una sola volta.",
+  "config_layout_hint": "Posiziona ogni valore come chip (riga in basso, max 4) o come indicatore d'angolo. Ogni valore può essere usato una sola volta.",
   "config_layout_chips": "Chip (max 4)",
   "config_layout_chip": "Chip",
   "config_layout_corners": "Indicatori d'angolo",

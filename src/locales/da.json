@@ -130,7 +130,7 @@
   "config_num_sectors": "Antal sektorer",
   "config_sector_order": "Sektorrækkefølge",
   "config_layout": "Layout",
-  "config_layout_hint": "Placer hver værdi som en chip (øverste række, maks. 4) eller som en hjørnemarkør. Hver værdi kan kun bruges én gang.",
+  "config_layout_hint": "Placer hver værdi som en chip (nederste række, maks. 4) eller som en hjørnemarkør. Hver værdi kan kun bruges én gang.",
   "config_layout_chips": "Chips (maks. 4)",
   "config_layout_chip": "Chip",
   "config_layout_corners": "Hjørnemarkører",

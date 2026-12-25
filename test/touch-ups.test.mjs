@@ -162,7 +162,7 @@ describe('a touch-up in the card', () => {
         el._openDailySession(el._dailySessionList()[0]);
         const html = markup(el.render());
         assert.match(html, /timer-touchup">\+ 0:15</);
-        assert.match(html, /2:05 \/ 2:00 \+ 0:15/);
+        assert.match(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), /2:05 \/ 2:00 \+ 0:15/);
         assert.ok(html.includes('done-badge show'), 'a recap');
         assert.ok(!/done-badge show [a-z ]*severe/.test(html), 'complete, not stopped early');
     });

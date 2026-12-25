@@ -559,21 +559,24 @@ describe('paging back', () => {
     });
 });
 
-describe('the status line under the day views', () => {
+/** Extract the header state text. */
+const headerState = (html) => html.match(/class="header-state">([^<]*)</)?.[1];
+
+describe('the status in the header', () => {
     test('a brush at rest is not announced', async (t) => {
         const { el } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0))] } });
-        assert.ok(!(await settle(el)).includes('status-main'));
+        assert.match(headerState(await settle(el)), /^Today · \d of 2 brushed$/, 'daily brushing progress summary');
     });
 
     test('what is out of the ordinary still shows', async (t) => {
         const { el, hass } = await weekCard(t, { service: { status: 'ok', sessions: [stored(1, iso(9, 7, 0))] } });
         hass.states['sensor.b_state'] = { ...hass.states['sensor.b_state'], state: 'transport' };
-        assert.ok((await settle(el)).includes('status-main'));
+        assert.equal(headerState(await settle(el)), 'Transport');
     });
 
     test('the teeth view keeps it', async (t) => {
         const { el } = await weekCard(t, { config: { idle_view: 'teeth' } });
-        assert.ok((await settle(el)).includes('status-main'));
+        assert.ok(headerState(await settle(el)));
     });
 });
 

@@ -130,7 +130,7 @@
   "config_num_sectors": "Number of sectors",
   "config_sector_order": "Sector order",
   "config_layout": "Layout",
-  "config_layout_hint": "Place each reading as a chip (top row, max 4) or a corner marker. Each reading can be used once.",
+  "config_layout_hint": "Place each reading as a chip (bottom row, max 4) or a corner marker. Each reading can be used once.",
   "config_layout_chips": "Chips (max. 4)",
   "config_layout_chip": "Chip",
   "config_layout_corners": "Corner markers",

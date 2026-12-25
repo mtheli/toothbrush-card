@@ -131,8 +131,8 @@ describe('the head slot on a handle that counts down', () => {
     });
 
     test('and it is painted in the tier colour', async () => {
-        assert.match(await render(oralbHass({ days: '2' })), /fill="#dc2626"/);
-        assert.match(await render(oralbHass({ days: '41' })), /fill="#16a34a"/);
+        assert.match(await render(oralbHass({ days: '2' })), /fill="var\(--error-color/);
+        assert.match(await render(oralbHass({ days: '41' })), /fill="var\(--success-color/);
     });
 
     test('but a wear reading keeps its fill', async () => {
@@ -141,7 +141,7 @@ describe('the head slot on a handle that counts down', () => {
         // away from never being drawn at all.
         const text = await render(sonicareHass('79'));
         assert.match(text, /21%/);
-        assert.match(text, /fill="#d97706"/, 'the amber fill, at 21% left');
+        assert.match(text, /fill="var\(--warning-color/, 'the amber fill, at 21% left');
         assert.doesNotMatch(text, /Head · days/);
     });
 });

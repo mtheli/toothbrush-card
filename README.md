@@ -174,11 +174,11 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-Theme — the card follows Home Assistant's light and dark theme, and the header takes its colour from [`accent_color`](#header):
+Theme — the card follows Home Assistant's light and dark theme, and the header icon displays a ring in the configured [`accent_color`](#header):
 
 | Dark theme | Dark theme, week | Accent colour |
 | :---: | :---: | :---: |
-| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="270"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="270"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header in a configured accent colour" width="270"></a> |
+| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="270"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="270"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header icon ring in a configured accent colour" width="270"></a> |
 
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
@@ -190,11 +190,11 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
-On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header can take the colour the light ring is set to:
+On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header icon displays a ring matching the handle's light-ring colour:
 
 | Recap | Ring colour |
 | :---: | :---: |
-| <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="270"></a> |
+| <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header icon ring matching the Oral-B light ring colour" width="270"></a> |
 
 ## One Card per Person
 
@@ -235,7 +235,7 @@ The card automatically detects the language configured in your Home Assistant in
 
 - Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
 - [One card per person](#one-card-per-person) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
-- Chip-based display for battery, pressure/intensity, brushing mode, score, brush head and head time
+- Tile-style readings below the main view for battery, pressure/intensity, brushing mode, score, brush head, and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
 - Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
@@ -250,8 +250,10 @@ The card automatically detects the language configured in your Home Assistant in
 - Configurable title, subtitle, and accent color — left unset, the accent follows the color the brush's own light ring is set to, converted from the handle's LED drive levels so it matches what the ring shows
 - Configurable tooth, active-sector, and completed-sector colors
 - Configurable sector order with drag & drop and up/down buttons
-- Responsive layout with container queries (icon-only chips on narrow cards)
-- State-driven icons: battery, pressure, score and brush head step their icon shape and colour with the value, so they stay readable even icon-only — see the [icon & colour reference](docs/ICONS.md)
+- Responsive layout with container queries (on narrow cards, reading tiles hide their labels and stack icon and value vertically)
+- Built on Home Assistant theme tokens (colours, typography, and border radii), adapting automatically to light, dark, and custom themes with keyboard navigation and reduced-motion support
+- Supports Sections dashboard grid sizing (`getGridOptions`), full width by default and resizable down to half width
+- State-driven icons: battery, pressure, score and brush head step their icon shape and colour with the value, so they stay readable at a glance — see the [icon & colour reference](docs/ICONS.md)
 - Multi-language support (auto-detects Home Assistant language)
 - Light and dark mode support via HA CSS variables
 
@@ -332,7 +334,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 | show_header   | boolean  | true    | `false` hides the whole card header (title, connection icons, menu) — useful for compact wall-panel dashboards |
 | title         | string   | —       | Custom title (default: manufacturer)         |
 | show_subtitle | boolean  | true    | Show device name as subtitle                 |
-| accent_color  | string   | —       | Header accent color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
+| accent_color  | string   | —       | Header icon ring color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
 
 Some handles carry a light ring whose color can be set on the device, and some
 integrations read that color back — today that is `oralb_live` (0.7.22+) on
@@ -368,10 +370,10 @@ integration side would be corrected twice.
 |---------------|----------|---------|----------------------------------------------|
 | tooth_style   | `teeth` \| `none` | `teeth` | `none` hides the tooth ring and shows a large standalone timer instead; the segmented progress bar still shows where you are |
 | tooth_color   | string   | divider color | Idle tooth color (hex). Set this if the teeth are invisible against your theme background |
-| active_color  | string   | `#93c5fd` | Color of the currently-brushing sector (hex) |
-| done_color    | string   | `#bbf7d0` | Color of completed sectors (hex)           |
+| active_color  | string   | theme primary color (tinted) | Color of the currently-brushing sector (hex) |
+| done_color    | string   | theme primary color (`--success-color` once complete) | Color of completed sectors (hex) |
 | progress_size | string   | `slim`  | Height of the progress bar: `slim` (4 px), `bold` (8 px) or `xl` (12 px) — the bigger sizes keep the bar readable from a distance on wall panels. |
-| scale         | number   | `1.0`   | Scales the visual area — tooth ring, timer, status, corner markers and progress bar — between `0.8` and `2.0` for at-a-distance readability. Header and chips keep their size. |
+| scale         | number   | `1.0`   | Scales the visual area — tooth ring, timer, zone, corner markers, and progress bar — between `0.8` and `2.0` for at-a-distance readability. Header and reading tiles keep their size. |
 
 ### Sectors
 
@@ -385,7 +387,7 @@ integration side would be corrected twice.
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | head_display  | string   | `remaining` | What the brush-head reading shows: `remaining` (% left), `used` (% worn), or `sessions` (estimated sessions left — needs the integration's Sessions Left sensor, falls back to `remaining` without it). |
-| layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four chips in the top row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
+| layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four reading tiles in the bottom row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
 
 ### While nobody brushes
 
@@ -460,8 +462,8 @@ done_color: "#bbf7d0"
 ### Compact example (small wall panels)
 
 Two of these fit side by side on a 480×480 panel (e.g. NSPanel Pro) —
-no header, no tooth ring, big timer, battery and mode flanking the
-status line:
+no header, no tooth ring, large timer, with battery and mode flanking
+it:
 
 ```yaml
 type: custom:toothbrush-card
