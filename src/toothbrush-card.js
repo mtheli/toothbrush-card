@@ -306,6 +306,9 @@ export function resolveAccentColor(config, hass, entityIds) {
     return readRingColor(hass, entityIds) || DEFAULT_ACCENT_COLOR;
 }
 
+// The tallest the mode list gets (max-height in the CSS) plus its gap.
+const MODE_DROPDOWN_HEIGHT = 268;
+
 /** Trigger clicks on Enter/Space for non-button role="button" elements, matching HA tile cards. */
 function pressKey(e) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -2238,7 +2241,9 @@ export class ToothbrushCard extends LitElement {
         const accent = resolveAccentColor(c, this._hass, this._entityIds);
         let style = `--accent-color: ${accent}`;
         if (c.tooth_color) style += `; --tb-tooth-color: ${c.tooth_color}`;
-        if (c.active_color) style += `; --tb-active-color: ${c.active_color}`;
+        // A color of the user's own pulses at full strength, not at the pale
+        // range that suits the theme's primary color.
+        if (c.active_color) style += `; --tb-active-color: ${c.active_color}; --tb-pulse-from: 0.6; --tb-pulse-to: 1`;
         if (c.done_color) style += `; --tb-done-color: ${c.done_color}`;
         // Visual-area scale (issue #8): ring, timer, status, corner markers
         // and progress bar. Header and chips keep their size.
@@ -2249,16 +2254,22 @@ export class ToothbrushCard extends LitElement {
         return style;
     }
 
+    /** Where the accent color shows: 'header', 'icon', or '' without one. */
+    _accentStyle() {
+        if (resolveAccentColor(this.config, this._hass, this._entityIds) === DEFAULT_ACCENT_COLOR) return '';
+        return this.config?.accent_style === 'icon' ? 'icon' : 'header';
+    }
+
     /**
      * Render a tile-style header with a tinted circular icon, title, and state line.
-     * The icon switches to primary while brushing and error on high pressure, with
-     * an outer ring when an accent or handle light-ring color is active.
+     * The icon switches to primary while brushing and error on high pressure. An
+     * accent or handle light-ring color tints the header, or rings the icon with
+     * `accent_style: icon`.
      */
     _headerTile({ title, sub, brand = '' }, state, tone = '') {
         const open = () => this._showMoreInfo();
-        const ringed = resolveAccentColor(this.config, this._hass, this._entityIds) !== DEFAULT_ACCENT_COLOR;
         return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
-            <div class="header-accent ${tone} ${ringed ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon></div>
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon></div>
             <div class="header-text">
                 <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
                     title === brand ? ' ' : ' · '}<span class="header-sub">${sub}</span>` : ''}</h2>
@@ -3037,7 +3048,7 @@ export class ToothbrushCard extends LitElement {
             return html`
                 <ha-card style="${this._cardStyle()}">
                     ${config.show_header === false ? '' : html`
-                    <div class="card-header">
+                    <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
                         ${this._headerTile(headerName, '')}
                         <div class="header-icons" @keydown=${pressKey}>
                             <svg class="conn-icon ${initBtConnected && syncing ? 'active' : ''} ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
@@ -3533,7 +3544,7 @@ export class ToothbrushCard extends LitElement {
                     </div>`;
                 case 'mode':
                     if (!entityIds.mode && !entityIds.mode_select) return '';
-                    return html`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" role="button" tabindex="0" @click="${() => this._handleModeChipClick()}">
+                    return html`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" role="button" tabindex="0" @click="${(e) => this._handleModeChipClick(e)}">
                         <div class="chip-icon ${modeUnavailable ? 'muted' : 'blue'}"><ha-icon icon="${modeIcon}"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_mode')}</span>
                         <div class="chip-value ${modeUnavailable ? '' : 'blue'}">${modeLabel}${canSelectMode ? html`<span class="mode-caret"> ▾</span>` : ''}</div>
@@ -3542,7 +3553,7 @@ export class ToothbrushCard extends LitElement {
                                 e.stopPropagation();
                                 this._closeModeDropdown();
                             }}"></div>
-                            <div class="mode-dropdown">
+                            <div class="mode-dropdown${this._modeDropdownUp ? ' up' : ''}">
                                 ${modeOptions.map(opt => html`
                                     <div class="mode-option ${opt === mode ? 'active' : ''}" role="button" tabindex="0"
                                          @click="${(e) => { e.stopPropagation(); this._selectMode(opt); }}">
@@ -3673,27 +3684,37 @@ export class ToothbrushCard extends LitElement {
         const restingNow = ['idle', 'standby', 'off', 'sleeping', 'sleep', 'charging', 'charge',
             'shutdown', 'background'].includes(String(statusSlug).toLowerCase());
         const headerState = !active && restingNow && dailySessions !== null && !todayOnScreen
-            ? this._todayText(hass, dailySessions) : displayStatus;
+            ? this._todayText(hass, dailySessions)
+            : pressingHard ? `${displayStatus} · ${t(hass, 'week_legend_high')}` : displayStatus;
         // Show the active zone above the timer, falling back to brush status when the header is hidden.
-        const zoneText = pressingHard ? t(hass, 'week_legend_high')
+        // Too much pressure colors the zone red and is named in the header, so the
+        // zone stays readable; without either of the two the warning stands here.
+        const zoneText = pressingHard && !(sectorLabel && showHeader)
+            ? [sectorLabel, t(hass, 'week_legend_high')].filter(Boolean).join(': ')
             : sectorLabel || (showHeader ? '' : displayStatus);
         const timer = html`
             ${zoneText ? html`<span class="zone-label ${pressingHard ? 'hard' : isSuccess ? 'complete' : ''}">${zoneText}</span>` : ''}
             <div class="timer-display" title="${t(hass, 'session')}">
                 ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
             </div>
-            <span class="timer-target">${recapTarget > 0 ? `/ ${this._formatTime(recapTarget)}` : ''}${touchUp
-                ? html` <span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>` : ''}</span>`;
+            <span class="timer-target">${touchUp
+                // Not beside the target: "/ 2:00 + 0:35" reads as a target of 2:35.
+                ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>`
+                : recapTarget > 0 ? `/ ${this._formatTime(recapTarget)}` : ''}</span>`;
         const openDuration = () => this._showMoreInfo(entityIds.duration);
         // 'none' drops the tooth ring for a large standalone timer (compact
         // panel setups); anything else renders the classic teeth graphic.
         const showTeeth = config.tooth_style !== 'none';
+        // Chips: configurable via layout.chips (omitted when empty).
+        const chipsOnTop = config.chips_position !== 'bottom';
+        const chipsRow = chipEls.length ? html`
+                <div class="chips-row${chipsOnTop ? '' : ' at-bottom'}${chipEls.length === 4 ? ' four-chips' : ''}" @keydown=${pressKey}>${chipEls}</div>` : '';
 
         return html`
             <ha-card class="${readsEnglish(hass) ? 'title-case' : ''}" style="${this._cardStyle()}" ?data-resting=${!active}>
                 <!-- Header -->
                 ${showHeader ? html`
-                <div class="card-header">
+                <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
                     ${this._headerTile(headerName, headerState, pressingHard ? 'active hard' : active ? 'active' : '')}
                     <div class="header-icons" @keydown=${pressKey}>
                         ${person ? this._headButton(hass, person) : ''}
@@ -3751,6 +3772,8 @@ export class ToothbrushCard extends LitElement {
 
                 ${person ? this._headProgress(hass, btConnected) : ''}
                 ${person ? this._headPanel(hass, person, showHeader) : ''}
+
+                ${chipsOnTop ? chipsRow : ''}
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
@@ -3862,8 +3885,7 @@ export class ToothbrushCard extends LitElement {
                     </div>
                 </div>
 
-                <!-- Chips: configurable via layout.chips (omitted when empty) -->
-                ${chipEls.length ? html`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}" @keydown=${pressKey}>${chipEls}</div>` : ''}
+                ${chipsOnTop ? '' : chipsRow}
             </ha-card>
         `;
     }
@@ -4718,7 +4740,7 @@ export class ToothbrushCard extends LitElement {
         return translated !== key ? translated : mode.replace(/_/g, ' ');
     }
 
-    _handleModeChipClick() {
+    _handleModeChipClick(e) {
         const entityIds = this._entityIds;
         const hass = this._hass;
         if (!hass || !entityIds) return;
@@ -4732,6 +4754,10 @@ export class ToothbrushCard extends LitElement {
 
         if (canSelect) {
             this._showModeDropdown = !this._showModeDropdown;
+            // Opens downward, and upward only where there is more room for it.
+            const chip = e?.currentTarget?.getBoundingClientRect?.();
+            const below = chip ? window.innerHeight - chip.bottom : 0;
+            this._modeDropdownUp = !!chip && below < MODE_DROPDOWN_HEIGHT && chip.top > below;
             this.requestUpdate();
         } else {
             this._showMoreInfo(entityIds.mode || entityIds.mode_select);

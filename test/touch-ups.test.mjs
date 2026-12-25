@@ -156,13 +156,14 @@ describe('a touch-up in the card', () => {
         assert.match(html, /1:30 \+ 0:40/);
     });
 
-    test('opened: the teeth show the parts, the line "2:05 / 2:00 + 0:15"', async (t) => {
+    test('opened: the teeth show the parts, the line "2:05 + 0:15" without the target', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows });
         await settle(el);
         el._openDailySession(el._dailySessionList()[0]);
         const html = markup(el.render());
         assert.match(html, /timer-touchup">\+ 0:15</);
-        assert.match(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), /2:05 \/ 2:00 \+ 0:15/);
+        assert.match(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), /2:05 \+ 0:15/);
+        assert.doesNotMatch(html.replace(/<[^>]*>/g, ''), /\/ 2:00/, 'reads as a target of 2:15');
         assert.ok(html.includes('done-badge show'), 'a recap');
         assert.ok(!/done-badge show [a-z ]*severe/.test(html), 'complete, not stopped early');
     });

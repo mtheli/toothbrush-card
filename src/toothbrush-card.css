@@ -29,6 +29,23 @@ ha-card {
     justify-content: space-between;
     gap: 8px;
 }
+/* The accent, or the handle's light-ring color, over the whole header. */
+.card-header.tinted {
+    position: relative;
+    padding-bottom: 10px;
+    border-start-start-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
+    border-start-end-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
+    overflow: hidden;
+}
+.card-header.tinted::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent-color);
+    opacity: 0.12;
+    pointer-events: none;
+}
+.card-header.tinted > * { position: relative; }
 .header-accent {
     position: relative;
     flex: none;
@@ -53,7 +70,7 @@ ha-card {
 }
 .header-accent > * { position: relative; }
 .header-accent.active { color: var(--tb-primary); }
-/* Render the configured accent or handle light-ring color around the header icon. */
+/* accent_style: icon - the same color as a ring around the header icon. */
 .header-accent.ringed { box-shadow: 0 0 0 2px var(--accent-color); }
 .header-title:focus-visible { box-shadow: 0 0 0 2px var(--tb-primary); }
 .header-accent.hard { color: var(--tb-bad); }
@@ -216,8 +233,9 @@ ha-card {
     row evenly, with no empty slot when fewer are configured. */
     display: flex;
     gap: 8px;
-    padding: 0 12px 12px;
+    padding: 12px 12px 4px;
 }
+.chips-row.at-bottom { padding: 0 12px 12px; }
 /* Every chip is a direct child, including the mode chip that anchors its
    dropdown, so padding and borders take part in the same flex calculation. */
 .chips-row > * {
@@ -416,8 +434,7 @@ ha-card {
 }
 .mode-dropdown {
     position: absolute;
-    /* Open upward over the main view since the reading row sits at the bottom of the card. */
-    bottom: calc(100% + 4px);
+    top: calc(100% + 4px);
     right: 0;
     max-height: 264px;
     overflow-y: auto;
@@ -433,6 +450,7 @@ ha-card {
     box-shadow: var(--ha-box-shadow-l, 0 16px 32px -6px rgba(0, 0, 0, 0.2));
     animation: dropdown-in 0.15s ease-out;
 }
+.mode-dropdown.up { top: auto; bottom: calc(100% + 4px); }
 @keyframes dropdown-in {
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
@@ -517,8 +535,8 @@ ha-card {
     animation: brush-zone 1s ease-in-out infinite alternate;
 }
 @keyframes brush-zone {
-    from { opacity: 0.25; }
-    to { opacity: 0.6; }
+    from { opacity: var(--tb-pulse-from, 0.25); }
+    to { opacity: var(--tb-pulse-to, 0.6); }
 }
 .done .zone {
     fill: var(--tb-done-color, var(--tb-primary)) !important;
@@ -531,7 +549,7 @@ ha-card {
     to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .brushing .zone { animation: none; opacity: 0.45; }
+    .brushing .zone { animation: none; opacity: var(--tb-pulse-to, 0.45); }
 }
 
 /* Center info overlay */

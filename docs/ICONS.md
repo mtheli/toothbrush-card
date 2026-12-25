@@ -125,8 +125,8 @@ and colours mark the one on the handle, and carries a badge when there is someth
 ## Chips and corner markers
 
 One reading each — battery, battery time, pressure, intensity, mode, score,
-brush head, head time, head type. In the wide layout they sit in the bottom
-tile row as icon + label + value. In the compact layout, the label is hidden
+brush head, head time, head type. In the wide layout they sit in the
+tile row, above the teeth or at the bottom, as icon + label + value. In the compact layout, the label is hidden
 and the value stacks below the icon. Corner markers on the tooth diagram
 display the same icon above its label and value.
 

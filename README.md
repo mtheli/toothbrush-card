@@ -174,7 +174,7 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-Theme — the card follows Home Assistant's light and dark theme, and the header icon displays a ring in the configured [`accent_color`](#header):
+Theme — the card follows Home Assistant's light and dark theme, and the header takes the configured [`accent_color`](#header):
 
 | Dark theme | Dark theme, week | Accent colour |
 | :---: | :---: | :---: |
@@ -334,7 +334,8 @@ The card is configured via the UI — just add it and select your toothbrush dev
 | show_header   | boolean  | true    | `false` hides the whole card header (title, connection icons, menu) — useful for compact wall-panel dashboards |
 | title         | string   | —       | Custom title (default: manufacturer)         |
 | show_subtitle | boolean  | true    | Show device name as subtitle                 |
-| accent_color  | string   | —       | Header icon ring color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
+| accent_color  | string   | —       | Header color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
+| accent_style  | `header` \| `icon` | `header` | Where the accent color shows: `header` tints the whole header, `icon` draws a ring around the header icon |
 
 Some handles carry a light ring whose color can be set on the device, and some
 integrations read that color back — today that is `oralb_live` (0.7.22+) on
@@ -387,7 +388,8 @@ integration side would be corrected twice.
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
 | head_display  | string   | `remaining` | What the brush-head reading shows: `remaining` (% left), `used` (% worn), or `sessions` (estimated sessions left — needs the integration's Sessions Left sensor, falls back to `remaining` without it). |
-| layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four reading tiles in the bottom row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
+| layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four reading tiles in a row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
+| chips_position | `top` \| `bottom` | `top` | Where the row of reading tiles sits: above the teeth or at the bottom of the card |
 
 ### While nobody brushes
 

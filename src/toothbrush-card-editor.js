@@ -500,6 +500,18 @@ export class ToothbrushCardEditor extends LitElement {
                 </div>
             `)}
 
+            <div class="field">
+                <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{ select: { mode: 'dropdown', options: [
+                        { value: 'top', label: t(this.hass, 'chips_position_top') },
+                        { value: 'bottom', label: t(this.hass, 'chips_position_bottom') },
+                    ] } }}
+                    .label=${t(this.hass, 'config_chips_position')}
+                    .value=${this._config.chips_position === 'bottom' ? 'bottom' : 'top'}
+                    @value-changed=${(ev) => this._valueChanged('chips_position', ev.detail.value === 'bottom' ? 'bottom' : '')}
+                ></ha-selector>
+            </div>
             <div class="sub-label">${t(this.hass, 'config_layout_corners')}</div>
             ${CORNER_SLOTS.map(k => html`
                 <div class="field">
@@ -662,7 +674,21 @@ export class ToothbrushCardEditor extends LitElement {
                             ${this._ringColor()}
                         </div>
                     ` : ''}
-                </div>` : ''}
+                </div>
+
+                ${this._config.accent_color || this._ringColor() ? html`
+                <div class="field">
+                    <ha-selector
+                        .hass=${this.hass}
+                        .selector=${{ select: { mode: 'dropdown', options: [
+                            { value: 'header', label: t(this.hass, 'accent_style_header') },
+                            { value: 'icon', label: t(this.hass, 'accent_style_icon') },
+                        ] } }}
+                        .label=${t(this.hass, 'config_accent_style')}
+                        .value=${this._config.accent_style === 'icon' ? 'icon' : 'header'}
+                        @value-changed=${(ev) => this._valueChanged('accent_style', ev.detail.value === 'icon' ? 'icon' : '')}
+                    ></ha-selector>
+                </div>` : ''}` : ''}
 
                 <div class="group-label">${t(this.hass, 'group_teeth')}</div>
                 <div class="field">
