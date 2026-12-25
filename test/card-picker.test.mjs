@@ -21,7 +21,7 @@ test('the description follows the language, and is English without one', () => {
 });
 
 test('a brush is suggested as the full card and in each variant', () => {
-    const [full, compact, tile, week, ...more] = cardSuggestions({ language: 'de' }, 'brush1');
+    const [full, compact, tile, today, week, ...more] = cardSuggestions({ language: 'de' }, 'brush1');
     assert.deepEqual(full, { config: { type: 'custom:toothbrush-card', device_id: 'brush1' } });
     assert.deepEqual(compact, {
         label: 'Kompakt',
@@ -30,6 +30,10 @@ test('a brush is suggested as the full card and in each variant', () => {
     assert.deepEqual(tile, {
         label: 'Kachel',
         config: { type: 'custom:toothbrush-card', device_id: 'brush1', view: 'tile' },
+    });
+    assert.deepEqual(today, {
+        label: 'Heute',
+        config: { type: 'custom:toothbrush-card', device_id: 'brush1', view: 'today' },
     });
     assert.deepEqual(week, {
         label: 'Woche',

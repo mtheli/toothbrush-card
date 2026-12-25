@@ -11,6 +11,10 @@ export const SILENT_MS = 48 * 3600_000;
 export const isTile = (config) => config?.view === 'tile';
 /** Only the last seven days, also while brushing (view: week). */
 export const isWeekCard = (config) => config?.view === 'week';
+/** Only today's sessions, also while brushing (view: today). */
+export const isTodayCard = (config) => config?.view === 'today';
+/** Either of them: a card of the past sessions alone. */
+export const isHistoryCard = (config) => isWeekCard(config) || isTodayCard(config);
 
 /**
  * What a brush at rest has to say, the most pressing first: 'charging',

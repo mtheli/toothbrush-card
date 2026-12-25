@@ -56,7 +56,7 @@ window.customCards.push({
 });
 
 // Without suggestions of their own: the card above already suggests them all.
-for (const [variant, name] of [["compact", "Compact"], ["tile", "Tile"], ["week", "Week"]]) {
+for (const [variant, name] of [["compact", "Compact"], ["tile", "Tile"], ["today", "Today"], ["week", "Week"]]) {
     const type = `toothbrush-${variant}-card`;
     customElements.define(type, variantEntry(ToothbrushCard, variant));
     window.customCards.push({

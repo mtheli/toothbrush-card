@@ -1,5 +1,6 @@
-// The week card (view: week): the last seven days and nothing else, also
-// while the brush runs, charges or connects.
+// The week card (view: week) and the today card (view: today): the last seven
+// days or today's sessions and nothing else, also while the brush runs,
+// charges or connects.
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
@@ -151,7 +152,98 @@ describe('the week card', () => {
     });
 });
 
-test('the editor leaves out what the week card does not have, and keeps it in the config', async () => {
+describe('the today card', () => {
+    const today = (t, states, config, ...rest) => week(t, states, { view: 'today', ...config }, ...rest);
+    // The rings in the order shown: 'live', 'full', 'stopped' or 'empty', with their text.
+    const rings = (html) => [...html.matchAll(/class="daily-ring (\w+)"[\s\S]*?daily-ring-text">([^<]*)</g)].map((m) => `${m[1]} ${m[2].trim()}`);
+    const sum = (html) => /class="daily-sum">(.*?)<\/div>/s.exec(html)[1].replace(/<[^>]*>/g, '').trim();
+
+    test('is the header and today\'s rings', async (t) => {
+        const { el, show } = await today(t, {}, {}, [session(9, 7, 5)]);
+        const html = show();
+        assert.match(html, /card-header/);
+        assert.match(html, /today-card/);
+        assert.doesNotMatch(html, /week-grid|chips-row|tooth-wrap|done-badge show|corner-/);
+        assert.deepEqual(rings(html), ['full 2:00', 'empty –']);
+        assert.equal(el.getCardSize(), 4);
+    });
+    test('the ring of now fills up while brushing, with the time', async (t) => {
+        const { show, set } = await today(t, { ...RUN, time: '30' }, {}, []);
+        const offset = () => Number(/daily-arc"[^>]*stroke-dashoffset="([\d.]+)"/.exec(show())[1]) / (2 * Math.PI * 44);
+        assert.deepEqual(rings(show()), ['live 0:30', 'empty –']);
+        assert.doesNotMatch(show(), /tooth-wrap|progress-wrap visible/);
+        assert.ok(Math.abs(offset() - 0.75) < 0.001);
+        set({ state: 'run', time: '150' });
+        assert.deepEqual(rings(show()), ['live 2:30', 'empty –']);
+        assert.equal(offset(), 0, 'full, not over');
+    });
+    test('nothing drawn at 0:00', async (t) => {
+        const html = (await today(t, { state: 'run', time: '0' }, {}, [])).show();
+        assert.deepEqual(rings(html), ['live 0:00', 'empty –']);
+        assert.doesNotMatch(html, /daily-arc/);
+    });
+    test('the result takes its place as the session ends', async (t) => {
+        const { show, set } = await today(t, { ...RUN, time: '118' }, {}, []);
+        show();
+        set({ state: 'run', time: '120' });
+        show();
+        set({ state: 'standby', time: '120' });
+        const html = show();
+        assert.deepEqual(rings(html), ['full 2:00', 'empty –']);
+        assert.doesNotMatch(html, /tooth-wrap|done-badge show/, 'no end screen');
+    });
+    test('a second time in the morning gets a ring of its own, and counts nothing', async (t) => {
+        const before = [session(9, 7, 5)];
+        const rest = sum((await today(t, {}, {}, before)).show());
+        t.mock.timers.reset();
+        const html = (await today(t, RUN, {}, before)).show();
+        assert.deepEqual(rings(html), ['full 2:00', 'live 0:43', 'empty –']);
+        assert.equal(sum(html), rest);
+    });
+    test('with another goal it takes the next free ring, or one more', async (t) => {
+        assert.deepEqual(rings((await today(t, RUN, { daily_sessions: 3 }, [session(9, 7, 5)])).show()),
+            ['full 2:00', 'live 0:43', 'empty –']);
+        t.mock.timers.reset();
+        assert.deepEqual(rings((await today(t, RUN, { daily_sessions: 1 }, [session(9, 7, 5)])).show()),
+            ['full 2:00', 'live 0:43']);
+    });
+    test('after midnight it is still yesterday\'s evening', async (t) => {
+        const html = (await today(t, RUN, {}, [session(8, 7, 5)], { now: new Date(2026, 11, 9, 0, 30) })).show();
+        assert.deepEqual(rings(html), ['full 2:00', 'live 0:43']);
+    });
+    test('an earlier day has no running session, and stays', async (t) => {
+        const { el, show, set } = await today(t);
+        el._dayPage = -1;
+        el._dayPagedAt = Date.now();
+        set(RUN);
+        assert.deepEqual(rings(show()), ['full 2:00', 'full 2:00']);
+    });
+    test('stays while charging and connecting, whatever the full card would show', async (t) => {
+        for (const [states, config] of [[{ state: 'charge' }], [{ state: 'off', activity: 'initializing' }],
+            [{}, { idle_view: 'week' }], [{}, { tooth_style: 'none' }]]) {
+            const html = (await today(t, states, config)).show();
+            assert.match(html, /daily-rings/);
+            assert.doesNotMatch(html, /init-wrap|charging-wrap|week-grid/);
+            t.mock.timers.reset();
+        }
+    });
+    test('without any data the morning gone by is unknown, not missed', async (t) => {
+        const html = (await today(t, {}, {}, null, { now: new Date(2026, 11, 9, 15, 0) })).show();
+        assert.match(html, /daily-slot unknown/);
+        assert.doesNotMatch(html, /daily-slot missed/);
+    });
+    test('the legend explains the running ring on this card only', async (t) => {
+        const { el, show } = await today(t);
+        el._legendOpen = true;
+        assert.match(show(), /key-ring live[\s\S]*brushing right now/);
+        t.mock.timers.reset();
+        const full = await today(t, {}, { view: undefined, idle_view: 'today' });
+        full.el._legendOpen = true;
+        assert.doesNotMatch(full.show(), /brushing right now/);
+    });
+});
+
+for (const view of ['week', 'today']) test(`the editor leaves out what the ${view} card does not have, and keeps it in the config`, async () => {
     const Editor = await loadEditor();
     const el = new Editor();
     el.requestUpdate = () => {};
@@ -160,7 +252,7 @@ test('the editor leaves out what the week card does not have, and keeps it in th
     el.setConfig({ device_id: 'dev1', active_color: '#123456', idle_view: 'teeth' });
     const absent = />Tooth colors<|class="sector-list"|\bsector-revisit-hint"/;
     assert.match(markup(el.render()), absent);
-    el._viewChanged('week');
+    el._viewChanged(view);
     const html = markup(el.render());
     assert.doesNotMatch(html, absent);
     assert.equal((html.match(/ha-switch/g) || []).length > 0, true);

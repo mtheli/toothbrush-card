@@ -153,7 +153,7 @@ export class ToothbrushCardEditor extends LitElement {
 
     // The full card is the default and writes no key.
     _viewChanged(value) {
-        this._valueChanged('view', value === 'tile' || value === 'week' ? value : '');
+        this._valueChanged('view', ['tile', 'today', 'week'].includes(value) ? value : '');
     }
 
     _idleViewChanged(value) {
@@ -603,9 +603,9 @@ export class ToothbrushCardEditor extends LitElement {
         const defaultOrder = numSectors === 6 ? SEXTANT_ZONES : QUADRANT_ZONES;
         const isCustom = this._config.sector_order?.length === numSectors &&
             JSON.stringify(this._config.sector_order) !== JSON.stringify(defaultOrder);
-        // The week card has no teeth, readings or charging view: their options
+        // The today and week cards have no teeth, readings or charging view: their options
         // are left out, but stay in the config for a change back.
-        const full = this._config.view !== 'week';
+        const full = !['today', 'week'].includes(this._config.view);
 
         return html`
             <div class="editor">
@@ -625,10 +625,11 @@ export class ToothbrushCardEditor extends LitElement {
                         .selector=${{ select: { mode: 'dropdown', options: [
                             { value: 'card', label: t(this.hass, 'view_card') },
                             { value: 'tile', label: t(this.hass, 'view_tile') },
+                            { value: 'today', label: t(this.hass, 'daily_today') },
                             { value: 'week', label: t(this.hass, 'view_week') },
                         ] } }}
                         .label=${t(this.hass, 'config_view')}
-                        .value=${['tile', 'week'].includes(this._config.view) ? this._config.view : 'card'}
+                        .value=${['tile', 'today', 'week'].includes(this._config.view) ? this._config.view : 'card'}
                         @value-changed=${(ev) => this._viewChanged(ev.detail.value)}
                     ></ha-selector>
                 </div>

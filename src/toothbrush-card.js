@@ -4,7 +4,7 @@ import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
-import { isOutside, isTile, isWeekCard, tileNotice } from './tile-view.js';
+import { isHistoryCard, isOutside, isTile, isTodayCard, isWeekCard, tileNotice } from './tile-view.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal, formatDaysAgo } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
@@ -1844,6 +1844,7 @@ export class ToothbrushCard extends LitElement {
                     ${week ? row(pill('missed'), t(hass, 'week_legend_missed')) : ''}
                     ${week && isWeekCard(this.config) ? row(html`<span class="week-key-pill live"><svg class="week-brush" viewBox="0 0 24 24"
                         aria-hidden="true"><path d="${BRUSH_PATH}"/></svg></span>`, t(hass, 'week_place_live')) : ''}
+                    ${!week && isTodayCard(this.config) ? row(ring('live', 0.35), t(hass, 'week_place_live')) : ''}
                     ${week ? row(pill('unknown'), t(hass, 'week_no_older')) : ''}
                     ${this._person() ? row(html`<span class="head-unsure-sign">?</span>`, t(hass, 'legend_unsure')) : ''}
                     ${empties.map((state) => row(empty(state), t(hass, `week_place_${state}`)))}
@@ -1884,7 +1885,7 @@ export class ToothbrushCard extends LitElement {
 
     /** The arrow that opens a session: the one way into its detail. */
     _openButton(hass, session) {
-        // The week card while brushing: the teeth are not free to show it.
+        // The week or today card while brushing: the teeth are not free to show it.
         if (this._liveSince) return '';
         return html`<button class="done-open" title="${t(hass, 'daily_open')}"
                 aria-label="${t(hass, 'daily_open')}"
@@ -2234,7 +2235,7 @@ export class ToothbrushCard extends LitElement {
     }
 
     getCardSize() {
-        return this._tileShown() ? 1 : isWeekCard(this.config) ? 4 : 5;
+        return this._tileShown() ? 1 : isHistoryCard(this.config) ? 4 : 5;
     }
 
     getGridOptions() {
@@ -3062,9 +3063,9 @@ export class ToothbrushCard extends LitElement {
         // replace, so not with tooth_style: none.
         const dailyEnabled = this._idleView(config) !== 'teeth';
         // The week card shows it while brushing too, and may be opened then.
-        const weekCard = isWeekCard(config);
+        const historyCard = isHistoryCard(config);
         this._liveSince = active ? Date.now() - duration * 1000 : 0;
-        if ((dailyEnabled || person) && (!active || weekCard)) {
+        if ((dailyEnabled || person) && (!active || historyCard)) {
             this._maybeLoadDailyHistory(hass, config, entityIds, routineFromEntity);
         }
         // Brushing always wins: whatever was opened or put away belongs to
@@ -3073,8 +3074,8 @@ export class ToothbrushCard extends LitElement {
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
             this._summaryFor = 0;
-            // Not on the week card: it stays, with whatever is being read on it.
-            if (!weekCard) {
+            // Not on the week and today cards: they stay, with whatever is being read on them.
+            if (!historyCard) {
                 this._weekPage = 0;
                 this._dayPage = 0;
                 this._weekReach = 0;
@@ -3129,7 +3130,7 @@ export class ToothbrushCard extends LitElement {
         const recapPutAway = latchedRecap && this._dailyClosedFor > 0
             && Math.abs(this._dailyClosedFor - this._completedAt)
                 <= this.constructor.RECORD_CLOCK_SLACK_MS;
-        const dailyView = weekCard ? !opened : dailyEnabled && !active && !opened && dailySessions !== null
+        const dailyView = historyCard ? !opened : dailyEnabled && !active && !opened && dailySessions !== null
             && (!latchedRecap || recapPutAway);
         // On its charger, with the link up, the brush is shown charging in
         // place of the teeth or the day view: the battery is what changes
@@ -3142,7 +3143,7 @@ export class ToothbrushCard extends LitElement {
             ? hass.states[entityIds.ble_connected]?.state === 'on'
             : hass.states[entityIds.base_entity]?.attributes?.assumed_state !== true;
         if (!chargingNow) this._chargingDismissed = false;
-        const showCharging = !weekCard && config.show_charging !== false && chargingNow && linkUp
+        const showCharging = !historyCard && config.show_charging !== false && chargingNow && linkUp
             && !active && !opened && !batteryUnavailable && !this._chargingDismissed
             && Number(batteryLevel) <= chargingUntil(config)
             && (!latchedRecap || recapPutAway);
@@ -3182,7 +3183,7 @@ export class ToothbrushCard extends LitElement {
 
         // Sonicare: show initializing screen while connecting
         const activity = entityIds.activity ? hass.states[entityIds.activity]?.state : null;
-        if (!weekCard && (activity === 'initializing' || activity === 'syncing')) {
+        if (!historyCard && (activity === 'initializing' || activity === 'syncing')) {
             // The link is up while the integration reads the handle; show
             // what the connection sensor says instead of a fixed "off".
             // Syncing: the handle's stored sessions are being fetched - the
@@ -3358,6 +3359,7 @@ export class ToothbrushCard extends LitElement {
         // reported as 32% of a 2:00 Clean. Falls back to the live reading
         // where the session never recorded one.
         const recapTarget = (showRecap && rec.target) || targetDuration;
+        this._live = { duration: displayDuration, target: recapTarget };
         // A session shown with its touch-ups: the longest part, and the rest.
         const split = showRecap && !sessionWithheld ? touchUpSplit(rec) : null;
         const touchUp = split ? { first: split.main, rest: split.rest } : null;
@@ -3823,10 +3825,10 @@ export class ToothbrushCard extends LitElement {
         };
 
         // The week card is the week alone.
-        const chipEls = weekCard ? [] : layout.chips.map(chipEl).filter(x => x !== '');
+        const chipEls = historyCard ? [] : layout.chips.map(chipEl).filter(x => x !== '');
         const [topLeftEl, topRightEl, bottomLeftEl, bottomRightEl] =
             ['top_left', 'top_right', 'bottom_left', 'bottom_right']
-                .map(pos => layout.corners[pos] && !weekCard ? cornerEl(pos, layout.corners[pos]) : '');
+                .map(pos => layout.corners[pos] && !historyCard ? cornerEl(pos, layout.corners[pos]) : '');
 
         // Opened from the tile, the header holds the button back to it.
         const showHeader = config.show_header !== false || !!this._tileOpen;
@@ -3911,7 +3913,7 @@ export class ToothbrushCard extends LitElement {
                 <div class="chips-row${chipsOnTop ? '' : ' at-bottom'}${chipEls.length === 4 ? ' four-chips' : ''}" @keydown=${pressKey}>${chipEls}</div>` : '';
 
         return html`
-            <ha-card class="${[readsEnglish(hass) && 'title-case', weekCard && 'week-card'].filter(Boolean).join(' ')}" style="${this._cardStyle()}" ?data-resting=${!active}>
+            <ha-card class="${[readsEnglish(hass) && 'title-case', isWeekCard(config) && 'week-card', isTodayCard(config) && 'today-card'].filter(Boolean).join(' ')}" style="${this._cardStyle()}" ?data-resting=${!active}>
                 <!-- Header -->
                 ${showHeader ? html`
                 <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
@@ -3959,14 +3961,14 @@ export class ToothbrushCard extends LitElement {
 
                     ${/* Under the day views: the bottom markers, and without a
                          header a status that is out of the ordinary. */''}
-                    ${!weekCard && (dailyView || showCharging) && (bottomLeftEl || bottomRightEl || !showHeader && !restingStatus) ? html`
+                    ${!historyCard && (dailyView || showCharging) && (bottomLeftEl || bottomRightEl || !showHeader && !restingStatus) ? html`
                     <div class="status-row" @keydown=${pressKey}>
                         <div>${bottomLeftEl}</div>
                         <div class="status-main">${showHeader || restingStatus ? '' : displayStatus}</div>
                         <div>${bottomRightEl}</div>
                     </div>` : ''}
 
-                    <div class="progress-wrap ${weekCard && !opened ? '' : active || isSuccess || showAborted ? 'visible' : ''} ${isSuccess ? 'complete' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
+                    <div class="progress-wrap ${historyCard && !opened ? '' : active || isSuccess || showAborted ? 'visible' : ''} ${isSuccess ? 'complete' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
                         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}">
                             ${segments.map((segment) => html`<div class="progress-seg" style="flex-grow: ${segment.seconds}">
                                         <div class="progress-fill" style="width: ${segment.pct}%"></div>
@@ -3976,10 +3978,10 @@ export class ToothbrushCard extends LitElement {
                 </div>
 
                 <!-- Day views: the newest session's banner -->
-                ${dailyView && (!weekCard || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
+                ${dailyView && (!historyCard || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
 
                 <!-- Done badge -->
-                <div class="done-badge ${(isSuccess || showAborted) && !(weekCard && !opened) ? 'show' : ''} ${badgeToneClass}">
+                <div class="done-badge ${(isSuccess || showAborted) && !(historyCard && !opened) ? 'show' : ''} ${badgeToneClass}">
                     ${showRecap && (!opened || (this._completed && rec.at === this._completedAt)) ? html`
                     <button class="done-dismiss"
                             @click=${() => this._dismissHold()}>&times;</button>` : ''}
@@ -4096,7 +4098,29 @@ export class ToothbrushCard extends LitElement {
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const total = own.reduce((sum, s) => sum + s.duration, 0);
         const ring = (s) => this._dayRing(hass, s, zones);
-        return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones);
+        // The session going on right now, on today's page only (and only the
+        // today card is on screen then).
+        const live = this._liveSince && !page ? slotOf(this._liveSince) : null;
+        return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones, live);
+    }
+
+    /** The session going on: the ring fills towards the routine, with its time. */
+    _liveSlot(hass, path = null) {
+        const { duration, target } = this._live;
+        const c = 2 * Math.PI * 44;
+        const frac = Math.min(1, duration / target);
+        return html`<div class="daily-slot live"><svg class="daily-ring live" viewBox="0 0 120 120" role="img"
+                aria-label="${t(hass, 'week_place_live')} · ${this._formatTime(duration)}">
+                <circle cx="60" cy="60" r="44" class="daily-track"/>
+                ${frac > 0 ? svg`<circle cx="60" cy="60" r="44" class="daily-arc"
+                    stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"
+                    transform="rotate(-90 60 60)"/>` : ''}
+                <text x="60" y="69" class="daily-ring-text">${this._formatTime(duration)}</text></svg>
+            <span class="daily-when">${path ? this._partIcon(path) : ''}${t(hass, 'status_running')}</span></div>`;
+    }
+
+    _partIcon(path) {
+        return html`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     }
 
     /** One session as a ring, filled as far as it ran; an empty one dashed. */
@@ -4138,17 +4162,22 @@ export class ToothbrushCard extends LitElement {
         }
     }
 
-    _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones) {
+    _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones, live) {
         // Twice a day - the default - is a morning and an evening, the same
         // places the week has: a session goes where it was brushed, and a
         // morning gone by unbrushed says so. Any other goal keeps the rings
         // in the order brushed.
-        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring, zones);
+        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring, zones, live);
         const own = today.filter((s) => !s.unsure);
-        const slots = Math.max(goal, own.length) + today.length - own.length;
+        // The one going on takes the next free ring, or one more.
+        const slots = Math.max(goal, own.length + (live ? 1 : 0)) + today.length - own.length;
         const items = [];
         for (let i = 0; i < slots; i++) {
             const s = today[i] || null;
+            if (live && i === today.length) {
+                items.push(this._liveSlot(hass));
+                continue;
+            }
             items.push(s
                 ? html`<button class="${this._isPicked(s) ? 'daily-slot picked' : 'daily-slot'}"
                         @click=${() => this._pickSession(s)}>
@@ -4167,7 +4196,7 @@ export class ToothbrushCard extends LitElement {
     }
 
     /** Today as the week has it: a morning and an evening ring. */
-    _renderDailyPlaces(hass, sessions, ring, zones) {
+    _renderDailyPlaces(hass, sessions, ring, zones, live) {
         const now = Date.now();
         // The day still being brushed: until 3 o'clock that is yesterday's
         // evening. Paged back, the day that many before it.
@@ -4177,12 +4206,18 @@ export class ToothbrushCard extends LitElement {
         const own = list.filter((s) => !s.unsure);
         const last = own.length ? own.reduce((a, b) => (b.endedAt > a.endedAt ? b : a)) : null;
         const fresh = last && !page && this._placeOpen(last) ? last : null;
-        const [today] = weekSlots(list, [day], now, this._daily?.coverage || -Infinity,
+        // The today card shows its places before there is anything to put in them.
+        const [today] = weekSlots(list, [day], now, sessions ? this._daily?.coverage || -Infinity : Infinity,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS);
         const total = own.reduce((sum, s) => sum + s.duration, 0);
-        const icon = (path) => html`<svg class="daily-part" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
         const item = (p, path, part) => {
-            const label = html`<span class="daily-when">${icon(path)}${p.session
+            const running = live && live.day === day && `week_${live.part}` === part ? this._liveSlot(hass, path) : '';
+            // A second time the same morning gets a ring of its own.
+            if (running) return p.session ? html`${place(p, path, part)}${running}` : running;
+            return place(p, path, part);
+        };
+        const place = (p, path, part) => {
+            const label = html`<span class="daily-when">${this._partIcon(path)}${p.session
                 ? formatClock(hass, p.session.endedAt)
                 : t(hass, p.state === 'open' ? 'week_place_open'
                     : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1
@@ -4217,6 +4252,7 @@ export class ToothbrushCard extends LitElement {
         // The tile says how the day stands, whatever the full card shows at rest.
         if (this._tileShown(config)) return config.idle_view === 'today' ? 'today' : 'week';
         if (isWeekCard(config)) return 'week';
+        if (isTodayCard(config)) return 'today';
         if (config?.tooth_style === 'none') return 'teeth';
         const view = config?.idle_view;
         return view === 'teeth' || view === 'today' ? view : 'week';

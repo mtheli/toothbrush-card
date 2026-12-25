@@ -18,6 +18,7 @@ export function cardDescription(hass) {
 const VARIANTS = {
     compact: { label: 'suggestion_compact', config: { tooth_style: 'none' } },
     tile: { label: 'view_tile', config: { view: 'tile' } },
+    today: { label: 'daily_today', config: { view: 'today' } },
     week: { label: 'view_week', config: { view: 'week' } },
 };
 

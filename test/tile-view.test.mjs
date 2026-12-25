@@ -155,6 +155,7 @@ test('each entry in the card list hands out the card itself', () => {
     const card = { type: 'custom:toothbrush-card', device_id: 'dev1' };
     assert.deepEqual(stub('compact'), { ...card, tooth_style: 'none' });
     assert.deepEqual(stub('tile'), { ...card, view: 'tile' });
+    assert.deepEqual(stub('today'), { ...card, view: 'today' });
     assert.deepEqual(stub('week'), { ...card, view: 'week' });
 });
 
@@ -166,10 +167,11 @@ test('the editor writes the tile, and no key for the card', async () => {
     el.dispatchEvent = (ev) => { sent.push(ev.detail.config); return true; };
     el.setConfig({ device_id: 'dev1' });
     el._viewChanged('tile');
+    el._viewChanged('today');
     el._viewChanged('week');
     el._viewChanged('card');
-    assert.deepEqual(sent.map((c) => c.view), ['tile', 'week', undefined]);
-    assert.ok(!('view' in sent[2]));
+    assert.deepEqual(sent.map((c) => c.view), ['tile', 'today', 'week', undefined]);
+    assert.ok(!('view' in sent[3]));
 });
 
 test('days ago in the words of the language', () => {

@@ -1950,3 +1950,23 @@ button.week-place.unsure .week-pill {
 @media (prefers-reduced-motion: reduce) {
     .week-place.live .week-brush { animation: none; }
 }
+
+/* ---- The today card (view: today) ---- */
+.today-card .daily-panel { min-height: 0; }
+.today-card .visual-area:has(.legend-sheet) { box-sizing: border-box; min-height: calc(290px * var(--tb-scale, 1)); }
+/* Being brushed right now: filling up in the accent colour. */
+.daily-ring.live { color: var(--tb-primary); }
+.daily-ring.live .daily-track { stroke: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+.daily-ring.live .daily-arc { transition: stroke-dashoffset 1s linear; }
+.key-ring.live { color: var(--tb-primary); }
+.key-ring.live .key-ring-track { stroke: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+    .daily-ring.live .daily-arc { transition: none; }
+}
+/* Half a section: the rings stay side by side, as large as fits. */
+@container (max-width: 300px) {
+    .today-card .daily-rings:not(.many) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; gap: 4px; }
+    .today-card .daily-rings:not(.many) .daily-slot { padding: 4px 0; min-width: 0; }
+    .today-card .daily-rings:not(.many) .daily-slot .daily-ring { width: min(100%, 80px); height: auto; aspect-ratio: 1; }
+    .today-card .daily-rings:not(.many) .daily-when { letter-spacing: 0; text-align: center; }
+}

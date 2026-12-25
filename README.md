@@ -114,14 +114,15 @@ While brushing, while nobody brushes, and the compact view (`tooth_style: none`)
 | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
 
-Two smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and the [week](#week-the-last-seven-days-only) on its own:
+Three smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and [today](#today-todays-sessions-only) or the [week](#week-the-last-seven-days-only) on their own:
 
 | | At rest | Brushing |
 | :---: | :---: | :---: |
 | **Tile** | <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> |
+| **Today** | <a href="screenshots/TodayCard.png"><img src="screenshots/TodayCard.png" alt="The today card at rest" width="400"></a> | <a href="screenshots/TodayCardBrushing.png"><img src="screenshots/TodayCardBrushing.png" alt="The today card while brushing, with the ring of this morning filling up" width="400"></a> |
 | **Week** | <a href="screenshots/WeekCard.png"><img src="screenshots/WeekCard.png" alt="The week card at rest" width="400"></a> | <a href="screenshots/WeekCardBrushing.png"><img src="screenshots/WeekCardBrushing.png" alt="The week card while brushing, with a brush in the place of this morning" width="400"></a> |
 
-The full card, the compact one, the tile and the week each have an entry of their own in Home Assistant's card list, and all four are suggested when you pick an entity of the brush.
+The full card, the compact one, the tile, today and the week each have an entry of their own in Home Assistant's card list, and all five are suggested when you pick an entity of the brush.
 
 More of them under [Screenshots](#screenshots).
 
@@ -344,7 +345,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
 | person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)). `philips_sonicare_ble` only |
-| view          | `card` \| `tile` \| `week` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row); `week` shows the last seven days only, also while brushing, see [Week](#week-the-last-seven-days-only) |
+| view          | `card` \| `tile` \| `today` \| `week` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row); `today` shows today's sessions only, also while brushing, see [Today](#today-todays-sessions-only); `week` shows the last seven days only, also while brushing, see [Week](#week-the-last-seven-days-only) |
 
 ### Header
 
@@ -420,7 +421,7 @@ integration side would be corrected twice.
 | merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same morning or evening, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
 | show_legend | boolean | true | With `week` or `today`: an ⓘ beside the heading opens a legend over the view, saying what the pills, rings and frames mean. `false` leaves the ⓘ out. Tapping a session explains it in the line below either way. |
 | streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with both places brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |
-| daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
+| daily_sessions | number  | 2       | (YAML only) With `idle_view: today` or `view: today`: how many sessions a day the rings count towards. The week always has two places a day. |
 | show_charging | boolean | true    | While the brush charges and stays connected, a battery filling up takes the place of the teeth or the view, with the level under it, up to `charging_until`. A tap puts it away until the brush next starts charging. `false` leaves it out. |
 | charging_until | number | 80      | Up to which battery level, in percent, the battery shows. Above it the teeth or the view stay, so a brush that is always put back on its charger does not hide them. `100` shows it until the brush is full, and then as fully charged. |
 
@@ -511,6 +512,18 @@ view: tile
 One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead.
 
 A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+
+### Today (today's sessions only)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: today
+```
+
+Today's sessions as rings, one for the morning and one for the evening, and they stay on screen: while the brush runs, the ring of now fills up towards the routine with the time in it, and the result takes its place as the session ends. A second time the same morning gets a ring of its own. The arrows page to earlier days, and `daily_sessions` sets another number of rings.
+
+As with the week below, `show_header: false` leaves out the name, and options for teeth, sectors, readings and charging have no effect.
 
 ### Week (the last seven days only)
 
