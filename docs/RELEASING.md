@@ -83,14 +83,15 @@ None of that survives into the stable notes. When the beta folds in, the
 install instructions and the questions come out, and the tester moves into a
 credit line. State plainly which betas the release supersedes.
 
-## The version lives in two files
+## The version lives in three files
 
 | File | Role |
 | :--- | :--- |
 | `package.json` | `version` — what the package declares. |
+| `package-lock.json` | the same `version`, twice at the top. |
 | `src/toothbrush-card.js` | `CARD_VERSION` — rendered in the editor footer, next to the build date. |
 
-**Both must match the tag.** The footer is how a user proves which bundle their
+**All must match the tag.** The footer is how a user proves which bundle their
 browser actually loaded, which is the first question on any bug report where a
 fix "did not work" — a stale cached bundle and a real regression look identical
 until that value is read out.
@@ -146,34 +147,51 @@ replaced.
 1. Content commits first, pushed, `npm test` green.
 2. Icon reference regenerated where anything visible changed, per the section
    above.
-3. Bump `version` in `package.json` and `CARD_VERSION` in
-   `src/toothbrush-card.js` to the new version.
-4. `npm run build`, then `npm test` again — the tests drive the built bundle,
-   so they only speak for the artifact once it has been rebuilt.
-5. Commit `Release vX.Y.Z` and push it, without the tag.
-6. Check the workflow runs of that commit, see below. Go on only when all of
-   them have finished green.
-7. Tag `vX.Y.Z` and push the tag.
-8. `gh release create vX.Y.Z dist/toothbrush-card.js --title … --notes-file …`,
-   with `--latest` for a stable release or `--prerelease` for a beta.
-9. Check the runs the tag started as well.
+3. Screenshots renewed where they show something that changed. If the look is
+   new, the maintainer sees it before the next step.
+4. Bump the version in the three files above.
+5. `npm run build`, then `npm test` and `npm run test:dist`. The first tests
+   `src/`, only the second tests the built bundle.
+6. Commit `Release vX.Y.Z` and push it, without the tag. Note its hash.
+7. Check the workflow runs of that commit, see below. Go on only when both have
+   the result `success`. Any further commit, even a small one, starts over here.
+8. Tag that commit by its hash and push only this tag:
+   `git tag vX.Y.Z <hash>`, `git push origin vX.Y.Z`. `main` may have moved on
+   in the meantime, so do not tag whatever is on top of it.
+9. `gh release create vX.Y.Z dist/toothbrush-card.js --verify-tag --title …
+   --notes-file …`, with `--latest` for a stable release or `--prerelease` for a
+   beta. `dist/` has to be the one from the tagged commit.
+10. Check the runs the tag started as well. The release is finished only when
+    both have the result `success`.
 
 ### Check the workflow runs
 
-Every push starts two workflows, **Tests** and **HACS Validation**. Look at the
-result of both, each time, before the tag and after it:
+Every push starts two workflows, **Tests** and **HACS Validation**, and so does
+the tag. Look at the result of both, each time, before the tag and after it:
 
 ```sh
-gh run list -R mtheli/toothbrush-card -c "$(git rev-parse HEAD)"
+gh run list -R mtheli/toothbrush-card -c <hash> \
+  --json workflowName,headBranch,status,conclusion
 ```
 
+The tag and `main` can point to the same commit. `headBranch` tells their runs
+apart: it is `main` or `vX.Y.Z`.
+
 - **Still running is not green.** The tests take several minutes; wait for them.
+- **Only `conclusion: success` counts.** A script that waits for the runs can
+  itself end without an error although a run failed.
 - **A red run is read, not guessed at:** `gh run view <id> --log-failed`. If the
   cause is outside the repository, such as a failed download, run it again with
-  `gh run rerun <id> --failed` until it is green.
+  `gh run rerun <id> --failed` until it is green. The tag and the release stay as
+  they are.
+- **"The repository does not have images in the Readme file"** from HACS
+  Validation is usually such a failed download: HACS loads the README from
+  GitHub and takes it for empty when that fails. If the README has its pictures
+  and the same commit passed on `main`, run it again.
 - **"dist/ is out of date"** although it was just built means the build ran with
   a symlinked `node_modules`, as in a worktree. Parcel then names its modules
   differently. Run `npm ci` there and build again.
 
 v0.46.0 was tagged while its tests were still running, and they failed on that
-last point.
+last point. v0.46.1 was reported as finished although HACS Validation had failed
+on the tag.
