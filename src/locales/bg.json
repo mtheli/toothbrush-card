@@ -17,6 +17,7 @@
   "conn_bt_connected": "Bluetooth е свързан",
   "conn_bt_charger_active": "Данни на живо по Bluetooth към зарядната станция",
   "conn_bt_charger_connected": "Bluetooth е свързан със зарядната станция",
+  "conn_bt_near": "В обхват, без връзка",
   "conn_bt_disconnected": "Няма Bluetooth връзка",
   "conn_bridge_online": "ESP мостът е онлайн",
   "conn_bridge_active": "ESP мостът предава данни на живо",

@@ -32,7 +32,7 @@ const version = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'))
 const generated = new Date().toISOString().slice(0, 10);
 const iconsJs = readFileSync(join(repoRoot, 'src/icons.js'), 'utf8');
 const link = {};
-for (const [map, keys] of [['LINK_ICONS', ['on', 'reading', 'off']],
+for (const [map, keys] of [['LINK_ICONS', ['on', 'reading', 'near', 'off']],
     ['PATH_ICONS', ['bridge', 'bridge_off', 'gateway', 'gateway_off', 'charger']]]) {
     for (const key of keys) link[key] = iconsJs.match(new RegExp(`${map} = \\{[\\s\\S]*?\\b${key}: '([^']+)'`))[1];
 }
@@ -176,6 +176,7 @@ header.push(section('Connection', ['all integrations'], 'A pale badge at the top
     cell(brushIcon('#9e9e9e', { badge: linkBadge('on', C.primary) }), 'connected', 'mdi:bluetooth', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: `<span style="display:inline-block;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px ${C.primary}73">${linkBadge('on', C.primary)}</span>` }), 'being connected', 'mdi:bluetooth with a ring', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('reading', C.primary) }), 'reading stored sessions', 'mdi:sync', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('near', C.primary) }), 'in reach, not connected', 'mdi:access-point', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e') }), 'not connected', 'mdi:bluetooth-off', 'var(--state-inactive-color)'),
 ]));
 
@@ -477,6 +478,7 @@ ${group('Palette',
 // hold inline SVG. Same drawings as above.
 const readmeIcons = {
     bluetooth: linkBadge('on', C.primary, 28),
+    bluetooth_near: linkBadge('near', C.primary, 28),
     bluetooth_off: linkBadge('off', '#9e9e9e', 28),
     bridge: linkBadge('bridge', C.primary, 28),
     bridge_off: linkBadge('bridge_off', '#9e9e9e', 28),

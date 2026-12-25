@@ -133,6 +133,7 @@ More of them under [Screenshots](#screenshots).
 | | | | |
 | :---: | :--- | :---: | :--- |
 | <img src="docs/icons/bluetooth.svg" alt="blue Bluetooth badge" width="28"> | the brush is connected | <img src="docs/icons/bluetooth_off.svg" alt="grey crossed-out Bluetooth badge" width="28"> | not connected, normal between sessions |
+| <img src="docs/icons/bluetooth_near.svg" alt="blue badge with radio waves" width="28"> | in reach, but not connected: the card shows what the brush sends out | | |
 | <img src="docs/icons/bridge.svg" alt="blue badge with a screen on a network line" width="28"> | reached through the ESP bridge | <img src="docs/icons/gateway.svg" alt="blue badge with a router" width="28"> | reached through the MQTT gateway |
 | <img src="docs/icons/bridge_off.svg" alt="grey crossed-out bridge badge" width="28"> | the bridge is offline; the gateway is crossed out the same way | <img src="docs/icons/charger.svg" alt="blue badge with a plug" width="28"> | Oral-B Live: reached through the charging station |
 

@@ -140,7 +140,8 @@ export const FACE_STATUSES = new Set([
  *   - An explicit connection sensor is the whole answer where one exists
  *     (philips_sonicare_ble, laifen_ble).
  *   - An integration that holds a connection reports the handle unavailable
- *     when it drops, so a readable state means a live link (oralb_live).
+ *     when it is gone, so a readable state means it is there (oralb_live).
+ *     Whether it is connected is another question, see handleIsLinked.
  *   - A broadcasting one does neither. It freezes its last values and stays
  *     available, which is why this used to claim a connection to a handle
  *     switched off days ago. Only recency says anything there, and it has to
@@ -158,6 +159,17 @@ export function handleIsPresent({ integration, connectionState, status,
             && (now - at) / 1000 < BROADCAST_SILENCE_SECONDS;
     }
     return status !== 'unavailable' && status !== 'unknown';
+}
+
+/**
+ * Whether a handle that is there is also connected, or only heard from.
+ *
+ * An integration that never holds a connection cannot be connected. Oral-B
+ * Live can do both, depending on its connection mode, and says so on its main
+ * entity; a version that does not say is taken at its old word.
+ */
+export function handleIsLinked({ integration, liveConnection }) {
+    return SUPPORTED_INTEGRATIONS[integration]?.broadcast !== true && liveConnection !== false;
 }
 
 // True when this entity is the main state entity of a supported integration.
@@ -2415,7 +2427,7 @@ export class ToothbrushCard extends LitElement {
      * None of it is a warning: a sleeping handle and a bridge that is switched
      * off are normal for most of the day.
      */
-    _link(hass, entityIds, { bluetooth, charger = '', connected, reading, live }) {
+    _link(hass, entityIds, { bluetooth, charger = '', connected, near = false, reading, live }) {
         // philips_sonicare_ble only creates these where the handle is reached
         // through one.
         const via = (id, name) => {
@@ -2424,7 +2436,7 @@ export class ToothbrushCard extends LitElement {
                 text: t(hass, `conn_${name}_${!on ? 'offline' : live ? 'active' : 'online'}`) };
         };
         return {
-            kind: !connected ? 'off' : reading ? 'reading' : 'on',
+            kind: !connected ? 'off' : near ? 'near' : reading ? 'reading' : 'on',
             text: t(hass, bluetooth),
             path: entityIds.esp_bridge_alive ? via(entityIds.esp_bridge_alive, 'bridge')
                 : entityIds.gateway_online ? via(entityIds.gateway_online, 'gateway')
@@ -3846,13 +3858,19 @@ export class ToothbrushCard extends LitElement {
         const todayOnScreen = dailyView && !showCharging && !this._dayAll && this._idleView(config) !== 'week';
         const restingNow = ['idle', 'standby', 'off', 'sleeping', 'sleep', 'charging', 'charge',
             'shutdown', 'background'].includes(String(statusSlug).toLowerCase());
+        // A state Oral-B Live only retained says nothing about the handle now.
+        const heard = btConnected && !(entityIds.integration === 'oralb_live' && baseAttrs.assumed_state === true);
+        // The station holds the connection where the data comes through it.
+        const near = heard && !viaCharger && !handleIsLinked({
+            integration: entityIds.integration, liveConnection: baseAttrs.live_connection });
         const link = this._link(hass, entityIds, {
-            bluetooth: !btConnected ? 'conn_bt_disconnected'
+            bluetooth: !heard ? 'conn_bt_disconnected'
+                : near ? 'conn_bt_near'
                 : viaCharger ? (btActive ? 'conn_bt_charger_active' : 'conn_bt_charger_connected')
                 : btReading ? 'conn_bt_reading'
                 : btActive ? 'conn_bt_active' : 'conn_bt_connected',
             charger: !hasCharger ? '' : viaCharger ? 'conn_via_charger' : 'conn_charger_paired',
-            connected: btConnected, reading: btReading, live: btConnected && btActive,
+            connected: heard, near, reading: btReading, live: btConnected && btActive,
         });
         // The cards with days alone keep them on screen while the handle is being
         // connected, and say so in the header instead of a whole screen for it.

@@ -17,6 +17,7 @@
   "conn_bt_connected": "Bluetooth conectado",
   "conn_bt_charger_active": "Datos en tiempo real a través de Bluetooth a la base de carga",
   "conn_bt_charger_connected": "Bluetooth conectado a la base de carga",
+  "conn_bt_near": "Al alcance, sin conexión",
   "conn_bt_disconnected": "Sin conexión Bluetooth",
   "conn_bridge_online": "Puente ESP en línea",
   "conn_bridge_active": "Puente ESP transmitiendo datos en tiempo real",

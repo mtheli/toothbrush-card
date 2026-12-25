@@ -17,6 +17,7 @@
   "conn_bt_connected": "Bluetooth συνδεδεμένο",
   "conn_bt_charger_active": "Ζωντανά δεδομένα μέσω Bluetooth προς τη βάση φόρτισης",
   "conn_bt_charger_connected": "Bluetooth συνδεδεμένο στη βάση φόρτισης",
+  "conn_bt_near": "Εντός εμβέλειας, χωρίς σύνδεση",
   "conn_bt_disconnected": "Χωρίς σύνδεση Bluetooth",
   "conn_bridge_online": "Γέφυρα ESP σε σύνδεση",
   "conn_bridge_active": "Η γέφυρα ESP μεταφέρει ζωντανά δεδομένα",

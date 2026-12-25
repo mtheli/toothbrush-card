@@ -106,7 +106,13 @@ the tile card of Home Assistant shows its badge, but in a pale tint of its color
 | blue, Bluetooth | connected |
 | blue, Bluetooth, with a faint ring leaving it | the brush is being connected (`view: tile`, `today` and `week`; the full card shows a screen of its own) |
 | blue, arrows in a circle | connected, stored sessions are being read |
+| blue, radio waves | in reach, not connected: the values come from the signals the brush sends out, or from a short visit to it |
 | grey, Bluetooth crossed out | not connected - for most handles the normal state between sessions |
+
+The radio waves are all that `oralb`, `xiaomi_ble`, `quip_ble` and `oclean_ble`
+can show, for up to two minutes after the brush was last heard from: they never
+hold a connection. `oralb_live` shows them in the mode **Charger/app
+compatible**, and Bluetooth while it really is connected.
 
 A second badge at the bottom right appears only where the brush is reached
 through something else:

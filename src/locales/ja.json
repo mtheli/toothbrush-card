@@ -17,6 +17,7 @@
   "conn_bt_connected": "Bluetooth 接続済み",
   "conn_bt_charger_active": "充電スタンドへの Bluetooth 経由のライブデータ",
   "conn_bt_charger_connected": "充電スタンドに Bluetooth で接続済み",
+  "conn_bt_near": "通信圏内、未接続",
   "conn_bt_disconnected": "Bluetooth 接続なし",
   "conn_bridge_online": "ESP ブリッジはオンライン",
   "conn_bridge_active": "ESP ブリッジがライブデータを中継中",
