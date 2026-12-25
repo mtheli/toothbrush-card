@@ -10,7 +10,7 @@
 //
 // Usage:  node scripts/gen_icon_overview.mjs
 // PNG:    chromium --headless --screenshot=docs/icon-overview.png \
-//           --window-size=1120,6420 --hide-scrollbars docs/icon-overview.html
+//           --window-size=1120,6620 --hide-scrollbars docs/icon-overview.html
 //         The height has to cover the whole page - Chrome captures exactly the
 //         window - so it grows with the reference. See docs/ICONS.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
@@ -187,6 +187,12 @@ header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'
     cell(headBadge(''), 'another head, or none', 'card-own SVG (HEAD_PATH)', 'var(--secondary-text-color) op.0.6'),
     cell(headBadge('+'), 'a head to assign', 'badge, either colour', 'var(--primary-color)'),
     cell(headBadge('!'), 'heads are not recorded', 'badge', 'var(--primary-color)'),
+]));
+
+// The people of a brush that does not tell its brush heads apart.
+const peoplePath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const PEOPLE_PATH = '([^']+)'/)[1];
+header.push(section('People sharing a brush', ['without brush head recognition · person'], 'Shown only on a card with a person set, once a time per person or a brushing order is set for the handle. Opens what is set. It does not say who is brushing.', [
+    cell(svg(peoplePath, C.btActive), 'by time or by order', 'card-own SVG (PEOPLE_PATH)', '#0082fc op.1'),
 ]));
 
 header.push(section('Device menu', ['all integrations'], 'Opens the Home Assistant device page. Card-own dots rather than an MDI glyph, so it matches the other header icons in weight.', [
@@ -375,11 +381,11 @@ const week = [];
 const TRACK = '#e5e7eb', SECONDARY = '#727272';
 const line = (path) =>
     `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${SECONDARY}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
-const place = ({ fill = 'none', ran = 1, rest = 'none', dash = '', opacity = 1, sign = '', signColor = '#fff', mark = '' }) => `
+const place = ({ fill = 'none', ran = 1, rest = 'none', dash = '', dashColor = SECONDARY, opacity = 1, sign = '', signColor = '#fff', mark = '' }) => `
     <svg width="48" height="32" viewBox="0 0 48 32">
       <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="7"/></clipPath>
       <g clip-path="url(#place)"><rect x="2" y="3" width="44" height="18" fill="${rest}"/><rect x="2" y="3" width="${44 * ran}" height="18" fill="${fill}"/></g>
-      ${dash ? `<rect x="2.5" y="3.5" width="43" height="17" rx="6.5" fill="none" stroke="${SECONDARY}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>` : ''}
+      ${dash ? `<rect x="2.5" y="3.5" width="43" height="17" rx="6.5" fill="none" stroke="${dashColor}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>` : ''}
       ${sign === '?' ? `<text x="24" y="16.5" font-size="12" font-weight="600" text-anchor="middle" fill="${SECONDARY}">?</text>`
         : sign ? `<path d="${sign}" fill="none" stroke="${signColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
       ${mark === 'dot' ? `<circle cx="24" cy="27" r="2.5" fill="${C.amber}"/>` : mark === 'bar' ? `<rect x="8" y="25.5" width="32" height="3" rx="1.5" fill="${C.amber}"/>` : ''}
@@ -402,7 +408,8 @@ week.push(section('Places', ['all integrations'], 'One pill per morning and even
     cell(place({ rest: TRACK }), 'not brushed', 'the empty track', '#e5e7eb (theme divider)'),
     cell(place({ dash: '4 3', opacity: 0.7 }), 'still to come', 'dashed outline', 'theme text colour (secondary)'),
     cell(place({ dash: '0.5 3', opacity: 0.5 }), 'no data', 'dotted outline — older than the data reaches', 'theme text colour (secondary)'),
-    cell(place({ dash: '4 3', sign: '?' }), 'brush head unknown', 'with a person set: not recognised or not assigned', 'theme text colour (secondary)'),
+    cell(place({ dash: '4 3', sign: '?' }), 'unclear', 'with a person set: not clear whose session it was', 'theme text colour (secondary)'),
+    cell(place({ dash: '4 3', dashColor: C.green, sign: CHECK, signColor: C.green }), 'provisional', 'with a person, by order: may still change hands', '#16a34a, stopped early #dc2626'),
 ]));
 
 const html = `<!doctype html>

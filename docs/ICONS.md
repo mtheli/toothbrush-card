@@ -108,7 +108,7 @@ as a phone app; the gateway reports its own availability, so the Bluetooth icon
 beside it stands for the link between handle and gateway. The charger icon
 likewise appears only once `oralb_live` reports a `charger_address`.
 
-A card with a `person` set adds a **brush head**, the one icon here that is not
+On `philips_sonicare_ble` a card with a `person` set adds a **brush head**, the one icon here that is not
 a transport state. It is blue (`#0082fc`) while the head on the handle is that
 person's and grey while it is not, so of several cards the one in use stands
 out in every view. The handle reads a head when it is put on; asleep, the last
@@ -120,6 +120,10 @@ and colours mark the one on the handle, and carries a badge when there is someth
 | none | the card shows one person's sessions, nothing to do |
 | **+** | there is a head nobody has been named for yet, on the handle or used in the last 30 days |
 | **!** | the integration does not record the heads: switch the option on, or update it |
+
+On other brushes a card with a `person` adds a **people symbol** instead, always
+blue, once a time per person or a brushing order is set for the handle. It opens
+what is set. It does not say who is brushing.
 
 ## Chips and corner markers
 
@@ -279,7 +283,8 @@ filled as far as its session ran against the routine that session was running:
 | not brushed | the empty track | theme divider (`#e5e7eb`) |
 | still to come | dashed outline | secondary text, 70 % |
 | no data that far back | dotted outline | secondary text, 50 % |
-| brush head not known or not assigned (`person` only) | dashed outline with a **?** | secondary text |
+| not clear whose session it was (`person` only) | dashed outline with a **?** | secondary text |
+| may still change hands (`person`, by order only) | dashed outline with its sign | green `#16a34a`, stopped early red `#dc2626` |
 
 A complete pill carries a white ✓, one stopped early a dash (dark red when
 it stops short of half, so it stays on the red part's contrast). The sign
@@ -355,7 +360,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,6420 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,6620 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in
