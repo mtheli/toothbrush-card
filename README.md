@@ -178,7 +178,7 @@ Theme — the card follows Home Assistant's light and dark theme, and the header
 
 | Dark theme | Dark theme, week | Accent colour |
 | :---: | :---: | :---: |
-| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="270"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="270"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header icon ring in a configured accent colour" width="270"></a> |
+| <a href="screenshots/SonicareDark.png"><img src="screenshots/SonicareDark.png" alt="Dark theme while brushing" width="270"></a> | <a href="screenshots/WeekViewDark.png"><img src="screenshots/WeekViewDark.png" alt="The week in the dark theme" width="270"></a> | <a href="screenshots/ThemeAccentColor.png"><img src="screenshots/ThemeAccentColor.png" alt="Header in a configured accent colour" width="270"></a> |
 
 With each [integration](#toothbrush-integrations) — the chips follow what the brush reports; a quip or an Oclean reports a session only after it ends, so it shows the week:
 
@@ -190,11 +190,11 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
-On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header icon displays a ring matching the handle's light-ring colour:
+On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header takes the colour of the handle's light ring:
 
 | Recap | Ring colour |
 | :---: | :---: |
-| <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header icon ring matching the Oral-B light ring colour" width="270"></a> |
+| <a href="screenshots/RecapOralB.png"><img src="screenshots/RecapOralB.png" alt="Recap on an Oral-B brush" width="270"></a> | <a href="screenshots/ThemeRingColor.png"><img src="screenshots/ThemeRingColor.png" alt="Header in the colour of the Oral-B light ring" width="270"></a> |
 
 ## One Card per Person
 
@@ -235,7 +235,7 @@ The card automatically detects the language configured in your Home Assistant in
 
 - Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
 - [One card per person](#one-card-per-person) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
-- Tile-style readings below the main view for battery, pressure/intensity, brushing mode, score, brush head, and head time
+- Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
 - Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
@@ -247,7 +247,7 @@ The card automatically detects the language configured in your Home Assistant in
 - A verdict on the finished session: the Oral-B display face or the Xiaomi score where the handle reports one — and on a handle that reports neither but records its own sessions, one the card works out from how far the session got and how much of it was brushed too hard ([icon reference](docs/ICONS.md#done-badge))
 - Automatic entity discovery — no manual YAML required
 - Sector tracking: device-reported (Oral-B), integration-derived (Sonicare) or time-based calculation (Xiaomi, Laifen)
-- Configurable title, subtitle, and accent color — left unset, the accent follows the color the brush's own light ring is set to, converted from the handle's LED drive levels so it matches what the ring shows
+- Configurable title, subtitle, and accent color, over the whole header or as a ring around its icon — left unset, the accent follows the color the brush's own light ring is set to, converted from the handle's LED drive levels so it matches what the ring shows
 - Configurable tooth, active-sector, and completed-sector colors
 - Configurable sector order with drag & drop and up/down buttons
 - Responsive layout with container queries (on narrow cards, reading tiles hide their labels and stack icon and value vertically)

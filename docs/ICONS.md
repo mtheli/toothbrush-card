@@ -90,6 +90,13 @@ An interactive HTML version is in
 
 ## Header
 
+The round **toothbrush** at the left tells what the brush is doing: grey
+(`--state-inactive-color`) while nobody brushes, `--primary-color` during a
+session, `--error-color` while it is pressed too hard. The accent color - set as
+`accent_color`, or read from the handle's light ring - does not replace it. It
+tints the whole header, or draws a ring around the icon with
+`accent_style: icon`.
+
 The strip along the top: Bluetooth, the ESP bridge or MQTT gateway, the
 charging station and the way into the device page. These are **transport** states — they say how the
 card is hearing from the handle, never what the handle is doing, which is why
@@ -125,10 +132,10 @@ and colours mark the one on the handle, and carries a badge when there is someth
 ## Chips and corner markers
 
 One reading each — battery, battery time, pressure, intensity, mode, score,
-brush head, head time, head type. In the wide layout they sit in the
-tile row, above the teeth or at the bottom, as icon + label + value. In the compact layout, the label is hidden
-and the value stacks below the icon. Corner markers on the tooth diagram
-display the same icon above its label and value.
+brush head, head time, head type. In the wide layout they sit in the tile row,
+above the teeth or at the bottom, as icon + label + value. In the compact
+layout, the label is hidden and the value stacks below the icon. Corner markers
+on the tooth diagram display the same icon above its label and value.
 
 The same icon serves both places, only the size changes, so where a reading is
 placed never changes what it looks like. That is also why the two drawn
@@ -355,7 +362,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,6420 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,6620 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in
