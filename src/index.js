@@ -3,10 +3,9 @@ import {
     deviceConfigEntries, deviceParentId,
 } from "./toothbrush-card";
 import { ToothbrushCardEditor } from "./toothbrush-card-editor";
-import { cardDescription, cardSuggestions, tileEntry } from "./card-picker";
+import { cardDescription, cardSuggestions, variantEntry } from "./card-picker";
 
 customElements.define('toothbrush-card', ToothbrushCard);
-customElements.define('toothbrush-tile-card', tileEntry(ToothbrushCard));
 customElements.define('toothbrush-card-editor', ToothbrushCardEditor);
 
 window.customCards = window.customCards || [];
@@ -56,16 +55,20 @@ window.customCards.push({
     },
 });
 
-// Without suggestions of its own: the card above already suggests the tile.
-window.customCards.push({
-    type: "toothbrush-tile-card",
-    name: "Toothbrush Tile Card",
-    get description() {
-        return cardDescription(document.querySelector("home-assistant")?.hass);
-    },
-    preview: true,
-    documentationURL: "https://github.com/mtheli/toothbrush-card",
-});
+// Without suggestions of their own: the card above already suggests them all.
+for (const [variant, name] of [["compact", "Compact"], ["tile", "Tile"], ["week", "Week"]]) {
+    const type = `toothbrush-${variant}-card`;
+    customElements.define(type, variantEntry(ToothbrushCard, variant));
+    window.customCards.push({
+        type,
+        name: `Toothbrush ${name} Card`,
+        get description() {
+            return cardDescription(document.querySelector("home-assistant")?.hass);
+        },
+        preview: true,
+        documentationURL: "https://github.com/mtheli/toothbrush-card",
+    });
+}
 
 console.info(
   `%c TOOTHBRUSH-CARD %c v${CARD_VERSION} · ${BUILD_DATE} `,

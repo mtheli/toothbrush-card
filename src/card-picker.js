@@ -14,24 +14,30 @@ export function cardDescription(hass) {
     return `${t(hass, 'card_description')}: ${INTEGRATION_NAMES.join(', ')}`;
 }
 
-/** The configs suggested for a brush: the full card, the one without teeth, and the tile. */
+// The card's other looks, as the picker offers them next to the full card.
+const VARIANTS = {
+    compact: { label: 'suggestion_compact', config: { tooth_style: 'none' } },
+    tile: { label: 'view_tile', config: { view: 'tile' } },
+    week: { label: 'view_week', config: { view: 'week' } },
+};
+
+/** The configs suggested for a brush: the full card and each of its variants. */
 export function cardSuggestions(hass, device_id) {
     const config = { type: 'custom:toothbrush-card', device_id };
     return [
         { config },
-        { label: t(hass, 'suggestion_compact'), config: { ...config, tooth_style: 'none' } },
-        { label: t(hass, 'view_tile'), config: { ...config, view: 'tile' } },
+        ...Object.values(VARIANTS).map((v) => ({ label: t(hass, v.label), config: { ...config, ...v.config } })),
     ];
 }
 
 /**
- * The tile's own entry in the card list. The list shows one card per type, so
- * the tile gets a type for it - and hands out the card itself, set to the
- * tile: Home Assistant takes the type from the config as well. Dashboards
+ * A variant's own entry in the card list. The list shows one card per type, so
+ * each variant gets a type for it - and hands out the card itself, set to the
+ * variant: Home Assistant takes the type from the config as well. Dashboards
  * only ever hold `custom:toothbrush-card`.
  */
-export const tileEntry = (Card) => class extends Card {
+export const variantEntry = (Card, variant) => class extends Card {
     static getStubConfig(hass) {
-        return { type: 'custom:toothbrush-card', ...Card.getStubConfig(hass), view: 'tile' };
+        return { type: 'custom:toothbrush-card', ...Card.getStubConfig(hass), ...VARIANTS[variant].config };
     }
 };

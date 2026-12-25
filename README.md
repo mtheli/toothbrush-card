@@ -114,6 +114,15 @@ While brushing, while nobody brushes, and the compact view (`tooth_style: none`)
 | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
 
+Two smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and the [week](#week-the-last-seven-days-only) on its own:
+
+| | At rest | Brushing |
+| :---: | :---: | :---: |
+| **Tile** | <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> |
+| **Week** | <a href="screenshots/WeekCard.png"><img src="screenshots/WeekCard.png" alt="The week card at rest" width="400"></a> | <a href="screenshots/WeekCardBrushing.png"><img src="screenshots/WeekCardBrushing.png" alt="The week card while brushing, with a brush in the place of this morning" width="400"></a> |
+
+The full card, the compact one, the tile and the week each have an entry of their own in Home Assistant's card list, and all four are suggested when you pick an entity of the brush.
+
 More of them under [Screenshots](#screenshots).
 
 ## What the Symbols Mean
@@ -335,7 +344,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
 | person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)). `philips_sonicare_ble` only |
-| view          | `card` \| `tile` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row) |
+| view          | `card` \| `tile` \| `week` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row); `week` shows the last seven days only, also while brushing, see [Week](#week-the-last-seven-days-only) |
 
 ### Header
 
@@ -503,7 +512,19 @@ One row of a sections view, half a section wide by default. While brushing it sh
 
 A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
 
-In the card list it has an entry of its own, "Toothbrush Tile Card".
+### Week (the last seven days only)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: week
+```
+
+The week without readings and teeth, and it stays on screen: while the brush runs, a small brush moves in the place of this morning or evening, and the result takes its place as the session ends. A tap on a place shows that session, a tap on a weekday the whole day, as in the full card.
+
+It goes well next to a full card that keeps its teeth (`idle_view: teeth`), in the section beside it or below, so that both are in view while brushing. `show_header: false` leaves out the name there.
+
+Options for teeth, sectors, readings and charging have no effect on it; the editor leaves them out. A brush whose integration reports no brushing time, such as `xiaomi_ble`, has no history to show here.
 
 ## Known Issues
 

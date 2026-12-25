@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
 import { isOutside, tileNotice } from '../src/tile-view.js';
-import { tileEntry } from '../src/card-picker.js';
+import { variantEntry } from '../src/card-picker.js';
 import { formatDaysAgo } from '../src/locale.js';
 
 const KEYS = { state: 'handle_state', battery: 'battery', wear: 'brushhead_wear', activity: 'activity',
@@ -150,9 +150,12 @@ describe('opening the tile', () => {
     });
 });
 
-test('the entry in the card list hands out the card itself', () => {
-    const Entry = tileEntry(class { static getStubConfig() { return { device_id: 'dev1' }; } });
-    assert.deepEqual(Entry.getStubConfig({}), { type: 'custom:toothbrush-card', device_id: 'dev1', view: 'tile' });
+test('each entry in the card list hands out the card itself', () => {
+    const stub = (variant) => variantEntry(class { static getStubConfig() { return { device_id: 'dev1' }; } }, variant).getStubConfig({});
+    const card = { type: 'custom:toothbrush-card', device_id: 'dev1' };
+    assert.deepEqual(stub('compact'), { ...card, tooth_style: 'none' });
+    assert.deepEqual(stub('tile'), { ...card, view: 'tile' });
+    assert.deepEqual(stub('week'), { ...card, view: 'week' });
 });
 
 test('the editor writes the tile, and no key for the card', async () => {
@@ -163,9 +166,10 @@ test('the editor writes the tile, and no key for the card', async () => {
     el.dispatchEvent = (ev) => { sent.push(ev.detail.config); return true; };
     el.setConfig({ device_id: 'dev1' });
     el._viewChanged('tile');
+    el._viewChanged('week');
     el._viewChanged('card');
-    assert.deepEqual(sent.map((c) => c.view), ['tile', undefined]);
-    assert.ok(!('view' in sent[1]));
+    assert.deepEqual(sent.map((c) => c.view), ['tile', 'week', undefined]);
+    assert.ok(!('view' in sent[2]));
 });
 
 test('days ago in the words of the language', () => {

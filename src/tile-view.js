@@ -1,4 +1,4 @@
-// The one-row tile (view: tile): which of the many things the card knows is
+// The views next to the full card (view), and for the one-row tile which of the many things the card knows is
 // said in its single line. Pure rules, so they can be tested without a card.
 
 /** Below this the battery is worth the line. */
@@ -9,6 +9,8 @@ export const HEAD_DUE_WEAR = 95;
 export const SILENT_MS = 48 * 3600_000;
 
 export const isTile = (config) => config?.view === 'tile';
+/** Only the last seven days, also while brushing (view: week). */
+export const isWeekCard = (config) => config?.view === 'week';
 
 /**
  * What a brush at rest has to say, the most pressing first: 'charging',

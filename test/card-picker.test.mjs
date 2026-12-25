@@ -20,8 +20,8 @@ test('the description follows the language, and is English without one', () => {
     assert.match(cardDescription(undefined), /electric toothbrushes/);
 });
 
-test('a brush is suggested with and without the teeth, and as a tile', () => {
-    const [full, compact, tile, ...more] = cardSuggestions({ language: 'de' }, 'brush1');
+test('a brush is suggested as the full card and in each variant', () => {
+    const [full, compact, tile, week, ...more] = cardSuggestions({ language: 'de' }, 'brush1');
     assert.deepEqual(full, { config: { type: 'custom:toothbrush-card', device_id: 'brush1' } });
     assert.deepEqual(compact, {
         label: 'Kompakt',
@@ -30,6 +30,10 @@ test('a brush is suggested with and without the teeth, and as a tile', () => {
     assert.deepEqual(tile, {
         label: 'Kachel',
         config: { type: 'custom:toothbrush-card', device_id: 'brush1', view: 'tile' },
+    });
+    assert.deepEqual(week, {
+        label: 'Woche',
+        config: { type: 'custom:toothbrush-card', device_id: 'brush1', view: 'week' },
     });
     assert.equal(more.length, 0);
 });

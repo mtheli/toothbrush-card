@@ -1914,3 +1914,39 @@ button.week-place.unsure .week-pill {
     .tile-wide, .tile .tile-chevron, .tile.with-bar .tile-chevron, .tile-pills { display: none; }
     .tile.with-bar { gap: 10px; }
 }
+
+/* ---- The week card (view: week) ----
+   The week alone, as low as it gets: there are no teeth whose height it
+   would have to keep. */
+.week-card .week-panel { min-height: 0; }
+.week-card .week-panel .week-place { min-height: calc(36px * var(--tb-scale, 1)); }
+/* The legend needs more height than the week: the card grows while it is open. */
+.week-card .visual-area:has(.legend-sheet) { box-sizing: border-box; min-height: calc(252px * var(--tb-scale, 1)); }
+/* Being brushed right now: a brush at work in its place. */
+.week-place.live .week-pill,
+.week-key-pill.live { position: relative; overflow: hidden; background: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+.week-brush {
+    position: absolute; left: 50%; top: 50%;
+    width: calc(22px * var(--tb-scale, 1)); height: calc(22px * var(--tb-scale, 1));
+    margin: calc(-11px * var(--tb-scale, 1)) 0 0 calc(-11px * var(--tb-scale, 1));
+    fill: var(--tb-primary);
+}
+.week-key-pill .week-brush { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.week-place.live .week-brush { animation: week-brush 0.5s ease-in-out infinite alternate; }
+@keyframes week-brush { from { transform: translateX(-25%); } to { transform: translateX(25%); } }
+/* Half a section: the pills would run into one another. */
+@container (max-width: 300px) {
+    .week-card .week-panel > .week-grid { grid-template-columns: 14px repeat(7, minmax(0, 1fr)); }
+    .week-card .week-panel .week-place { padding: 0 1px; margin: 0; }
+    .week-card .week-panel button.week-label { margin: 0; }
+    .week-card .week-panel .week-pill { min-width: 0; height: 18px; }
+    .week-card .week-panel .week-sign { width: 12px; height: 12px; }
+    .week-card .week-panel .week-sign.minus { width: 7px; height: 2px; }
+    .week-card .week-panel .week-mark.high { width: 14px; }
+    .week-card .week-panel .week-brush { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+    .week-card .week-place.live .week-brush { animation-name: week-brush-small; }
+}
+@keyframes week-brush-small { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@media (prefers-reduced-motion: reduce) {
+    .week-place.live .week-brush { animation: none; }
+}

@@ -153,7 +153,7 @@ export class ToothbrushCardEditor extends LitElement {
 
     // The full card is the default and writes no key.
     _viewChanged(value) {
-        this._valueChanged('view', value === 'tile' ? 'tile' : '');
+        this._valueChanged('view', value === 'tile' || value === 'week' ? value : '');
     }
 
     _idleViewChanged(value) {
@@ -603,6 +603,9 @@ export class ToothbrushCardEditor extends LitElement {
         const defaultOrder = numSectors === 6 ? SEXTANT_ZONES : QUADRANT_ZONES;
         const isCustom = this._config.sector_order?.length === numSectors &&
             JSON.stringify(this._config.sector_order) !== JSON.stringify(defaultOrder);
+        // The week card has no teeth, readings or charging view: their options
+        // are left out, but stay in the config for a change back.
+        const full = this._config.view !== 'week';
 
         return html`
             <div class="editor">
@@ -622,9 +625,10 @@ export class ToothbrushCardEditor extends LitElement {
                         .selector=${{ select: { mode: 'dropdown', options: [
                             { value: 'card', label: t(this.hass, 'view_card') },
                             { value: 'tile', label: t(this.hass, 'view_tile') },
+                            { value: 'week', label: t(this.hass, 'view_week') },
                         ] } }}
                         .label=${t(this.hass, 'config_view')}
-                        .value=${this._config.view === 'tile' ? 'tile' : 'card'}
+                        .value=${['tile', 'week'].includes(this._config.view) ? this._config.view : 'card'}
                         @value-changed=${(ev) => this._viewChanged(ev.detail.value)}
                     ></ha-selector>
                 </div>
@@ -717,6 +721,7 @@ export class ToothbrushCardEditor extends LitElement {
                         @value-changed=${(ev) => this._scaleChanged(ev.detail.value)}
                     ></ha-selector>
                 </div>
+                ${full ? html`
                 <div class="field">
                     <ha-selector
                         .hass=${this.hass}
@@ -743,9 +748,9 @@ export class ToothbrushCardEditor extends LitElement {
                     ></ha-selector>
                 </div>
 
-                ${this._config.tooth_style !== 'none' ? this._colorRow() : ''}
+                ${this._config.tooth_style !== 'none' ? this._colorRow() : ''}` : ''}
 
-                ${this._config.device_id && this._config.tooth_style !== 'none' ? html`
+                ${full && this._config.device_id && this._config.tooth_style !== 'none' ? html`
                     <div class="group-label">${t(this.hass, 'group_sectors')}</div>
                     <div class="field">
                         <ha-selector
@@ -796,9 +801,9 @@ export class ToothbrushCardEditor extends LitElement {
 
                 ` : ''}
 
-                ${this._config.device_id ? this._renderLayoutSection() : ''}
+                ${full && this._config.device_id ? this._renderLayoutSection() : ''}
 
-                ${this._config.device_id ? this._renderValueDisplaySection() : ''}
+                ${full && this._config.device_id ? this._renderValueDisplaySection() : ''}
 
                 <div class="group-label">${t(this.hass, 'group_recap')}</div>
                 <div class="field row">
@@ -836,7 +841,7 @@ export class ToothbrushCardEditor extends LitElement {
                             <span>${t(this.hass, 'config_history_recap')}</span>
                         </div>
                     ` : ''}
-                    ${this._idleViewValue() === 'teeth' || this._config.tooth_style === 'none' ? html`
+                    ${!full ? '' : this._idleViewValue() === 'teeth' || this._config.tooth_style === 'none' ? html`
                     <div class="field indented">
                         <ha-selector
                             .hass=${this.hass}
@@ -887,7 +892,7 @@ export class ToothbrushCardEditor extends LitElement {
                     <span>${t(this.hass, 'config_show_legend')}</span>
                 </div>
 
-                ${this._config.tooth_style !== 'none' ? html`
+                ${full && this._config.tooth_style !== 'none' ? html`
                     <div class="field">
                         <ha-selector
                             .hass=${this.hass}
@@ -903,7 +908,7 @@ export class ToothbrushCardEditor extends LitElement {
                     </div>
                 ` : ''}
 
-                ${this._reportsCharging() ? html`
+                ${full && this._reportsCharging() ? html`
                     <div class="group-label">${t(this.hass, 'group_charging')}</div>
                     <div class="field row">
                         <ha-switch
