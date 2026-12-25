@@ -138,7 +138,7 @@
   "config_num_sectors": "区域の数",
   "config_sector_order": "区域の順番",
   "config_layout": "レイアウト",
-  "config_layout_hint": "各値をチップ（下の列・最大 4 つ）か角のマーカーとして配置します。各値は 1 回だけ使えます。",
+  "config_layout_hint": "各値をチップ（最大 4 つ）か角のマーカーとして配置します。各値は 1 回だけ使えます。",
   "config_layout_chips": "チップ（最大 4 つ）",
   "config_layout_chip": "チップ",
   "config_layout_corners": "角のマーカー",
