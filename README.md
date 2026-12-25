@@ -281,7 +281,11 @@ The card automatically detects the language configured in your Home Assistant in
 
 ### Inspiration
 
-[oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) by [@iamdabe](https://github.com/iamdabe) is a set of `button-card` templates that shows today's Oral-B sessions as rings. The rings in this card's day views go back to that idea. Have a look if you like to build your cards yourself.
+**The tooth ring:** the idea came from the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed.
+
+**The session rings in the day views:** the idea came from [@iamdabe](https://github.com/iamdabe) and the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings.
+
+Thank you both! Have a look there if you like to build your cards yourself.
 
 ## Installation
 
