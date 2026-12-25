@@ -150,7 +150,30 @@ replaced.
    `src/toothbrush-card.js` to the new version.
 4. `npm run build`, then `npm test` again — the tests drive the built bundle,
    so they only speak for the artifact once it has been rebuilt.
-5. Commit `Release vX.Y.Z`.
-6. Tag `vX.Y.Z` and push the tag with it.
-7. `gh release create vX.Y.Z dist/toothbrush-card.js --title … --notes-file …`,
+5. Commit `Release vX.Y.Z` and push it, without the tag.
+6. Check the workflow runs of that commit, see below. Go on only when all of
+   them have finished green.
+7. Tag `vX.Y.Z` and push the tag.
+8. `gh release create vX.Y.Z dist/toothbrush-card.js --title … --notes-file …`,
    with `--latest` for a stable release or `--prerelease` for a beta.
+9. Check the runs the tag started as well.
+
+### Check the workflow runs
+
+Every push starts two workflows, **Tests** and **HACS Validation**. Look at the
+result of both, each time, before the tag and after it:
+
+```sh
+gh run list -R mtheli/toothbrush-card -c "$(git rev-parse HEAD)"
+```
+
+- **Still running is not green.** The tests take several minutes; wait for them.
+- **A red run is read, not guessed at:** `gh run view <id> --log-failed`. If the
+  cause is outside the repository, such as a failed download, run it again with
+  `gh run rerun <id> --failed` until it is green.
+- **"dist/ is out of date"** although it was just built means the build ran with
+  a symlinked `node_modules`, as in a worktree. Parcel then names its modules
+  differently. Run `npm ci` there and build again.
+
+v0.46.0 was tagged while its tests were still running, and they failed on that
+last point.
