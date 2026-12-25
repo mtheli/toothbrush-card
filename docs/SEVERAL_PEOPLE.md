@@ -43,8 +43,8 @@ For handles that do not tell their brush heads apart, such as an Oral-B. It need
 2. In the editor of one of them, open **Shared brush** and choose:
    - **By time**, if everybody brushes at a time of their own. Give each person a time for the morning, the evening or both.
    - **By order**, if you always brush one after the other in the same order. Put everybody in that order.
-3. Look at the preview: it tries the setting out on the sessions of the last 14 days.
-4. Press **Save for all cards**. This is kept once per handle in Home Assistant, not in the card, and only an administrator can change it.
+3. Look at the preview: it tries the setting out on the last sessions, up to 14 days back, and says which stay unclear and why. With the view of today or the teeth the card holds only about a week.
+4. Press **Save for all cards**. The save button of the dialog itself does not save this. This is kept once per handle in Home Assistant, not in the card, and only an administrator can change it.
 
 The people symbol in the header of each card shows what is set.
 
@@ -54,7 +54,7 @@ The people symbol in the header of each card shows what is set.
 - Somebody skipping a session, or the integration missing one, does not affect the others.
 - A time left empty means that the person does not use this brush then: the place shows a dash, does not count towards the goal and does not break a streak.
 - Times of two people cannot overlap. If you brush right after one another, a few minutes' delay is enough for the wrong person; **By order** may suit you better.
-- A pause of up to five minutes is still the same session. A touch-up of less than a minute counts for the session before it, also just past the end of a time.
+- A pause of up to five minutes is still the same session. A touch-up of less than a minute counts for the session before it, also just past the end of a time, but not from the morning into the evening or the other way round.
 - The morning goes from 3:00 to 14:00, the evening from 14:00 to 3:00.
 - A session known only to the hour counts if the whole hour is one person's.
 
@@ -67,13 +67,14 @@ The people symbol in the header of each card shows what is set.
 | more | nobody, all of them are **?** |
 
 - The same order applies to mornings and evenings. A swapped order goes unnoticed: the first session is always the first person's.
-- While the morning or evening is not over, a session that may still change hands has a dashed outline. It counts already.
+- While the morning or evening is not over, a session counted for whoever you named, because not everybody has brushed yet, has a dashed outline: it may still change hands. It counts already. One more session than there are people turns all of them to **?**.
 - A run of less than a minute, within five minutes of the last one, is a touch-up by the same person. A longer one is the next person, so whoever pauses and then goes on for a minute or more counts as two people, and so does a short false start before the full run.
 - A session the integration missed shifts the others.
 - Sessions known only to the hour have no order and stay **?**.
 
 ### Both
 
+- Until something is set, every session is marked **?** on a card with a `person`.
 - Sessions marked **?** appear on every person's card. They do not count towards goal, average or streak, and do not break a streak either.
 - Changing the setting sorts the sessions already brushed again.
 - While somebody brushes, every card shows it.

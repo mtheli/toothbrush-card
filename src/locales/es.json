@@ -286,7 +286,7 @@
   "order_unset": "nada definido todavía",
   "order_more": "más sesiones que personas",
   "order_fewer": "no se han cepillado todos",
-  "order_vague": "hora conocida solo de forma aproximada",
+  "order_vague": "solo se conoce la hora, no los minutos",
   "order_tentative": "provisional",
   "order_legend": "no está claro, no cuenta",
   "order_legend_tentative": "provisional",
@@ -302,5 +302,7 @@
   "order_time_none": "Indica al menos una hora para {name}.",
   "order_outside": "fuera de las horas definidas",
   "order_off": "no con este cepillo",
-  "order_preview": "Prueba con las últimas sesiones"
+  "order_preview": "Prueba con las últimas sesiones",
+  "week_streak_title_once": "Cepillado una vez al día, {n} días seguidos",
+  "order_unsaved_hint": "Aún sin guardar. El botón de guardar de este diálogo no lo incluye, usa «Guardar para todas las tarjetas»."
 }

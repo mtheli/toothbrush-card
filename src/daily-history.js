@@ -231,7 +231,7 @@ export function mergeSession(list, session, slackMs, { recorderRuns = false, nex
     const nextPerson = (a, b) => {
         const later = (a.endedAt > b.endedAt ? a : b).duration;
         return later >= nextPersonS && a.source !== 'reading' && b.source !== 'reading'
-            && Math.abs(a.endedAt - b.endedAt) >= later * 900;
+            && Math.abs(a.endedAt - b.endedAt) >= later * 1000;
     };
     const rank = (s) => SOURCE_RANK[s.source] ?? 0;
     const combine = (winner, other) => {

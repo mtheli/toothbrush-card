@@ -338,7 +338,7 @@ export function touchUpSplit(session) {
  *   'unknown' - nothing, and the data does not reach back that far
  *               (`coverage`: the earliest moment any source answers for),
  *   'off'     - nothing, and nothing due: a part of the day in `off`,
- * and `extra`, how many more sessions the day had than it shows.
+ * whether it is `due` at all, and `extra`, how many more sessions the day had than it shows.
  */
 export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000,
     complete = null, off = []) {
@@ -369,12 +369,15 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
             if (preferred && complete && !complete(preferred)
                 && list.some((s) => s !== preferred && complete(s))) preferred = null;
             const shown = preferred || longest;
-            return { state: own.length ? 'done' : 'unsure', session: shown, count: all.length, ...bounds };
+            // Somebody else's unclear session does not make a part of the
+            // day due that this person does not use the brush in.
+            return { state: own.length ? 'done' : 'unsure', session: shown, count: all.length,
+                due: own.length > 0 || !off.includes(part), ...bounds };
         }
-        if (off.includes(part)) return { state: 'off', session: null, count: 0, ...bounds };
-        if (now < bounds.end) return { state: 'open', session: null, count: 0, ...bounds };
-        if (bounds.start < coverage) return { state: 'unknown', session: null, count: 0, ...bounds };
-        return { state: 'missed', session: null, count: 0, ...bounds };
+        if (off.includes(part)) return { state: 'off', session: null, count: 0, due: false, ...bounds };
+        if (now < bounds.end) return { state: 'open', session: null, count: 0, due: true, ...bounds };
+        if (bounds.start < coverage) return { state: 'unknown', session: null, count: 0, due: true, ...bounds };
+        return { state: 'missed', session: null, count: 0, due: true, ...bounds };
     };
     return days.map((day) => {
         const morning = place(day, 'morning');
@@ -410,7 +413,7 @@ export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinit
     for (let i = 0; i < maxDays; i++) {
         if (day < from) return { days, capped: true };
         const [d] = weekSlots(sessions, [day], now, coverage, null, undefined, null, off);
-        const states = [d.morning.state, d.evening.state].filter((s) => s !== 'off');
+        const states = [d.morning, d.evening].filter((p) => p.due).map((p) => p.state);
         if (states.includes('unknown')) return { days, capped: true };
         if (states.length && states.every((s) => s === 'done')) days++;
         else if (states.includes('unsure') && !states.includes('missed')) { /* neither */ }

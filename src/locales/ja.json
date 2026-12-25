@@ -302,5 +302,7 @@
   "order_time_none": "{name}の時間を少なくとも1つ入力してください。",
   "order_outside": "設定時間外",
   "order_off": "このブラシは使わない",
-  "order_preview": "最近のセッションでのプレビュー"
+  "order_preview": "最近のセッションでのプレビュー",
+  "week_streak_title_once": "1日1回、{n}日連続",
+  "order_unsaved_hint": "まだ保存されていません。このダイアログの保存ボタンでは保存されないので、「すべてのカードに保存」を押してください。"
 }

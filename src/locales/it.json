@@ -302,5 +302,7 @@
   "order_time_none": "Indica almeno un orario per {name}.",
   "order_outside": "fuori dagli orari impostati",
   "order_off": "non con questo spazzolino",
-  "order_preview": "Prova sulle ultime sessioni"
+  "order_preview": "Prova sulle ultime sessioni",
+  "week_streak_title_once": "Denti lavati una volta al giorno per {n} giorni di fila",
+  "order_unsaved_hint": "Non ancora salvato. Il pulsante di salvataggio della finestra non basta, usa «Salva per tutte le schede»."
 }

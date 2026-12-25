@@ -302,5 +302,7 @@
   "order_time_none": "Angiv mindst ét tidsrum for {name}.",
   "order_outside": "uden for de angivne tider",
   "order_off": "ikke med denne børste",
-  "order_preview": "Afprøvet på de seneste sessioner"
+  "order_preview": "Afprøvet på de seneste sessioner",
+  "week_streak_title_once": "Børstet én gang om dagen, {n} dage i træk",
+  "order_unsaved_hint": "Ikke gemt endnu. Dialogens egen gem-knap er ikke nok, brug „Gem for alle kort“."
 }

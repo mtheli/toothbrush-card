@@ -302,5 +302,7 @@
   "order_time_none": "Za osebo {name} vnesi vsaj en čas.",
   "order_outside": "zunaj nastavljenih ur",
   "order_off": "ne s to ščetko",
-  "order_preview": "Predogled z zadnjimi sejami"
+  "order_preview": "Predogled z zadnjimi sejami",
+  "week_streak_title_once": "Enkrat na dan, {n} dni zapored",
+  "order_unsaved_hint": "Še ni shranjeno. Gumb za shranjevanje tega okna ne zadošča, uporabi »Shrani za vse kartice«."
 }

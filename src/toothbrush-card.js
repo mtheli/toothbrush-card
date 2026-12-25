@@ -4149,7 +4149,7 @@ export class ToothbrushCard extends LitElement {
                 const nav = this._dayNav(hass, day, page);
                 const placed = [today.morning, today.evening].filter((p) => p.state === 'done').map((p) => p.session);
                 return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', placed,
-                    [today.morning, today.evening].filter((p) => p.state !== 'off').length, zones)}${own.length
+                    [today.morning, today.evening].filter((p) => p.due).length, zones)}${own.length
                     ? html` · ${this._formatTime(total)}` : ''}`, nav.buttons);
             })()}</div>
             <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
@@ -4469,7 +4469,7 @@ export class ToothbrushCard extends LitElement {
         const streak = !page && streakMin > 0
             ? brushStreak(sessions, now, coverage, this._daily?.from ?? -Infinity, undefined, off) : null;
         const streakText = streak && streak.days >= streakMin
-            ? html` <span class="week-streak" title="${t(hass, 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
+            ? html` <span class="week-streak" title="${t(hass, off.length ? 'week_streak_title_once' : 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
                 .replace('{n}', streak.days)}</span>` : '';
         const todayCol = (d, part) => d.day === today ? ` today-col ${part}` : '';
         const mark = (p) => html`<span class="week-mark ${p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''}"></span>`;

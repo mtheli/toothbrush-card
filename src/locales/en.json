@@ -292,7 +292,7 @@
   "order_legend_tentative": "provisional",
   "order_by_time": "By time",
   "order_by_order": "By order",
-  "order_by_time_hint": "If everybody brushes at a time of their own. A session outside these times stays open (?).",
+  "order_by_time_hint": "If everybody brushes at a time of their own. A session outside these times stays unclear (?).",
   "order_by_order_hint": "If you always brush one after the other, in the same order.",
   "order_when_fewer": "When not everybody brushed",
   "order_from": "from",
@@ -302,5 +302,7 @@
   "order_time_none": "Enter at least one time for {name}.",
   "order_outside": "outside the times set",
   "order_off": "not with this brush",
-  "order_preview": "Tried on the last sessions"
+  "order_preview": "Tried on the last sessions",
+  "week_streak_title_once": "Brushed once a day, {n} days in a row",
+  "order_unsaved_hint": "Not saved yet. The save button of this dialog does not include it, use “Save for all cards”."
 }

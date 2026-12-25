@@ -9,12 +9,13 @@ import { HEAD_INTEGRATIONS } from './brush-heads.js';
 import { assignSessions, cleanRule, heldSessions, MAX_PEOPLE, onSessions, PART_MINUTES, PARTS, saveRule,
          timeProblem, usesOrder, watchRule, windowOf } from './brush-order.js';
 import { sessionStart, slotOf } from './week-history.js';
-import { formatClock } from './locale.js';
+import { formatClock, formatDayMonth, formatWeekday } from './locale.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 
 // The people of a shared brush, in the preview of whose session was whose.
 const PEOPLE_COLORS = ['#0089b3', '#8250c4', '#c25a00', '#2e7d32'];
 const PREVIEW_DAYS = 14;
+const PREVIEW_UNCLEAR = 3;
 
 export class ToothbrushCardEditor extends LitElement {
 
@@ -227,7 +228,7 @@ export class ToothbrushCardEditor extends LitElement {
             ${open ? '' : html`<span class="rule-note">${text(byTime ? 'order_by_time' : 'order_by_order')} · ${order.map(name).join(', ')}${
                 this._ruleDraft ? ` · ${text('order_unsaved')}` : ''}</span>`}
             <span class="rule-fold" aria-hidden="true">${open ? '▴' : '▾'}</span></button>`;
-        if (!open) return html`<div class="field rule-box">${head}</div>`;
+        if (!open) return html`<div class="field rule-box ${this._ruleDraft ? 'unsaved' : ''}">${head}</div>`;
         const problem = byTime ? timeProblem(rule) : null;
         const half = !byTime && order.some((_, n) => n && rule.fewer[n]?.length && rule.fewer[n].length < n);
         // One alone needs no rule; nobody takes it away.
@@ -236,7 +237,7 @@ export class ToothbrushCardEditor extends LitElement {
             .replace('{name}', name(problem.who[0])).replace('{other}', problem.who[1] ? name(problem.who[1]) : '')}`;
         const mode = (key, on) => html`<button class="rule-mode ${on ? 'on' : ''}" aria-pressed="${on}" ?disabled=${!admin}
             @click=${() => { if (!on) this._draftRule({ mode: key }); }}>${text(`order_by_${key}`)}</button>`;
-        return html`<div class="field rule-box">${head}
+        return html`<div class="field rule-box ${this._ruleDraft ? 'unsaved' : ''}">${head}
             <div class="rule-note">${text('order_note')}</div>
             <div class="rule-modes" role="group">${mode('time', byTime)}${mode('order', !byTime)}</div>
             <div class="rule-note">${text(byTime ? 'order_by_time_hint' : 'order_by_order_hint')}</div>
@@ -268,10 +269,11 @@ export class ToothbrushCardEditor extends LitElement {
             ></ha-selector>`) : ''}
             ${byTime || order.length < 2 ? '' : this._renderFewer(rule, name, admin)}
             ${this._renderPreview(rule, name)}
+            ${admin && this._ruleDraft ? html`<div class="rule-warn">${text('order_unsaved_hint')}</div>` : ''}
             ${admin ? html`<div class="rule-end">
                 <span class="rule-note" role="status">${order.length === 1 ? text('order_two') : half ? text('order_half')
                     : wrong && order.length ? wrong
-                    : this._ruleNote ? text(this._ruleNote) : this._ruleDraft ? text('order_unsaved') : ''}</span>
+                    : this._ruleNote ? text(this._ruleNote) : ''}</span>
                 <button class="rule-btn save" ?disabled=${!ready} @click=${() => this._saveRule()}>${text('order_save')}</button>
             </div>` : html`<div class="rule-note">${text('order_admin')}</div>`}</div>`;
     }
@@ -279,12 +281,14 @@ export class ToothbrushCardEditor extends LitElement {
     /** When somebody brushes, in the morning and in the evening. */
     _renderTimes(person, name, times, problem, admin) {
         const text = (key) => t(this.hass, key);
-        return html`<div class="rule-times">${PARTS.map((part) => {
+        // The clock in the field follows the theme on screen, not the system's.
+        const scheme = this.hass.themes?.darkMode ? 'dark' : 'light';
+        return html`<div class="rule-times" style="color-scheme: ${scheme}">${PARTS.map((part) => {
             const bad = problem?.part === part && problem.who.includes(person);
             const field = (i) => html`<input type="time" class="${bad ? 'bad' : ''}" .value=${times?.[part]?.[i] || ''} ?disabled=${!admin}
                 aria-label="${name}, ${text(`week_${part}`)}, ${text(i ? 'order_until' : 'order_from')}" aria-invalid="${bad}"
                 @change=${(ev) => this._setTime(person, part, i, ev.target.value)}>`;
-            return html`<span class="rule-part">${text(`week_${part}`)}</span><span class="rule-span">${field(0)} – ${field(1)}</span>`;
+            return html`<div class="rule-time"><span class="rule-part">${text(`week_${part}`)}</span><span class="rule-span">${field(0)}<span>–</span>${field(1)}</span></div>`;
         })}</div>`;
     }
 
@@ -332,12 +336,18 @@ export class ToothbrushCardEditor extends LitElement {
                 })}</div>
                 <div class="rule-axis"><span>${clock(first)}</span><span>${clock((first + last) / 2)}</span><span>${clock(last)}</span></div>`;
         };
+        // Which ones and why, in words: the bars only say so on hovering.
+        const unclear = rule.mode === 'time' || cleanRule(rule) ? list.filter((s) => !s.who) : [];
         const count = (who) => list.filter((s) => s.who === who).length;
         return html`<div class="rule-preview">
             <div class="rule-ask">${text('order_preview')}</div>
             ${PARTS.map(bar)}
             <div class="rule-sums">${order.map((p, i) => html`<span><span class="rule-key" style="background: ${PEOPLE_COLORS[i]}"></span>${name(p)} ${count(p)}</span>`)}
                 <span><span class="rule-key open"></span>${text('order_open')} ${count(null)}</span></div>
+            ${unclear.length ? html`<ul class="rule-unclear">${unclear.slice(-PREVIEW_UNCLEAR).reverse().map((s) => {
+                const at = sessionStart(s);
+                return html`<li>${formatWeekday(this.hass, at)} ${formatDayMonth(this.hass, at)}, ${formatClock(this.hass, at)} · ${text(s.why)}</li>`;
+            })}${unclear.length > PREVIEW_UNCLEAR ? html`<li>+${unclear.length - PREVIEW_UNCLEAR}</li>` : ''}</ul>` : ''}
         </div>`;
     }
 
@@ -1263,8 +1273,17 @@ export class ToothbrushCardEditor extends LitElement {
                 border-radius: 12px;
                 padding: 14px;
                 display: grid;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 10px;
             }
+            .rule-box.unsaved { border-color: var(--warning-color, #ffa600); }
+            .rule-warn {
+                padding: 8px 10px;
+                border-left: 3px solid var(--warning-color, #ffa600);
+                font-size: 13px;
+                color: var(--primary-text-color);
+            }
+            .rule-unclear { margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--secondary-text-color, #888); }
             .rule-title, .rule-ask {
                 font-size: 14px;
                 font-weight: 500;
@@ -1339,18 +1358,19 @@ export class ToothbrushCardEditor extends LitElement {
             .rule-mode[disabled] { cursor: default; }
             .rule-times {
                 display: grid;
-                grid-template-columns: auto 1fr;
-                align-items: center;
-                gap: 8px 12px;
+                gap: 8px;
                 padding-left: 30px;
                 font-size: 13px;
                 color: var(--secondary-text-color, #888);
             }
-            .rule-span { white-space: nowrap; }
+            /* The word above its two fields where they do not fit beside it. */
+            .rule-time { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+            .rule-part { flex: 0 0 70px; }
+            .rule-span { flex: 1 1 200px; min-width: 0; max-width: 260px; display: flex; align-items: center; gap: 6px; }
             .rule-times input {
                 box-sizing: border-box;
-                width: 104px;
-                max-width: 44%;
+                flex: 1 1 0;
+                min-width: 0;
                 height: 36px;
                 padding: 0 6px;
                 border: 0;
@@ -1358,7 +1378,7 @@ export class ToothbrushCardEditor extends LitElement {
                 border-radius: 4px 4px 0 0;
                 background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
                 color: var(--primary-text-color);
-                color-scheme: light dark;
+                color-scheme: inherit;
                 font: inherit;
                 font-size: 14px;
             }

@@ -292,7 +292,7 @@
   "order_legend_tentative": "vorläufig",
   "order_by_time": "Nach Uhrzeit",
   "order_by_order": "Nach Reihenfolge",
-  "order_by_time_hint": "Wenn jeder zu seiner eigenen Zeit putzt. Außerhalb dieser Zeiten bleibt eine Sitzung offen (?).",
+  "order_by_time_hint": "Wenn jeder zu seiner eigenen Zeit putzt. Außerhalb dieser Zeiten bleibt eine Sitzung unklar (?).",
   "order_by_order_hint": "Wenn ihr immer in derselben Reihenfolge nacheinander putzt.",
   "order_when_fewer": "Wenn nicht alle geputzt haben",
   "order_from": "von",
@@ -302,5 +302,7 @@
   "order_time_none": "Gib für {name} mindestens eine Zeit an.",
   "order_outside": "außerhalb der festgelegten Zeiten",
   "order_off": "nicht mit dieser Bürste",
-  "order_preview": "Vorschau mit den letzten Sitzungen"
+  "order_preview": "Vorschau mit den letzten Sitzungen",
+  "week_streak_title_once": "Einmal am Tag geputzt, {n} Tage in Folge",
+  "order_unsaved_hint": "Noch nicht gespeichert. Der Speichern-Knopf des Dialogs reicht dafür nicht, nimm „Für alle Karten speichern“."
 }

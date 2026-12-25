@@ -302,5 +302,7 @@
   "order_time_none": "Vul minstens één tijd in voor {name}.",
   "order_outside": "buiten de ingestelde tijden",
   "order_off": "niet met deze borstel",
-  "order_preview": "Voorbeeld met de laatste sessies"
+  "order_preview": "Voorbeeld met de laatste sessies",
+  "week_streak_title_once": "Eén keer per dag gepoetst, {n} dagen op rij",
+  "order_unsaved_hint": "Nog niet opgeslagen. De opslaanknop van dit venster is niet genoeg, gebruik ‘Opslaan voor alle kaarten’."
 }

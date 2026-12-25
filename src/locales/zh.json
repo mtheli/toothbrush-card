@@ -302,5 +302,7 @@
   "order_time_none": "请为 {name} 至少输入一个时间。",
   "order_outside": "在设定时间之外",
   "order_off": "不使用此牙刷",
-  "order_preview": "用最近的记录预览"
+  "order_preview": "用最近的记录预览",
+  "week_streak_title_once": "每天一次，连续 {n} 天",
+  "order_unsaved_hint": "尚未保存。此对话框的保存按钮不包含这项设置，请使用“为所有卡片保存”。"
 }

@@ -266,6 +266,15 @@ describe('a card per person without brush heads', () => {
             }
         });
     }
+    for (const [duration, apart] of [[62, 58], [120, 110]]) {
+        test(`one session of ${duration} s told twice stays one, ${apart} s apart`, async (t) => {
+            const one = run(9, 20, 0, duration);
+            const c = await card(t, home([one]), SAM);
+            await c.show();
+            Object.assign(c.el, { _completed: true, _completedAt: one.endedAt + apart * 1000, _completedDuration: duration });
+            assert.deepEqual(times(c.el), ['20~']);
+        });
+    }
     test('one session told twice stays one, half a minute apart', async (t) => {
         const c = await card(t, home([run(9, 20, 0)]), SAM);
         await c.show();
@@ -361,6 +370,15 @@ describe('a card per person by time', () => {
         assert.match(today, /1 of 1/);
         assert.match(today, /not with this brush/);
     });
+    test('somebody else\'s unclear session makes no empty part of the day due', async (t) => {
+        const list = [6, 7, 8, 9].map((d) => run(d, 7, 0)).concat([run(8, 14, 30), run(9, 14, 30)]);
+        const s = await card(t, home(list, clock), SAM, { streak_min: 2 });
+        const sam = await s.show();
+        assert.deepEqual(times(s.el), ['7', '7', '7', '14?', '7', '14?']);
+        assert.match(sam, /Brushed once a day, 4 days in a row/);
+        const today = await (await card(t, home(list, clock), SAM, { idle_view: 'today' })).show();
+        assert.match(today, /1 of 1/);
+    });
     test('the panel in the header shows the times', async (t) => {
         const a = await card(t, home(days(), clock), ALEX);
         await a.show();
@@ -422,7 +440,8 @@ describe('the order in the card editor', () => {
         const text = show();
         assert.match(text, /Tried on the last sessions/);
         assert.match(text.replace(/<[^>]*>/g, ''), /Alex 1\s*Sam 1\s*Unclear 1/);
-        assert.match(text, /Not saved yet/);
+        assert.match(text, /rule-box unsaved[\s\S]*use “Save for all cards”/);
+        assert.match(text, /<li>[^<]*9:10[^<]* · outside the times set<\/li>/);
         await el._saveRule();
         assert.deepEqual(h.world.store.times, { [ALEX]: { morning: ['06:00', '07:00'] }, [SAM]: { morning: ['07:00', '08:00'] } });
         // Over to the order and back: the times are still there.
@@ -485,7 +504,7 @@ test('every language has every text of the order, with its places kept', () => {
     const dir = new URL('../src/locales/', import.meta.url);
     const read = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
     const en = read('en.json');
-    const keys = Object.keys(en).filter((k) => k.startsWith('order_') || k === 'config_person_hint_order');
+    const keys = Object.keys(en).filter((k) => k.startsWith('order_') || k === 'week_streak_title_once' || k === 'config_person_hint_order');
     assert.ok(keys.length > 20);
     for (const f of readdirSync(dir)) {
         const texts = read(f);
