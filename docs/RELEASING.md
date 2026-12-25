@@ -57,6 +57,13 @@ release — a Home Assistant version, an upstream pull request, a dependency
 release. A reader who upgraded something and then saw behaviour change
 deserves to know the two are connected.
 
+**Screenshots where they help.** A release that changes what the card looks
+like shows it: up to three pictures side by side in a table, under the heading
+they belong to. Use the pictures from `screenshots/`, linked at the release tag
+(`https://raw.githubusercontent.com/mtheli/toothbrush-card/vX.Y.Z/screenshots/…`),
+so they do not change with `main`. Only invented names and data. A fix nobody
+can see needs none.
+
 **What does not belong:** commit lists, file names, internal symbol names,
 documentation-only changes, and the reasoning behind an implementation choice.
 
