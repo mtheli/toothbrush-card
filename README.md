@@ -507,7 +507,7 @@ Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
 
 **Ideas**
 
-- The tooth ring: the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community
+- The tooth ring: the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) by [@marcokreeft87](https://community.home-assistant.io/u/marcokreeft87) in the Home Assistant community
 - The session rings in the day views: [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) by [@iamdabe](https://github.com/iamdabe)
 
 **Design and code**
