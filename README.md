@@ -505,14 +505,12 @@ Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Credits
 
-### Ideas
+**Ideas**
 
-- **The tooth ring:** the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed
-- **The session rings in the day views:** [@iamdabe](https://github.com/iamdabe) with the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings
+- The tooth ring: the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community
+- The session rings in the day views: [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) by [@iamdabe](https://github.com/iamdabe)
 
-Have a look at both if you like to build your cards yourself.
-
-### Design and code
+**Design and code**
 
 - [@fabioscarparo](https://github.com/fabioscarparo): the design in the style of Home Assistant's own cards
 - [@ciaran-png](https://github.com/ciaran-png): support for the quip Rev Smart
@@ -520,17 +518,7 @@ Have a look at both if you like to build your cards yourself.
 - [@deniskie](https://github.com/deniskie): the stored sessions of Oclean brushes
 - [@rudizl](https://github.com/rudizl): a readable legend on transparent themes
 
-### Translations
-
-- **Bulgarian:** [@rudizl](https://github.com/rudizl)
-- **Chinese:** [@shaoyou11](https://github.com/shaoyou11)
-- **Danish:** reviewed by [@BalooDK](https://github.com/BalooDK)
-- **Dutch:** [@mhoogenbosch](https://github.com/mhoogenbosch)
-- **Greek:** [@gchrisak](https://github.com/gchrisak)
-- **Italian:** mode names with the help of [@antonio-pier](https://github.com/antonio-pier)
-- **Japanese:** [@rogervokma-stack](https://github.com/rogervokma-stack)
-- **Russian:** reviewed by [@dengi76](https://github.com/dengi76)
-- **Spanish:** [@JonyBCN](https://github.com/JonyBCN)
+**Translations:** [@rudizl](https://github.com/rudizl) (Bulgarian), [@shaoyou11](https://github.com/shaoyou11) (Chinese), [@BalooDK](https://github.com/BalooDK) (Danish, review), [@mhoogenbosch](https://github.com/mhoogenbosch) (Dutch), [@gchrisak](https://github.com/gchrisak) (Greek), [@antonio-pier](https://github.com/antonio-pier) (Italian, mode names), [@rogervokma-stack](https://github.com/rogervokma-stack) (Japanese), [@dengi76](https://github.com/dengi76) (Russian, review), [@JonyBCN](https://github.com/JonyBCN) (Spanish)
 
 Thank you, and thanks to everyone who reported problems, sent captures of their brush or tested a beta!
 
