@@ -122,3 +122,13 @@ export function formatDecimal(hass, value, digits) {
         return value.toFixed(digits);
     }
 }
+
+/** "3 days ago", in the words of the language: whole days, at least one. */
+export function formatDaysAgo(hass, at, now = Date.now()) {
+    const days = Math.max(1, Math.floor((now - at) / 86400_000));
+    try {
+        return new Intl.RelativeTimeFormat(tag(hass)).format(-days, 'day');
+    } catch {
+        return new Intl.RelativeTimeFormat('en').format(-days, 'day');
+    }
+}

@@ -3,9 +3,10 @@ import {
     deviceConfigEntries, deviceParentId,
 } from "./toothbrush-card";
 import { ToothbrushCardEditor } from "./toothbrush-card-editor";
-import { cardDescription, cardSuggestions } from "./card-picker";
+import { cardDescription, cardSuggestions, tileEntry } from "./card-picker";
 
 customElements.define('toothbrush-card', ToothbrushCard);
+customElements.define('toothbrush-tile-card', tileEntry(ToothbrushCard));
 customElements.define('toothbrush-card-editor', ToothbrushCardEditor);
 
 window.customCards = window.customCards || [];
@@ -53,6 +54,17 @@ window.customCards.push({
             ? cardSuggestions(hass, main.device_id)
             : null;
     },
+});
+
+// Without suggestions of its own: the card above already suggests the tile.
+window.customCards.push({
+    type: "toothbrush-tile-card",
+    name: "Toothbrush Tile Card",
+    get description() {
+        return cardDescription(document.querySelector("home-assistant")?.hass);
+    },
+    preview: true,
+    documentationURL: "https://github.com/mtheli/toothbrush-card",
 });
 
 console.info(

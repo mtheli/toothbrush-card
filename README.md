@@ -335,6 +335,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
 | person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)). `philips_sonicare_ble` only |
+| view          | `card` \| `tile` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row) |
 
 ### Header
 
@@ -489,6 +490,20 @@ layout:
 ```
 
 A screenshot of the compact view is in the [Overview](#overview) at the top.
+
+### Tile (one row)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: tile
+```
+
+One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead.
+
+A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+
+In the card list it has an entry of its own, "Toothbrush Tile Card".
 
 ## Known Issues
 

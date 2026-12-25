@@ -4,7 +4,8 @@ import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
-import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
+import { isOutside, isTile, tileNotice } from './tile-view.js';
+import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal, formatDaysAgo } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { HEAD_INTEGRATIONS, headAsks, headFromSelect, headOwner, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
@@ -2183,6 +2184,7 @@ export class ToothbrushCard extends LitElement {
         super.disconnectedCallback();
         clearTimeout(this._legendTimer);
         this._legendOpen = false;
+        this._closeTile();
         if (this._interval) {
             clearInterval(this._interval);
             this._interval = null;
@@ -2198,6 +2200,7 @@ export class ToothbrushCard extends LitElement {
             || this.config?.person !== config.person;
         const idleViewChanged = !this.config || this._idleView(this.config) !== this._idleView(config);
         this.config = config;
+        if (deviceChanged || !isTile(config)) this._closeTile();
         if (deviceChanged || idleViewChanged) this._resetDailyHistory();
         if (deviceChanged) {
             // Remap entities and drop the previous device's session state so a
@@ -2223,11 +2226,122 @@ export class ToothbrushCard extends LitElement {
     }
 
     getCardSize() {
-        return 5;
+        return this._tileShown() ? 1 : 5;
     }
 
     getGridOptions() {
-        return { columns: 12, min_columns: 6 };
+        if (!isTile(this.config)) return { columns: 12, min_columns: 6 };
+        return { columns: this._tileOpen ? 12 : 6, min_columns: 6, rows: 'auto' };
+    }
+
+    // ---- The tile (view: tile) ----
+
+    /** The tile is on screen, not the full card it opens into. */
+    _tileShown(config = this.config) {
+        return isTile(config) && !this._tileOpen;
+    }
+
+    /** Open the tile into the full card, in its place. */
+    _openTile(ev) {
+        // A height fixed in the dashboard leaves the full card no room: it
+        // would run over the cards below.
+        if (typeof this.config?.grid_options?.rows === 'number') {
+            this._showMoreInfo();
+            return;
+        }
+        this._tileOpen = true;
+        this._outside = (click) => { if (isOutside(this, click)) this._closeTile(); };
+        window.addEventListener('click', this._outside);
+        this._tileResized(ev, '.tile-close');
+    }
+
+    /** Back to the tile, with everything opened in the full card put away. */
+    _closeTile(ev) {
+        if (!this._tileOpen) return;
+        this._tileOpen = false;
+        window.removeEventListener('click', this._outside);
+        this._outside = null;
+        this._dailyOpen = null;
+        this._dayAll = null;
+        this._pick = null;
+        this._legendOpen = false;
+        this._headsOpen = false;
+        this._weekPage = 0;
+        this._dayPage = 0;
+        this._tileResized(ev, '.tile');
+    }
+
+    _tileResized(ev, focus) {
+        this.requestUpdate();
+        // Only a sections view asks for the new width, and only when told.
+        // Others would build their columns anew and move the card.
+        if (this.layout === 'grid' && this.isConnected) {
+            this.dispatchEvent(new CustomEvent('card-updated', { bubbles: true, composed: true }));
+        }
+        // From the keyboard the focus goes along: what had it is gone.
+        if (ev?.detail === 0) {
+            this.updateComplete.then(() => this.renderRoot?.querySelector(focus)?.focus({ preventScroll: true }));
+        }
+    }
+
+    _tileCloseButton(hass) {
+        return this._tileOpen ? html`<button class="tile-close" title="${t(hass, 'tile_collapse')}"
+            aria-label="${t(hass, 'tile_collapse')}" @click=${(ev) => this._closeTile(ev)}>${this._chevron(true)}</button>` : '';
+    }
+
+    /** When the handle was last heard from, or NaN while it is connected. */
+    _seenAt(hass, entityIds, connected) {
+        if (connected) return NaN;
+        const at = (value) => Date.parse(value ?? '');
+        const own = [at(hass.states[entityIds.last_sync]?.state),
+            at(hass.states[entityIds.ble_connected]?.last_changed)].filter(Number.isFinite);
+        return own.length ? Math.max(...own) : at(hass.states[entityIds.base_entity]?.last_updated);
+    }
+
+    /** Today's places as small pills, as in the week view: up to four of them. */
+    _tilePills(hass, today, goal, done, zones) {
+        const pill = (state, session = null, part = '') => {
+            const v = session && classifySession(session.duration, session.target, zones);
+            const label = [part && t(hass, part), v ? this._durationText(session)
+                : t(hass, `week_place_${state}`)].filter(Boolean).join(': ');
+            return html`<span class="week-place ${state}" role="img" title="${label}" aria-label="${label}"><span
+                class="week-pill ${v && !v.full ? 'stopped' : ''}">${state === 'unsure' ? html`<span class="week-unsure">?</span>`
+                    : !v ? '' : html`<span class="week-fill ${v.full ? 'full' : 'stopped'}"
+                        style="width: ${(Math.min(1, session.duration / v.target) * 100).toFixed(1)}%"></span>${v.full
+                        ? html`<svg class="week-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${CHECK_PATH}"/></svg>`
+                        : html`<span class="week-sign minus"></span>`}`}</span></span>`;
+        };
+        if (today) {
+            return [pill(today.morning.state, today.morning.state === 'done' ? today.morning.session : null, 'week_morning'),
+                pill(today.evening.state, today.evening.state === 'done' ? today.evening.session : null, 'week_evening')];
+        }
+        return goal > 4 ? [] : Array.from({ length: goal }, (_, i) => (done[i] ? pill('done', done[i]) : pill('open')));
+    }
+
+    /** The one-row tile. `value` is the time on the right, `segments` the bar under it. */
+    _renderTile(hass, { name, tone = '', line, warn = false, badge = null, face = null, score = null,
+        value = '', segments = null, battery = null, pills = [] }) {
+        const open = (ev) => this._openTile(ev);
+        return html`<ha-card class="tile-card ${this._accentStyle() === 'header' ? 'tinted' : ''}" style="${this._cardStyle()}">
+            <div class="tile ${segments ? 'with-bar' : ''} ${tone}" role="button" tabindex="0" title="${t(hass, 'tile_expand')}"
+                 @click=${open} @keydown=${pressKey}>
+                <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}">${face
+                    ? html`<svg class="tile-face" viewBox="0 0 24 24" aria-hidden="true"><path d="${face.path}"/></svg>`
+                    : html`<ha-icon icon="${score ? score.icon : 'mdi:toothbrush-electric'}"></ha-icon>`}${badge ? html`
+                    <span class="link-badge ${badge.kind}" role="img" title="${badge.text}" aria-label="${badge.text}"><svg
+                        viewBox="0 0 24 24" aria-hidden="true"><path d="${LINK_ICONS[badge.kind]}"/></svg></span>` : ''}</div>
+                <div class="tile-text">
+                    <div class="tile-name">${name}</div>
+                    <div class="tile-line ${warn ? 'warn' : ''}">${line}</div>
+                </div>
+                ${value ? html`<div class="tile-time">${value}</div>` : ''}
+                ${battery ? html`<div class="tile-battery"><ha-icon icon="${battery.icon}"></ha-icon>${battery.text}</div>` : ''}
+                ${pills.length ? html`<div class="tile-pills">${pills}</div>` : ''}
+                <ha-icon class="tile-chevron" icon="mdi:chevron-down"></ha-icon>
+                ${segments ? html`<div class="tile-bar">${segments.map((s) => html`<i style="flex-grow: ${s.seconds}"><b
+                    style="width: ${s.pct}%"></b></i>`)}</div>` : ''}
+            </div>
+        </ha-card>`;
     }
 
     /**
@@ -2308,16 +2422,22 @@ export class ToothbrushCard extends LitElement {
 
     /** Format the idle header summary (e.g. "Today · 1 of 2 brushed"). */
     _todayText(hass, sessions) {
+        const { done, goal } = this._todayCount(sessions);
+        return `${t(hass, 'daily_today')} · ${t(hass, 'daily_count').replace('{n}', done).replace('{goal}', goal)}`;
+    }
+
+    /** What counts today: how many of how many, the two places or the sessions themselves. */
+    _todayCount(sessions) {
         const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
         const now = Date.now();
         // Match the day view's counting rule: a 2-session goal counts morning/evening
         // slots; any other goal counts completed sessions directly.
         const own = sessions.filter((s) => !s.unsure);
-        const [today] = goal === 2 ? weekSlots(own, [slotOf(now).day], now, -Infinity,
+        const [today = null] = goal === 2 ? weekSlots(own, [slotOf(now).day], now, -Infinity,
             null, this.constructor.RECORD_CLOCK_SLACK_MS) : [];
-        const done = today ? [today.morning, today.evening].filter((p) => p.state === 'done').length
-            : sessionsOnDay(own, startOfDay(now)).length;
-        return `${t(hass, 'daily_today')} · ${t(hass, 'daily_count').replace('{n}', done).replace('{goal}', goal)}`;
+        const list = today ? [] : sessionsOnDay(own, startOfDay(now));
+        const done = today ? [today.morning, today.evening].filter((p) => p.state === 'done').length : list.length;
+        return { done, goal, today, list };
     }
 
     _showMoreInfo(entityId = null) {
@@ -2659,6 +2779,8 @@ export class ToothbrushCard extends LitElement {
             ? rawSub.slice(headerTitle.length).trim()
             : rawSub;
         const headerName = { title: headerTitle, sub: headerSub, brand: manufacturer };
+        // One line has no room for the brand beside the name.
+        const tileName = config.title || (person && this._personName(hass, person)) || deviceName || manufacturer;
 
         // Read sensor states
         const numSectorsFromEntity = entityIds.number_of_sectors
@@ -3065,9 +3187,13 @@ export class ToothbrushCard extends LitElement {
                 bluetooth: !initBtConnected ? 'conn_bt_disconnected' : syncing ? 'conn_bt_reading' : 'conn_bt_connected',
                 connected: initBtConnected, reading: syncing, live: false,
             });
+            if (this._tileShown()) {
+                return this._renderTile(hass, { name: tileName, badge: syncing ? initLink : null,
+                    line: t(hass, syncing ? 'status_syncing' : 'status_initializing') });
+            }
             return html`
                 <ha-card style="${this._cardStyle()}">
-                    ${config.show_header === false ? '' : html`
+                    ${config.show_header === false && !this._tileOpen ? '' : html`
                     <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
                         ${this._headerTile(headerName, '', '', initLink)}
                         <div class="header-icons" @keydown=${pressKey}>
@@ -3078,6 +3204,7 @@ export class ToothbrushCard extends LitElement {
                                 <circle cx="12" cy="12" r="1.5"/>
                                 <circle cx="12" cy="19" r="1.5"/>
                             </svg>
+                            ${this._tileCloseButton(hass)}
                         </div>
                     </div>`}
                     <div class="init-wrap">
@@ -3290,6 +3417,16 @@ export class ToothbrushCard extends LitElement {
             : liveStepSeconds)
             || Array.from({ length: numSectors || 1 }, () => 1);
         const segmentTotal = segmentSeconds.reduce((sum, value) => sum + value, 0);
+        // The time-based fill, sliced into one sub-bar per step so the
+        // boundaries are visible - and each sub-bar as wide as its step is
+        // long, so an uneven routine draws uneven segments.
+        let elapsedShare = 0;
+        const segments = segmentSeconds.map((seconds) => {
+            const start = elapsedShare / segmentTotal;
+            elapsedShare += seconds;
+            const end = elapsedShare / segmentTotal;
+            return { seconds, pct: Math.max(0, Math.min(100, (progressPct / 100 - start) / (end - start) * 100)) };
+        });
         const statusKey = 'status_' + statusSlug;
         const displayStatus = t(hass, statusKey) !== statusKey
             ? t(hass, statusKey)
@@ -3676,7 +3813,8 @@ export class ToothbrushCard extends LitElement {
             ['top_left', 'top_right', 'bottom_left', 'bottom_right']
                 .map(pos => layout.corners[pos] ? cornerEl(pos, layout.corners[pos]) : '');
 
-        const showHeader = config.show_header !== false;
+        // Opened from the tile, the header holds the button back to it.
+        const showHeader = config.show_header !== false || !!this._tileOpen;
         // Surface high-pressure warnings simultaneously in the header, around the
         // teeth, and at the timer for at-a-glance visibility while brushing.
         const pressingHard = active && !!pressureEntity && pressureClass === 'p-high';
@@ -3697,6 +3835,41 @@ export class ToothbrushCard extends LitElement {
         const headerState = pressingHard ? t(hass, 'week_legend_high')
             : !active && restingNow && dailySessions !== null && !todayOnScreen
                 ? this._todayText(hass, dailySessions) : displayStatus;
+        if (this._tileShown()) {
+            const time = this._formatTime(displayDuration);
+            if (active) {
+                return this._renderTile(hass, { name: tileName, tone: pressingHard ? 'active hard' : 'active', warn: pressingHard,
+                    line: pressingHard ? headerState : [sectorLabel, modeUnavailable ? '' : modeLabel].filter(Boolean).join(' · ') || displayStatus,
+                    value: time, segments });
+            }
+            if (showRecap || isSuccess && !dailyView) {
+                return this._renderTile(hass, { name: tileName,
+                    tone: { aborted: 'warn', severe: 'hard' }[badgeToneClass] || 'good', face: recapFace, score: recapScore,
+                    line: html`${t(hass, showAborted ? 'week_legend_stopped' : 'complete')}${recapPressure}`,
+                    value: time, segments });
+            }
+            const level = batteryUnavailable ? NaN : Number(batteryLevel);
+            const seenAt = this._seenAt(hass, entityIds, btConnected);
+            const notice = tileNotice({ charging: chargingNow && linkUp && !(level > chargingUntil(config)),
+                battery: level, headWear: brushheadWear, headDays: refillDays, seenAt, now: Date.now() });
+            const count = dailySessions && this._todayCount(dailySessions);
+            const todayLine = count && html`<span class="tile-wide">${t(hass, 'daily_today')} · </span>${
+                t(hass, 'daily_count').replace('{n}', count.done).replace('{goal}', count.goal)}`;
+            return this._renderTile(hass, { name: tileName,
+                tone: { charging: 'good', battery: 'warn', head: 'warn' }[notice] || '',
+                warn: notice === 'battery' || notice === 'head',
+                badge: notice === 'silent' ? { kind: 'off', text: link.text } : btReading && btConnected ? link : null,
+                line: notice === 'battery' ? t(hass, 'tile_battery_low')
+                    : notice === 'head' ? t(hass, 'tile_head_worn')
+                    : notice === 'silent' ? t(hass, 'tile_last_seen').replace('{time}', formatDaysAgo(hass, seenAt))
+                    : notice === 'charging' ? displayStatus
+                    : count && restingNow ? html`${todayLine}${count.goal === 2 ? html`<span class="tile-wide">${
+                        this._streakText(hass, dailySessions, Date.now())}</span>` : ''}`
+                    : displayStatus,
+                battery: (notice === 'battery' || notice === 'charging') && !batteryUnavailable
+                    ? { icon: batteryIconName, text: `${Math.round(level)}%` } : null,
+                pills: count ? this._tilePills(hass, count.today, count.goal, count.list, sectorOrder.length) : [] });
+        }
         // Show the active zone above the timer, falling back to brush status when the header is hidden.
         const zoneText = sectorLabel || (showHeader ? '' : displayStatus);
         // Too much pressure colors the zone red and is named in the header. Without
@@ -3737,6 +3910,7 @@ export class ToothbrushCard extends LitElement {
                             <circle cx="12" cy="12" r="1.5"/>
                             <circle cx="12" cy="19" r="1.5"/>
                         </svg>
+                        ${this._tileCloseButton(hass)}
                     </div>
                 </div>` : ''}
 
@@ -3779,23 +3953,9 @@ export class ToothbrushCard extends LitElement {
 
                     <div class="progress-wrap ${active || isSuccess || showAborted ? 'visible' : ''} ${isSuccess ? 'complete' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
                         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}">
-                            ${(() => {
-                                // Same time-based fill as before, sliced into one
-                                // sub-bar per step so the boundaries are visible -
-                                // and each sub-bar as wide as its step is long, so
-                                // an uneven routine would draw uneven segments.
-                                let elapsedShare = 0;
-                                return segmentSeconds.map((seconds) => {
-                                    const start = elapsedShare / segmentTotal;
-                                    elapsedShare += seconds;
-                                    const end = elapsedShare / segmentTotal;
-                                    const segPct = Math.max(0, Math.min(100,
-                                        (progressPct / 100 - start) / (end - start) * 100));
-                                    return html`<div class="progress-seg" style="flex-grow: ${seconds}">
-                                        <div class="progress-fill" style="width: ${segPct}%"></div>
-                                    </div>`;
-                                });
-                            })()}
+                            ${segments.map((segment) => html`<div class="progress-seg" style="flex-grow: ${segment.seconds}">
+                                        <div class="progress-fill" style="width: ${segment.pct}%"></div>
+                                    </div>`)}
                         </div>
                     </div>
                 </div>
@@ -4039,6 +4199,8 @@ export class ToothbrushCard extends LitElement {
      * rules apply.
      */
     _idleView(config = this.config) {
+        // The tile says how the day stands, whatever the full card shows at rest.
+        if (this._tileShown(config)) return config.idle_view === 'today' ? 'today' : 'week';
         if (config?.tooth_style === 'none') return 'teeth';
         const view = config?.idle_view;
         return view === 'teeth' || view === 'today' ? view : 'week';
@@ -4285,6 +4447,16 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /** Days in a row brushed twice, from streak_min on. */
+    _streakText(hass, sessions, now) {
+        const streakMin = this._streakMin();
+        const streak = streakMin > 0 ? brushStreak(sessions || [], now, this._daily?.coverage || -Infinity,
+            this._daily?.from ?? -Infinity) : null;
+        return streak && streak.days >= streakMin
+            ? html` <span class="week-streak" title="${t(hass, 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
+                .replace('{n}', streak.days)}</span>` : '';
+    }
+
     /**
      * The week view in place of the teeth (idle_view: week, the default):
      * seven days, each with a morning and an evening place. A place holds
@@ -4338,13 +4510,8 @@ export class ToothbrushCard extends LitElement {
         }
         const avg = done ? Math.round(total / done) : 0;
         const today = startOfDay(now);
-        // Days in a row brushed twice, on the current week only.
-        const streakMin = this._streakMin();
-        const streak = !page && streakMin > 0
-            ? brushStreak(sessions, now, coverage, this._daily?.from ?? -Infinity) : null;
-        const streakText = streak && streak.days >= streakMin
-            ? html` <span class="week-streak" title="${t(hass, 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
-                .replace('{n}', streak.days)}</span>` : '';
+        // On the current week only.
+        const streakText = page ? '' : this._streakText(hass, sessions, now);
         const todayCol = (d, part) => d.day === today ? ` today-col ${part}` : '';
         const mark = (p) => html`<span class="week-mark ${p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''}"></span>`;
         const cell = (d, place, part) => {

@@ -151,6 +151,11 @@ export class ToothbrushCardEditor extends LitElement {
         return ['teeth', 'today'].includes(this._config.idle_view) ? this._config.idle_view : 'week';
     }
 
+    // The full card is the default and writes no key.
+    _viewChanged(value) {
+        this._valueChanged('view', value === 'tile' ? 'tile' : '');
+    }
+
     _idleViewChanged(value) {
         this._valueChanged('idle_view', value === 'teeth' || value === 'today' ? value : '');
     }
@@ -609,6 +614,18 @@ export class ToothbrushCardEditor extends LitElement {
                         .value=${this._config.device_id || ''}
                         .label=${t(this.hass, 'config_device') || 'Device'}
                         @value-changed=${this._deviceChanged}
+                    ></ha-selector>
+                </div>
+                <div class="field">
+                    <ha-selector
+                        .hass=${this.hass}
+                        .selector=${{ select: { mode: 'dropdown', options: [
+                            { value: 'card', label: t(this.hass, 'view_card') },
+                            { value: 'tile', label: t(this.hass, 'view_tile') },
+                        ] } }}
+                        .label=${t(this.hass, 'config_view')}
+                        .value=${this._config.view === 'tile' ? 'tile' : 'card'}
+                        @value-changed=${(ev) => this._viewChanged(ev.detail.value)}
                     ></ha-selector>
                 </div>
 

@@ -1856,3 +1856,61 @@ button.week-place.unsure .week-pill {
 .daily-ring.unsure { color: var(--secondary-text-color); }
 .heads-hint.heads-progress { width: auto; cursor: default; }
 .heads-progress .sync-bar { width: 100%; margin-top: 6px; }
+
+/* ---- The tile (view: tile) ----
+   One row of a sections view, 56px as Home Assistant's own tiles. What is
+   out of the ordinary colors the icon and takes the line. */
+.tile-card { box-sizing: border-box; height: 100%; min-height: 56px; position: relative; }
+.tile-card.tinted::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--accent-color); opacity: 0.12; pointer-events: none;
+}
+.tile {
+    position: relative; box-sizing: border-box; height: 100%; min-height: 54px; padding: 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tile:focus-visible, .tile-close:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: -2px; }
+.tile .header-accent.good { color: var(--tb-good); }
+.tile .header-accent.warn { color: var(--tb-warn); }
+.tile-face { width: 24px; height: 24px; fill: currentColor; }
+.tile-text { flex: 1 1 auto; min-width: 0; }
+.tile-name, .tile-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-name { font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-medium, 500); line-height: 18px; color: var(--primary-text-color); }
+.tile-line { font-size: var(--ha-font-size-s, 12px); line-height: 16px; letter-spacing: 0.2px; color: var(--secondary-text-color); }
+/* Mixed with the text color: orange and red alone are too pale to read on white. */
+.tile-line.warn { color: color-mix(in srgb, var(--tb-warn) 55%, var(--primary-text-color)); font-weight: var(--ha-font-weight-medium, 500); }
+.tile.hard .tile-line.warn, .tile.hard.active .tile-time { color: color-mix(in srgb, var(--tb-bad) 85%, var(--primary-text-color)); }
+.tile-time { flex: none; font-size: 22px; line-height: 32px; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+.tile-battery { flex: none; display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }
+.tile.good .tile-battery ha-icon { color: var(--tb-good); }
+.tile.warn .tile-battery { color: color-mix(in srgb, var(--tb-warn) 55%, var(--primary-text-color)); }
+.tile-pills { flex: none; display: flex; gap: 4px; --tb-scale: 1; }
+.tile-pills .week-place { height: 14px; }
+.tile-pills .week-pill { flex: none; width: 28px; }
+.tile-pills .week-sign { width: 12px; height: 12px; }
+.tile-pills .week-sign.minus { width: 7px; height: 2px; }
+.tile-chevron { flex: none; margin-inline-end: -2px; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
+/* With the bar: 7 + 32 + 4 + 4 + 7. The gap makes up for the smaller icon, so the text stays put. */
+.tile.with-bar { align-items: flex-start; padding-top: 6px; gap: 14px; }
+.tile.with-bar .header-accent { width: 32px; height: 32px; --mdc-icon-size: 22px; }
+.tile.with-bar .tile-text { line-height: 16px; }
+.tile.with-bar .tile-name { line-height: 17px; }
+.tile.with-bar .tile-line { line-height: 15px; }
+.tile.with-bar .tile-chevron { height: 32px; display: flex; align-items: center; margin-inline-start: -4px; }
+.tile-bar { position: absolute; inset-inline: 10px; bottom: 6px; display: flex; gap: 3px; }
+.tile-bar i { flex: 1 1 0; height: 4px; border-radius: 2px; overflow: hidden; background: var(--tb-track); }
+.tile-bar b { display: block; height: 100%; border-radius: 2px; background: var(--tb-primary); transition: width 1s linear; }
+.tile.good .tile-bar b { background: var(--tb-good); }
+.tile.warn .tile-bar b { background: var(--tb-warn); }
+.tile.hard .tile-bar b { background: var(--tb-bad); }
+.tile-close {
+    flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-inline-start: -8px; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--secondary-text-color); cursor: pointer;
+}
+.tile-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+/* Half a section: the name and one short line. */
+@container (max-width: 300px) {
+    .tile-wide, .tile .tile-chevron, .tile.with-bar .tile-chevron, .tile-pills { display: none; }
+    .tile.with-bar { gap: 10px; }
+}
