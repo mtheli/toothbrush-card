@@ -1,4 +1,6 @@
 {
+  "card_description": "电动牙刷的实时刷牙、刷牙小结和每周记录",
+  "suggestion_compact": "紧凑",
   "conn_via_charger": "通过充电座获取实时数据",
   "conn_charger_paired": "充电座已配对",
   "conn_bt_active": "通过蓝牙获取实时数据",

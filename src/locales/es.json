@@ -1,4 +1,6 @@
 {
+  "card_description": "Cepillado en directo, resumen de la sesión e historial semanal para cepillos de dientes eléctricos",
+  "suggestion_compact": "Compacta",
   "conn_via_charger": "Datos en tiempo real a través de la base de carga",
   "conn_charger_paired": "Base de carga emparejada",
   "conn_bt_active": "Datos en tiempo real a través de Bluetooth",

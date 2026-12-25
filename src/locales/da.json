@@ -1,4 +1,6 @@
 {
+  "card_description": "Børstning live, opsummering af sessionen og ugeoversigt for elektriske tandbørster",
+  "suggestion_compact": "Kompakt",
   "conn_via_charger": "Livedata via ladestationen",
   "conn_charger_paired": "Ladestation parret",
   "conn_bt_active": "Livedata via Bluetooth",

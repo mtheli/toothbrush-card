@@ -1,4 +1,6 @@
 {
+  "card_description": "Live brushing, session recap and weekly history for electric toothbrushes",
+  "suggestion_compact": "Compact",
   "conn_via_charger": "Live data via the charging station",
   "conn_charger_paired": "Charging station paired",
   "conn_bt_active": "Live data over Bluetooth",

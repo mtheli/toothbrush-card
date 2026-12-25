@@ -1,4 +1,6 @@
 {
+  "card_description": "Spazzolamento in diretta, riepilogo della sessione e cronologia settimanale per spazzolini elettrici",
+  "suggestion_compact": "Compatta",
   "conn_via_charger": "Dati in tempo reale tramite la base di ricarica",
   "conn_charger_paired": "Base di ricarica associata",
   "conn_bt_active": "Dati in tempo reale via Bluetooth",

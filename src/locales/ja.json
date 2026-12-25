@@ -1,4 +1,6 @@
 {
+  "card_description": "電動歯ブラシのブラッシングをリアルタイム表示、セッションのまとめと週間履歴",
+  "suggestion_compact": "コンパクト",
   "conn_via_charger": "充電スタンド経由のライブデータ",
   "conn_charger_paired": "充電スタンドとペアリング済み",
   "conn_bt_active": "Bluetooth 経由のライブデータ",
