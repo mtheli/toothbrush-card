@@ -1731,6 +1731,24 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 }
 .week-panel button.week-label.today,
 .week-panel .week-place.today-col { background: color-mix(in srgb, var(--tb-primary) 12%, transparent); }
+/* Picked today: the column keeps its shape and tint, the picked ground lies
+   on top of it. Rounding the place itself would cut notches in the column. */
+.week-panel .week-place.today-col.picked {
+    position: relative;
+    isolation: isolate;
+    border-radius: 0;
+}
+.week-panel .week-place.today-col.evening.picked {
+    border-radius: 0 0 var(--ha-border-radius-lg, 12px) var(--ha-border-radius-lg, 12px);
+}
+.week-panel .week-place.today-col.picked::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--ha-border-radius-lg, 12px);
+    background: var(--tb-fill);
+}
 .week-panel .week-pill {
     flex: none;
     width: 100%;
