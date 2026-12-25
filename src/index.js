@@ -3,6 +3,7 @@ import {
     deviceConfigEntries, deviceParentId,
 } from "./toothbrush-card";
 import { ToothbrushCardEditor } from "./toothbrush-card-editor";
+import { cardDescription, cardSuggestions } from "./card-picker";
 
 customElements.define('toothbrush-card', ToothbrushCard);
 customElements.define('toothbrush-card-editor', ToothbrushCardEditor);
@@ -11,7 +12,10 @@ window.customCards = window.customCards || [];
 window.customCards.push({
     type: "toothbrush-card",
     name: "Toothbrush Card",
-    description: "A custom card to display the status of your toothbrush.",
+    // Read when the picker opens: this file loads before the language is known.
+    get description() {
+        return cardDescription(document.querySelector("home-assistant")?.hass);
+    },
     preview: true,
     documentationURL: "https://github.com/mtheli/toothbrush-card",
     // Card picker suggestion (HA 2026.6+): suggest this card when the picked
@@ -27,7 +31,7 @@ window.customCards.push({
             // setConfig rejects a falsy device_id — better no suggestion
             // than one whose preview renders an error card.
             return entity.device_id
-                ? { config: { type: "custom:toothbrush-card", device_id: entity.device_id } }
+                ? cardSuggestions(hass, entity.device_id)
                 : null;
         }
         const devices = hass.devices || {};
@@ -46,7 +50,7 @@ window.customCards.push({
             (e) => candidates.has(e.device_id) && isMainStateEntity(e)
         );
         return main
-            ? { config: { type: "custom:toothbrush-card", device_id: main.device_id } }
+            ? cardSuggestions(hass, main.device_id)
             : null;
     },
 });

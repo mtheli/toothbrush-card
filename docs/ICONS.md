@@ -1,8 +1,10 @@
 # Icon & colour reference
 
 Every state icon the card can show, with its trigger condition, MDI name and
-colour value. Battery, pressure, score and brush head share one traffic-light
-palette (green `#16a34a` · amber `#d97706` · red `#dc2626` · gold `#c47f16`),
+colour. All colours use Home Assistant theme tokens, so the card adapts to
+light, dark, and custom themes just like core cards. Battery, pressure, score
+and brush head share one traffic-light palette (green `--success-color` · amber
+`--warning-color` · red `--error-color` · gold `--amber-color`),
 so the same tone always means the same thing. Intensity deliberately uses its
 own non-alarming scale — a high intensity is a chosen setting, not a warning.
 The head type stays neutral (theme text colour) for the same reason: it is
@@ -24,9 +26,9 @@ quick check is whether the bottom strip of the PNG is nothing but background.
 Erring high is free - a little background at the bottom costs nothing, a
 missing section costs a reader the thing they came for.
 
-All icons stay readable in the compact icon-only layout (card width ≤ 350 px,
-where chip labels and values are hidden): the icon shape and colour alone
-carry the state.
+All icons stay readable in the compact layout (card width ≤ 350 px, where chip
+labels are hidden and values stack below their icons): the icon shape, colour,
+and value remain legible at a glance.
 
 Both this page and the generated overview are organised by **where on the card
 an icon appears** — [header](#header), [chips and corner
@@ -83,21 +85,27 @@ glyph shows.
 
 ![Icon overview](icon-overview.png)
 
-An interactive version with copyable hex values is in
+An interactive HTML version is in
 [icon-overview.html](icon-overview.html).
 
 ## Header
+
+The round **toothbrush** at the left tells what the brush is doing: grey
+(`--state-inactive-color`) while nobody brushes, `--primary-color` during a
+session, `--error-color` while it is pressed too hard. The accent color - set as
+`accent_color`, or read from the handle's light ring - does not replace it. It
+tints the whole header, or draws a ring around the icon with
+`accent_style: icon`.
 
 The strip along the top: Bluetooth, the ESP bridge or MQTT gateway, the
 charging station and the way into the device page. These are **transport** states — they say how the
 card is hearing from the handle, never what the handle is doing, which is why
 they are the only icons that stay put while a session runs.
 
-These four are card-own SVG at 18 px, and all of them separate their states by
-weight *and* shape rather than by colour alone: the active tone and the theme
-primary can be the same blue, so colour on its own could not carry it. Full
-strength means data is actually crossing; a quieter draw means the link exists
-but is idle; a faded one means it is gone.
+These four are custom card SVGs at 20 px, and each distinguishes its states by
+both shape and colour. Active data transfer uses `--primary-color`, an
+established idle link uses `--secondary-text-color`, and a disconnected link
+fades to `--disabled-text-color`.
 
 Which of them a card shows depends on the transport, not on a setting. The
 bridge icon only exists where `philips_sonicare_ble` created the entity, and it
@@ -109,7 +117,7 @@ beside it stands for the link between handle and gateway. The charger icon
 likewise appears only once `oralb_live` reports a `charger_address`.
 
 On `philips_sonicare_ble` a card with a `person` set adds a **brush head**, the one icon here that is not
-a transport state. It is blue (`#0082fc`) while the head on the handle is that
+a transport state. It is blue (`--primary-color`) while the head on the handle is that
 person's and grey while it is not, so of several cards the one in use stands
 out in every view. The handle reads a head when it is put on; asleep, the last
 one read stands. It opens the list of that person's heads, where the same symbol
@@ -128,9 +136,10 @@ what is set. It does not say who is brushing.
 ## Chips and corner markers
 
 One reading each — battery, battery time, pressure, intensity, mode, score,
-brush head, head time, head type. In the wide layout they sit in the chip row as icon + label + value. In
-the compact layout the label and value go and the icon alone carries the state,
-either in the row or as a corner marker on the tooth diagram.
+brush head, head time, head type. In the wide layout they sit in the tile row,
+above the teeth or at the bottom, as icon + label + value. In the compact
+layout, the label is hidden and the value stacks below the icon. Corner markers
+on the tooth diagram display the same icon above its label and value.
 
 The same icon serves both places, only the size changes, so where a reading is
 placed never changes what it looks like. That is also why the two drawn
@@ -140,9 +149,9 @@ marker cannot depend on a label beside it.
 Battery time (`oralb_live` only) is the one reading whose icon never changes:
 `mdi:battery-clock`, in the colour of the battery level. The estimate of
 brushing time left has no maximum behind it, so a fill height would claim a
-proportion the sensor does not report. In the compact layout it therefore says
-only that the reading is there and how full the battery is; the minutes are in
-the wide layout's value. While the integration marks the estimate as assumed
+proportion the sensor does not report. The icon therefore indicates only that
+the reading is available and reflects the battery tier, while the remaining
+minutes appear in the value. While the integration marks the estimate as assumed
 (after a restart, and while the brush sleeps between sessions) it turns grey:
 the last known value, not a fresh one.
 
@@ -199,7 +208,7 @@ all — a kids brush has no sensor — is still judged.
 Hovering it says the card worked it out, because an opinion the card formed
 must not read as something the handle reported.
 
-All three are drawn at 34 px rather than the chips' 24 px — the star-eyes face
+All three are drawn at 32 px rather than the chips' 24 px — the star-eyes face
 collapses into plain dots below that.
 
 `show_verdict: false` empties the slot and keeps the banner. It is a plain
@@ -211,15 +220,15 @@ The face's values:
 
 | Value | Meaning | Icon | Colour |
 | --- | --- | --- | --- |
-| `special_11` | time **and** pressure fulfilled | `mdi:medal` | green `#16a34a` |
-| `special_10` | star eyes, full smile | card-own SVG | green `#16a34a` |
-| `special_6` | star eyes on an overtime run; after a Tongue Clean the full smile of `special_5` ⁽¹⁾ | card-own SVG | green `#16a34a` |
-| `special_5` | full smile, a completed run | `mdi:emoticon-happy-outline` | green `#16a34a` |
-| `special_4` | half smile | `mdi:emoticon-happy-outline` | green `#16a34a` |
-| `special_2`, `special_3` | the two neutral variants | `mdi:emoticon-neutral-outline` | amber `#d97706` |
-| `standard` | the frown, a session barely begun | `mdi:emoticon-sad-outline` | red `#dc2626` |
-| `special_9` | after a Tongue Clean: star eyes ⁽¹⁾; otherwise undecoded | card-own SVG | green `#16a34a` |
-| `special_7` … `special_9` | undecoded | `mdi:help-circle-outline` + raw value | muted `#9ca3af` |
+| `special_11` | time **and** pressure fulfilled | `mdi:medal` | green `--success-color` |
+| `special_10` | star eyes, full smile | card-own SVG | green `--success-color` |
+| `special_6` | star eyes on an overtime run; after a Tongue Clean the full smile of `special_5` ⁽¹⁾ | card-own SVG | green `--success-color` |
+| `special_5` | full smile, a completed run | `mdi:emoticon-happy-outline` | green `--success-color` |
+| `special_4` | half smile | `mdi:emoticon-happy-outline` | green `--success-color` |
+| `special_2`, `special_3` | the two neutral variants | `mdi:emoticon-neutral-outline` | amber `--warning-color` |
+| `standard` | the frown, a session barely begun | `mdi:emoticon-sad-outline` | red `--error-color` |
+| `special_9` | after a Tongue Clean: star eyes ⁽¹⁾; otherwise undecoded | card-own SVG | green `--success-color` |
+| `special_7` … `special_9` | undecoded | `mdi:help-circle-outline` + raw value | muted `--disabled-text-color` |
 
 ⁽¹⁾ An iO 10 ended Tongue Clean runs of 22 to 29 s on `special_6` with an ordinary smile on its display, and a 30 s run on `special_9` with star eyes ([#29](https://github.com/mtheli/toothbrush-card/issues/29)). So a session whose record names the mode `tongue_clean` (or `tongue_cleaning`) shows the smile for `special_6` and the star eyes for `special_9`. This follows photographed observations rather than a decoding, uses no seconds, and applies only where the record carries the mode; a face the card only watched on the display keeps the general table, where `special_9` is undecoded.
 
@@ -228,7 +237,7 @@ Six notes on the table above:
 **No gold in the face.** Gold belongs to the score, and a third accent colour
 clashes with a badge that is already green (complete) or red (stopped early).
 `special_11` and `special_10` therefore share green and are told apart by
-shape, which carries at 34 px. The score does bring gold into the same slot,
+shape, which carries at 32 px. The score does bring gold into the same slot,
 but never alongside a face — one handle, one verdict.
 
 **Only a numeric score fills the slot.** The chip can show a full gold star for
@@ -278,16 +287,15 @@ filled as far as its session ran against the routine that session was running:
 
 | Place | Drawn as | Colour |
 | --- | --- | --- |
-| complete | full pill | green `#16a34a` |
-| stopped early | filled as far as it ran, the rest pale | red `#dc2626`, rest `rgba(220,38,38,.22)` |
-| not brushed | the empty track | theme divider (`#e5e7eb`) |
+| complete | full pill | green `--success-color` at 20 % |
+| stopped early | filled as far as it ran, the rest pale | red `--error-color`, rest at 20 % |
+| not brushed | the empty track | `--disabled-color` at 55 % |
 | still to come | dashed outline | secondary text, 70 % |
 | no data that far back | dotted outline | secondary text, 50 % |
 | not clear whose session it was (`person` only) | dashed outline with a **?** | secondary text |
-| may still change hands (`person`, by order only) | dashed outline with its sign | green `#16a34a`, stopped early red `#dc2626` |
+| may still change hands (`person`, by order only) | dashed outline with its sign | green `--success-color`, stopped early red `--error-color` |
 
-A complete pill carries a white ✓, one stopped early a dash (dark red when
-it stops short of half, so it stays on the red part's contrast). The sign
+A complete pill carries a green ✓, one stopped early a red dash. The sign
 says the same as the colour, for anybody who cannot tell red from green.
 
 How hard it was brushed is a mark under the pill, so every pill keeps the
@@ -295,20 +303,19 @@ same size and nothing overlaps:
 
 | Pressure | Mark |
 | --- | --- |
-| more than `pressure_limit` (10 %) of the session too hard | amber dot `#d97706` |
+| more than `pressure_limit` (10 %) of the session too hard | amber dot `--warning-color` |
 | more than 40 % too hard | amber bar, most of the pill's width |
 | at most the limit, or not measured | none |
 
-Today's column (weekday, date and both places) is framed in the theme's
-primary colour; every other column keeps the same room for the frame, so
-nothing moves when paging. A day with more sessions than its two places
+Today's column (weekday, date, and both slots) is highlighted with a subtle
+tint of `--primary-color`. A day with more sessions than its two places
 shows `+N` beside its date.
 
 The icons around the week:
 
 | Icon | Meaning | Colour |
 | --- | --- | --- |
-| flame (`mdi:fire`) | the streak: how many days in a row both places were brushed, shown from `streak_min` days on | amber `#d97706` |
+| flame (`mdi:fire`) | the streak: how many days in a row both places were brushed, shown from `streak_min` days on | amber `--warning-color` |
 | sun, moon (card-own SVG) | the morning and the evening places | secondary text |
 | `mdi:information-outline` | opens the legend of the marks | secondary text |
 | `mdi:tooth-outline` | in the banner: opens the session with its teeth | secondary text |
@@ -360,7 +367,7 @@ The overview is generated from `@mdi/js` and the card's own SVG paths:
 ```sh
 node scripts/gen_icon_overview.mjs
 chromium --headless --screenshot=docs/icon-overview.png \
-  --window-size=1120,6620 --hide-scrollbars docs/icon-overview.html
+  --window-size=1120,6860 --hide-scrollbars docs/icon-overview.html
 ```
 
 The state conditions and palette in the script mirror the card logic in

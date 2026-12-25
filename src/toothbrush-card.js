@@ -1,4 +1,4 @@
-import { LitElement, html, svg, css, unsafeCSS } from 'lit';
+import { LitElement, html, svg, css, unsafeCSS, nothing } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
 import { MODE_ICONS, CONN_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
@@ -32,7 +32,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.47.0-beta.1";
+export const CARD_VERSION = "0.47.0-beta.2";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -181,12 +181,6 @@ export function deviceParentId(device) {
     return device?.via_device_id ?? device?.parent_device_id ?? null;
 }
 
-// Progress-bar gradient endpoints (blue → green across the full track).
-// The track is sliced into one sub-bar per sector, so each sub-bar gets
-// its slice of this gradient instead of restarting it per segment.
-const PROGRESS_GRADIENT_FROM = [0x3b, 0x82, 0xf6];
-const PROGRESS_GRADIENT_TO = [0x16, 0xa3, 0x4a];
-
 /**
  * How long a recorded session was brushed too hard, or null.
  *
@@ -225,12 +219,6 @@ function pressureSeconds(attrs) {
     if (raw === null || raw === undefined || raw === '') return null;
     const value = Number(raw);
     return Number.isFinite(value) && value >= 0 ? value : null;
-}
-
-function progressColorAt(fraction) {
-    const c = PROGRESS_GRADIENT_FROM.map((v, i) =>
-        Math.round(v + (PROGRESS_GRADIENT_TO[i] - v) * fraction));
-    return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
 // The intensity gauge sweeps 240° of a circle of radius 8.5 around (12, 13):
@@ -320,12 +308,26 @@ export function resolveAccentColor(config, hass, entityIds) {
     return readRingColor(hass, entityIds) || DEFAULT_ACCENT_COLOR;
 }
 
+// The tallest the mode list gets (max-height in the CSS) plus its gap.
+const MODE_DROPDOWN_HEIGHT = 268;
+
+/** Trigger clicks on Enter/Space for non-button role="button" elements, matching HA tile cards. */
+function pressKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target.closest('[role="button"]');
+    if (!target || target !== e.target) return;
+    e.preventDefault();
+    target.click();
+}
+
 // Placeable readings and the four corner slots — shared by the card renderer
 // and the editor so both agree on what can go where.
-// The three tier colours, as hex for anything the card paints itself.
-// Kept beside the classes rather than inline, because the glyph fill and the
-// value text have to agree on them.
-export const TIER_HEX = { green: '#16a34a', amber: '#d97706', red: '#dc2626' };
+// Theme-backed tier colours for card-rendered glyphs, matching the stylesheet tokens.
+export const TIER_COLOR = {
+    green: 'var(--success-color, #43a047)',
+    amber: 'var(--warning-color, #ffa600)',
+    red: 'var(--error-color, #db4437)',
+};
 
 
 export const LAYOUT_PROPS = ['battery', 'pressure', 'intensity', 'mode', 'score', 'brush_head', 'head_time', 'head_type', 'battery_time'];
@@ -2358,6 +2360,10 @@ export class ToothbrushCard extends LitElement {
         return 5;
     }
 
+    getGridOptions() {
+        return { columns: 12, min_columns: 6 };
+    }
+
     /**
      * Inline style for the <ha-card>, exposing the accent color plus the
      * optional tooth/active/done color overrides (issue #6). Colors left
@@ -2369,7 +2375,9 @@ export class ToothbrushCard extends LitElement {
         const accent = resolveAccentColor(c, this._hass, this._entityIds);
         let style = `--accent-color: ${accent}`;
         if (c.tooth_color) style += `; --tb-tooth-color: ${c.tooth_color}`;
-        if (c.active_color) style += `; --tb-active-color: ${c.active_color}`;
+        // A color of the user's own pulses at full strength, not at the pale
+        // range that suits the theme's primary color.
+        if (c.active_color) style += `; --tb-active-color: ${c.active_color}; --tb-pulse-from: 0.6; --tb-pulse-to: 1`;
         if (c.done_color) style += `; --tb-done-color: ${c.done_color}`;
         // Visual-area scale (issue #8): ring, timer, status, corner markers
         // and progress bar. Header and chips keep their size.
@@ -2378,6 +2386,47 @@ export class ToothbrushCard extends LitElement {
             style += `; --tb-scale: ${Math.min(2, Math.max(0.8, scale))}`;
         }
         return style;
+    }
+
+    /** Where the accent color shows: 'header', 'icon', or '' without one. */
+    _accentStyle() {
+        if (resolveAccentColor(this.config, this._hass, this._entityIds) === DEFAULT_ACCENT_COLOR) return '';
+        return this.config?.accent_style === 'icon' ? 'icon' : 'header';
+    }
+
+    /**
+     * Render a tile-style header with a tinted circular icon, title, and state line.
+     * The icon switches to primary while brushing and error on high pressure. An
+     * accent or handle light-ring color tints the header, or rings the icon with
+     * `accent_style: icon`.
+     */
+    _headerTile({ title, sub, brand = '' }, state, tone = '') {
+        const open = () => this._showMoreInfo();
+        return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon></div>
+            <div class="header-text">
+                <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
+                    title === brand ? ' ' : ' · '}<span class="header-sub">${sub}</span>` : ''}</h2>
+                ${state ? html`<span class="header-state">${state}</span>` : ''}
+            </div>
+        </div>`;
+    }
+
+    /** Format the idle header summary (e.g. "Today · 1 of 2 brushed"). */
+    _todayText(hass, sessions) {
+        const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
+        const now = Date.now();
+        // Match the day view's counting rule: a 2-session goal counts morning/evening
+        // slots; any other goal counts completed sessions directly.
+        const own = sessions.filter((s) => !s.unsure);
+        const [today] = goal === 2 ? weekSlots(own, [slotOf(now).day], now, -Infinity,
+            null, this.constructor.RECORD_CLOCK_SLACK_MS, null, this._partsOff()) : [];
+        const places = today && [today.morning, today.evening];
+        const done = places ? places.filter((p) => p.state === 'done').length
+            : sessionsOnDay(own, startOfDay(now)).length;
+        return `${t(hass, 'daily_today')} · ${t(hass, 'daily_count').replace('{n}', done)
+            // A part of the day the person does not use the brush in is not due.
+            .replace('{goal}', places ? places.filter((p) => p.due).length : goal)}`;
     }
 
     _showMoreInfo(entityId = null) {
@@ -2720,6 +2769,7 @@ export class ToothbrushCard extends LitElement {
         const headerSub = rawSub && headerTitle && rawSub.startsWith(headerTitle)
             ? rawSub.slice(headerTitle.length).trim()
             : rawSub;
+        const headerName = { title: headerTitle, sub: headerSub, brand: manufacturer };
 
         // Read sensor states
         const numSectorsFromEntity = entityIds.number_of_sectors
@@ -3137,13 +3187,9 @@ export class ToothbrushCard extends LitElement {
             return html`
                 <ha-card style="${this._cardStyle()}">
                     ${config.show_header === false ? '' : html`
-                    <div class="card-header">
-                        <div class="header-title">
-                            <div class="header-accent"></div>
-                            <h2>${headerTitle}</h2>
-                            ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
-                        </div>
-                        <div class="header-icons">
+                    <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
+                        ${this._headerTile(headerName, '')}
+                        <div class="header-icons" @keydown=${pressKey}>
                             <svg class="conn-icon ${initBtConnected && syncing ? 'active' : ''} ${initBtConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor">
                                 <title>${!initBtConnected ? t(hass, 'conn_bt_disconnected')
                                     : syncing ? t(hass, 'conn_bt_reading') : t(hass, 'conn_bt_connected')}</title>
@@ -3151,18 +3197,18 @@ export class ToothbrushCard extends LitElement {
                                     : syncing ? CONN_ICONS.bluetooth_settings : CONN_ICONS.bluetooth}"/>
                             </svg>
                             ${entityIds.esp_bridge_alive ? html`
-                            <svg class="conn-icon ${espConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor"
+                            <svg class="conn-icon ${espConnected ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
                                  @click="${() => this._showMoreInfo(entityIds.esp_bridge_alive)}">
                                 <title>${espConnected ? t(hass, 'conn_bridge_online') : t(hass, 'conn_bridge_offline')}</title>
                                 <path d="${espConnected ? CONN_ICONS.network : CONN_ICONS.network_off}"/>
                             </svg>` : ''}
                             ${entityIds.gateway_online ? html`
-                            <svg class="conn-icon ${gatewayOnline ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor"
+                            <svg class="conn-icon ${gatewayOnline ? '' : 'disconnected'}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
                                  @click="${() => this._showMoreInfo(entityIds.gateway_online)}">
                                 <title>${gatewayOnline ? t(hass, 'conn_gateway_online') : t(hass, 'conn_gateway_offline')}</title>
                                 <path d="${gatewayOnline ? CONN_ICONS.gateway : CONN_ICONS.gateway_off}"/>
                             </svg>` : ''}
-                            <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none"
+                            <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none" role="button" tabindex="0"
                                  @click="${() => this._showDeviceInfo()}">
                                 <title>${t(hass, 'conn_device_info')}</title>
                                 <circle cx="12" cy="5" r="1.5"/>
@@ -3177,7 +3223,7 @@ export class ToothbrushCard extends LitElement {
                             <div class="init-ring init-ring-2"></div>
                             <div class="init-ring init-ring-3"></div>
                             <div class="init-bt ${syncing ? 'init-sync' : ''}">
-                                <svg viewBox="0 0 24 24" fill="var(--primary-color, #3b82f6)">
+                                <svg viewBox="0 0 24 24" fill="var(--primary-color, #009ac7)">
                                     <path d="${syncing ? CONN_ICONS.sync
                                         : 'M14.5 12.5l4-4-5.5-5.5v8.5l-4-4-1.5 1.5 5 5-5 5 1.5 1.5 4-4v8.5l5.5-5.5z'}"/>
                                 </svg>
@@ -3455,7 +3501,7 @@ export class ToothbrushCard extends LitElement {
         const scoreState = entityIds.score ? hass.states[entityIds.score]?.state : null;
         const scoreAvailable = scoreState && scoreState !== 'unavailable' && scoreState !== 'unknown';
         // Star shape and colour both step with the score so the icon still
-        // reads in the compact icon-only layout (non-numeric scores keep the
+        // reads in the compact layout (non-numeric scores keep the
         // neutral full gold star).
         const scoreNum = parseFloat(scoreState);
         const scoreTier = !scoreAvailable || isNaN(scoreNum) || scoreNum >= 85 ? 2
@@ -3504,25 +3550,22 @@ export class ToothbrushCard extends LitElement {
             this._verdictOf(hass, rec, targetDuration, showVerdict, showAborted);
 
         // Brush head type (issue #13): the type sensor carries the short
-        // family name and the family letter (the A in "A3") as attributes —
-        // one source for every head type. Integrations without them get the
-        // full formatted enum text (two-line) and no compact letter. Hidden
-        // while no head is attached (state unknown), matching the wear
+        // family name as an attribute - one source for every head type.
+        // Integrations without it get the full formatted enum text (two-line).
+        // Hidden while no head is attached (state unknown), matching the wear
         // reading.
         const headTypeState = entityIds.brushhead_type ? hass.states[entityIds.brushhead_type] : null;
         const headTypeAttrs = headTypeState?.attributes || {};
         // A head not on the handle has its kind from the list, which spells
         // family and letter as one: "Clean (C)".
         const myType = headOnHandle ? null
-            : /^(.*?)(?: \((\w)\))?$/.exec(this._headTypeName(hass, myHead?.type));
+            : /^(.*?)(?: \(\w\))?$/.exec(this._headTypeName(hass, myHead?.type));
         const headTypeLabel = myType ? myType[1] || null : headTypeState
                 && headTypeState.state !== 'unavailable' && headTypeState.state !== 'unknown'
             ? (headTypeAttrs.family_name
                 || (hass.formatEntityState ? hass.formatEntityState(headTypeState) : headTypeState.state))
             : null;
         const headTypeWrap = headTypeLabel && !myType && !headTypeAttrs.family_name;
-        const headTypeLetter = headTypeLabel
-            ? (myType ? myType[2] : headTypeAttrs.family_letter) || null : null;
         // Quieter while it is not on the handle, in the colour of its wear.
         const headAway = headOnHandle ? '' : 'head-away';
         const headTitle = headOnHandle ? '' : t(hass, 'heads_off_handle');
@@ -3548,13 +3591,13 @@ export class ToothbrushCard extends LitElement {
         const bhSteps = brushheadPct > 75 ? 4 : brushheadPct > 50 ? 3 : brushheadPct > 25 ? 2 : 1;
         const bhClipY = 30 - bhSteps * 7.5;
         const bhColor = this._getBrushheadColor(brushheadWear);
-        const bhFillHex = TIER_HEX[bhColor];
+        const bhFill = TIER_COLOR[bhColor];
         // Both shapes of the head glyph, told apart by what fills it. The wear
         // reading fills to its percentage; a countdown fills to its tier,
         // because Oral-B reports no lifetime total to take a proportion of.
-        // `fillHex` of null would draw the bare capsule, which nothing asks
+        // `fill` of null would draw the bare capsule, which nothing asks
         // for: an unfilled glyph reads as a worn head.
-        const headSvg = (fillHex = bhFillHex, steps = bhSteps) => html`
+        const headSvg = (fill = bhFill, steps = bhSteps) => html`
             <svg viewBox="0 0 24 30" class="brushhead-svg">
                 <defs>
                     <clipPath id="bh-fill-${this._bhClipId}-${steps}">
@@ -3562,7 +3605,7 @@ export class ToothbrushCard extends LitElement {
                     </clipPath>
                 </defs>
                 <path d="M11,5 C11,1.5 13,0 15.5,0 C18,0 20,1.5 20,5 L20,25 C20,28.5 18,30 15.5,30 C13,30 11,28.5 11,25 Z" fill="none" stroke="var(--secondary-text-color, #888)" stroke-width="2"/>
-                <path d="M11,5 C11,1.5 13,0 15.5,0 C18,0 20,1.5 20,5 L20,25 C20,28.5 18,30 15.5,30 C13,30 11,28.5 11,25 Z" fill="${fillHex || 'none'}" opacity="0.8" clip-path="url(#bh-fill-${this._bhClipId}-${steps})"/>
+                <path d="M11,5 C11,1.5 13,0 15.5,0 C18,0 20,1.5 20,5 L20,25 C20,28.5 18,30 15.5,30 C13,30 11,28.5 11,25 Z" fill="${fill || 'none'}" opacity="0.8" clip-path="url(#bh-fill-${this._bhClipId}-${steps})"/>
                 <line x1="10.5" y1="4" x2="3" y2="4" stroke="var(--secondary-text-color, #888)" stroke-width="1.7"/>
                 <line x1="10.5" y1="8" x2="2.5" y2="8" stroke="var(--secondary-text-color, #888)" stroke-width="1.7"/>
                 <line x1="10.5" y1="12" x2="3" y2="12" stroke="var(--secondary-text-color, #888)" stroke-width="1.7"/>
@@ -3609,8 +3652,8 @@ export class ToothbrushCard extends LitElement {
         // empty, which would read as a spent one.
         const countdownSteps = { green: 3, amber: 2, red: 1 };
         const headGlyph = () => (headIsCountdown
-            ? headSvg(TIER_HEX[daysColor], countdownSteps[daysColor])
-            : headSvg(bhFillHex));
+            ? headSvg(TIER_COLOR[daysColor], countdownSteps[daysColor])
+            : headSvg(bhFill));
         const headAvailable = headIsCountdown || brushheadPct !== null;
 
         // A property rendered as a full chip. Returns '' when the reading is
@@ -3619,40 +3662,39 @@ export class ToothbrushCard extends LitElement {
             switch (prop) {
                 case 'battery':
                     if (!entityIds.battery) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.battery)}">
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityIds.battery)}">
                         <div class="chip-icon ${batteryColor}"><ha-icon icon="${batteryIconName}"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_battery')}</span>
                         <div class="chip-value ${batteryColor}">${batteryUnavailable ? '–' : html`${batteryLevel}%`}</div>
                     </div>`;
                 case 'pressure':
                     if (!pressureEntity) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(pressureEntity)}">
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(pressureEntity)}">
                         ${this._pressureBars(pressureClass)}
                         <span class="chip-label">${t(hass, 'chip_pressure')}</span>
                         <div class="chip-value ${pressureColor}">${displayPressure}</div>
                     </div>`;
                 case 'intensity':
                     if (!intensityEntity) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(intensityEntity)}">
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(intensityEntity)}">
                         <div class="chip-icon ${intensityColor}">${this._intensityDial(intensity)}</div>
                         <span class="chip-label">${t(hass, 'chip_intensity')}</span>
                         <div class="chip-value ${intensityColor}">${displayIntensity}</div>
                     </div>`;
                 case 'mode':
                     if (!entityIds.mode && !entityIds.mode_select) return '';
-                    return html`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" @click="${() => this._handleModeChipClick()}">
+                    return html`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" role="button" tabindex="0" @click="${(e) => this._handleModeChipClick(e)}">
                         <div class="chip-icon ${modeUnavailable ? 'muted' : 'blue'}"><ha-icon icon="${modeIcon}"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_mode')}</span>
                         <div class="chip-value ${modeUnavailable ? '' : 'blue'}">${modeLabel}${canSelectMode ? html`<span class="mode-caret"> ▾</span>` : ''}</div>
-                        ${canSelectMode ? html`<ha-icon class="chip-select-hint" icon="mdi:chevron-down"></ha-icon>` : ''}
                         ${this._showModeDropdown && canSelectMode ? html`
                             <div class="dropdown-backdrop" @click="${(e) => {
                                 e.stopPropagation();
                                 this._closeModeDropdown();
                             }}"></div>
-                            <div class="mode-dropdown">
+                            <div class="mode-dropdown${this._modeDropdownUp ? ' up' : ''}">
                                 ${modeOptions.map(opt => html`
-                                    <div class="mode-option ${opt === mode ? 'active' : ''}"
+                                    <div class="mode-option ${opt === mode ? 'active' : ''}" role="button" tabindex="0"
                                          @click="${(e) => { e.stopPropagation(); this._selectMode(opt); }}">
                                         <ha-icon icon="${this._getModeIcon(opt)}"></ha-icon>
                                         <span>${this._getModeLabel(opt)}</span>
@@ -3663,41 +3705,36 @@ export class ToothbrushCard extends LitElement {
                     </div>`;
                 case 'score':
                     if (!scoreAvailable) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.score)}">
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityIds.score)}">
                         <div class="chip-icon ${scoreColor}"><ha-icon icon="${scoreIcon}"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_score')}</span>
                         <div class="chip-value ${scoreColor}">${scoreState}</div>
                     </div>`;
                 case 'brush_head':
                     if (!headAvailable) return '';
-                    return html`<div class="chip ${headAway}" title="${headTitle}" @click="${() => showHead(headEntity)}">
+                    return html`<div class="chip ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${() => showHead(headEntity)}">
                         <div class="chip-icon">${headGlyph()}</div>
                         <span class="chip-label">${headLabel}</span>
-                        <div class="chip-value ${headColor}">${headShown}</div>
+                        <div class="chip-value prose ${headColor}">${headShown}</div>
                     </div>`;
                 case 'head_time':
                     if (refillHours === null) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.refill_brushing_time)}">
-                        <div class="chip-icon">${headSvg(TIER_HEX[hoursColor], countdownSteps[hoursColor])}</div>
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityIds.refill_brushing_time)}">
+                        <div class="chip-icon">${headSvg(TIER_COLOR[hoursColor], countdownSteps[hoursColor])}</div>
                         <span class="chip-label">${t(hass, 'chip_head_time')}</span>
                         <div class="chip-value prose ${hoursColor}">${hoursValue}</div>
                     </div>`;
                 case 'battery_time':
                     if (batteryMinutes === null) return '';
-                    return html`<div class="chip" @click="${() => this._showMoreInfo(entityIds.battery_time)}">
+                    return html`<div class="chip" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityIds.battery_time)}">
                         <div class="chip-icon ${batteryTimeColor}"><ha-icon icon="mdi:battery-clock"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_battery_time')}</span>
                         <div class="chip-value prose ${batteryTimeColor}">${batteryTimeValue}</div>
                     </div>`;
                 case 'head_type':
                     if (!headTypeLabel) return '';
-                    // In the icon-only compact layout the family letter takes
-                    // the icon's place, so the chip still tells the type.
-                    return html`<div class="chip ${headAway}" title="${headTitle}" @click="${() => showHead(entityIds.brushhead_type)}">
-                        <div class="chip-icon ${headTypeLetter ? 'has-letter' : ''}">
-                            <ha-icon icon="mdi:toothbrush"></ha-icon>
-                            ${headTypeLetter ? html`<span class="head-type-letter">${headTypeLetter}</span>` : ''}
-                        </div>
+                    return html`<div class="chip named ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${() => showHead(entityIds.brushhead_type)}">
+                        <div class="chip-icon"><ha-icon icon="mdi:toothbrush"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_head_type')}</span>
                         <div class="chip-value prose ${headTypeWrap ? 'wrap' : ''}">${headTypeLabel}</div>
                     </div>`;
@@ -3712,7 +3749,7 @@ export class ToothbrushCard extends LitElement {
             const cls = POS_CLASS[pos];
             if (prop === 'brush_head') {
                 if (!headAvailable) return '';
-                return html`<div class="card-corner ${cls} brushhead-indicator ${headAway}" title="${headTitle}" @click="${() => showHead(headEntity)}">
+                return html`<div class="card-corner ${cls} brushhead-indicator ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${() => showHead(headEntity)}">
                     ${headGlyph()}
                     <span class="corner-lbl">${headLabel}</span>
                     <span class="corner-val ${headColor}">${headShown}</span>
@@ -3720,14 +3757,14 @@ export class ToothbrushCard extends LitElement {
             }
             if (prop === 'head_time') {
                 if (refillHours === null) return '';
-                return html`<div class="card-corner ${cls} brushhead-indicator" @click="${() => this._showMoreInfo(entityIds.refill_brushing_time)}">
-                    ${headSvg(TIER_HEX[hoursColor], countdownSteps[hoursColor])}
+                return html`<div class="card-corner ${cls} brushhead-indicator" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityIds.refill_brushing_time)}">
+                    ${headSvg(TIER_COLOR[hoursColor], countdownSteps[hoursColor])}
                     <span class="corner-lbl">${t(hass, 'chip_head_time')}</span>
                     <span class="corner-val ${hoursColor}">${hoursValue}</span>
                 </div>`;
             }
             const marker = (entityId, icon, colorClass, label, value, open = () => this._showMoreInfo(entityId), extra = '', title = '') => html`
-                <div class="card-corner ${cls} ${extra}" title="${title}" @click="${open}">
+                <div class="card-corner ${cls} ${extra}" title="${title}" role="button" tabindex="0" @click="${open}">
                     <ha-icon class="corner-ico ${colorClass}" icon="${icon}"></ha-icon>
                     <span class="corner-lbl">${label}</span>
                     <span class="corner-val ${colorClass}">${value}</span>
@@ -3735,7 +3772,7 @@ export class ToothbrushCard extends LitElement {
             // Same marker, but for the readings the card draws itself rather
             // than picking from MDI.
             const glyphMarker = (entityId, glyph, colorClass, label, value) => html`
-                <div class="card-corner ${cls}" @click="${() => this._showMoreInfo(entityId)}">
+                <div class="card-corner ${cls}" role="button" tabindex="0" @click="${() => this._showMoreInfo(entityId)}">
                     <span class="corner-ico ${colorClass}">${glyph}</span>
                     <span class="corner-lbl">${label}</span>
                     <span class="corner-val ${colorClass}">${value}</span>
@@ -3772,31 +3809,53 @@ export class ToothbrushCard extends LitElement {
         };
 
         const chipEls = layout.chips.map(chipEl).filter(x => x !== '');
-        // Top corners overlay the visual area (absolute); bottom corners render
-        // in-flow inside the status row so they stay on the status-text line.
-        const topCornerEls = ['top_left', 'top_right']
-            .filter(pos => layout.corners[pos])
-            .map(pos => cornerEl(pos, layout.corners[pos]))
-            .filter(x => x !== '');
-        const bottomLeftEl = layout.corners.bottom_left ? cornerEl('bottom_left', layout.corners.bottom_left) : '';
-        const bottomRightEl = layout.corners.bottom_right ? cornerEl('bottom_right', layout.corners.bottom_right) : '';
+        const [topLeftEl, topRightEl, bottomLeftEl, bottomRightEl] =
+            ['top_left', 'top_right', 'bottom_left', 'bottom_right']
+                .map(pos => layout.corners[pos] ? cornerEl(pos, layout.corners[pos]) : '');
 
         const showHeader = config.show_header !== false;
+        // Surface high-pressure warnings simultaneously in the header, around the
+        // teeth, and at the timer for at-a-glance visibility while brushing.
+        const pressingHard = active && !!pressureEntity && pressureClass === 'p-high';
+        // Show active brush status in the header, or today's progress while idle
+        // (unless the today view already displays it as its own heading).
+        const todayOnScreen = dailyView && !showCharging && !this._dayAll && this._idleView(config) !== 'week';
+        const restingNow = ['idle', 'standby', 'off', 'sleeping', 'sleep', 'charging', 'charge',
+            'shutdown', 'background'].includes(String(statusSlug).toLowerCase());
+        const headerState = !active && restingNow && dailySessions !== null && !todayOnScreen
+            ? this._todayText(hass, dailySessions)
+            : pressingHard ? `${displayStatus} · ${t(hass, 'week_legend_high')}` : displayStatus;
+        // Show the active zone above the timer, falling back to brush status when the header is hidden.
+        // Too much pressure colors the zone red and is named in the header, so the
+        // zone stays readable; without either of the two the warning stands here.
+        const zoneText = pressingHard && !(sectorLabel && showHeader)
+            ? [sectorLabel, t(hass, 'week_legend_high')].filter(Boolean).join(': ')
+            : sectorLabel || (showHeader ? '' : displayStatus);
+        const timer = html`
+            ${zoneText ? html`<span class="zone-label ${pressingHard ? 'hard' : isSuccess ? 'complete' : ''}">${zoneText}</span>` : ''}
+            <div class="timer-display" title="${t(hass, 'session')}">
+                ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
+            </div>
+            <span class="timer-target">${touchUp
+                // Not beside the target: "/ 2:00 + 0:35" reads as a target of 2:35.
+                ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>`
+                : recapTarget > 0 ? `/ ${this._formatTime(recapTarget)}` : ''}</span>`;
+        const openDuration = () => this._showMoreInfo(entityIds.duration);
         // 'none' drops the tooth ring for a large standalone timer (compact
         // panel setups); anything else renders the classic teeth graphic.
         const showTeeth = config.tooth_style !== 'none';
+        // Chips: configurable via layout.chips (omitted when empty).
+        const chipsOnTop = config.chips_position !== 'bottom';
+        const chipsRow = chipEls.length ? html`
+                <div class="chips-row${chipsOnTop ? '' : ' at-bottom'}${chipEls.length === 4 ? ' four-chips' : ''}" @keydown=${pressKey}>${chipEls}</div>` : '';
 
         return html`
-            <ha-card class="${readsEnglish(hass) ? 'title-case' : ''}" style="${this._cardStyle()}">
+            <ha-card class="${readsEnglish(hass) ? 'title-case' : ''}" style="${this._cardStyle()}" ?data-resting=${!active}>
                 <!-- Header -->
                 ${showHeader ? html`
-                <div class="card-header">
-                    <div class="header-title">
-                        <div class="header-accent"></div>
-                        <h2>${headerTitle}</h2>
-                        ${headerSub ? html`<span class="header-sub">${headerSub}</span>` : ''}
-                    </div>
-                    <div class="header-icons">
+                <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
+                    ${this._headerTile(headerName, headerState, pressingHard ? 'active hard' : active ? 'active' : '')}
+                    <div class="header-icons" @keydown=${pressKey}>
                         ${headPerson ? this._headButton(hass, person) : person ? this._orderButton(hass) : ''}
                         <svg class="conn-icon ${btActive || btReading ? 'active' : ''} ${!btConnected ? 'disconnected' : ''}"
                              viewBox="0 0 24 24" fill="currentColor">
@@ -3813,14 +3872,14 @@ export class ToothbrushCard extends LitElement {
                                 : CONN_ICONS.bluetooth}"/>
                         </svg>
                         ${hasCharger ? html`
-                        <svg class="conn-icon ${viaCharger ? 'active' : ''}" viewBox="0 0 24 24" fill="currentColor"
+                        <svg class="conn-icon ${viaCharger ? 'active' : ''}" viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
                              @click="${() => this._showMoreInfo(entityIds.base_entity)}">
                             <title>${viaCharger ? t(hass, 'conn_via_charger') : t(hass, 'conn_charger_paired')}</title>
                             <path d="${CONN_ICONS.charger}"/>
                         </svg>` : ''}
                         ${entityIds.esp_bridge_alive ? html`
                         <svg class="conn-icon ${espConnected && btActive ? 'active' : ''} ${espConnected ? '' : 'disconnected'}"
-                             viewBox="0 0 24 24" fill="currentColor"
+                             viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
                              @click="${() => this._showMoreInfo(entityIds.esp_bridge_alive)}">
                             <title>${!espConnected ? t(hass, 'conn_bridge_offline')
                                 : btActive ? t(hass, 'conn_bridge_active')
@@ -3831,7 +3890,7 @@ export class ToothbrushCard extends LitElement {
                         </svg>` : ''}
                         ${entityIds.gateway_online ? html`
                         <svg class="conn-icon ${gatewayOnline && btConnected && btActive ? 'active' : ''} ${gatewayOnline ? '' : 'disconnected'}"
-                             viewBox="0 0 24 24" fill="currentColor"
+                             viewBox="0 0 24 24" fill="currentColor" role="button" tabindex="0"
                              @click="${() => this._showMoreInfo(entityIds.gateway_online)}">
                             <title>${!gatewayOnline ? t(hass, 'conn_gateway_offline')
                                 : btConnected && btActive ? t(hass, 'conn_gateway_active')
@@ -3840,7 +3899,7 @@ export class ToothbrushCard extends LitElement {
                                 : btConnected && btActive ? CONN_ICONS.gateway_active
                                 : CONN_ICONS.gateway}"/>
                         </svg>` : ''}
-                        <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none"
+                        <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none" role="button" tabindex="0"
                              @click="${() => this._showDeviceInfo()}">
                             <title>${t(hass, 'conn_device_info')}</title>
                             <circle cx="12" cy="5" r="1.5"/>
@@ -3855,8 +3914,7 @@ export class ToothbrushCard extends LitElement {
                 ${person ? this._orderHint(hass, person) : ''}
                 ${person && !headPerson ? this._orderPanel(hass) : ''}
 
-                <!-- Chips: configurable via layout.chips (omitted when empty) -->
-                ${chipEls.length ? html`<div class="chips-row${chipEls.length === 4 ? ' four-chips' : ''}">${chipEls}</div>` : ''}
+                ${chipsOnTop ? chipsRow : ''}
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
@@ -3868,36 +3926,30 @@ export class ToothbrushCard extends LitElement {
                             !!(entityIds.pressure_state || entityIds.pressure))
                         : this._renderDailyPanel(hass, dailySessions, sectorOrder.length))
                     : showTeeth ? html`
-                    <div class="tooth-wrap">
-                        ${ToothSVG(sectorClassData, numSectors)}
-                        <div class="center-info">
-                            <span class="session-label">${t(hass, 'session')}</span>
-                            <div class="timer-display ${active ? 'active' : ''}"
-                                 @click="${() => this._showMoreInfo(entityIds.duration)}">
-                                ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
-                            </div>
-                            ${touchUp ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>` : ''}
+                    <div class="stage" @keydown=${pressKey}>
+                        <div class="tooth-wrap ${isSuccess ? 'complete' : ''} ${pressingHard ? 'hard' : ''}">
+                            ${ToothSVG(sectorClassData, numSectors)}
+                            <div class="center-info" role="button" tabindex="0" @click=${openDuration}>${timer}</div>
                         </div>
+                        ${topLeftEl}${topRightEl}${bottomLeftEl}${bottomRightEl}
                     </div>` : html`
-                    <div class="center-info standalone" @click="${() => this._showMoreInfo(entityIds.duration)}">
-                        <span class="session-label">${t(hass, 'session')}</span>
-                        <div class="timer-display ${active ? 'active' : ''}">
-                            ${this._formatTime(touchUp ? touchUp.first : displayDuration)}
-                        </div>
-                        ${touchUp ? html`<span class="timer-touchup">+ ${this._formatTime(touchUp.rest)}</span>` : ''}
+                    <div class="stage standalone" @keydown=${pressKey}>
+                        <div>${topLeftEl}${bottomLeftEl}</div>
+                        <div class="center-info standalone" role="button" tabindex="0" @click=${openDuration}>${timer}</div>
+                        <div>${topRightEl}${bottomRightEl}</div>
                     </div>`}
 
-                    ${restingStatus && !bottomLeftEl && !bottomRightEl ? '' : html`<div class="status-row">
+                    ${/* Under the day views: the bottom markers, and without a
+                         header a status that is out of the ordinary. */''}
+                    ${(dailyView || showCharging) && (bottomLeftEl || bottomRightEl || !showHeader && !restingStatus) ? html`
+                    <div class="status-row" @keydown=${pressKey}>
                         <div>${bottomLeftEl}</div>
-                        ${restingStatus ? html`<div></div>` : html`<div class="status-text-wrap" @click="${() => this._showMoreInfo(entityIds.base_entity)}">
-                            <div class="status-main ${active ? 'active' : ''}">${displayStatus}</div>
-                            ${sectorLabel ? html`<div class="status-sub">${sectorLabel}</div>` : ''}
-                        </div>`}
+                        <div class="status-main">${showHeader || restingStatus ? '' : displayStatus}</div>
                         <div>${bottomRightEl}</div>
-                    </div>`}
+                    </div>` : ''}
 
-                    <div class="progress-wrap ${active || isSuccess || showAborted ? 'visible' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
-                        <div class="progress-track">
+                    <div class="progress-wrap ${active || isSuccess || showAborted ? 'visible' : ''} ${isSuccess ? 'complete' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}">
                             ${(() => {
                                 // Same time-based fill as before, sliced into one
                                 // sub-bar per step so the boundaries are visible -
@@ -3910,21 +3962,13 @@ export class ToothbrushCard extends LitElement {
                                     const end = elapsedShare / segmentTotal;
                                     const segPct = Math.max(0, Math.min(100,
                                         (progressPct / 100 - start) / (end - start) * 100));
-                                    const fill = `width: ${segPct}%; background: linear-gradient(90deg, ${progressColorAt(start)}, ${progressColorAt(start + (end - start) * segPct / 100)})`;
                                     return html`<div class="progress-seg" style="flex-grow: ${seconds}">
-                                        <div class="progress-fill" style="${fill}"></div>
+                                        <div class="progress-fill" style="width: ${segPct}%"></div>
                                     </div>`;
                                 });
                             })()}
                         </div>
-                        <div class="progress-labels">
-                            <span>${sectorLabel || ''}</span>
-                            <span>${recapTarget > 0 ? html`${this._formatTime(touchUp ? touchUp.first : displayDuration)} / ${this._formatTime(recapTarget)}${touchUp ? ` + ${this._formatTime(touchUp.rest)}` : ''}` : ''}</span>
-                            <span>${progressPct}%</span>
-                        </div>
                     </div>
-
-                    ${dailyView ? '' : topCornerEls}
                 </div>
 
                 <!-- Day views: the newest session's banner -->
@@ -3937,6 +3981,7 @@ export class ToothbrushCard extends LitElement {
                             @click=${() => this._dismissHold()}>&times;</button>` : ''}
                     <div class="done-body ${recapFace || recapScore ? '' : 'text-only'} ${dailyEnabled && showRecap ? 'tap' : ''}"
                          title="${dailyEnabled && showRecap ? t(hass, this._idleView(config) === 'week' ? 'week_back' : 'daily_back') : ''}"
+                         role=${dailyEnabled && showRecap ? 'button' : nothing} tabindex=${dailyEnabled && showRecap ? 0 : nothing} @keydown=${pressKey}
                          @click=${dailyEnabled && showRecap ? () => this._closeDailySession() : null}>
                         ${recapFace ? html`
                         <div class="done-face">
@@ -3974,12 +4019,14 @@ export class ToothbrushCard extends LitElement {
                                 .replace('{x}', Math.min(numSectors || 4, Math.floor(
                                     displayDuration / (recapTarget / (numSectors || 4)))))
                                 .replace('{y}', numSectors || 4)}${recapPressure}${recapReading}</span>` : html`
-                            <p><span title="${completedSourceLabel}">&#10003; ${t(hass, 'done_title')}</span>${completedAgo
+                            <p><span title="${completedSourceLabel}">${recapFace || recapScore ? '' : html`&#10003; `}${t(hass, 'done_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
                             <span>${t(hass, numSectors === 6 ? 'done_sextants' : 'done_quadrants')}${recapPressure}${recapReading}</span>`}
                         </div>
                     </div>
                 </div>
+
+                ${chipsOnTop ? '' : chipsRow}
             </ha-card>
         `;
     }
@@ -4003,7 +4050,8 @@ export class ToothbrushCard extends LitElement {
         ];
         const label = full ? t(hass, 'charging_full') : t(hass, 'status_charging');
         return html`
-            <div class="charging-wrap ${full ? 'full' : ''}" @click=${() => {
+            <div class="charging-wrap ${full ? 'full' : ''}" role="button" tabindex="0" aria-label="${label}: ${pct}%"
+                @keydown=${pressKey} @click=${() => {
                 this._chargingDismissed = true;
                 this.requestUpdate();
             }}>
@@ -4135,7 +4183,7 @@ export class ToothbrushCard extends LitElement {
                 ? formatClock(hass, p.session.endedAt)
                 : t(hass, p.state === 'off' ? 'order_off' : p.state === 'open' ? 'week_place_open'
                     : p.state === 'missed' ? 'week_place_missed' : 'week_place_unknown')}${p.count > 1
-                ? html` <span class="daily-extra" role="button" title="${t(hass, 'day_all_open')}"
+                ? html` <span class="daily-extra" role="button" tabindex="0" title="${t(hass, 'day_all_open')}" @keydown=${pressKey}
                     @click=${(e) => { e.stopPropagation(); this._showDayAll(day); }}>+${p.count - 1}</span>` : ''}</span>`;
             if (!p.session) {
                 return html`<div class="daily-slot ${p.state}" title="${t(hass, part)}">${ring(null)}${label}</div>`;
@@ -4493,7 +4541,7 @@ export class ToothbrushCard extends LitElement {
             // not tell apart by red and green alone.
             const sign = v.full
                 ? html`<svg class="week-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${CHECK_PATH}"/></svg>`
-                : html`<span class="week-sign minus ${fill < 50 ? 'dark' : ''}"></span>`;
+                : html`<span class="week-sign minus"></span>`;
             return html`<button class="${this._isPicked(s) ? 'week-place done picked' : 'week-place done'}${todayCol(d, part)}" @click=${() => this._pickSession(s)}
                     title="${label} · ${formatClock(hass, s.endedAt)} · ${this._durationText(s)}${p === undefined ? ''
                         : ` · ${t(hass, p === 'high' ? 'week_pressure_high' : p === 'firm' ? 'week_pressure_firm' : p === 'normal'
@@ -4603,7 +4651,7 @@ export class ToothbrushCard extends LitElement {
                     <ha-icon class="done-score ${recapScore.color}" icon="${recapScore.icon}"></ha-icon>
                     <span class="done-face-value ${recapScore.color}">${recapScore.value}</span></div>` : ''}
                 <div class="done-text">
-                    <p><span>${aborted ? t(hass, 'aborted_title') : html`&#10003; ${t(hass, 'done_title')}`}</span>
+                    <p><span>${aborted ? t(hass, 'aborted_title') : html`${recapFace || recapScore ? '' : html`&#10003; `}${t(hass, 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
                     <span>${this._durationText(last)} · ${zonesText}${recapPressure
                         || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}${last.tentative ? ` · ${t(hass, 'order_tentative')}` : ''}</span>
@@ -4836,7 +4884,7 @@ export class ToothbrushCard extends LitElement {
         return translated !== key ? translated : mode.replace(/_/g, ' ');
     }
 
-    _handleModeChipClick() {
+    _handleModeChipClick(e) {
         const entityIds = this._entityIds;
         const hass = this._hass;
         if (!hass || !entityIds) return;
@@ -4850,6 +4898,10 @@ export class ToothbrushCard extends LitElement {
 
         if (canSelect) {
             this._showModeDropdown = !this._showModeDropdown;
+            // Opens downward, and upward only where there is more room for it.
+            const chip = e?.currentTarget?.getBoundingClientRect?.();
+            const below = chip ? window.innerHeight - chip.bottom : 0;
+            this._modeDropdownUp = !!chip && below < MODE_DROPDOWN_HEIGHT && chip.top > below;
             this.requestUpdate();
         } else {
             this._showMoreInfo(entityIds.mode || entityIds.mode_select);

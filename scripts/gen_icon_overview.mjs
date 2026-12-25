@@ -10,7 +10,7 @@
 //
 // Usage:  node scripts/gen_icon_overview.mjs
 // PNG:    chromium --headless --screenshot=docs/icon-overview.png \
-//           --window-size=1120,6620 --hide-scrollbars docs/icon-overview.html
+//           --window-size=1120,6860 --hide-scrollbars docs/icon-overview.html
 //         The height has to cover the whole page - Chrome captures exactly the
 //         window - so it grows with the reference. See docs/ICONS.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
@@ -55,12 +55,13 @@ for (const key of ['FIRE_PATH', 'SUN_PATH', 'MOON_PATH', 'INFO_PATH']) {
     own[key] = cardJs.match(new RegExp(`const ${key} = '([^']+)'`))[1];
 }
 
-// Card palette (chip colour classes)
+// Card palette (chip colour classes): Home Assistant theme tokens, rendered
+// here with their default light theme values.
 const C = {
-    green: '#16a34a', amber: '#d97706', red: '#dc2626', gold: '#c47f16',
-    blue: '#2563eb', muted: '#9ca3af',
-    intLow: '#0891b2', intMed: '#7c3aed', intHigh: '#db2777',
-    primary: '#3b82f6', btActive: '#0082fc',
+    green: '#43a047', amber: '#ffa600', red: '#db4437', gold: '#ffc107',
+    blue: '#009ac7', muted: '#bdbdbd',
+    intLow: '#00bcd4', intMed: '#926bc7', intHigh: '#e91e63',
+    primary: '#009ac7', btActive: '#009ac7', idle: '#727272',
 };
 
 const svg = (path, color, opacity = 1, size = 28) =>
@@ -155,27 +156,38 @@ const pressureBars = (active, color) => {
             (active === 'all' || i < active) ? color : '#e5e7eb'}"/>`).join('')}</svg>`;
 };
 
-header.push(section('Bluetooth', ['all integrations'], 'Card-own SVG paths (CONN_ICONS in icons.js), 18px. Three states, told apart by weight and by shape: a connection carrying something reads at full strength, one that is merely established is quieter, a broken one fades out. Colour alone could not do it - the active tone and the theme primary can be the same blue.', [
-    cell(svg(conn.bluetooth, C.primary, 0.55), 'connected, idle', 'bluetooth', 'var(--primary-color) op.0.55'),
-    cell(svg(conn.bluetooth_transfer, C.btActive), 'session running', 'bluetooth_transfer', '#0082fc op.1'),
-    cell(svg(conn.bluetooth_off, C.muted, 0.3), 'no connection', 'bluetooth_off', '#9ca3af op.0.3'),
+// The round toothbrush at the left of the header, as the card draws it: the
+// icon's color over a 20 % tint of itself, on the tinted header or in a ring.
+const brushIcon = (color, { ring = '', header: tint = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}</span></span>`;
+header.push(section('Toothbrush', ['all integrations'], 'The icon tells the state of the brush. The accent color - accent_color, or the color the handle reports for its light ring - never replaces it: it tints the header around it, or draws a ring around the icon with accent_style: icon.', [
+    cell(brushIcon('#9e9e9e'), 'not brushing', 'mdi:toothbrush-electric', 'var(--state-inactive-color)'),
+    cell(brushIcon(C.primary), 'brushing', 'mdi:toothbrush-electric', 'var(--primary-color)'),
+    cell(brushIcon(C.red), 'brushing too hard', 'mdi:toothbrush-electric', 'var(--error-color)'),
+    cell(brushIcon('#9e9e9e', { header: '#0085ff' }), 'accent, whole header', 'accent_style: header (default)', '#0085ff example'),
+    cell(brushIcon('#9e9e9e', { ring: '#0085ff' }), 'accent, ring', 'accent_style: icon', '#0085ff example'),
+]));
+
+header.push(section('Bluetooth', ['all integrations'], 'Card-own SVG paths (CONN_ICONS in icons.js), 20px. Three states, distinguished by both shape and colour: active data transfer uses --primary-color, an established idle link uses --secondary-text-color, and a disconnected link fades to --disabled-text-color.', [
+    cell(svg(conn.bluetooth, C.idle, 0.7), 'connected, idle', 'bluetooth', 'var(--secondary-text-color) op.0.7'),
+    cell(svg(conn.bluetooth_transfer, C.btActive), 'session running', 'bluetooth_transfer', 'var(--primary-color)'),
+    cell(svg(conn.bluetooth_off, C.muted), 'no connection', 'bluetooth_off', 'var(--disabled-text-color)'),
 ]));
 
 header.push(section('ESP bridge', ['philips_sonicare_ble'], 'Shown only where the handle is reached through an ESP bridge - the integration creates the entity for no other transport, which is what makes the third state honest: if the bridge is there at all, a running session is data crossing it. Same weight and shape treatment as Bluetooth beside it.', [
-    cell(svg(conn.network, C.primary, 0.55), 'bridge online, idle', 'network', 'var(--primary-color) op.0.55'),
-    cell(svg(conn.network_active, C.btActive), 'carrying live data', 'network_active', '#0082fc op.1'),
-    cell(svg(conn.network_off, C.muted, 0.3), 'bridge offline', 'network_off', '#9ca3af op.0.3'),
+    cell(svg(conn.network, C.idle, 0.7), 'bridge online, idle', 'network', 'var(--secondary-text-color) op.0.7'),
+    cell(svg(conn.network_active, C.btActive), 'carrying live data', 'network_active', 'var(--primary-color)'),
+    cell(svg(conn.network_off, C.muted), 'bridge offline', 'network_off', 'var(--disabled-text-color)'),
 ]));
 
 header.push(section('MQTT gateway', ['philips_sonicare_ble'], 'Shown only where the handle is reached through an MQTT gateway, for example a phone app holding the Bluetooth link. The gateway reports its own availability, so it is online or offline independently of the Bluetooth icon beside it, which then stands for the link between handle and gateway. Same weight and shape treatment as the ESP bridge.', [
-    cell(svg(conn.gateway, C.primary, 0.55), 'gateway online, idle', 'gateway (mdiRouterWireless)', 'var(--primary-color) op.0.55'),
-    cell(svg(conn.gateway_active, C.btActive), 'carrying live data', 'gateway_active (mdiRouterNetworkWireless)', '#0082fc op.1'),
-    cell(svg(conn.gateway_off, C.muted, 0.3), 'gateway offline', 'gateway_off (mdiRouterWirelessOff)', '#9ca3af op.0.3'),
+    cell(svg(conn.gateway, C.idle, 0.7), 'gateway online, idle', 'gateway (mdiRouterWireless)', 'var(--secondary-text-color) op.0.7'),
+    cell(svg(conn.gateway_active, C.btActive), 'carrying live data', 'gateway_active (mdiRouterNetworkWireless)', 'var(--primary-color)'),
+    cell(svg(conn.gateway_off, C.muted), 'gateway offline', 'gateway_off (mdiRouterWirelessOff)', 'var(--disabled-text-color)'),
 ]));
 
 header.push(section('Charger', ['oralb_live'], 'Shown only when the handle is paired with a charging station (charger_address on the main entity). Full strength while the data actually arrives through it (data_source = charger_bridge), quieter otherwise — an idle station is the normal state between sessions, not a fault.', [
-    cell(svg(conn.charger, C.btActive), 'data via charger', 'card-own SVG (CONN_ICONS.charger)', '#0082fc op.1'),
-    cell(svg(conn.charger, C.primary, 0.55), 'charger paired, idle', 'card-own SVG (CONN_ICONS.charger)', 'var(--primary-color) op.0.55'),
+    cell(svg(conn.charger, C.btActive), 'data via charger', 'card-own SVG (CONN_ICONS.charger)', 'var(--primary-color)'),
+    cell(svg(conn.charger, C.idle, 0.7), 'charger paired, idle', 'card-own SVG (CONN_ICONS.charger)', 'var(--secondary-text-color) op.0.7'),
 ]));
 
 // The brush head of a card for one person, with the badge it can carry.
@@ -183,7 +195,7 @@ const headPath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').
 const headBadge = (sign, on = false) => `<span style="position:relative;display:inline-flex">${svg(headPath, on ? C.btActive : '#6b7280', on ? 1 : 0.6)}${sign
     ? `<span style="position:absolute;right:-6px;bottom:-4px;width:16px;height:16px;border-radius:8px;font-size:13px;line-height:16px;font-weight:700;text-align:center;background:${C.primary};color:#fff">${sign}</span>` : ''}</span>`;
 header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'], 'Shown only on a card with a person set. Opens the list of that person\'s brush heads. Not a transport state like its neighbours: it says whether the head on the handle is this person\'s, so of several cards the one in use stands out in every view, and with a badge that there is something to do.', [
-    cell(headBadge('', true), 'their head is on the handle', 'card-own SVG (HEAD_PATH)', '#0082fc op.1'),
+    cell(headBadge('', true), 'their head is on the handle', 'card-own SVG (HEAD_PATH)', 'var(--primary-color)'),
     cell(headBadge(''), 'another head, or none', 'card-own SVG (HEAD_PATH)', 'var(--secondary-text-color) op.0.6'),
     cell(headBadge('+'), 'a head to assign', 'badge, either colour', 'var(--primary-color)'),
     cell(headBadge('!'), 'heads are not recorded', 'badge', 'var(--primary-color)'),
@@ -192,49 +204,49 @@ header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'
 // The people of a brush that does not tell its brush heads apart.
 const peoplePath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const PEOPLE_PATH = '([^']+)'/)[1];
 header.push(section('People sharing a brush', ['without brush head recognition · person'], 'Shown only on a card with a person set, once a time per person or a brushing order is set for the handle. Opens what is set. It does not say who is brushing.', [
-    cell(svg(peoplePath, C.btActive), 'by time or by order', 'card-own SVG (PEOPLE_PATH)', '#0082fc op.1'),
+    cell(svg(peoplePath, C.btActive), 'by time or by order', 'card-own SVG (PEOPLE_PATH)', 'var(--primary-color)'),
 ]));
 
 header.push(section('Device menu', ['all integrations'], 'Opens the Home Assistant device page. Card-own dots rather than an MDI glyph, so it matches the other header icons in weight.', [
-    cell(`<svg width="28" height="28" viewBox="0 0 24 24" style="opacity:.5"><g fill="#6b7280"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></g></svg>`, 'more info (⋮)', 'card-own dots', 'var(--secondary-text-color) op.0.5'),
+    cell(`<svg width="28" height="28" viewBox="0 0 24 24"><g fill="#727272"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></g></svg>`, 'more info (⋮)', 'card-own dots', 'var(--secondary-text-color)'),
 ]));
 
 const batLevels = [
-    [mdiBatteryUnknown, 'unavailable', 'battery-unknown', C.muted, '#9ca3af (muted)'],
-    [mdiBatteryAlertVariantOutline, '≤ 5 %', 'battery-alert-variant-outline', C.red, '#dc2626'],
-    [mdiBattery10, '6–15 %', 'battery-10', C.red, '#dc2626'],
-    [mdiBattery20, '16–20 %', 'battery-20', C.amber, '#d97706'],
-    [mdiBattery30, '21–30 %', 'battery-30', C.amber, '#d97706'],
-    [mdiBattery40, '31–40 %', 'battery-40', C.green, '#16a34a'],
-    [mdiBattery50, '41–50 %', 'battery-50', C.green, '#16a34a'],
-    [mdiBattery60, '51–60 %', 'battery-60', C.green, '#16a34a'],
-    [mdiBattery70, '61–70 %', 'battery-70', C.green, '#16a34a'],
-    [mdiBattery80, '71–80 %', 'battery-80', C.green, '#16a34a'],
-    [mdiBattery90, '81–90 %', 'battery-90', C.green, '#16a34a'],
-    [mdiBattery, '91–100 %', 'battery', C.green, '#16a34a'],
+    [mdiBatteryUnknown, 'unavailable', 'battery-unknown', C.muted, 'var(--disabled-text-color)'],
+    [mdiBatteryAlertVariantOutline, '≤ 5 %', 'battery-alert-variant-outline', C.red, 'var(--error-color)'],
+    [mdiBattery10, '6–15 %', 'battery-10', C.red, 'var(--error-color)'],
+    [mdiBattery20, '16–20 %', 'battery-20', C.amber, 'var(--warning-color)'],
+    [mdiBattery30, '21–30 %', 'battery-30', C.amber, 'var(--warning-color)'],
+    [mdiBattery40, '31–40 %', 'battery-40', C.green, 'var(--success-color)'],
+    [mdiBattery50, '41–50 %', 'battery-50', C.green, 'var(--success-color)'],
+    [mdiBattery60, '51–60 %', 'battery-60', C.green, 'var(--success-color)'],
+    [mdiBattery70, '61–70 %', 'battery-70', C.green, 'var(--success-color)'],
+    [mdiBattery80, '71–80 %', 'battery-80', C.green, 'var(--success-color)'],
+    [mdiBattery90, '81–90 %', 'battery-90', C.green, 'var(--success-color)'],
+    [mdiBattery, '91–100 %', 'battery', C.green, 'var(--success-color)'],
     [mdiBatteryCharging, 'charging (any level)', 'battery-charging', C.green, 'colour follows level'],
 ];
 
 chips.push(section('Battery', ['all integrations'], 'Icon step: ceil(level/10)·10 (_getBatteryIcon) · colour: ≤15 red, ≤30 amber, otherwise green (_getBatteryChipColor).', batLevels.map(([p, s, n, c, hx]) => cell(svg(p, c), s, `mdi:${n}`, hx))));
 
 chips.push(section('Battery time', ['oralb_live'], 'Brushing time left on the current charge, placeable as battery_time (chip or corner); never part of the battery chip, which stays as it is. One fixed icon: the estimate has no maximum behind it, so there is no honest fill level. The colour follows the battery level (same thresholds as the battery chip). Value: minutes below an hour, then hours with one decimal, whole from 10 h. Hidden while the sensor is unknown or unavailable; greyed while it is marked assumed_state (after a restart, and while the brush sleeps between sessions), as the last known value.', [
-    cell(svg(mdiBatteryClock, C.green), 'battery &gt; 30 %', 'mdi:battery-clock', '#16a34a'),
-    cell(svg(mdiBatteryClock, C.amber), 'battery 16–30 %', 'mdi:battery-clock', '#d97706'),
-    cell(svg(mdiBatteryClock, C.red), 'battery ≤ 15 %', 'mdi:battery-clock', '#dc2626'),
-    cell(svg(mdiBatteryClock, C.muted), 'not confirmed (assumed_state)', 'mdi:battery-clock', '#9ca3af (muted)'),
+    cell(svg(mdiBatteryClock, C.green), 'battery &gt; 30 %', 'mdi:battery-clock', 'var(--success-color)'),
+    cell(svg(mdiBatteryClock, C.amber), 'battery 16–30 %', 'mdi:battery-clock', 'var(--warning-color)'),
+    cell(svg(mdiBatteryClock, C.red), 'battery ≤ 15 %', 'mdi:battery-clock', 'var(--error-color)'),
+    cell(svg(mdiBatteryClock, C.muted), 'not confirmed (assumed_state)', 'mdi:battery-clock', 'var(--disabled-text-color)'),
 ]));
 
 chips.push(section('Pressure', ['oralb', 'oralb_live', 'philips_sonicare_ble', 'laifen_ble · Wave Pro'], 'A drawn staircase rather than an icon, so the level is visible without reading the value. Chip and corner show the same bars. Traffic-light palette: pressing too hard is a warning, unlike intensity.', [
-    cell(pressureBars(1, C.amber), 'low', 'bars 1/4', '#d97706'),
-    cell(pressureBars(2, C.green), 'normal / medium', 'bars 2/4', '#16a34a'),
-    cell(pressureBars('all', C.red), 'high', 'bars 4/4', '#dc2626'),
+    cell(pressureBars(1, C.amber), 'low', 'bars 1/4', 'var(--warning-color)'),
+    cell(pressureBars(2, C.green), 'normal / medium', 'bars 2/4', 'var(--success-color)'),
+    cell(pressureBars('all', C.red), 'high', 'bars 4/4', 'var(--error-color)'),
 ]));
 
 chips.push(section('Intensity', ['philips_sonicare_ble', 'laifen_ble'], 'A drawn dial rather than an icon: a Laifen handle reports a level of 1-10 (11-20 in the high-frequency mode), and three speedometer variants could express almost none of it. Chip and corner show the same dial, only at different sizes. Deliberately NOT the traffic-light palette — intensity is a chosen setting, a high level must never read as a warning.', [
-    cell(intensityDial(0.08, C.intLow), 'strength 1 of 10', 'drawn arc + needle', '#0891b2'),
-    cell(intensityDial(0.45, C.intMed), 'strength 5 of 10', 'drawn arc + needle', '#7c3aed'),
-    cell(intensityDial(0.72, C.intMed), 'strength 8 of 10', 'drawn arc + needle', '#7c3aed'),
-    cell(intensityDial(1, C.intHigh), 'strength 10 of 10', 'drawn arc + needle', '#db2777'),
+    cell(intensityDial(0.08, C.intLow), 'strength 1 of 10', 'drawn arc + needle', 'var(--cyan-color)'),
+    cell(intensityDial(0.45, C.intMed), 'strength 5 of 10', 'drawn arc + needle', 'var(--purple-color)'),
+    cell(intensityDial(0.72, C.intMed), 'strength 8 of 10', 'drawn arc + needle', 'var(--purple-color)'),
+    cell(intensityDial(1, C.intHigh), 'strength 10 of 10', 'drawn arc + needle', 'var(--pink-color)'),
 ]));
 
 const modes = [
@@ -255,23 +267,23 @@ const modes = [
     ['unknown mode', mdiBrushVariant, 'brush-variant (default)'],
 ];
 chips.push(section('Mode', ['oralb', 'oralb_live', 'philips_sonicare_ble · settable', 'laifen_ble · settable'], 'Settable on the latter two. All modes share one blue; only "unavailable" is muted.',
-    modes.map(([s, p, n]) => cell(svg(p, C.blue), s, `mdi:${n}`, '#2563eb'))
-        .concat([cell(svg(mdiBrushVariant, C.muted), 'unavailable', 'mdi:brush-variant', '#9ca3af (muted)')])));
+    modes.map(([s, p, n]) => cell(svg(p, C.blue), s, `mdi:${n}`, 'var(--primary-color)'))
+        .concat([cell(svg(mdiBrushVariant, C.muted), 'unavailable', 'mdi:brush-variant', 'var(--disabled-text-color)')])));
 
 chips.push(section('Score', ['xiaomi_ble', 'oclean_ble'], 'Star step + traffic-light colour; the value text takes the same colour. Non-numeric scores keep the full gold star. The same star also fills the verdict slot on the done badge - Xiaomi reports a score only when the handle switches off, so it describes the session that just ended. It shares that slot with the Oral-B display face and the verdict the card forms itself, which the three can do because no handle reports more than one.', [
-    cell(svg(mdiStarOutline, C.red), '&lt; 60', 'mdi:star-outline', '#dc2626'),
-    cell(svg(mdiStarHalfFull, C.amber), '60–84', 'mdi:star-half-full', '#d97706'),
-    cell(svg(mdiStar, C.gold), '≥ 85', 'mdi:star', '#c47f16'),
-    cell(svg(mdiStar, C.gold), 'non-numeric', 'mdi:star', '#c47f16'),
+    cell(svg(mdiStarOutline, C.red), '&lt; 60', 'mdi:star-outline', 'var(--error-color)'),
+    cell(svg(mdiStarHalfFull, C.amber), '60–84', 'mdi:star-half-full', 'var(--warning-color)'),
+    cell(svg(mdiStar, C.gold), '≥ 85', 'mdi:star', 'var(--amber-color)'),
+    cell(svg(mdiStar, C.gold), 'non-numeric', 'mdi:star', 'var(--amber-color)'),
 ]));
 
 chips.push(section('Brush head', ['philips_sonicare_ble · sub-device', 'xiaomi_ble · % left', 'oralb_live · days left'], 'Card-own glyph. Fill steps in quarters (by % remaining); colour follows wear (_getBrushheadColor): &gt;40 green, 21–40 amber, ≤20 red → 6 visible states. The value text takes the same colour (like battery).', [
-    cell(headSvg(4, C.green), '100–76 %', '4/4 segments', '#16a34a'),
-    cell(headSvg(3, C.green), '75–51 %', '3/4 segments', '#16a34a'),
-    cell(headSvg(2, C.green), '50–41 %', '2/4 segments', '#16a34a'),
-    cell(headSvg(2, C.amber), '40–26 %', '2/4 segments', '#d97706'),
-    cell(headSvg(1, C.amber), '25–21 %', '1/4 segments', '#d97706'),
-    cell(headSvg(1, C.red), '20–0 %', '1/4 segments', '#dc2626'),
+    cell(headSvg(4, C.green), '100–76 %', '4/4 segments', 'var(--success-color)'),
+    cell(headSvg(3, C.green), '75–51 %', '3/4 segments', 'var(--success-color)'),
+    cell(headSvg(2, C.green), '50–41 %', '2/4 segments', 'var(--success-color)'),
+    cell(headSvg(2, C.amber), '40–26 %', '2/4 segments', 'var(--warning-color)'),
+    cell(headSvg(1, C.amber), '25–21 %', '1/4 segments', 'var(--warning-color)'),
+    cell(headSvg(1, C.red), '20–0 %', '1/4 segments', 'var(--error-color)'),
     cell(`<span style="opacity:.6">${headSvg(3, C.green, 28, 'a')}</span>`, 'a person\'s head, not on the handle', 'any step, paler', 'colour follows wear, op.0.6'),
 ]));
 
@@ -281,29 +293,19 @@ chips.push(section('Brush head', ['philips_sonicare_ble · sub-device', 'xiaomi_
 // as height. Never 4/4, which would read as a fresh head, and never empty,
 // which would read as a spent one.
 chips.push(section('Brush head · countdown', ['oralb_live · days left'], 'Same glyph, different scale: the handle counts a head down in days and never reports a lifetime total, so the fill height is the tier rather than a proportion. Thresholds are on the remainder itself — &gt;14 d green, 14–3 d amber, &lt;3 d red. The chip label says "Head · days" so the two shapes cannot be confused, and the value carries the unit.', [
-    cell(headSvg(3, C.green, 28, 'd'), 'more than 14 d', '3/4 segments', '#16a34a'),
-    cell(headSvg(2, C.amber, 28, 'd'), '14–3 d', '2/4 segments', '#d97706'),
-    cell(headSvg(1, C.red, 28, 'd'), 'under 3 d', '1/4 segments', '#dc2626'),
+    cell(headSvg(3, C.green, 28, 'd'), 'more than 14 d', '3/4 segments', 'var(--success-color)'),
+    cell(headSvg(2, C.amber, 28, 'd'), '14–3 d', '2/4 segments', 'var(--warning-color)'),
+    cell(headSvg(1, C.red, 28, 'd'), 'under 3 d', '1/4 segments', 'var(--error-color)'),
 ]));
 
 chips.push(section('Head time', ['oralb_live · hours left'], 'The second Oral-B counter, placeable in its own slot: brushing hours left on the head. Same glyph and the same tier-as-height rule as the day counter, with its own thresholds — &gt;2 h green, 2–0.5 h amber, &lt;0.5 h red. Shown with one decimal below 10 h, whole hours above. Both counters are hidden while the handle reports refill tracking as off, because a number that never moves is worse than no chip.', [
-    cell(headSvg(3, C.green, 28, 'h'), 'more than 2 h', '3/4 segments', '#16a34a'),
-    cell(headSvg(2, C.amber, 28, 'h'), '2–0.5 h', '2/4 segments', '#d97706'),
-    cell(headSvg(1, C.red, 28, 'h'), 'under 0.5 h', '1/4 segments', '#dc2626'),
+    cell(headSvg(3, C.green, 28, 'h'), 'more than 2 h', '3/4 segments', 'var(--success-color)'),
+    cell(headSvg(2, C.amber, 28, 'h'), '2–0.5 h', '2/4 segments', 'var(--warning-color)'),
+    cell(headSvg(1, C.red, 28, 'h'), 'under 0.5 h', '1/4 segments', 'var(--error-color)'),
 ]));
 
-const letterGlyph = (letter) =>
-    `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:1px">${svg(mdiToothbrush, '#212121', 1, 22)}<span style="font-size:9px;font-weight:800;line-height:1;color:#212121">${letter}</span></span>`;
-chips.push(section('Head type', ['philips_sonicare_ble'], 'Neutral, no state colours: the type is information, not a warning. Wide layout: mdi:toothbrush + short family name. Compact icon-only layout: the family letter (the A in "A3") is tucked under the icon. Name and letter come from the type sensor’s family_name/family_letter attributes (single source in the integration; C/W/G/A/S official, T/N stand-ins for TongueCare+ and non-RFID). Without the attributes the full state text is shown, wrapped/clamped to two lines, with a plain icon. Hidden while no head is attached.', [
-    cell(svg(mdiToothbrush, '#212121'), 'any type (wide)', 'mdi:toothbrush', '#212121 (theme text)'),
-    cell(letterGlyph('C'), 'Clean (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('W'), 'White (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('G'), 'Gums (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('T'), 'Tongue (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('A'), 'All-in-One (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('S'), 'Sensitive (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(letterGlyph('N'), 'Non-RFID (compact)', 'family_letter attr', '#212121 (theme text)'),
-    cell(svg(mdiToothbrush, '#212121'), 'no attributes (compact)', 'mdi:toothbrush', '#212121 (theme text)'),
+chips.push(section('Head type', ['philips_sonicare_ble'], 'Neutral, no state colours: the head type is informational, not a warning. Displays mdi:toothbrush with the short family name from the type sensor’s family_name attribute (single source in the integration). Without it, the full state text wraps up to two lines. Hidden while no head is attached.', [
+    cell(svg(mdiToothbrush, '#212121'), 'any type', 'mdi:toothbrush', 'var(--primary-text-color)'),
 ]));
 
 // Done badge — the smiley is not a chip: it is a session result, latched at the
@@ -324,16 +326,16 @@ const faceCell = (path, color, hexLabel, state, name, code) => `
 
 badge.push(section('Oral-B display face', ['oralb_live'],
     'One of three things that can fill the verdict slot - no handle reports more than one. The handle\'s own verdict (FF0A), latched at the end of a session and shown beside the badge text, never as a chip: between sessions the sensor reads "off", and during a session the face is a running assessment that climbs as the session goes on, so only the value it settles on is a verdict on the whole of it. Read from the last-session record where the integration files it (oralb_live 0.7.30+), so it outlives the display, which sleeps about a minute after the session. 34px, well above the 24px chip size: the star-eyes face collapses to dots below that. Gold is deliberately absent — it belongs to the score chip, and a third accent clashes with a badge that is already green or red; "perfect" and "excellent" share green and are told apart by shape. Values 2–6 were decoded in August 2026 from advertisement captures photographed against the handle display (issue #20); special_7 to 9 still show a question mark plus their raw name so users can report what their handle displayed.', [
-    faceCell(smiley.SMILEY_MEDAL, C.green, '#16a34a', 'special_11 — perfect', 'mdi:medal — time AND pressure fulfilled'),
-    faceCell(smiley.SMILEY_STAR_EYES, C.green, '#16a34a', 'special_10 — excellent', 'card-own SVG — star eyes, full smile'),
-    faceCell(smiley.SMILEY_STAR_EYES, C.green, '#16a34a', 'special_6 — excellent', 'card-own SVG — star eyes on an overtime run; full smile after a Tongue Clean (#29)'),
-    faceCell(smiley.SMILEY_STAR_EYES, C.green, '#16a34a', 'special_9 — excellent', 'card-own SVG — star eyes after a Tongue Clean only (#29); undecoded otherwise'),
-    faceCell(smiley.SMILEY_HAPPY, C.green, '#16a34a', 'special_5 — good', 'mdi:emoticon-happy-outline — a completed run'),
-    faceCell(smiley.SMILEY_HAPPY, C.green, '#16a34a', 'special_4 — good', 'mdi:emoticon-happy-outline — half smile'),
-    faceCell(smiley.SMILEY_NEUTRAL, C.amber, '#d97706', 'special_2, special_3 — fair', 'mdi:emoticon-neutral-outline — the two neutral variants'),
-    faceCell(smiley.SMILEY_SAD, C.red, '#dc2626', 'standard — poor', 'mdi:emoticon-sad-outline — the frown, a session barely begun'),
-    faceCell(smiley.SMILEY_UNKNOWN, C.muted, '#9ca3af (muted)', 'special_7 … special_9', 'mdi:help-circle-outline + raw value', 'special_7'),
-    faceCell(smiley.SMILEY_UNKNOWN, C.muted, '#9ca3af (muted)', 'any future value', 'mdi:help-circle-outline + raw value', 'special_12'),
+    faceCell(smiley.SMILEY_MEDAL, C.green, 'var(--success-color)', 'special_11 — perfect', 'mdi:medal — time AND pressure fulfilled'),
+    faceCell(smiley.SMILEY_STAR_EYES, C.green, 'var(--success-color)', 'special_10 — excellent', 'card-own SVG — star eyes, full smile'),
+    faceCell(smiley.SMILEY_STAR_EYES, C.green, 'var(--success-color)', 'special_6 — excellent', 'card-own SVG — star eyes on an overtime run; full smile after a Tongue Clean (#29)'),
+    faceCell(smiley.SMILEY_STAR_EYES, C.green, 'var(--success-color)', 'special_9 — excellent', 'card-own SVG — star eyes after a Tongue Clean only (#29); undecoded otherwise'),
+    faceCell(smiley.SMILEY_HAPPY, C.green, 'var(--success-color)', 'special_5 — good', 'mdi:emoticon-happy-outline — a completed run'),
+    faceCell(smiley.SMILEY_HAPPY, C.green, 'var(--success-color)', 'special_4 — good', 'mdi:emoticon-happy-outline — half smile'),
+    faceCell(smiley.SMILEY_NEUTRAL, C.amber, 'var(--warning-color)', 'special_2, special_3 — fair', 'mdi:emoticon-neutral-outline — the two neutral variants'),
+    faceCell(smiley.SMILEY_SAD, C.red, 'var(--error-color)', 'standard — poor', 'mdi:emoticon-sad-outline — the frown, a session barely begun'),
+    faceCell(smiley.SMILEY_UNKNOWN, C.muted, 'var(--disabled-text-color)', 'special_7 … special_9', 'mdi:help-circle-outline + raw value', 'special_7'),
+    faceCell(smiley.SMILEY_UNKNOWN, C.muted, 'var(--disabled-text-color)', 'any future value', 'mdi:help-circle-outline + raw value', 'special_12'),
 ]));
 
 // The other half of the same slot. Shown here as well as in the chip group,
@@ -345,16 +347,16 @@ badge.push(section('Oral-B display face', ['oralb_live'],
 // reader who sees a face on their badge wants to know what it means, and on a
 // Sonicare no sensor anywhere reports it.
 badge.push(section('Verdict the card forms', ['philips_sonicare_ble · every model'], 'Where the handle reports neither a face nor a score but files a record of what it did, the card reads the session out of that record and forms the verdict itself. Two things decide it: how much of its routine the session ran, measured against the routine <em>that session</em> was running, and - where the record carries it - how much of that time was brushed too hard. Ran less than half → sad; 50–90 %, or a full run pressed hard (&gt;10 %) → neutral; a full run with the pressure unknown or ordinary (&lt;10 %) → smile; a full run brushed gently (&lt;2 %) → star eyes. The top tier is the one place the pressure figure is required, so a record without it reads one step below - the best the data supports rather than the best there is. A handle with no pressure sensor at all, a kids brush, is still judged, because everything under the smile is decided on time alone. Hovering it says the card worked it out: an opinion the card formed must not read as something the handle reported.', [
-    faceCell(smiley.SMILEY_STAR_EYES, C.green, '#16a34a', 'excellent', 'card-own SVG — full run, brushed gently'),
-    faceCell(smiley.SMILEY_HAPPY, C.green, '#16a34a', 'good', 'mdi:emoticon-happy-outline — full run, pressure unknown or ordinary'),
-    faceCell(smiley.SMILEY_NEUTRAL, C.amber, '#d97706', 'fair', 'mdi:emoticon-neutral-outline — 50–90 %, or full but pressed hard'),
-    faceCell(smiley.SMILEY_SAD, C.red, '#dc2626', 'poor', 'mdi:emoticon-sad-outline — under half the routine'),
+    faceCell(smiley.SMILEY_STAR_EYES, C.green, 'var(--success-color)', 'excellent', 'card-own SVG — full run, brushed gently'),
+    faceCell(smiley.SMILEY_HAPPY, C.green, 'var(--success-color)', 'good', 'mdi:emoticon-happy-outline — full run, pressure unknown or ordinary'),
+    faceCell(smiley.SMILEY_NEUTRAL, C.amber, 'var(--warning-color)', 'fair', 'mdi:emoticon-neutral-outline — 50–90 %, or full but pressed hard'),
+    faceCell(smiley.SMILEY_SAD, C.red, 'var(--error-color)', 'poor', 'mdi:emoticon-sad-outline — under half the routine'),
 ]));
 
 badge.push(section('Score', ['xiaomi_ble', 'oclean_ble'], 'Same star and same tiers as the score chip, drawn at badge size. Xiaomi reports a score only as the handle switches off, and Oclean with the record of the session, so both describe the session that just ended - which is what the badge is for. No handle reports more than one of the three, so the slot never has to choose between them. Unlike the chip, only a numeric score reaches the badge: the chip can show a full gold star for a value it cannot rank, but a verdict slot showing the best possible star for an unranked value would be a claim, not a reading.', [
-    faceCell(mdiStarOutline, C.red, '#dc2626', '&lt; 60', 'mdi:star-outline'),
-    faceCell(mdiStarHalfFull, C.amber, '#d97706', '60–84', 'mdi:star-half-full'),
-    faceCell(mdiStar, C.gold, '#c47f16', '≥ 85', 'mdi:star'),
+    faceCell(mdiStarOutline, C.red, 'var(--error-color)', '&lt; 60', 'mdi:star-outline'),
+    faceCell(mdiStarHalfFull, C.amber, 'var(--warning-color)', '60–84', 'mdi:star-half-full'),
+    faceCell(mdiStar, C.gold, 'var(--amber-color)', '≥ 85', 'mdi:star'),
 ]));
 
 const swatch = (hex, role, where) => `
@@ -365,34 +367,35 @@ const swatch = (hex, role, where) => `
       <div class="hx">${hex}</div>
     </div>`;
 other.push(section('Other colour roles (not state icons)', null, 'Design tones — deliberately outside the traffic-light palette.', [
-    swatch('#2563eb', 'Chip blue', 'mode chip, selector, compact hint'),
-    swatch('#3b82f6', 'Progress start', 'gradient start (blue)'),
-    swatch('#16a34a', 'Progress end', 'gradient end (= traffic-light green)'),
-    swatch('#bbf7d0', 'Tooth "brushed"', 'tooth-ring fill + banner border'),
-    swatch('#f0fdf4', 'Banner background', '"Brushing complete!" strip'),
-    swatch('#15803d', 'Banner text', '"Brushing complete!" strip'),
-    swatch('#0082fc', 'BT active blue', 'bluetooth icon during a session'),
-    swatch('#9ca3af', 'Muted', 'unavailable states, disconnected icons'),
+    swatch(C.primary, 'Accent', 'completed teeth, progress bar, mode, live connection: var(--primary-color)'),
+    swatch('rgba(0,154,199,.25)', 'Active sector', 'currently brushing zone (pulsing, 25-60 %; a configured active_color 60-100 %)'),
+    swatch(C.green, 'Complete', 'teeth and progress bar on a finished routine: var(--success-color)'),
+    swatch('rgba(67,160,71,.12)', 'Banner tint', 'status tone behind banner text, matching ha-alert'),
+    swatch('rgba(189,189,189,.2)', 'Reading tile', 'tile background behind readings: var(--disabled-color) at 20%'),
+    swatch('rgba(219,68,55,.2)', 'Alert tile', 'full-tile error tint for high pressure or low battery'),
+    swatch('rgba(189,189,189,.55)', 'Track', 'idle teeth, empty slots, and unfilled progress track'),
+    swatch(C.muted, 'Muted', 'unavailable states and disconnected icons: var(--disabled-text-color)'),
 ]));
 
 // What stands in place of the teeth while nobody brushes. Mirrors the week in
 // _renderWeek and the .week-* rules in toothbrush-card.css.
 const week = [];
-const TRACK = '#e5e7eb', SECONDARY = '#727272';
+const TRACK = 'rgba(189,189,189,.55)', SECONDARY = '#727272';
 const line = (path) =>
     `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${SECONDARY}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const place = ({ fill = 'none', ran = 1, rest = 'none', dash = '', dashColor = SECONDARY, opacity = 1, sign = '', signColor = '#fff', mark = '' }) => `
     <svg width="48" height="32" viewBox="0 0 48 32">
-      <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="7"/></clipPath>
+      <clipPath id="place"><rect x="2" y="3" width="44" height="18" rx="9"/></clipPath>
       <g clip-path="url(#place)"><rect x="2" y="3" width="44" height="18" fill="${rest}"/><rect x="2" y="3" width="${44 * ran}" height="18" fill="${fill}"/></g>
-      ${dash ? `<rect x="2.5" y="3.5" width="43" height="17" rx="6.5" fill="none" stroke="${dashColor}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>` : ''}
+      ${dash ? `<rect x="2.5" y="3.5" width="43" height="17" rx="8.5" fill="none" stroke="${dashColor}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>` : ''}
       ${sign === '?' ? `<text x="24" y="16.5" font-size="12" font-weight="600" text-anchor="middle" fill="${SECONDARY}">?</text>`
         : sign ? `<path d="${sign}" fill="none" stroke="${signColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
       ${mark === 'dot' ? `<circle cx="24" cy="27" r="2.5" fill="${C.amber}"/>` : mark === 'bar' ? `<rect x="8" y="25.5" width="32" height="3" rx="1.5" fill="${C.amber}"/>` : ''}
     </svg>`;
-const CHECK = 'M20 12.2l3 3 5.5-6', DASH = 'M9 12h6';
+const PALE_GREEN = 'rgba(67,160,71,.2)', PALE_RED = 'rgba(219,68,55,.2)', RED_RUN = 'rgba(219,68,55,.45)';
+const CHECK = 'M20 12.2l3 3 5.5-6', DASH = 'M21 12h6';
 week.push(section('Around the week', ['all integrations'], 'The streak stands in the line under the heading, from streak_min days in a row on. Tooth and calendar share one corner of the banner and swap, so it always offers the one way that leads somewhere.', [
-    cell(svg(own.FIRE_PATH, C.amber), 'streak', 'mdi:fire — days in a row with both places brushed', '#d97706'),
+    cell(svg(own.FIRE_PATH, C.amber), 'streak', 'mdi:fire — days in a row with both places brushed', 'var(--warning-color)'),
     cell(line(own.SUN_PATH), 'morning', 'card-own SVG', 'theme text colour (secondary)'),
     cell(line(own.MOON_PATH), 'evening', 'card-own SVG', 'theme text colour (secondary)'),
     cell(svg(own.INFO_PATH, SECONDARY), 'legend', 'mdi:information-outline — explains the marks', 'theme text colour (secondary)'),
@@ -401,15 +404,15 @@ week.push(section('Around the week', ['all integrations'], 'The streak stands in
     cell(svg(nav.today, SECONDARY), 'back to today', 'mdi:calendar-today-outline — with idle_view: today', 'theme text colour (secondary)'),
 ]));
 week.push(section('Places', ['all integrations'], 'One pill per morning and evening, filled as far as the session ran. Red means stopped early and nothing else; how hard it was brushed is the amber mark underneath.', [
-    cell(place({ fill: C.green, sign: CHECK }), 'complete', 'full pill with a ✓', '#16a34a'),
-    cell(place({ fill: C.red, ran: 0.6, rest: 'rgba(220,38,38,.22)', sign: DASH }), 'stopped early', 'filled as far as it ran, with a dash', '#dc2626'),
-    cell(place({ fill: C.green, sign: CHECK, mark: 'dot' }), 'a little firm', 'dot — more than pressure_limit (10 %) too hard', '#d97706'),
-    cell(place({ fill: C.green, sign: CHECK, mark: 'bar' }), 'too hard', 'bar — more than 40 % too hard', '#d97706'),
-    cell(place({ rest: TRACK }), 'not brushed', 'the empty track', '#e5e7eb (theme divider)'),
+    cell(place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green }), 'complete', 'pale green pill with a ✓', 'var(--success-color)'),
+    cell(place({ fill: RED_RUN, ran: 0.6, rest: PALE_RED, sign: DASH, signColor: C.red }), 'stopped early', 'filled as far as it ran, with a dash', 'var(--error-color)'),
+    cell(place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green, mark: 'dot' }), 'a little firm', 'dot — more than pressure_limit (10 %) too hard', 'var(--warning-color)'),
+    cell(place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green, mark: 'bar' }), 'too hard', 'bar — more than 40 % too hard', 'var(--warning-color)'),
+    cell(place({ rest: TRACK }), 'not brushed', 'the empty track', 'var(--disabled-color) op.0.55'),
     cell(place({ dash: '4 3', opacity: 0.7 }), 'still to come', 'dashed outline', 'theme text colour (secondary)'),
     cell(place({ dash: '0.5 3', opacity: 0.5 }), 'no data', 'dotted outline — older than the data reaches', 'theme text colour (secondary)'),
     cell(place({ dash: '4 3', sign: '?' }), 'unclear', 'with a person set: not clear whose session it was', 'theme text colour (secondary)'),
-    cell(place({ dash: '4 3', dashColor: C.green, sign: CHECK, signColor: C.green }), 'provisional', 'with a person, by order: may still change hands', '#16a34a, stopped early #dc2626'),
+    cell(place({ dash: '4 3', dashColor: C.green, sign: CHECK, signColor: C.green }), 'provisional', 'with a person, by order: may still change hands', 'var(--success-color), stopped early var(--error-color)'),
 ]));
 
 const html = `<!doctype html>
@@ -418,6 +421,10 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <title>Toothbrush Card — icon &amp; colour reference</title>
 <style>
+  /* Default Home Assistant light theme token values. */
+  :root { --success-color:#43a047; --warning-color:#ffa600; --error-color:#db4437; --amber-color:#ffc107;
+          --cyan-color:#00bcd4; --purple-color:#926bc7; --pink-color:#e91e63; --primary-color:#009ac7;
+          --primary-text-color:#212121; --secondary-text-color:#727272; --disabled-text-color:#bdbdbd; --disabled-color:#bdbdbd; --state-inactive-color:#9e9e9e; }
   body { margin:0; padding:28px; background:#1c1c1e; font-family:Roboto,sans-serif; }
   h1 { text-align:center; color:#e5e7eb; font-size:18px; font-weight:600; margin:0 0 4px; }
   .sub { text-align:center; color:#9ca3af; font-size:12px; margin:0 0 24px; }
@@ -455,13 +462,13 @@ const html = `<!doctype html>
 </head>
 <body>
 <h1>Toothbrush Card — icon &amp; colour reference</h1>
-<p class="sub">Traffic-light palette: green #16a34a · amber #d97706 · red #dc2626 · gold #c47f16 — generated by scripts/gen_icon_overview.mjs</p>
+<p class="sub">All colours use Home Assistant theme tokens, rendered here with the default light theme palette. Generated by scripts/gen_icon_overview.mjs</p>
 <p class="sub">Last generated: ${generated} · toothbrush-card v${version}</p>
 ${group('Header',
-    'The strip along the top of the card: how the card is hearing from the handle, and the way into the device page. These are transport states, never brushing ones - which is why they are the only icons that stay put while a session runs. Card-own SVG at 18px throughout, and all of them separate their states by weight and shape rather than by colour alone.',
+    'The strip along the top of the card: how the card is hearing from the handle, and the way into the device page. The toothbrush at the left tells what the brush is doing. The icons at the right are transport states, never brushing ones. They are card-own SVG at 20px, and all of them separate their states by weight and shape rather than by colour alone.',
     header)}
 ${group('Chips &amp; corner markers',
-    'One reading each. In the wide layout they sit in the chip row as icon + label + value; in the compact layout (≤ 350px) the label and value go and the icon alone carries the state, either in the row or as a corner marker on the tooth diagram. Same icon in both places - only the size changes.',
+    'One reading each. In the wide layout they sit in the tile row, above the teeth or at the bottom, as icon + label + value; in the compact layout (≤ 350px) the label is hidden and the value stacks below the icon. Corner markers on the tooth diagram use the same icon at a smaller size.',
     chips)}
 ${group('Done badge',
     'Not a chip, and the one exception to the grid above: a single verdict on the session that just finished, latched at its end and cleared at the next start. There is one slot for it, and exactly one of the two below fills it - which of them depends on the handle, not on a setting.',
@@ -488,10 +495,10 @@ const readmeIcons = {
     face_good: svg(smiley.SMILEY_HAPPY, C.green),
     face_fair: svg(smiley.SMILEY_NEUTRAL, C.amber),
     face_poor: svg(smiley.SMILEY_SAD, C.red),
-    place_complete: place({ fill: C.green, sign: CHECK }),
-    place_stopped: place({ fill: C.red, ran: 0.6, rest: 'rgba(220,38,38,.22)', sign: DASH }),
-    place_firm: place({ fill: C.green, sign: CHECK, mark: 'dot' }),
-    place_hard: place({ fill: C.green, sign: CHECK, mark: 'bar' }),
+    place_complete: place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green }),
+    place_stopped: place({ fill: RED_RUN, ran: 0.6, rest: PALE_RED, sign: DASH, signColor: C.red }),
+    place_firm: place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green, mark: 'dot' }),
+    place_hard: place({ fill: PALE_GREEN, sign: CHECK, signColor: C.green, mark: 'bar' }),
     place_missed: place({ rest: TRACK }),
     place_open: place({ dash: '4 3', opacity: 0.7 }),
     place_unknown: place({ dash: '4 3', sign: '?' }),

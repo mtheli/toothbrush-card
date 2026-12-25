@@ -229,7 +229,7 @@ describe('the recap is measured against the routine that ran', () => {
         };
         const html = await render(hass, { history_recap: false, hold_duration: 0, idle_view: 'teeth' });
         assert.equal(segCount(html), 10, 'the session had ten steps');
-        assert.match(html, /0:38 \/ 3:20/, 'against its own routine, not 2:00');
-        assert.match(html, />19%</, '38 of 200 seconds');
+        assert.match(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' '), /0:38 \/ 3:20/, 'against its own routine, not 2:00');
+        assert.match(html, /aria-valuenow="19"/, '38 of 200 seconds');
     });
 });

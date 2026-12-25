@@ -212,6 +212,12 @@ describe('a card per person without brush heads', () => {
         // Nothing about brush heads on a handle that has none to tell.
         assert.doesNotMatch(alex + sam, /heads-btn"|brush head/i);
     });
+    test('the header counts only the parts of the day the person brushes in', async (t) => {
+        const h = home([run(9, 7, 10)], clock);
+        const state = async (person) => (await (await card(t, h, person)).show()).match(/class="header-state">([^<]*)</)?.[1];
+        assert.equal(await state(SAM), 'Today · 1 of 1 brushed');
+        assert.equal(await state(ALEX), 'Today · 0 of 2 brushed');
+    });
     test('a change made once reaches every card', async (t) => {
         const h = home(days());
         const a = await card(t, h, ALEX);
