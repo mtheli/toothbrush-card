@@ -4447,7 +4447,7 @@ export class ToothbrushCard extends LitElement {
                 ${rowIcon(moon, 'week_evening')}
                 ${week.map((d) => cell(d, d.evening, 'evening'))}
             </div>
-            <div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>
+            ${anyUnknown || note ? html`<div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>` : ''}
             ${this._legendPanel(hass, dots, true)}
         </div>`;
     }
