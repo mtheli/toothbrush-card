@@ -36,7 +36,7 @@ markers](#chips-and-corner-markers), [done badge](#done-badge), [week and
 today](#week-and-today) — because that
 is the question a reader arrives with: they have seen something on their card
 and want to know what it means. Grouping by reading instead would scatter the
-four header icons across the page and leave the badge looking like a chip,
+header icons across the page and leave the badge looking like a chip,
 which is exactly what it is not.
 
 ## Which integration provides what
@@ -58,9 +58,9 @@ integration documents.
 | Head time | — | ● hours left | — | — | — | — | — |
 | Head type | — | — | ● sub-device | — | — | — | — |
 | Sector | reported | reported | derived | from time | from time | from time, recap only | from time, recap only |
-| ESP bridge icon | — | — | ● | — | — | — | — |
-| MQTT gateway icon | — | — | ● | — | — | — | — |
-| Charger icon | — | ● | — | — | — | — | — |
+| ESP bridge in the badge | — | — | ● | — | — | — | — |
+| MQTT gateway in the badge | — | — | ● | — | — | — | — |
+| Charging station in the badge | — | ● | — | — | — | — | — |
 | Display face | — | ● | — | — | — | — | — |
 | Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed | ● the score |
 
@@ -97,27 +97,28 @@ session, `--error-color` while it is pressed too hard. The accent color - set as
 tints the whole header, or draws a ring around the icon with
 `accent_style: icon`.
 
-The strip along the top: Bluetooth, the ESP bridge or MQTT gateway, the
-charging station and the way into the device page. These are **transport** states — they say how the
-card is hearing from the handle, never what the handle is doing, which is why
-they are the only icons that stay put while a session runs.
+The badge on it tells how the card is hearing from the handle, the way the tile
+card of Home Assistant marks where a person is:
 
-These four are custom card SVGs at 20 px, and each distinguishes its states by
-both shape and colour. Active data transfer uses `--primary-color`, an
-established idle link uses `--secondary-text-color`, and a disconnected link
-fades to `--disabled-text-color`.
+| Badge | Meaning |
+| --- | --- |
+| blue, Bluetooth | connected |
+| blue, arrows in a circle | connected, stored sessions are being read |
+| grey, Bluetooth crossed out | not connected - for most handles the normal state between sessions |
+| orange, **!** | the ESP bridge or the MQTT gateway is offline, and nothing comes through without it |
 
-Which of them a card shows depends on the transport, not on a setting. The
-bridge icon only exists where `philips_sonicare_ble` created the entity, and it
-creates it for no other transport — which is what makes its third state honest:
-if the bridge is there at all, a running session is data crossing it. The MQTT
-gateway icon follows the same rule for a handle reached through a gateway such
-as a phone app; the gateway reports its own availability, so the Bluetooth icon
-beside it stands for the link between handle and gateway. The charger icon
-likewise appears only once `oralb_live` reports a `charger_address`.
+Its tooltip names every link on the way: Bluetooth, the charging station of an
+Oral-B with `oralb_live`, the ESP bridge or the MQTT gateway. A charging station
+is never a fault: one that is merely idle is the normal state between sessions.
+A bridge or gateway that is offline is also named under the name of the brush,
+unless a session is running. Which links there are depends on the transport, not
+on a setting: `philips_sonicare_ble` creates the bridge entity for no other
+transport, and the charging station counts once `oralb_live` reports a
+`charger_address`.
 
-A card with a `person` set adds a **brush head**, the one icon here that is not
-a transport state. It is blue (`--primary-color`) while the head on the handle is that
+At the right is the way into the device page.
+
+A card with a `person` set adds a **brush head** at the right. It is blue (`--primary-color`) while the head on the handle is that
 person's and grey while it is not, so of several cards the one in use stands
 out in every view. The handle reads a head when it is put on; asleep, the last
 one read stands. It opens the list of that person's heads, where the same symbol

@@ -73,16 +73,22 @@ describe('accent_style', () => {
 describe('pressing too hard', () => {
     const hard = { 'sensor.s_pressure': 'too_high' };
     const zone = (text) => /class="zone-label ([^"]*)">([^<]*)</.exec(text);
+    const target = (text) => /class="timer-target ([^"]*)">([^<]*)</.exec(text);
 
     test('keeps the zone in the ring and warns in the header', async () => {
         const calm = zone(await html())[2];
         const text = await html({}, hard);
         assert.deepEqual([zone(text)[1], zone(text)[2]], ['hard', calm]);
-        assert.match(text, /header-state">[^<]* · too hard</);
+        assert.match(text, /header-state">too hard</);
+        assert.match(target(text)[2], /^\/ /, 'the target stays');
     });
 
-    test('without a header the ring says both', async () => {
-        assert.match(zone(await html({ show_header: false }, hard))[2], /: too hard$/);
+    test('without a header the ring says both: the zone above the timer, the warning under it', async () => {
+        const calm = await html({ show_header: false });
+        const text = await html({ show_header: false }, hard);
+        assert.deepEqual([zone(text)[1], zone(text)[2]], ['hard', zone(calm)[2]]);
+        assert.deepEqual([target(text)[1], target(text)[2]], ['hard', 'too hard']);
+        assert.match(target(calm)[2], /^\/ /);
     });
 });
 

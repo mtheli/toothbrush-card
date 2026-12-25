@@ -71,7 +71,7 @@ describe('quip_ble presence and sessions', () => {
         assert.equal(ids.last_sync, 'sensor.quip_rev_smart_last_sync');
 
         // A Home Assistant restart writes every state anew; the last sync
-        // keeps its value. Only a sync in the last two minutes lights the icon.
+        // keeps its value. Only a sync in the last two minutes lights the badge.
         const icon = async (syncedSecondsAgo) => {
             const hass = quipHass({ history: true });
             const now = new Date().toISOString();
@@ -84,7 +84,7 @@ describe('quip_ble presence and sessions', () => {
             el.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1' });
             el.hass = hass;
             const html = markup(el.render());
-            return /conn-icon[^"]*disconnected/.test(html) ? 'gone' : 'there';
+            return /link-badge off/.test(html) ? 'gone' : 'there';
         };
         assert.equal(await icon(30), 'there');
         assert.equal(await icon(600), 'gone');

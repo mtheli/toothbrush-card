@@ -31,12 +31,12 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const version = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).version;
 const generated = new Date().toISOString().slice(0, 10);
 const iconsJs = readFileSync(join(repoRoot, 'src/icons.js'), 'utf8');
-const conn = {};
-for (const key of ['bluetooth', 'bluetooth_transfer', 'bluetooth_off', 'network', 'network_active', 'network_off', 'gateway', 'gateway_active', 'gateway_off', 'charger']) {
-    conn[key] = iconsJs.match(new RegExp(`${key}: '([^']+)'`))[1];
+const link = {};
+for (const key of ['on', 'reading', 'off', 'broken']) {
+    link[key] = iconsJs.match(new RegExp(`LINK_ICONS = \\{[\\s\\S]*?\\b${key}: '([^']+)'`))[1];
 }
 // Smiley paths are card-own constants (raw paths, not mdi: names) — read them
-// from the source so this stays one definition, like CONN_ICONS above.
+// from the source so this stays one definition, like LINK_ICONS above.
 const smiley = {};
 for (const key of ['SMILEY_STAR_EYES', 'SMILEY_MEDAL', 'SMILEY_HAPPY',
                    'SMILEY_NEUTRAL', 'SMILEY_SAD', 'SMILEY_UNKNOWN']) {
@@ -98,7 +98,7 @@ const section = (title, who, note, cells) => `
 // Sections are grouped by *where on the card* the icon appears, because that is
 // the question someone arrives with: they have seen something on their card and
 // want to know what it means. Grouping by reading instead would scatter the
-// four header icons across the page and leave the badge looking like a chip.
+// header icons across the page and leave the badge looking like a chip.
 const group = (title, blurb, sections) => `
   <section class="group">
     <div class="ghead">
@@ -158,7 +158,9 @@ const pressureBars = (active, color) => {
 
 // The round toothbrush at the left of the header, as the card draws it: the
 // icon's color over a 20 % tint of itself, on the tinted header or in a ring.
-const brushIcon = (color, { ring = '', header: tint = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}</span></span>`;
+// The connection is a badge on it, as on Home Assistant's tile card.
+const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${color}"/><path transform="translate(2 2) scale(.5)" fill="#fff" d="${link[kind]}"/></svg>`;
+const brushIcon = (color, { ring = '', header: tint = '', badge: mark = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}${mark && `<span style="position:absolute;top:-3px;right:-3px;line-height:0">${mark}</span>`}</span></span>`;
 header.push(section('Toothbrush', ['all integrations'], 'The icon tells the state of the brush. The accent color - accent_color, or the color the handle reports for its light ring - never replaces it: it tints the header around it, or draws a ring around the icon with accent_style: icon.', [
     cell(brushIcon('#9e9e9e'), 'not brushing', 'mdi:toothbrush-electric', 'var(--state-inactive-color)'),
     cell(brushIcon(C.primary), 'brushing', 'mdi:toothbrush-electric', 'var(--primary-color)'),
@@ -167,34 +169,18 @@ header.push(section('Toothbrush', ['all integrations'], 'The icon tells the stat
     cell(brushIcon('#9e9e9e', { ring: '#0085ff' }), 'accent, ring', 'accent_style: icon', '#0085ff example'),
 ]));
 
-header.push(section('Bluetooth', ['all integrations'], 'Card-own SVG paths (CONN_ICONS in icons.js), 20px. Three states, distinguished by both shape and colour: active data transfer uses --primary-color, an established idle link uses --secondary-text-color, and a disconnected link fades to --disabled-text-color.', [
-    cell(svg(conn.bluetooth, C.idle, 0.7), 'connected, idle', 'bluetooth', 'var(--secondary-text-color) op.0.7'),
-    cell(svg(conn.bluetooth_transfer, C.btActive), 'session running', 'bluetooth_transfer', 'var(--primary-color)'),
-    cell(svg(conn.bluetooth_off, C.muted), 'no connection', 'bluetooth_off', 'var(--disabled-text-color)'),
-]));
-
-header.push(section('ESP bridge', ['philips_sonicare_ble'], 'Shown only where the handle is reached through an ESP bridge - the integration creates the entity for no other transport, which is what makes the third state honest: if the bridge is there at all, a running session is data crossing it. Same weight and shape treatment as Bluetooth beside it.', [
-    cell(svg(conn.network, C.idle, 0.7), 'bridge online, idle', 'network', 'var(--secondary-text-color) op.0.7'),
-    cell(svg(conn.network_active, C.btActive), 'carrying live data', 'network_active', 'var(--primary-color)'),
-    cell(svg(conn.network_off, C.muted), 'bridge offline', 'network_off', 'var(--disabled-text-color)'),
-]));
-
-header.push(section('MQTT gateway', ['philips_sonicare_ble'], 'Shown only where the handle is reached through an MQTT gateway, for example a phone app holding the Bluetooth link. The gateway reports its own availability, so it is online or offline independently of the Bluetooth icon beside it, which then stands for the link between handle and gateway. Same weight and shape treatment as the ESP bridge.', [
-    cell(svg(conn.gateway, C.idle, 0.7), 'gateway online, idle', 'gateway (mdiRouterWireless)', 'var(--secondary-text-color) op.0.7'),
-    cell(svg(conn.gateway_active, C.btActive), 'carrying live data', 'gateway_active (mdiRouterNetworkWireless)', 'var(--primary-color)'),
-    cell(svg(conn.gateway_off, C.muted), 'gateway offline', 'gateway_off (mdiRouterWirelessOff)', 'var(--disabled-text-color)'),
-]));
-
-header.push(section('Charger', ['oralb_live'], 'Shown only when the handle is paired with a charging station (charger_address on the main entity). Full strength while the data actually arrives through it (data_source = charger_bridge), quieter otherwise — an idle station is the normal state between sessions, not a fault.', [
-    cell(svg(conn.charger, C.btActive), 'data via charger', 'card-own SVG (CONN_ICONS.charger)', 'var(--primary-color)'),
-    cell(svg(conn.charger, C.idle, 0.7), 'charger paired, idle', 'card-own SVG (CONN_ICONS.charger)', 'var(--secondary-text-color) op.0.7'),
+header.push(section('Connection', ['all integrations'], 'A badge on the toothbrush, sized and placed as on a Home Assistant tile card. Its tooltip names every link on the way: Bluetooth, and where there is one the charging station (oralb_live), the ESP bridge or the MQTT gateway (philips_sonicare_ble). A bridge or gateway that is down is also named in the line under the name, unless a session is running.', [
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('on', C.primary) }), 'connected', 'mdi:bluetooth', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('reading', C.primary) }), 'reading stored sessions', 'mdi:sync', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e') }), 'not connected', 'mdi:bluetooth-off', 'var(--state-inactive-color)'),
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('broken', '#ff9800') }), 'bridge or gateway offline', 'mdi:exclamation-thick', 'var(--orange-color)'),
 ]));
 
 // The brush head of a card for one person, with the badge it can carry.
 const headPath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const HEAD_PATH = '([^']+)'/)[1];
 const headBadge = (sign, on = false) => `<span style="position:relative;display:inline-flex">${svg(headPath, on ? C.btActive : '#6b7280', on ? 1 : 0.6)}${sign
     ? `<span style="position:absolute;right:-6px;bottom:-4px;width:16px;height:16px;border-radius:8px;font-size:13px;line-height:16px;font-weight:700;text-align:center;background:${C.primary};color:#fff">${sign}</span>` : ''}</span>`;
-header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'], 'Shown only on a card with a person set. Opens the list of that person\'s brush heads. Not a transport state like its neighbours: it says whether the head on the handle is this person\'s, so of several cards the one in use stands out in every view, and with a badge that there is something to do.', [
+header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'], 'Shown only on a card with a person set. Opens the list of that person\'s brush heads. It says whether the head on the handle is this person\'s, so of several cards the one in use stands out in every view, and with a badge that there is something to do.', [
     cell(headBadge('', true), 'their head is on the handle', 'card-own SVG (HEAD_PATH)', 'var(--primary-color)'),
     cell(headBadge(''), 'another head, or none', 'card-own SVG (HEAD_PATH)', 'var(--secondary-text-color) op.0.6'),
     cell(headBadge('+'), 'a head to assign', 'badge, either colour', 'var(--primary-color)'),
@@ -417,7 +403,7 @@ const html = `<!doctype html>
   /* Default Home Assistant light theme token values. */
   :root { --success-color:#43a047; --warning-color:#ffa600; --error-color:#db4437; --amber-color:#ffc107;
           --cyan-color:#00bcd4; --purple-color:#926bc7; --pink-color:#e91e63; --primary-color:#009ac7;
-          --primary-text-color:#212121; --secondary-text-color:#727272; --disabled-text-color:#bdbdbd; --disabled-color:#bdbdbd; --state-inactive-color:#9e9e9e; }
+          --primary-text-color:#212121; --secondary-text-color:#727272; --disabled-text-color:#bdbdbd; --disabled-color:#bdbdbd; --state-inactive-color:#9e9e9e; --orange-color:#ff9800; }
   body { margin:0; padding:28px; background:#1c1c1e; font-family:Roboto,sans-serif; }
   h1 { text-align:center; color:#e5e7eb; font-size:18px; font-weight:600; margin:0 0 4px; }
   .sub { text-align:center; color:#9ca3af; font-size:12px; margin:0 0 24px; }
@@ -458,7 +444,7 @@ const html = `<!doctype html>
 <p class="sub">All colours use Home Assistant theme tokens, rendered here with the default light theme palette. Generated by scripts/gen_icon_overview.mjs</p>
 <p class="sub">Last generated: ${generated} · toothbrush-card v${version}</p>
 ${group('Header',
-    'The strip along the top of the card: how the card is hearing from the handle, and the way into the device page. The toothbrush at the left tells what the brush is doing. The icons at the right are transport states, never brushing ones. They are card-own SVG at 20px, and all of them separate their states by weight and shape rather than by colour alone.',
+    'The strip along the top of the card. The toothbrush at the left tells what the brush is doing, the badge on it how the card is hearing from the handle. At the right the way into the device page. Every state has a shape or a text of its own, so none rests on the colour alone.',
     header)}
 ${group('Chips &amp; corner markers',
     'One reading each. In the wide layout they sit in the tile row, above the teeth or at the bottom, as icon + label + value; in the compact layout (≤ 350px) the label is hidden and the value stacks below the icon. Corner markers on the tooth diagram use the same icon at a smaller size.',
@@ -478,7 +464,7 @@ ${group('Palette',
 // The few icons the README explains, as files of their own: a README cannot
 // hold inline SVG. Same drawings as above.
 const readmeIcons = {
-    bluetooth: svg(conn.bluetooth_transfer, C.btActive),
+    bluetooth: linkBadge('on', C.primary, 28),
     battery: svg(mdiBattery80, C.green),
     pressure_ok: pressureBars(2, C.green),
     pressure_high: pressureBars('all', C.red),

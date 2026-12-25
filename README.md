@@ -122,7 +122,7 @@ More of them under [Screenshots](#screenshots).
 
 | | | | |
 | :---: | :--- | :---: | :--- |
-| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | connected, a session is running | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
+| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | the brush is connected | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
 | <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard |
 | <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle |
 
@@ -239,7 +239,7 @@ The card automatically detects the language configured in your Home Assistant in
 - Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
-- Connection status in the header: Bluetooth, plus the ESP bridge or MQTT gateway where the brush is reached through one ([icon reference](docs/ICONS.md#header))
+- Connection status as a badge on the header icon: connected or not, and a warning when the ESP bridge or MQTT gateway the brush is reached through is offline ([icon reference](docs/ICONS.md#header))
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
 - The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
 - After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts
@@ -332,7 +332,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
-| show_header   | boolean  | true    | `false` hides the whole card header (title, connection icons, menu) — useful for compact wall-panel dashboards |
+| show_header   | boolean  | true    | `false` hides the whole card header (title, connection badge, menu) — useful for compact wall-panel dashboards |
 | title         | string   | —       | Custom title (default: manufacturer)         |
 | show_subtitle | boolean  | true    | Show device name as subtitle                 |
 | accent_color  | string   | —       | Header color (hex, e.g. `#0085FF`). Left unset, the card follows the brush's own light-ring color where the device reports one (see below) |
