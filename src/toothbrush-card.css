@@ -74,11 +74,13 @@ ha-card {
 .header-accent.ringed { box-shadow: 0 0 0 2px var(--accent-color); }
 .header-title:focus-visible { box-shadow: 0 0 0 2px var(--tb-primary); }
 .header-accent.hard { color: var(--tb-bad); }
-/* The link to the handle, where and as Home Assistant's tile card shows its badge. */
+/* The link to the handle at the top, and below it the bridge, gateway or
+   charging station it is reached through. Where and as Home Assistant's tile card
+   shows its badge. */
 .link-badge {
     position: absolute;
-    top: -3px;
-    inset-inline-end: -3px;
+    top: -6px;
+    inset-inline-end: -6px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,8 +91,8 @@ ha-card {
     color: var(--white-color, #fff);
     transition: background-color 280ms ease-in-out;
 }
+.link-badge.path { top: auto; bottom: -6px; }
 .link-badge.off { background: var(--state-inactive-color, #9e9e9e); }
-.link-badge.broken { background: var(--orange-color, #ff9800); }
 .link-badge svg { width: 12px; height: 12px; fill: currentColor; }
 .header-text { min-width: 0; }
 .header-state {
@@ -109,7 +111,7 @@ ha-card {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     cursor: pointer;
     border-radius: var(--tb-radius);
     outline: none;

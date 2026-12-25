@@ -32,8 +32,9 @@ const version = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'))
 const generated = new Date().toISOString().slice(0, 10);
 const iconsJs = readFileSync(join(repoRoot, 'src/icons.js'), 'utf8');
 const link = {};
-for (const key of ['on', 'reading', 'off', 'broken']) {
-    link[key] = iconsJs.match(new RegExp(`LINK_ICONS = \\{[\\s\\S]*?\\b${key}: '([^']+)'`))[1];
+for (const [map, keys] of [['LINK_ICONS', ['on', 'reading', 'off']],
+    ['PATH_ICONS', ['bridge', 'bridge_off', 'gateway', 'gateway_off', 'charger']]]) {
+    for (const key of keys) link[key] = iconsJs.match(new RegExp(`${map} = \\{[\\s\\S]*?\\b${key}: '([^']+)'`))[1];
 }
 // Smiley paths are card-own constants (raw paths, not mdi: names) — read them
 // from the source so this stays one definition, like LINK_ICONS above.
@@ -160,7 +161,7 @@ const pressureBars = (active, color) => {
 // icon's color over a 20 % tint of itself, on the tinted header or in a ring.
 // The connection is a badge on it, as on Home Assistant's tile card.
 const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${color}"/><path transform="translate(2 2) scale(.5)" fill="#fff" d="${link[kind]}"/></svg>`;
-const brushIcon = (color, { ring = '', header: tint = '', badge: mark = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}${mark && `<span style="position:absolute;top:-3px;right:-3px;line-height:0">${mark}</span>`}</span></span>`;
+const brushIcon = (color, { ring = '', header: tint = '', badge: mark = '', path = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px ${path ? 10 : 4}px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}${mark && `<span style="position:absolute;top:-6px;right:-6px;line-height:0">${mark}</span>`}${path && `<span style="position:absolute;bottom:-6px;right:-6px;line-height:0">${path}</span>`}</span></span>`;
 header.push(section('Toothbrush', ['all integrations'], 'The icon tells the state of the brush. The accent color - accent_color, or the color the handle reports for its light ring - never replaces it: it tints the header around it, or draws a ring around the icon with accent_style: icon.', [
     cell(brushIcon('#9e9e9e'), 'not brushing', 'mdi:toothbrush-electric', 'var(--state-inactive-color)'),
     cell(brushIcon(C.primary), 'brushing', 'mdi:toothbrush-electric', 'var(--primary-color)'),
@@ -169,11 +170,19 @@ header.push(section('Toothbrush', ['all integrations'], 'The icon tells the stat
     cell(brushIcon('#9e9e9e', { ring: '#0085ff' }), 'accent, ring', 'accent_style: icon', '#0085ff example'),
 ]));
 
-header.push(section('Connection', ['all integrations'], 'A badge on the toothbrush, sized and placed as on a Home Assistant tile card. Its tooltip names every link on the way: Bluetooth, and where there is one the charging station (oralb_live), the ESP bridge or the MQTT gateway (philips_sonicare_ble). A bridge or gateway that is down is also named in the line under the name, unless a session is running.', [
+header.push(section('Connection', ['all integrations'], 'A badge at the top right of the toothbrush, sized and placed as on a Home Assistant tile card. Its tooltip says the same in words, and whether live data is coming in.', [
     cell(brushIcon('#9e9e9e', { badge: linkBadge('on', C.primary) }), 'connected', 'mdi:bluetooth', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('reading', C.primary) }), 'reading stored sessions', 'mdi:sync', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e') }), 'not connected', 'mdi:bluetooth-off', 'var(--state-inactive-color)'),
-    cell(brushIcon('#9e9e9e', { badge: linkBadge('broken', '#ff9800') }), 'bridge or gateway offline', 'mdi:exclamation-thick', 'var(--orange-color)'),
+]));
+
+const via = (key, color) => brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e'), path: linkBadge(key, color) });
+header.push(section('Reached through', ['philips_sonicare_ble', 'oralb_live'], 'A second badge at the bottom right, only where the brush is reached through an ESP bridge or an MQTT gateway (philips_sonicare_ble) or is paired with a charging station (oralb_live). Offline is not a warning: a bridge may be switched off for most of the day. A charging station is always blue.', [
+    cell(via('bridge', C.primary), 'ESP bridge online', 'mdi:network-outline', 'var(--primary-color)'),
+    cell(via('bridge_off', '#9e9e9e'), 'ESP bridge offline', 'mdi:network-off-outline', 'var(--state-inactive-color)'),
+    cell(via('gateway', C.primary), 'MQTT gateway online', 'mdi:router-wireless', 'var(--primary-color)'),
+    cell(via('gateway_off', '#9e9e9e'), 'MQTT gateway offline', 'mdi:router-wireless-off', 'var(--state-inactive-color)'),
+    cell(via('charger', C.primary), 'charging station', 'mdi:power-plug', 'var(--primary-color)'),
 ]));
 
 // The brush head of a card for one person, with the badge it can carry.

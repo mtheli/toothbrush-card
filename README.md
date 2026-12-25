@@ -239,7 +239,7 @@ The card automatically detects the language configured in your Home Assistant in
 - Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
 - Configurable layout: place every reading as a chip or a corner marker — or hide it
 - Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
-- Connection status as a badge on the header icon: connected or not, and a warning when the ESP bridge or MQTT gateway the brush is reached through is offline ([icon reference](docs/ICONS.md#header))
+- Connection status as badges on the header icon: whether the brush is connected, and below it the ESP bridge, MQTT gateway or charging station it is reached through ([icon reference](docs/ICONS.md#header))
 - Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
 - The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
 - After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts

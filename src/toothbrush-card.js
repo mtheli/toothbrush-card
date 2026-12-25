@@ -1,7 +1,7 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { ToothSVG } from './toothbrush-svg.js';
-import { MODE_ICONS, LINK_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
+import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal } from './locale.js';
@@ -2268,10 +2268,12 @@ export class ToothbrushCard extends LitElement {
      */
     _headerTile({ title, sub, brand = '' }, state, tone = '', link = null) {
         const open = () => this._showMoreInfo();
+        const badge = (cls, text, path) => html`
+                <span class="link-badge ${cls}" role="img" title="${text}" aria-label="${text}"><svg
+                    viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>`;
         return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
-            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? html`
-                <span class="link-badge ${link.kind}" role="img" title="${link.lines.join('\n')}" aria-label="${link.lines.join(', ')}"><svg
-                    viewBox="0 0 24 24" aria-hidden="true"><path d="${LINK_ICONS[link.kind]}"/></svg></span>` : ''}</div>
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? badge(link.kind, link.text, LINK_ICONS[link.kind]) : ''}${link?.path
+                ? badge(`path ${link.path.on ? 'on' : 'off'}`, link.path.text, PATH_ICONS[link.path.icon]) : ''}</div>
             <div class="header-text">
                 <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
                     title === brand ? ' ' : ' · '}<span class="header-sub">${sub}</span>` : ''}</h2>
@@ -2281,31 +2283,27 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
-     * How the card hears from the handle, for the badge on the header icon.
-     * `kind` is what the badge shows, `lines` names every link on the way for
-     * its tooltip, and `broken` is the bridge or gateway that is down: nothing
-     * comes through without it, so the header says which one it is.
+     * How the card hears from the handle, for the two badges on the header
+     * icon: `kind` and `text` for the handle itself, and `path` for the bridge,
+     * gateway or charging station it is reached through, if there is one.
+     * None of it is a warning: a sleeping handle and a bridge that is switched
+     * off are normal for most of the day.
      */
     _link(hass, entityIds, { bluetooth, charger = '', connected, reading, live }) {
-        const up = (id) => hass.states[id]?.state === 'on';
-        const lines = [t(hass, bluetooth)];
-        if (charger) lines.push(t(hass, charger));
-        let broken = '';
         // philips_sonicare_ble only creates these where the handle is reached
-        // through one, so a bridge that is down is never an unused one.
-        if (entityIds.esp_bridge_alive) {
-            const on = up(entityIds.esp_bridge_alive);
-            const text = t(hass, !on ? 'conn_bridge_offline' : live ? 'conn_bridge_active' : 'conn_bridge_online');
-            lines.push(text);
-            if (!on) broken = text;
-        }
-        if (entityIds.gateway_online) {
-            const on = up(entityIds.gateway_online);
-            const text = t(hass, !on ? 'conn_gateway_offline' : live ? 'conn_gateway_active' : 'conn_gateway_online');
-            lines.push(text);
-            if (!on) broken ||= text;
-        }
-        return { lines, broken, kind: broken ? 'broken' : !connected ? 'off' : reading ? 'reading' : 'on' };
+        // through one.
+        const via = (id, name) => {
+            const on = hass.states[id]?.state === 'on';
+            return { icon: on ? name : `${name}_off`, on,
+                text: t(hass, `conn_${name}_${!on ? 'offline' : live ? 'active' : 'online'}`) };
+        };
+        return {
+            kind: !connected ? 'off' : reading ? 'reading' : 'on',
+            text: t(hass, bluetooth),
+            path: entityIds.esp_bridge_alive ? via(entityIds.esp_bridge_alive, 'bridge')
+                : entityIds.gateway_online ? via(entityIds.gateway_online, 'gateway')
+                : charger ? { icon: 'charger', on: true, text: t(hass, charger) } : null,
+        };
     }
 
     /** Format the idle header summary (e.g. "Today · 1 of 2 brushed"). */
@@ -3071,7 +3069,7 @@ export class ToothbrushCard extends LitElement {
                 <ha-card style="${this._cardStyle()}">
                     ${config.show_header === false ? '' : html`
                     <div class="card-header ${this._accentStyle() === 'header' ? 'tinted' : ''}">
-                        ${this._headerTile(headerName, initLink.broken, '', initLink)}
+                        ${this._headerTile(headerName, '', '', initLink)}
                         <div class="header-icons" @keydown=${pressKey}>
                             <svg class="more-info-btn" viewBox="0 0 24 24" fill="currentColor" stroke="none" role="button" tabindex="0"
                                  @click="${() => this._showDeviceInfo()}">
@@ -3697,7 +3695,6 @@ export class ToothbrushCard extends LitElement {
         });
         // The warning stands alone: next to the status it was cut off on narrow cards.
         const headerState = pressingHard ? t(hass, 'week_legend_high')
-            : !active && link.broken ? link.broken
             : !active && restingNow && dailySessions !== null && !todayOnScreen
                 ? this._todayText(hass, dailySessions) : displayStatus;
         // Show the active zone above the timer, falling back to brush status when the header is hidden.
@@ -4388,7 +4385,7 @@ export class ToothbrushCard extends LitElement {
         const atLimit = page <= -this.constructor.WEEK_MAX_PAGES || coverage > days[0];
         const rangeText = `${formatDayMonth(hass, days[0])} – ${formatDayMonth(hass, days[6])}`;
         const swatch = (cls) => html`<span class="week-key-pill ${cls}"></span>`;
-        // One line, always there so the card keeps its height: where the
+        // One line, only where there is something to say: where the
         // data stops first (the plain places need saying), else that the
         // recorder only saw what was in range.
         const note = anyUnknown ? t(hass, 'week_no_older')

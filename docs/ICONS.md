@@ -58,9 +58,9 @@ integration documents.
 | Head time | — | ● hours left | — | — | — | — | — |
 | Head type | — | — | ● sub-device | — | — | — | — |
 | Sector | reported | reported | derived | from time | from time | from time, recap only | from time, recap only |
-| ESP bridge in the badge | — | — | ● | — | — | — | — |
-| MQTT gateway in the badge | — | — | ● | — | — | — | — |
-| Charging station in the badge | — | ● | — | — | — | — | — |
+| ESP bridge as second badge | — | — | ● | — | — | — | — |
+| MQTT gateway as second badge | — | — | ● | — | — | — | — |
+| Charging station as second badge | — | ● | — | — | — | — | — |
 | Display face | — | ● | — | — | — | — | — |
 | Badge verdict | — | ● the face | ● card-formed | ● the score | — | ● card-formed | ● the score |
 
@@ -97,24 +97,28 @@ session, `--error-color` while it is pressed too hard. The accent color - set as
 tints the whole header, or draws a ring around the icon with
 `accent_style: icon`.
 
-The badge on it tells how the card is hearing from the handle, the way the tile
-card of Home Assistant marks where a person is:
+The badge at its top right tells whether the brush is connected, the way the
+tile card of Home Assistant marks where a person is:
 
 | Badge | Meaning |
 | --- | --- |
 | blue, Bluetooth | connected |
 | blue, arrows in a circle | connected, stored sessions are being read |
 | grey, Bluetooth crossed out | not connected - for most handles the normal state between sessions |
-| orange, **!** | the ESP bridge or the MQTT gateway is offline, and nothing comes through without it |
 
-Its tooltip names every link on the way: Bluetooth, the charging station of an
-Oral-B with `oralb_live`, the ESP bridge or the MQTT gateway. A charging station
-is never a fault: one that is merely idle is the normal state between sessions.
-A bridge or gateway that is offline is also named under the name of the brush,
-unless a session is running. Which links there are depends on the transport, not
-on a setting: `philips_sonicare_ble` creates the bridge entity for no other
-transport, and the charging station counts once `oralb_live` reports a
-`charger_address`.
+A second badge at the bottom right appears only where the brush is reached
+through something else:
+
+| Badge | Meaning |
+| --- | --- |
+| screen on a network line | the ESP bridge (`philips_sonicare_ble`) |
+| router | the MQTT gateway (`philips_sonicare_ble`) |
+| plug | the charging station of an Oral-B (`oralb_live`), once it reports a `charger_address` |
+
+It is blue while the bridge or gateway is online, and grey and crossed out while
+it is offline. That is not shown as a warning, because a bridge may well be
+switched off for most of the day. A charging station is always blue. The tooltip
+of each badge says the same in words, and whether live data is coming in.
 
 At the right is the way into the device page.
 
