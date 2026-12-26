@@ -249,7 +249,7 @@ const modes = [
     ['intense', mdiShapeCirclePlus, 'shape-circle-plus'],
     ['massage', mdiSpa, 'spa'],
     ['off', mdiPower, 'power'],
-    ['sensitive / super_sensitive', mdiFeather, 'feather'],
+    ['sensitive / super_sensitive / gentle / extra_gentle', mdiFeather, 'feather'],
     ['settings', mdiCogOutline, 'cog-outline'],
     ['smart_adapt', mdiAutoFix, 'auto-fix'],
     ['tongue_clean(ing)', mdiGateAnd, 'gate-and'],

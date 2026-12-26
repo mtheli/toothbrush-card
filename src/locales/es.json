@@ -109,6 +109,8 @@
   "mode_whiten": "Blanqueamiento",
   "mode_whitening": "Blanqueamiento",
   "mode_gentle_white": "Blanco suave",
+  "mode_gentle": "Gentle",
+  "mode_extra_gentle": "Extra Gentle",
   "mode_smart_adapt": "Adaptación inteligente",
   "mode_unknown": "Desconocido",
   "mode_clean": "Limpieza",

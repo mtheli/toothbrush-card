@@ -112,3 +112,15 @@ describe('the selectable mode chip', () => {
         assert.match(css, threeRowRule);
     });
 });
+
+// The Sonicare for Kids HX6600 has two modes no other handle has
+// (philips_sonicare_ble#72).
+describe('modes of the Sonicare for Kids', () => {
+    for (const [mode, label] of [['gentle', 'Gentle'], ['extra_gentle', 'Extra Gentle']]) {
+        test(`${mode} has a name and an icon of its own`, async () => {
+            const { el } = await renderMode();
+            assert.equal(el._getModeLabel(mode), label);
+            assert.equal(el._getModeIcon(mode), 'mdi:feather');
+        });
+    }
+});

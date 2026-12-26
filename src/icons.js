@@ -50,6 +50,9 @@ export const MODE_ICONS = {
     "gum_health": "mdi:tooth-outline",
     "deep_clean_plus": "mdi:water",
     "tongue_care": "mdi:emoticon-tongue-outline",
+    // Sonicare for Kids HX6600
+    "gentle": "mdi:feather",
+    "extra_gentle": "mdi:feather",
     "default": "mdi:brush-variant"
 };
 

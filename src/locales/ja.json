@@ -109,6 +109,8 @@
   "mode_whiten": "ホワイトニング",
   "mode_whitening": "ホワイトニング",
   "mode_gentle_white": "ジェントルホワイト",
+  "mode_gentle": "Gentle",
+  "mode_extra_gentle": "Extra Gentle",
   "mode_smart_adapt": "スマートアダプト",
   "mode_unknown": "不明",
   "mode_clean": "クリーン",

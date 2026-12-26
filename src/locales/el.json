@@ -109,6 +109,8 @@
   "mode_whiten": "Λεύκανση",
   "mode_whitening": "Λεύκανση",
   "mode_gentle_white": "Απαλή λεύκανση",
+  "mode_gentle": "Gentle",
+  "mode_extra_gentle": "Extra Gentle",
   "mode_smart_adapt": "Έξυπνη προσαρμογή",
   "mode_unknown": "Άγνωστη",
   "mode_clean": "Καθαρισμός",

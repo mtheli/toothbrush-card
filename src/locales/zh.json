@@ -109,6 +109,8 @@
   "mode_whiten": "美白抛光",
   "mode_whitening": "美白",
   "mode_gentle_white": "温和美白",
+  "mode_gentle": "Gentle",
+  "mode_extra_gentle": "Extra Gentle",
   "mode_smart_adapt": "智能适应",
   "mode_unknown": "未知",
   "mode_clean": "清洁",
