@@ -2328,7 +2328,7 @@ export class ToothbrushCard extends LitElement {
     }
 
     /** The one-row tile. `value` is the time on the right, `segments` the bar under it. */
-    _renderTile(hass, { name, tone = '', line, warn = false, badge = null, face = null, score = null,
+    _renderTile(hass, { name, tone = '', line, warn = false, link = null, face = null, score = null,
         value = '', segments = null, battery = null, pills = [] }) {
         const open = (ev) => this._openTile(ev);
         return html`<ha-card class="tile-card ${this._accentStyle() === 'header' ? 'tinted' : ''}" style="${this._cardStyle()}">
@@ -2336,9 +2336,7 @@ export class ToothbrushCard extends LitElement {
                  @click=${open} @keydown=${pressKey}>
                 <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}">${face
                     ? html`<svg class="tile-face" viewBox="0 0 24 24" aria-hidden="true"><path d="${face.path}"/></svg>`
-                    : html`<ha-icon icon="${score ? score.icon : 'mdi:toothbrush-electric'}"></ha-icon>`}${badge ? html`
-                    <span class="link-badge ${badge.kind}${badge.linking ? ' linking' : ''}" role="img" title="${badge.text}" aria-label="${badge.text}"><svg
-                        viewBox="0 0 24 24" aria-hidden="true"><path d="${LINK_ICONS[badge.linking ? 'on' : badge.kind]}"/></svg></span>` : ''}</div>
+                    : html`<ha-icon icon="${score ? score.icon : 'mdi:toothbrush-electric'}"></ha-icon>`}${this._linkBadges(link)}</div>
                 <div class="tile-text">
                     <div class="tile-name">${name}</div>
                     <div class="tile-line ${warn ? 'warn' : ''}">${line}</div>
@@ -2391,18 +2389,23 @@ export class ToothbrushCard extends LitElement {
      */
     _headerTile({ title, sub, brand = '' }, state, tone = '', link = null) {
         const open = () => this._showMoreInfo();
-        const badge = (cls, text, path) => html`
-                <span class="link-badge ${cls}" role="img" title="${text}" aria-label="${text}"><svg
-                    viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>`;
         return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
-            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? badge(`${link.kind}${link.linking ? ' linking' : ''}`, link.text, LINK_ICONS[link.linking ? 'on' : link.kind]) : ''}${link?.path
-                ? badge(`path ${link.path.on ? 'on' : 'off'}`, link.path.text, PATH_ICONS[link.path.icon]) : ''}</div>
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${this._linkBadges(link)}</div>
             <div class="header-text">
                 <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
                     title === brand ? ' ' : ' · '}<span class="header-sub">${sub}</span>` : ''}</h2>
                 ${state ? html`<span class="header-state">${state}</span>` : ''}
             </div>
         </div>`;
+    }
+
+    /** The two badges on the toothbrush icon, in the header as on the tile. */
+    _linkBadges(link) {
+        const badge = (cls, text, path) => html`
+                <span class="link-badge ${cls}" role="img" title="${text}" aria-label="${text}"><svg
+                    viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>`;
+        return link ? html`${badge(`${link.kind}${link.linking ? ' linking' : ''}`, link.text, LINK_ICONS[link.linking ? 'on' : link.kind])}${link.path
+            ? badge(`path ${link.path.on ? 'on' : 'off'}`, link.path.text, PATH_ICONS[link.path.icon]) : ''}` : '';
     }
 
     /**
@@ -3205,7 +3208,7 @@ export class ToothbrushCard extends LitElement {
             if (this._tileShown()) {
                 // The day's ticks stay: they do not depend on the link.
                 const count = dailySessions && this._todayCount(dailySessions);
-                return this._renderTile(hass, { name: tileName, badge: { ...initLink, linking: !syncing },
+                return this._renderTile(hass, { name: tileName, link: { ...initLink, linking: !syncing },
                     line: t(hass, syncing ? 'status_syncing' : 'status_initializing'),
                     pills: count ? this._tilePills(hass, count.today, count.goal, count.list, numSectors) : [] });
             }
@@ -3863,12 +3866,12 @@ export class ToothbrushCard extends LitElement {
         if (this._tileShown()) {
             const time = this._formatTime(displayDuration);
             if (active) {
-                return this._renderTile(hass, { name: tileName, tone: pressingHard ? 'active hard' : 'active', warn: pressingHard,
+                return this._renderTile(hass, { name: tileName, link, tone: pressingHard ? 'active hard' : 'active', warn: pressingHard,
                     line: pressingHard ? headerState : [sectorLabel, modeUnavailable ? '' : modeLabel].filter(Boolean).join(' · ') || displayStatus,
                     value: time, segments });
             }
             if (showRecap || isSuccess && !dailyView) {
-                return this._renderTile(hass, { name: tileName,
+                return this._renderTile(hass, { name: tileName, link,
                     tone: { aborted: 'warn', severe: 'hard' }[badgeToneClass] || 'good', face: recapFace, score: recapScore,
                     line: html`${t(hass, showAborted ? 'week_legend_stopped' : 'complete')}${recapPressure}`,
                     value: time, segments });
@@ -3880,10 +3883,9 @@ export class ToothbrushCard extends LitElement {
             const count = dailySessions && this._todayCount(dailySessions);
             const todayLine = count && html`<span class="tile-wide">${t(hass, 'daily_today')} · </span>${
                 t(hass, 'daily_count').replace('{n}', count.done).replace('{goal}', count.goal)}`;
-            return this._renderTile(hass, { name: tileName,
+            return this._renderTile(hass, { name: tileName, link,
                 tone: { charging: 'good', battery: 'warn', head: 'warn' }[notice] || '',
                 warn: notice === 'battery' || notice === 'head',
-                badge: notice === 'silent' ? { kind: 'off', text: link.text } : btReading && btConnected ? link : null,
                 line: notice === 'battery' ? t(hass, 'tile_battery_low')
                     : notice === 'head' ? t(hass, 'tile_head_worn')
                     : notice === 'silent' ? t(hass, 'tile_last_seen').replace('{time}', formatDaysAgo(hass, seenAt))

@@ -1910,7 +1910,7 @@ button.week-place.unsure .week-pill {
 .tile .header-accent.good { color: var(--tb-good); }
 .tile .header-accent.warn { color: var(--tb-warn); }
 .tile-face { width: 24px; height: 24px; fill: currentColor; }
-.tile-text { flex: 1 1 auto; min-width: 0; }
+.tile-text { flex: 1 1 auto; min-width: 0; margin-inline-start: 4px; }
 .tile-name, .tile-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-name { font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-medium, 500); line-height: 18px; color: var(--primary-text-color); }
 .tile-line { font-size: var(--ha-font-size-s, 12px); line-height: 16px; letter-spacing: 0.2px; color: var(--secondary-text-color); }
@@ -1929,6 +1929,7 @@ button.week-place.unsure .week-pill {
 .tile-chevron { flex: none; margin-inline-end: -2px; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
 /* With the bar: 7 + 32 + 4 + 4 + 7. The gap makes up for the smaller icon, so the text stays put. */
 .tile.with-bar { align-items: flex-start; padding-top: 6px; gap: 14px; }
+.tile.with-bar .tile-text { margin-inline-start: 0; }
 .tile.with-bar .header-accent { width: 32px; height: 32px; --mdc-icon-size: 22px; }
 .tile.with-bar .tile-text { line-height: 16px; }
 .tile.with-bar .tile-name { line-height: 17px; }

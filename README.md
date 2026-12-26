@@ -509,7 +509,7 @@ device_id: 1234567890abcdef
 view: tile
 ```
 
-One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead.
+One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#overview), as in the header of the full card.
 
 A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
 

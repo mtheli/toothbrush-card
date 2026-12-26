@@ -9,7 +9,7 @@ import { isOutside, tileNotice } from '../src/tile-view.js';
 import { variantEntry } from '../src/card-picker.js';
 import { formatDaysAgo } from '../src/locale.js';
 
-const KEYS = { state: 'handle_state', battery: 'battery', wear: 'brushhead_wear', activity: 'activity',
+const KEYS = { bridge: 'esp_bridge_alive', state: 'handle_state', battery: 'battery', wear: 'brushhead_wear', activity: 'activity',
     time: 'brushing_time', length: 'routine_length', sector: 'sector', pressure: 'pressure_state', ble: 'ble_connected' };
 const HOUR = 3600_000;
 
@@ -66,10 +66,10 @@ describe('what a resting brush says', () => {
 });
 
 describe('the tile', () => {
-    test('counts the day at rest, without battery or badge', async () => {
+    test('counts the day at rest, without battery', async () => {
         const { line, show } = await tile();
         assert.equal(line(), 'Today · 0 of 2 brushed');
-        assert.doesNotMatch(show(), /tile-battery|link-badge|chips-row/);
+        assert.doesNotMatch(show(), /tile-battery|chips-row/);
         assert.equal(show().match(/week-place /g).length, 2);
     });
     test('the zone, the mode and the time while brushing', async () => {
@@ -91,7 +91,17 @@ describe('the tile', () => {
         assert.match(silent.show(), /link-badge off/);
     });
     test('a sleeping brush is an ordinary one', async () => {
-        assert.doesNotMatch((await tile({ ble: 'off' })).show(), /link-badge/);
+        assert.equal((await tile({ ble: 'off' })).line(), 'Today · 0 of 2 brushed');
+    });
+    test('the connection is on the icon at all times, as in the header', async () => {
+        for (const [states, kind] of [[{ ble: 'off' }, 'off'], [{ ble: 'on' }, 'on'],
+            [{ ble: 'on', state: 'run', time: '43', length: '120' }, 'on'], [{ ble: 'on', battery: '12' }, 'on']]) {
+            const html = (await tile(states)).show();
+            assert.match(html, new RegExp(`link-badge ${kind}"`));
+            assert.doesNotMatch(html, /link-badge path/);
+        }
+        assert.match((await tile({ ble: 'on', bridge: 'on' })).show(), /link-badge path on"/);
+        assert.match((await tile({ ble: 'off', bridge: 'off' })).show(), /link-badge path off"/);
     });
     test('connecting stays one row', async () => {
         const { show, line } = await tile({ activity: 'initializing' });
