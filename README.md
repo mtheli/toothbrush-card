@@ -194,6 +194,18 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
+The [tile](#tile-one-row) — one row that changes with the state of the brush; a tap expands it to the full card:
+
+| At rest | Connecting |
+| :---: | :---: |
+| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileConnecting.png"><img src="screenshots/TileConnecting.png" alt="The tile while the brush is being connected" width="400"></a> |
+| **Brushing** | **Brushing too hard** |
+| <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> | <a href="screenshots/TilePressureHigh.png"><img src="screenshots/TilePressureHigh.png" alt="The tile while the brush is pressed too hard" width="400"></a> |
+| **Just finished** | **Charging** |
+| <a href="screenshots/TileDone.png"><img src="screenshots/TileDone.png" alt="The tile right after a session" width="400"></a> | <a href="screenshots/TileCharging.png"><img src="screenshots/TileCharging.png" alt="The tile while charging" width="400"></a> |
+| **Battery almost empty** | **Brush head worn** |
+| <a href="screenshots/TileBatteryLow.png"><img src="screenshots/TileBatteryLow.png" alt="The tile with a nearly empty battery" width="400"></a> | <a href="screenshots/TileHeadWorn.png"><img src="screenshots/TileHeadWorn.png" alt="The tile with a worn brush head" width="400"></a> |
+
 Theme — the card follows Home Assistant's light and dark theme, and the header takes the configured [`accent_color`](#header):
 
 | Dark theme | Dark theme, week | Accent colour |
@@ -532,17 +544,7 @@ One row of a sections view, half a section wide by default. While brushing it sh
 
 The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
 
-The tile in its states:
-
-| At rest | Connecting |
-| :---: | :---: |
-| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileConnecting.png"><img src="screenshots/TileConnecting.png" alt="The tile while the brush is being connected" width="400"></a> |
-| **Brushing** | **Brushing too hard** |
-| <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> | <a href="screenshots/TilePressureHigh.png"><img src="screenshots/TilePressureHigh.png" alt="The tile while the brush is pressed too hard" width="400"></a> |
-| **Just finished** | **Charging** |
-| <a href="screenshots/TileDone.png"><img src="screenshots/TileDone.png" alt="The tile right after a session" width="400"></a> | <a href="screenshots/TileCharging.png"><img src="screenshots/TileCharging.png" alt="The tile while charging" width="400"></a> |
-| **Battery almost empty** | **Brush head worn** |
-| <a href="screenshots/TileBatteryLow.png"><img src="screenshots/TileBatteryLow.png" alt="The tile with a nearly empty battery" width="400"></a> | <a href="screenshots/TileHeadWorn.png"><img src="screenshots/TileHeadWorn.png" alt="The tile with a worn brush head" width="400"></a> |
+What it shows while connecting, brushing, charging and so on is under [Screenshots](#screenshots).
 
 ### Today and the week: in the full card or on their own
 
