@@ -3871,7 +3871,8 @@ export class ToothbrushCard extends LitElement {
                     value: time, segments });
             }
             if (showRecap || isSuccess && !dailyView) {
-                return this._renderTile(hass, { name: tileName, link,
+                // The verdict takes the icon's place; the badges would cover part of it.
+                return this._renderTile(hass, { name: tileName, link: recapFace || recapScore ? null : link,
                     tone: { aborted: 'warn', severe: 'hard' }[badgeToneClass] || 'good', face: recapFace, score: recapScore,
                     line: html`${t(hass, showAborted ? 'week_legend_stopped' : 'complete')}${recapPressure}`,
                     value: time, segments });

@@ -134,7 +134,7 @@
   "config_accent_style": "强调色显示位置",
   "accent_style_header": "整个标题栏",
   "accent_style_icon": "图标外圈",
-  "config_chips_position": "磁贴位置",
+  "config_chips_position": "信息项位置",
   "chips_position_top": "牙齿上方",
   "chips_position_bottom": "底部",
   "config_tooth_color": "牙齿颜色",

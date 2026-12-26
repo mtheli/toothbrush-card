@@ -9,11 +9,11 @@ import { isOutside, tileNotice } from '../src/tile-view.js';
 import { variantEntry } from '../src/card-picker.js';
 import { formatDaysAgo } from '../src/locale.js';
 
-const KEYS = { bridge: 'esp_bridge_alive', state: 'handle_state', battery: 'battery', wear: 'brushhead_wear', activity: 'activity',
+const KEYS = { bridge: 'esp_bridge_alive', last: 'last_session', state: 'handle_state', battery: 'battery', wear: 'brushhead_wear', activity: 'activity',
     time: 'brushing_time', length: 'routine_length', sector: 'sector', pressure: 'pressure_state', ble: 'ble_connected' };
 const HOUR = 3600_000;
 
-async function tile(states = {}, config = {}, { linkChanged = Date.now(), sessions = [] } = {}) {
+async function tile(states = {}, config = {}, { linkChanged = Date.now(), sessions = [], record = {} } = {}) {
     const all = { state: 'standby', battery: '64', ble: 'on', ...states };
     const id = (k) => `${k === 'ble' ? 'binary_sensor' : 'sensor'}.s_${k}`;
     const Card = await loadCard();
@@ -29,7 +29,7 @@ async function tile(states = {}, config = {}, { linkChanged = Date.now(), sessio
         entities: Object.fromEntries(Object.keys(all).map((k) => [id(k), {
             entity_id: id(k), device_id: k === 'wear' || k === 'ble' ? 'head' : 'dev1', platform: 'philips_sonicare_ble', translation_key: KEYS[k] }])),
         states: Object.fromEntries(Object.entries(all).map(([k, state]) => [id(k), {
-            state, attributes: k === 'battery' ? { device_class: 'battery' } : {}, last_changed: new Date(k === 'ble' ? linkChanged : Date.now()).toISOString(),
+            state, attributes: k === 'battery' ? { device_class: 'battery' } : k === 'last' ? record : {}, last_changed: new Date(k === 'ble' ? linkChanged : Date.now()).toISOString(),
             last_updated: new Date().toISOString() }])),
         callWS: async () => ({}),
     };
@@ -110,6 +110,17 @@ describe('the tile', () => {
         assert.match(show(), /link-badge (on|off) linking"/);
         assert.ok(!show().includes(LINK_ICONS.off), 'not crossed out while connecting');
         assert.match(show(), /tile-pills/);
+    });
+    test('the verdict stands alone: no badge covers it', async () => {
+        const last = { last: new Date(Date.now() - 5000).toISOString(), length: '120', time: '0', sector: 'no_sector' };
+        const record = { duration_seconds: 124, target_duration_seconds: 120, routine_length: 120, pressure_seconds: 1, session_id: 9 };
+        const face = (await tile(last, {}, { record })).show();
+        assert.match(face, /class="tile-face"/);
+        assert.doesNotMatch(face, /link-badge/);
+        const plain = (await tile(last, { show_verdict: false }, { record })).show();
+        assert.match(plain, /tile with-bar good/);
+        assert.doesNotMatch(plain, /class="tile-face"/);
+        assert.match(plain, /link-badge on"/);
     });
     test('counts the day with the teeth view as well', async () => {
         for (const config of [{ idle_view: 'teeth' }, { tooth_style: 'none' }]) {

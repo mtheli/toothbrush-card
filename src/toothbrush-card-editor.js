@@ -6,6 +6,7 @@ import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
 import { t } from './translations.js';
 import { HEAD_INTEGRATIONS } from './brush-heads.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
+import { chipsPositionImage } from './editor-pictures.js';
 
 export class ToothbrushCardEditor extends LitElement {
 
@@ -484,6 +485,10 @@ export class ToothbrushCardEditor extends LitElement {
             bottom_left: 'pos_bottom_left', bottom_right: 'pos_bottom_right',
         };
         const selector = (options) => ({ select: { mode: 'dropdown', options } });
+        // The position of the chips is picked from pictures: a dropdown like the
+        // slots around it was easily missed. A Home Assistant without the boxes
+        // still shows a dropdown.
+        const teeth = this._config.tooth_style !== 'none';
         return html`
             <div class="group-label">
                 <span>${t(this.hass, 'config_layout')}</span>
@@ -493,6 +498,18 @@ export class ToothbrushCardEditor extends LitElement {
             <div class="sector-mode-hint">${t(this.hass, 'config_layout_hint')}</div>
 
             <div class="sub-label">${t(this.hass, 'config_layout_chips')}</div>
+            <div class="field">
+                <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{ select: { mode: 'box', box_max_columns: 2, options: [
+                        { value: 'top', label: t(this.hass, 'chips_position_top'), image: chipsPositionImage('top', teeth) },
+                        { value: 'bottom', label: t(this.hass, 'chips_position_bottom'), image: chipsPositionImage('bottom', teeth) },
+                    ] } }}
+                    .label=${t(this.hass, 'config_chips_position')}
+                    .value=${this._config.chips_position === 'bottom' ? 'bottom' : 'top'}
+                    @value-changed=${(ev) => this._valueChanged('chips_position', ev.detail.value === 'bottom' ? 'bottom' : '')}
+                ></ha-selector>
+            </div>
             ${[0, 1, 2, 3].map(i => html`
                 <div class="field">
                     <ha-selector
@@ -505,18 +522,6 @@ export class ToothbrushCardEditor extends LitElement {
                 </div>
             `)}
 
-            <div class="field">
-                <ha-selector
-                    .hass=${this.hass}
-                    .selector=${{ select: { mode: 'dropdown', options: [
-                        { value: 'top', label: t(this.hass, 'chips_position_top') },
-                        { value: 'bottom', label: t(this.hass, 'chips_position_bottom') },
-                    ] } }}
-                    .label=${t(this.hass, 'config_chips_position')}
-                    .value=${this._config.chips_position === 'bottom' ? 'bottom' : 'top'}
-                    @value-changed=${(ev) => this._valueChanged('chips_position', ev.detail.value === 'bottom' ? 'bottom' : '')}
-                ></ha-selector>
-            </div>
             <div class="sub-label">${t(this.hass, 'config_layout_corners')}</div>
             ${CORNER_SLOTS.map(k => html`
                 <div class="field">
