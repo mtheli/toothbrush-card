@@ -1,6 +1,7 @@
 // The week card (view: week) and the today card (view: today): the last seven
 // days or today's sessions and nothing else, also while the brush runs,
 // charges or connects.
+import { LINK_ICONS } from '../src/icons.js';
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
@@ -68,6 +69,9 @@ describe('the week card', () => {
         const html = (await week(t, { state: 'off', activity: 'initializing' })).show();
         assert.match(html, /week-grid/);
         assert.doesNotMatch(html, /init-wrap|charging-wrap/);
+        assert.match(html, /header-state">Connecting…</);
+        assert.match(html, /link-badge (on|off) linking"/);
+        assert.ok(!html.includes(LINK_ICONS.off), 'not crossed out while connecting');
     });
     test('whatever the full card would show at rest', async (t) => {
         for (const config of [{ idle_view: 'teeth' }, { idle_view: 'today' }, { tooth_style: 'none' }]) {
@@ -224,6 +228,8 @@ describe('the today card', () => {
             const html = (await today(t, states, config)).show();
             assert.match(html, /daily-rings/);
             assert.doesNotMatch(html, /init-wrap|charging-wrap|week-grid/);
+            assert.equal(/header-state">Connecting…</.test(html), states.activity === 'initializing');
+            assert.equal(/link-badge \w+ linking"/.test(html), states.activity === 'initializing');
             t.mock.timers.reset();
         }
     });

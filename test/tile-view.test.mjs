@@ -1,5 +1,6 @@
 // The one-row tile (view: tile): what its line says, and that it opens into
 // the full card and closes again.
+import { LINK_ICONS } from '../src/icons.js';
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
@@ -96,6 +97,9 @@ describe('the tile', () => {
         const { show, line } = await tile({ activity: 'initializing' });
         assert.equal(line(), 'Connecting…');
         assert.doesNotMatch(show(), /init-wrap/);
+        assert.match(show(), /link-badge (on|off) linking"/);
+        assert.ok(!show().includes(LINK_ICONS.off), 'not crossed out while connecting');
+        assert.match(show(), /tile-pills/);
     });
     test('counts the day with the teeth view as well', async () => {
         for (const config of [{ idle_view: 'teeth' }, { tooth_style: 'none' }]) {

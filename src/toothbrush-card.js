@@ -2337,8 +2337,8 @@ export class ToothbrushCard extends LitElement {
                 <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}">${face
                     ? html`<svg class="tile-face" viewBox="0 0 24 24" aria-hidden="true"><path d="${face.path}"/></svg>`
                     : html`<ha-icon icon="${score ? score.icon : 'mdi:toothbrush-electric'}"></ha-icon>`}${badge ? html`
-                    <span class="link-badge ${badge.kind}" role="img" title="${badge.text}" aria-label="${badge.text}"><svg
-                        viewBox="0 0 24 24" aria-hidden="true"><path d="${LINK_ICONS[badge.kind]}"/></svg></span>` : ''}</div>
+                    <span class="link-badge ${badge.kind}${badge.linking ? ' linking' : ''}" role="img" title="${badge.text}" aria-label="${badge.text}"><svg
+                        viewBox="0 0 24 24" aria-hidden="true"><path d="${LINK_ICONS[badge.linking ? 'on' : badge.kind]}"/></svg></span>` : ''}</div>
                 <div class="tile-text">
                     <div class="tile-name">${name}</div>
                     <div class="tile-line ${warn ? 'warn' : ''}">${line}</div>
@@ -2395,7 +2395,7 @@ export class ToothbrushCard extends LitElement {
                 <span class="link-badge ${cls}" role="img" title="${text}" aria-label="${text}"><svg
                     viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>`;
         return html`<div class="header-title" role="button" tabindex="0" @click=${open} @keydown=${pressKey}>
-            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? badge(link.kind, link.text, LINK_ICONS[link.kind]) : ''}${link?.path
+            <div class="header-accent ${tone} ${this._accentStyle() === 'icon' ? 'ringed' : ''}"><ha-icon icon="mdi:toothbrush-electric"></ha-icon>${link ? badge(`${link.kind}${link.linking ? ' linking' : ''}`, link.text, LINK_ICONS[link.linking ? 'on' : link.kind]) : ''}${link?.path
                 ? badge(`path ${link.path.on ? 'on' : 'off'}`, link.path.text, PATH_ICONS[link.path.icon]) : ''}</div>
             <div class="header-text">
                 <h2 title="${[title, sub].filter(Boolean).join(' ')}"><span>${title}</span>${sub ? html`${
@@ -3203,8 +3203,11 @@ export class ToothbrushCard extends LitElement {
                 connected: initBtConnected, reading: syncing, live: false,
             });
             if (this._tileShown()) {
-                return this._renderTile(hass, { name: tileName, badge: syncing ? initLink : null,
-                    line: t(hass, syncing ? 'status_syncing' : 'status_initializing') });
+                // The day's ticks stay: they do not depend on the link.
+                const count = dailySessions && this._todayCount(dailySessions);
+                return this._renderTile(hass, { name: tileName, badge: { ...initLink, linking: !syncing },
+                    line: t(hass, syncing ? 'status_syncing' : 'status_initializing'),
+                    pills: count ? this._tilePills(hass, count.today, count.goal, count.list, numSectors) : [] });
             }
             return html`
                 <ha-card style="${this._cardStyle()}">
@@ -3848,8 +3851,13 @@ export class ToothbrushCard extends LitElement {
             charger: !hasCharger ? '' : viaCharger ? 'conn_via_charger' : 'conn_charger_paired',
             connected: btConnected, reading: btReading, live: btConnected && btActive,
         });
+        // The cards with days alone keep them on screen while the handle is being
+        // connected, and say so in the header instead of a whole screen for it.
+        const linking = historyCard && activity === 'initializing';
+        if (linking) link.linking = true;
         // The warning stands alone: next to the status it was cut off on narrow cards.
         const headerState = pressingHard ? t(hass, 'week_legend_high')
+            : linking ? t(hass, 'status_initializing')
             : !active && restingNow && dailySessions !== null && !todayOnScreen
                 ? this._todayText(hass, dailySessions) : displayStatus;
         if (this._tileShown()) {

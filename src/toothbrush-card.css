@@ -101,6 +101,23 @@ ha-card {
     --tb-behind: color-mix(in srgb, var(--accent-color) 12%, var(--ha-card-background, var(--card-background-color, #fff)));
 }
 .link-badge svg { width: 12px; height: 12px; fill: currentColor; }
+/* Being connected: a faint ring leaves the badge, as on the connecting screen,
+   and the icon is not crossed out while it does. */
+.link-badge.linking::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--tb-primary);
+    animation: link-badge-ring 1.6s ease-out infinite;
+}
+@keyframes link-badge-ring {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .link-badge.linking::after { animation: none; transform: scale(1.3); opacity: 0.45; }
+}
 .header-text { min-width: 0; }
 .header-state {
     display: block;
