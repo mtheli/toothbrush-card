@@ -7394,6 +7394,17 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $accd89c59f24f7c3$ex
         // slots around it was easily missed. A Home Assistant without the boxes
         // still shows a dropdown.
         const teeth = this._config.tooth_style !== 'none';
+        // Each corner's list stands where the corner is, around what the card shows.
+        const corner = (k)=>(0, $6bc8d58c910051e8$export$c0bb0b647f701bb5)`
+            <div class="field">
+                <ha-selector
+                    .hass=${this.hass}
+                    .selector=${selector(this._propOptions(L.corners[k], this._usedElsewhere('corner' + k), avail))}
+                    .label=${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, posLabels[k])}
+                    .value=${L.corners[k] || 'none'}
+                    @value-changed=${(ev)=>this._layoutCornerChanged(k, ev.detail.value)}
+                ></ha-selector>
+            </div>`;
         return (0, $6bc8d58c910051e8$export$c0bb0b647f701bb5)`
             <div class="group-label">
                 <span>${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_layout')}</span>
@@ -7447,17 +7458,11 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $accd89c59f24f7c3$ex
             `)}
 
             <div class="sub-label">${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, 'config_layout_corners')}</div>
-            ${(0, $930552a63f9e9686$export$b6dc3c540a3cf071).map((k)=>(0, $6bc8d58c910051e8$export$c0bb0b647f701bb5)`
-                <div class="field">
-                    <ha-selector
-                        .hass=${this.hass}
-                        .selector=${selector(this._propOptions(L.corners[k], this._usedElsewhere('corner' + k), avail))}
-                        .label=${(0, $d8078e452c66bdbe$export$625550452a3fa3ec)(this.hass, posLabels[k])}
-                        .value=${L.corners[k] || 'none'}
-                        @value-changed=${(ev)=>this._layoutCornerChanged(k, ev.detail.value)}
-                    ></ha-selector>
-                </div>
-            `)}
+            <div class="corner-map">
+                ${(0, $930552a63f9e9686$export$b6dc3c540a3cf071).slice(0, 2).map(corner)}
+                <svg class="corner-middle" viewBox="0 0 120 104" aria-hidden="true">${teeth ? (0, $6bc8d58c910051e8$export$7ed1367e7fa1ad68)`<circle cx="60" cy="52" r="42" stroke-width="11" stroke-dasharray="13.3 3.19"/>` : (0, $6bc8d58c910051e8$export$7ed1367e7fa1ad68)`<path d="M36 44H84" stroke-width="22" stroke-linecap="round"/><path d="M8 78H112" stroke-width="6" stroke-linecap="round"/>`}</svg>
+                ${(0, $930552a63f9e9686$export$b6dc3c540a3cf071).slice(2).map(corner)}
+            </div>
         `;
     }
     // Own section: how readings are displayed, as opposed to the layout
@@ -8145,6 +8150,23 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $accd89c59f24f7c3$ex
                 border-radius: 50%;
                 border: 1px solid var(--divider-color, #e0e0e0);
                 vertical-align: baseline;
+            }
+            .corner-map {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px 8px;
+                margin-bottom: 12px;
+                padding: 8px;
+                border: 1px solid var(--divider-color);
+                border-radius: var(--ha-card-border-radius, 12px);
+            }
+            .corner-map .field { margin: 0; min-width: 0; }
+            .corner-middle {
+                grid-column: 1 / -1;
+                justify-self: center;
+                width: 96px;
+                fill: none;
+                stroke: var(--divider-color);
             }
             .sub-label {
                 font-size: 13px;

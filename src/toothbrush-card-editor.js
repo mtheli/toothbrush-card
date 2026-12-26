@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, svg, css } from 'lit';
 import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          LAYOUT_PROPS, CORNER_SLOTS, normalizeLayout, resolveLayoutForDevice,
          findDeviceEntities, readRingColor,
@@ -489,6 +489,17 @@ export class ToothbrushCardEditor extends LitElement {
         // slots around it was easily missed. A Home Assistant without the boxes
         // still shows a dropdown.
         const teeth = this._config.tooth_style !== 'none';
+        // Each corner's list stands where the corner is, around what the card shows.
+        const corner = (k) => html`
+            <div class="field">
+                <ha-selector
+                    .hass=${this.hass}
+                    .selector=${selector(this._propOptions(L.corners[k], this._usedElsewhere('corner' + k), avail))}
+                    .label=${t(this.hass, posLabels[k])}
+                    .value=${L.corners[k] || 'none'}
+                    @value-changed=${(ev) => this._layoutCornerChanged(k, ev.detail.value)}
+                ></ha-selector>
+            </div>`;
         return html`
             <div class="group-label">
                 <span>${t(this.hass, 'config_layout')}</span>
@@ -523,17 +534,13 @@ export class ToothbrushCardEditor extends LitElement {
             `)}
 
             <div class="sub-label">${t(this.hass, 'config_layout_corners')}</div>
-            ${CORNER_SLOTS.map(k => html`
-                <div class="field">
-                    <ha-selector
-                        .hass=${this.hass}
-                        .selector=${selector(this._propOptions(L.corners[k], this._usedElsewhere('corner' + k), avail))}
-                        .label=${t(this.hass, posLabels[k])}
-                        .value=${L.corners[k] || 'none'}
-                        @value-changed=${(ev) => this._layoutCornerChanged(k, ev.detail.value)}
-                    ></ha-selector>
-                </div>
-            `)}
+            <div class="corner-map">
+                ${CORNER_SLOTS.slice(0, 2).map(corner)}
+                <svg class="corner-middle" viewBox="0 0 120 104" aria-hidden="true">${teeth
+                    ? svg`<circle cx="60" cy="52" r="42" stroke-width="11" stroke-dasharray="13.3 3.19"/>`
+                    : svg`<path d="M36 44H84" stroke-width="22" stroke-linecap="round"/><path d="M8 78H112" stroke-width="6" stroke-linecap="round"/>`}</svg>
+                ${CORNER_SLOTS.slice(2).map(corner)}
+            </div>
         `;
     }
 
@@ -1058,6 +1065,23 @@ export class ToothbrushCardEditor extends LitElement {
                 border-radius: 50%;
                 border: 1px solid var(--divider-color, #e0e0e0);
                 vertical-align: baseline;
+            }
+            .corner-map {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px 8px;
+                margin-bottom: 12px;
+                padding: 8px;
+                border: 1px solid var(--divider-color);
+                border-radius: var(--ha-card-border-radius, 12px);
+            }
+            .corner-map .field { margin: 0; min-width: 0; }
+            .corner-middle {
+                grid-column: 1 / -1;
+                justify-self: center;
+                width: 96px;
+                fill: none;
+                stroke: var(--divider-color);
             }
             .sub-label {
                 font-size: 13px;
