@@ -114,7 +114,7 @@ While brushing, while nobody brushes, and the compact view (`tooth_style: none`)
 | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
 
-Three smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and [today](#today-todays-sessions-only) or the [week](#week-the-last-seven-days-only) on their own:
+Three smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and [today](#today-todays-sessions-only) or the [week](#week-the-last-seven-days-only) on their own. Both are also part of the full card, see [the difference](#today-and-the-week-in-the-full-card-or-on-their-own):
 
 | | At rest | Brushing |
 | :---: | :---: | :---: |
@@ -517,6 +517,27 @@ view: tile
 One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#what-the-symbols-mean), as in the header of the full card; they step aside while the verdict is shown in place of the icon.
 
 A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+
+| At rest | Connecting |
+| :---: | :---: |
+| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileConnecting.png"><img src="screenshots/TileConnecting.png" alt="The tile while the brush is being connected" width="400"></a> |
+| **Brushing** | **Brushing too hard** |
+| <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> | <a href="screenshots/TilePressureHigh.png"><img src="screenshots/TilePressureHigh.png" alt="The tile while the brush is pressed too hard" width="400"></a> |
+| **Just finished** | **Charging** |
+| <a href="screenshots/TileDone.png"><img src="screenshots/TileDone.png" alt="The tile right after a session" width="400"></a> | <a href="screenshots/TileCharging.png"><img src="screenshots/TileCharging.png" alt="The tile while charging" width="400"></a> |
+| **Battery almost empty** | **Brush head worn** |
+| <a href="screenshots/TileBatteryLow.png"><img src="screenshots/TileBatteryLow.png" alt="The tile with a nearly empty battery" width="400"></a> | <a href="screenshots/TileHeadWorn.png"><img src="screenshots/TileHeadWorn.png" alt="The tile with a worn brush head" width="400"></a> |
+
+### Today and the week: in the full card or on their own
+
+You can see today's sessions and the last seven days in two ways:
+
+| | In the full card | As a card of its own |
+| --- | --- | --- |
+| **How to get it** | `idle_view: week` (the default) or `idle_view: today` | `view: week` or `view: today`, or the entry in the card list |
+| **While nobody brushes** | shown below the readings | shown alone, without readings |
+| **While you brush** | the teeth take its place, and it comes back after the session | it stays, and shows the current session as it runs |
+| **Good for** | one card for everything | a dashboard with little room, or next to a full card that keeps its teeth (`idle_view: teeth`) |
 
 ### Today (today's sessions only)
 
