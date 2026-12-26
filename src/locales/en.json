@@ -325,5 +325,9 @@
   "order_off": "not with this brush",
   "order_preview": "Tried on the last sessions",
   "week_streak_title_once": "Brushed once a day, {n} days in a row",
-  "order_unsaved_hint": "Not saved yet. The save button of this dialog does not include it, use “Save for all cards”."
+  "order_unsaved_hint": "Not saved yet. The save button of this dialog does not include it, use “Save for all cards”.",
+  "give_title": "Change person",
+  "give_auto": "Automatic",
+  "give_by_hand": "by hand",
+  "give_estimated": "estimated"
 }

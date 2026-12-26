@@ -325,5 +325,9 @@
   "order_off": "ikke med denne børste",
   "order_preview": "Afprøvet på de seneste sessioner",
   "week_streak_title_once": "Børstet én gang om dagen, {n} dage i træk",
-  "order_unsaved_hint": "Ikke gemt endnu. Dialogens egen gem-knap er ikke nok, brug „Gem for alle kort“."
+  "order_unsaved_hint": "Ikke gemt endnu. Dialogens egen gem-knap er ikke nok, brug „Gem for alle kort“.",
+  "give_title": "Skift person",
+  "give_auto": "Automatisk",
+  "give_by_hand": "manuelt",
+  "give_estimated": "anslået"
 }

@@ -325,5 +325,9 @@
   "order_off": "no con este cepillo",
   "order_preview": "Prueba con las últimas sesiones",
   "week_streak_title_once": "Cepillado una vez al día, {n} días seguidos",
-  "order_unsaved_hint": "Aún sin guardar. El botón de guardar de este diálogo no lo incluye, usa «Guardar para todas las tarjetas»."
+  "order_unsaved_hint": "Aún sin guardar. El botón de guardar de este diálogo no lo incluye, usa «Guardar para todas las tarjetas».",
+  "give_title": "Cambiar persona",
+  "give_auto": "Automático",
+  "give_by_hand": "a mano",
+  "give_estimated": "estimado"
 }

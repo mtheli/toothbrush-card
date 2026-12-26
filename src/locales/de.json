@@ -325,5 +325,9 @@
   "order_off": "nicht mit dieser Bürste",
   "order_preview": "Vorschau mit den letzten Sitzungen",
   "week_streak_title_once": "Einmal am Tag geputzt, {n} Tage in Folge",
-  "order_unsaved_hint": "Noch nicht gespeichert. Der Speichern-Knopf des Dialogs reicht dafür nicht, nimm „Für alle Karten speichern“."
+  "order_unsaved_hint": "Noch nicht gespeichert. Der Speichern-Knopf des Dialogs reicht dafür nicht, nimm „Für alle Karten speichern“.",
+  "give_title": "Person ändern",
+  "give_auto": "Automatisch",
+  "give_by_hand": "von Hand",
+  "give_estimated": "geschätzt"
 }

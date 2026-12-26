@@ -246,7 +246,7 @@ Set `person` on each card and assign the brush heads right there: a **+** on the
 
 This works with a Philips Sonicare whose brush heads carry a chip, and needs `philips_sonicare_ble` 0.43.0 or later.
 
-On other brushes, such as an Oral-B, the card can go by the time each of you brushes, or by the order you brush in: set it once in the card editor, under **Shared brush**. That is an estimate, and what it does not settle is marked **?**.
+On other brushes, such as an Oral-B, the card can go by the time each of you brushes, or by the order you brush in: set it once in the card editor, under **Shared brush**. That is an estimate, and what it does not settle is marked **?**. With a version of Oral-B Live that has the `assign_session` action (currently a beta), you can [put a session right](docs/SEVERAL_PEOPLE.md#putting-a-session-right) on the card.
 
 👥 **[Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)**: how to set it up, and what happens to heads and sessions nobody is named for.
 

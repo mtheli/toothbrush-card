@@ -5,7 +5,9 @@
 // cards, and kept in Home Assistant's own store (`frontend/set_system_data`,
 // from 2025.12; any user reads it, an administrator writes it). What comes
 // out is an estimate - a swapped order goes unnoticed - so whatever the rule
-// does not settle is left open rather than guessed.
+// does not settle is left open rather than guessed. A session given to somebody
+// by hand (`person`, where the integration keeps that) is theirs, whatever the
+// rule says.
 
 import { HEAD_INTEGRATIONS } from './brush-heads.js';
 import { EVENING_FROM_HOUR, foldTouchUps, MORNING_FROM_HOUR, sessionStart, slotBounds, slotOf } from './week-history.js';
@@ -143,8 +145,8 @@ export function assignByTime(sessions, rule, merge = true) {
     for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S)) {
         const start = sessionStart(run);
         // Known to the hour only: whose the whole hour is.
-        const who = personAt(rule, start);
-        const sure = !run.hourOnly || personAt(rule, start + 59 * 60_000) === who;
+        const who = run.person || personAt(rule, start);
+        const sure = !!run.person || !run.hourOnly || personAt(rule, start + 59 * 60_000) === who;
         const about = who && sure ? { who } : { who: null, why: sure ? 'order_outside' : 'order_vague' };
         if (!mine.has(about.who)) mine.set(about.who, []);
         for (const s of unfold(run, sessions)) mine.get(about.who).push({ ...s, ...about });
@@ -163,7 +165,8 @@ export function assignByTime(sessions, rule, merge = true) {
  * `tentative` where the morning or evening is not over and somebody may still
  * brush, which can change it. Touch-ups are folded first, or they would count
  * as a person; without `merge` they are listed on their own again, with the
- * run they belong to.
+ * run they belong to. A run given to somebody by hand settles the others too:
+ * they are left to the people still without one, if that is as many.
  */
 export function assignByOrder(sessions, rule, now, merge = true) {
     const places = new Map();
@@ -181,11 +184,15 @@ export function assignByOrder(sessions, rule, now, merge = true) {
         // Known to the hour only, sessions have no order, and of two in one
         // hour a single one was kept.
         const vague = runs.some((s) => s.hourOnly);
-        const who = !rule || vague ? null : n === people ? rule.order : rule.fewer[n] ?? null;
+        const given = new Set(runs.map((run) => run.person).filter(Boolean));
+        const left = !rule || vague ? []
+            : (n >= people ? rule.order : rule.fewer[n] ?? []).filter((p) => !given.has(p));
+        const who = left.length === runs.filter((run) => !run.person).length ? left.values() : null;
         const open = n < people && now < slotBounds(day, part).end;
         const why = !rule ? 'order_unset' : n > people ? 'order_more' : vague ? 'order_vague' : 'order_fewer';
-        runs.forEach((run, i) => {
-            const about = who ? { who: who[i], ...(open ? { tentative: true } : {}) } : { who: null, why };
+        runs.forEach((run) => {
+            const about = run.person ? { who: run.person }
+                : who ? { who: who.next().value, ...(open ? { tentative: true } : {}) } : { who: null, why };
             for (const s of merge ? [run] : unfold(run, sessions)) out.push({ ...s, ...about });
         });
     }

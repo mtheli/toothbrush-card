@@ -325,5 +325,9 @@
   "order_off": "このブラシは使わない",
   "order_preview": "最近のセッションでのプレビュー",
   "week_streak_title_once": "1日1回、{n}日連続",
-  "order_unsaved_hint": "まだ保存されていません。このダイアログの保存ボタンでは保存されないので、「すべてのカードに保存」を押してください。"
+  "order_unsaved_hint": "まだ保存されていません。このダイアログの保存ボタンでは保存されないので、「すべてのカードに保存」を押してください。",
+  "give_title": "使用者を変更",
+  "give_auto": "自動",
+  "give_by_hand": "手動",
+  "give_estimated": "推定"
 }

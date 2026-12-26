@@ -201,9 +201,11 @@ header.push(section('Brush heads of a person', ['philips_sonicare_ble · person'
 ]));
 
 // The people of a brush that does not tell its brush heads apart.
+const personPath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const PERSON_PATH = '([^']+)'/)[1];
 const peoplePath = readFileSync(join(repoRoot, 'src/toothbrush-card.js'), 'utf8').match(/const PEOPLE_PATH = '([^']+)'/)[1];
 header.push(section('People sharing a brush', ['without brush head recognition · person'], 'Shown only on a card with a person set, once a time per person or a brushing order is set for the handle. Opens what is set. It does not say who is brushing.', [
     cell(svg(peoplePath, C.btActive), 'by time or by order', 'card-own SVG (PEOPLE_PATH)', 'var(--primary-color)'),
+    cell(svg(personPath, C.btActive), 'whose session? not known (line below the week)', 'card-own SVG (PERSON_PATH)', 'var(--primary-color)'),
 ]));
 
 header.push(section('Device menu', ['all integrations'], 'Opens the Home Assistant device page. Card-own dots rather than an MDI glyph, so it matches the other header icons in weight.', [

@@ -144,6 +144,11 @@ export function sessionsFromService(response) {
             pressureSeconds: typeof seconds === 'number' && Number.isFinite(seconds) ? seconds : null,
             // Without the key the head was not asked for; null: none read.
             ...(s.brushhead_serial !== undefined ? { head: s.brushhead_serial } : {}),
+            // A session that can be given to a person by hand (assign_session)
+            // has a name of its own. Only there `person` says so: on a
+            // Sonicare it follows from the brush head.
+            ...(typeof s.session_uid === 'string' && s.session_uid ? { uid: s.session_uid,
+                ...(typeof s.person === 'string' && s.person.startsWith('person.') ? { person: s.person } : {}) } : {}),
         });
     }
     out.sort((a, b) => a.endedAt - b.endedAt);
@@ -272,7 +277,8 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
  * Touch-ups folded into the run before them: a run that starts at most
  * `gapMs` after the previous one ended, in the same place (morning or
  * evening), counts as part of it - as a handle that resumes a paused session
- * does. Not with another brush head: that is somebody else. The folded session ends with its last part, runs as long as its
+ * does. Not with another brush head, and not a run given by hand to somebody
+ * the run before was not: that is somebody else. The folded session ends with its last part, runs as long as its
  * parts together and keeps them in `parts` ({duration, endedAt}); its high
  * pressure is the parts' sum only where every part reports one. The list
  * given is not changed. `shorterThan` (seconds): a run that long or longer is
@@ -283,12 +289,13 @@ export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = In
     for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
         const prev = out[out.length - 1];
         const start = sessionStart(s);
-        if (prev && start - prev.endedAt <= gapMs && s.duration < shorterThan && sameHead(prev, s)) {
+        if (prev && start - prev.endedAt <= gapMs && s.duration < shorterThan && sameHead(prev, s)
+                && (!s.person || s.person === prev.person)) {
             const a = slotOf(sessionStart(prev));
             const b = slotOf(start);
             if (a.day === b.day && a.part === b.part) {
-                const parts = [...(prev.parts || [{ duration: prev.duration, endedAt: prev.endedAt }]),
-                    { duration: s.duration, endedAt: s.endedAt }];
+                const part = (x) => ({ duration: x.duration, endedAt: x.endedAt, ...(x.uid ? { uid: x.uid } : {}) });
+                const parts = [...(prev.parts || [part(prev)]), part(s)];
                 const known = (x) => x !== undefined && x !== null && Number.isFinite(Number(x));
                 out[out.length - 1] = {
                     ...prev,
@@ -310,6 +317,16 @@ export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = In
         out.push(s);
     }
     return out;
+}
+
+/**
+ * The integration's names for a session, all of them for a folded one: what
+ * to give somebody. Empty where one is missing, which a run only Home
+ * Assistant has seen so far is.
+ */
+export function sessionUids(session) {
+    const uids = (session?.parts || [session]).map((p) => p?.uid);
+    return uids.every(Boolean) ? uids : [];
 }
 
 /**

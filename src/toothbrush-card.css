@@ -1417,6 +1417,56 @@ button.week-place:focus-visible { outline: 2px solid var(--tb-primary); }
 .done-open:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: -2px; }
 .done-open .daily-chevron,
 .done-open .daily-nav { position: static; transform: none; }
+/* Whose session it was: left of the tooth, and the list over the view above,
+   so that the card keeps its height. */
+.done-body > .done-give { right: 36px; }
+.done-body:has(> .done-give) { padding-right: 76px; }
+.done-give.lit .daily-nav, .done-give.lit:hover .daily-nav { fill: var(--tb-primary); }
+.done-give.lit::before {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%;
+    background: var(--tb-primary); opacity: 0.16;
+}
+.give-place { position: relative; }
+.give-list {
+    position: absolute;
+    z-index: 6;
+    right: 16px;
+    bottom: calc(100% - 4px);
+    box-sizing: border-box;
+    min-width: 220px;
+    max-width: calc(100% - 32px);
+    border: 1px solid var(--divider-color);
+    border-radius: var(--tb-radius);
+    overflow: hidden;
+    background: var(--card-background-color, #fff);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 6px 20px rgba(0, 0, 0, 0.24);
+}
+.give-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--ha-font-size-m, 14px);
+    text-align: left;
+    color: var(--primary-text-color);
+    cursor: pointer;
+}
+.give-row + .give-row { border-top: 1px solid var(--divider-color); }
+.give-row:hover { background: var(--tb-fill); }
+.give-row:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: -2px; }
+.give-row[disabled] { opacity: 0.5; cursor: default; }
+.give-row svg { flex: none; width: 20px; height: 20px; fill: var(--secondary-text-color); }
+.give-row.on svg { fill: var(--tb-primary); }
+.give-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.give-note { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
+.give-error { padding: 8px 14px; font-size: var(--ha-font-size-s, 12px); color: var(--error-color, #db4437); }
+.done-body.give-done { padding-right: 8px; justify-content: space-between; }
+.give-done .heads-act { flex: none; color: var(--primary-text-color); }
 /* Place the dismiss button and return-to-calendar button side by side. */
 .done-dismiss + .done-body.tap { padding-right: 84px; }
 .done-dismiss + .done-body.tap > .daily-nav { right: 50px; }

@@ -183,7 +183,8 @@ export function classifySession(duration, target, zones) {
 const SOURCE_RANK = { history: 0, reading: 1, live: 2, device: 3 };
 // What one account of a session may know and the other not: the winner
 // keeps its own, and takes these from the other where it has none.
-const CARRIED = ['pressureSeconds', 'pressure', 'startedAt'];
+// `uid` and `person`: the integration's own name for it, and who it was given to by hand.
+const CARRIED = ['pressureSeconds', 'pressure', 'startedAt', 'uid', 'person'];
 /**
  * Whether two durations can be one session told twice: a few seconds apart
  * (a watched end lags, a record rounds), never 0:12 against 2:40 - a

@@ -325,5 +325,9 @@
   "order_off": "non con questo spazzolino",
   "order_preview": "Prova sulle ultime sessioni",
   "week_streak_title_once": "Denti lavati una volta al giorno per {n} giorni di fila",
-  "order_unsaved_hint": "Non ancora salvato. Il pulsante di salvataggio della finestra non basta, usa «Salva per tutte le schede»."
+  "order_unsaved_hint": "Non ancora salvato. Il pulsante di salvataggio della finestra non basta, usa «Salva per tutte le schede».",
+  "give_title": "Cambia persona",
+  "give_auto": "Automatico",
+  "give_by_hand": "a mano",
+  "give_estimated": "stimato"
 }

@@ -13,7 +13,7 @@ import { assignSessions, noteSessions, PARTS, partsOff, PERSON_RUN_S, usesOrder,
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
     PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
-    foldTouchUps, touchUpSplit, brushStreak } from './week-history.js';
+    foldTouchUps, sessionUids, touchUpSplit, brushStreak } from './week-history.js';
 
 // Morning and evening, in the week's rows and under today's rings.
 // The legend's ⓘ (mdi information-outline).
@@ -26,6 +26,9 @@ const BRUSH_PATH = 'M2.8 11h18.4a1.8 1.8 0 0 1 0 3.6H2.8a1.8 1.8 0 0 1 0-3.6zM13
 const FIRE_PATH = 'M17.66 11.2c-.23-.3-.51-.56-.77-.82-.67-.6-1.43-1.03-2.07-1.66C13.33 7.26 13 4.85 13.95 3c-.95.23-1.78.75-2.49 1.32-2.59 2.08-3.61 5.75-2.39 8.9.04.1.08.2.08.33 0 .22-.15.42-.35.5-.23.1-.47.04-.66-.12a.6.6 0 0 1-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78 10 4.87 12.3 5 14.47c.06.5.12 1 .29 1.5.14.6.41 1.2.71 1.73 1.08 1.73 2.95 2.97 4.96 3.22 2.14.27 4.43-.12 6.07-1.6 1.83-1.66 2.47-4.32 1.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16 6.3c-.28.24-.74.5-1.1.6-1.12.4-2.24-.16-2.9-.82 1.19-.28 1.9-1.16 2.11-2.05.17-.8-.15-1.46-.28-2.23-.12-.74-.1-1.37.17-2.06.19.38.39.76.63 1.06.77 1 1.98 1.44 2.24 2.8.04.14.06.28.06.43.03.82-.33 1.72-.93 2.27z';
 // A brush head: bristles on a neck.
 const PEOPLE_PATH = 'M16 17v2H2v-2s0-4 7-4 7 4 7 4m-3.5-9.5A3.5 3.5 0 1 0 9 11a3.5 3.5 0 0 0 3.5-3.5m3.44 5.5A5.32 5.32 0 0 1 18 17v2h4v-2s0-3.63-6.06-4M15 4a3.39 3.39 0 0 0-1.93.59 5 5 0 0 1 0 5.82A3.39 3.39 0 0 0 15 11a3.5 3.5 0 0 0 0-7z';
+const PERSON_PATH = 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4z';
+// A magic wand: back to what the card works out by itself.
+const AUTO_PATH = 'M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8.6 4.5 10 7 7.5 5.6m12 9.8L22 14l-1.4 2.5L22 19l-2.5-1.4L17 19l1.4-2.5L17 14l2.5 1.4M22 2l-1.4 2.5L22 7l-2.5-1.4L17 7l1.4-2.5L17 2l2.5 1.4L22 2m-8.66 10.78 2.44-2.44-2.12-2.12-2.44 2.44 2.12 2.12m1.03-5.49 2.34 2.34c.39.37.39 1.02 0 1.41L5.04 22.71c-.39.39-1.04.39-1.41 0l-2.34-2.34c-.39-.37-.39-1.02 0-1.41L12.96 7.29c.39-.39 1.04-.39 1.41 0z';
 const HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0 0 1-3-3V3a1 1 0 0 1 1-1zm1 2v2h1.4V4zm2.3 0v2h1.4V4zM13.6 4v2H15V4z';
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
@@ -1806,6 +1809,7 @@ export class ToothbrushCard extends LitElement {
      * second tap on the same one picks the newest again.
      */
     _pickSession(session) {
+        this._giveDone = null;
         this._pick = this._isPicked(session) ? null : { at: session.endedAt, t: Date.now() };
         this.requestUpdate();
     }
@@ -2033,6 +2037,149 @@ export class ToothbrushCard extends LitElement {
         return html`<button class="done-open" title="${t(hass, 'daily_open')}"
                 aria-label="${t(hass, 'daily_open')}"
                 @click=${(e) => { e.stopPropagation(); this._openDailySession(session); }}>${this._navIcon(NAV_ICONS.open)}</button>`;
+    }
+
+    // --- Giving a session to somebody by hand ---
+
+    /** Whether this session can be: the integration keeps it, and there are people to choose from. */
+    _canGive(session) {
+        return !!this._person() && !this._headPerson() && !!this._rule && !this._liveSince
+            && !!this._hass?.services?.[this._entityIds?.integration]?.assign_session
+            && sessionUids(session).length > 0;
+    }
+
+    /** The person in the banner: whose session it was, to put right. Lit where nobody knows. */
+    _giveButton(hass, session) {
+        if (!this._canGive(session)) return '';
+        const label = t(hass, 'give_title');
+        const open = this._givingTo(session);
+        return html`<button class="done-open done-give ${session.unsure || open ? 'lit' : ''}" title="${label}" aria-label="${label}"
+                aria-expanded="${open}" @click=${(ev) => { ev.stopPropagation(); this._toggleGive(session, ev); }}><svg class="daily-nav"
+                viewBox="0 0 24 24" aria-hidden="true"><path d="${PERSON_PATH}"/></svg></button>`;
+    }
+
+    /** Whether the list is open for this very session: the banner may have moved on to another. */
+    _givingTo(session) {
+        return !!this._give && sessionUids(session).join() === this._give.uids.join();
+    }
+
+    _toggleGive(session, ev) {
+        if (this._givingTo(session)) {
+            this._closeGive(ev);
+            return;
+        }
+        this._closeGive();
+        // The names as of now: whatever the banner says later, this session is meant.
+        this._give = { uids: sessionUids(session), t: Date.now(), error: false, saving: false };
+        this._giveDone = null;
+        this._giveAway = (e) => {
+            const path = e.composedPath();
+            const inList = path.includes(this) && path.some((n) => n.classList?.contains('give-list') || n.classList?.contains('done-give'));
+            if (e.type === 'keydown' ? e.key === 'Escape' : !inList) {
+                this._closeGive(e.type === 'keydown' ? { detail: 0 } : undefined);
+            }
+        };
+        // Before anything in the card handles the click and keeps it to itself.
+        window.addEventListener('click', this._giveAway, true);
+        window.addEventListener('keydown', this._giveAway);
+        this.requestUpdate();
+        if (ev?.detail === 0) this._focusAfter('.give-list button');
+    }
+
+    _closeGive(ev) {
+        if (!this._give) return;
+        this._give = null;
+        window.removeEventListener('click', this._giveAway, true);
+        window.removeEventListener('keydown', this._giveAway);
+        this._giveAway = null;
+        this.requestUpdate();
+        if (ev?.detail === 0) this._focusAfter('.done-give');
+    }
+
+    _focusAfter(selector) {
+        this.updateComplete?.then(() => this.renderRoot?.querySelector(selector)?.focus({ preventScroll: true }));
+    }
+
+    /** The people to choose from, over the view above the banner. */
+    _giveList(hass, session) {
+        if (!this._give || !this._givingTo(session) || !this._canGive(session)) return '';
+        const { saving, error } = this._give;
+        const people = [...new Set([...this._rule.order, this._person(), ...(session.person ? [session.person] : [])])];
+        const now = session.unsure ? null : session.who;
+        const how = t(hass, this._rule.mode === 'time' ? 'order_by_time' : 'order_by_order');
+        const row = (person, path, name, note) => html`<button class="give-row ${person && person === now ? 'on' : ''}"
+                aria-pressed="${person ? person === now : !session.person}" ?disabled=${saving} @click=${(ev) => this._giveSession(person, session, ev)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>
+            <span class="give-name">${name}${note ? html` <span class="give-note">${note}</span>` : ''}</span>
+            ${person && person === now ? html`<svg class="give-check" viewBox="0 0 24 24" aria-hidden="true"><path d="${CHECK_PATH}"/></svg>` : ''}</button>`;
+        return html`<div class="give-list" role="group" aria-label="${t(hass, 'give_title')}">
+            ${people.map((p) => row(p, PERSON_PATH, this._personName(hass, p),
+                p === now ? t(hass, session.person ? 'give_by_hand' : 'give_estimated') : ''))}
+            ${row(null, AUTO_PATH, t(hass, 'give_auto'), how.charAt(0).toLocaleLowerCase(hass.language) + how.slice(1))}
+            ${error ? html`<div class="give-error" role="alert">${t(hass, 'heads_failed')}</div>` : ''}
+        </div>`;
+    }
+
+    /** Give the session to `person`; null leaves it to the rule again. */
+    async _giveSession(person, session, ev) {
+        const give = this._give;
+        if (!give || give.saving) return;
+        const before = session.person ?? null;
+        if (person === before) {
+            this._closeGive(ev);
+            return;
+        }
+        give.saving = true;
+        give.error = false;
+        this.requestUpdate();
+        const saved = await this._sendPerson(give.uids, person);
+        give.saving = false;
+        give.error = !saved;
+        if (saved) {
+            // Off this card now: the one place left to take it back from here.
+            const gone = person && person !== this._person();
+            this._giveDone = gone ? { uids: give.uids, before, person, t: Date.now() } : null;
+            if (gone) this._pick = null;
+            if (this._give === give) this._closeGive(gone ? undefined : ev);
+        }
+        this.requestUpdate();
+    }
+
+    async _undoGive() {
+        const done = this._giveDone;
+        if (!done || done.saving) return;
+        done.saving = true;
+        if (await this._sendPerson(done.uids, done.before)) this._giveDone = null;
+        else Object.assign(done, { saving: false, error: true, t: Date.now() });
+        this.requestUpdate();
+    }
+
+    async _sendPerson(uids, person) {
+        const ids = this._entityIds;
+        const daily = this._daily;
+        let saved = true;
+        try {
+            for (const uid of uids) {
+                await this._hass.callWS({
+                    type: 'call_service', domain: ids.integration, service: 'assign_session',
+                    service_data: { entity_id: ids.session_history || ids.duration, session_uid: uid,
+                        ...(person ? { person } : {}) },
+                });
+                // Shown at once; the integration's own answer follows.
+                for (const list of [daily?.sessions, daily?.accounts?.fromService]) {
+                    for (const s of list || []) {
+                        if (s.uid !== uid) continue;
+                        if (person) s.person = person;
+                        else delete s.person;
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('toothbrush-card: assign_session failed', e);
+            saved = false;
+        }
+        if (daily) daily.mark = '';
+        return saved;
     }
 
     /** The picture of where a banner button leads. */
@@ -2339,6 +2486,7 @@ export class ToothbrushCard extends LitElement {
         clearTimeout(this._legendTimer);
         this._legendOpen = false;
         this._closeTile();
+        this._closeGive();
         if (this._interval) {
             clearInterval(this._interval);
             this._interval = null;
@@ -2358,6 +2506,8 @@ export class ToothbrushCard extends LitElement {
         if (deviceChanged || idleViewChanged) this._resetDailyHistory();
         if (deviceChanged) {
             this._unwatchRule();
+            this._closeGive();
+            this._giveDone = null;
             // Remap entities and drop the previous device's session state so a
             // held recap from device A never renders for device B; then adopt
             // device B's own persisted hold, if any.
@@ -2419,6 +2569,8 @@ export class ToothbrushCard extends LitElement {
         this._dailyOpen = null;
         this._dayAll = null;
         this._pick = null;
+        this._closeGive();
+        this._giveDone = null;
         this._legendOpen = false;
         this._headsOpen = false;
         this._weekPage = 0;
@@ -3225,6 +3377,8 @@ export class ToothbrushCard extends LitElement {
         // Brushing always wins: whatever was opened or put away belongs to
         // the sessions before this one.
         if (active) {
+            this._closeGive();
+            this._giveDone = null;
             this._dailyOpen = null;
             this._dailyClosedFor = 0;
             this._summaryFor = 0;
@@ -3243,6 +3397,8 @@ export class ToothbrushCard extends LitElement {
                 > this.constructor.WEEK_PAGE_MS) {
             this._dayAll = null;
         }
+        if (this._give && !this._give.saving && Date.now() - this._give.t > this.constructor.WEEK_PAGE_MS) this._closeGive();
+        if (this._giveDone && Date.now() - this._giveDone.t > this.constructor.WEEK_PAGE_MS) this._giveDone = null;
         // A page of older days goes back by itself: a wall panel has nobody
         // to page it back.
         if (this._weekPage && Date.now() - this._weekPagedAt > this.constructor.WEEK_PAGE_MS) {
@@ -4148,7 +4304,7 @@ export class ToothbrushCard extends LitElement {
                 </div>
 
                 <!-- Day views: the newest session's banner -->
-                ${dailyView && (!historyCard || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
+                ${dailyView && (!historyCard || this._giveDone || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
 
                 <!-- Done badge -->
                 <div class="done-badge ${(isSuccess || showAborted) && !(historyCard && !opened) ? 'show' : ''} ${badgeToneClass}">
@@ -4843,19 +4999,27 @@ export class ToothbrushCard extends LitElement {
         const plain = (title, sub, open) => html`<div class="done-badge show day quiet">
             <div class="done-body text-only">
                 <div class="done-text"><p>${title}${sub ? '' : reading}</p>${sub ? html`<span>${sub}${reading}</span>` : ''}</div>
-                ${open ? this._openButton(hass, open) : ''}
+                ${open ? html`${this._giveButton(hass, open)}${this._openButton(hass, open)}` : ''}
             </div></div>`;
+        const withList = (banner, session) => html`<div class="give-place">${banner}${this._giveList(hass, session)}</div>`;
+        if (this._giveDone) {
+            return html`<div class="done-badge show day quiet"><div class="done-body text-only give-done">
+                <div class="done-text"><p>${this._personName(hass, this._giveDone.person)}</p><span>${t(hass,
+                    this._giveDone.error ? 'heads_failed' : 'heads_saved')}</span></div>
+                <button class="heads-act" ?disabled=${!!this._giveDone.saving} @click=${() => this._undoGive()}>${t(hass, 'heads_undo')}</button>
+            </div></div>`;
+        }
         if (!newest) return plain(t(hass, 'daily_not_yet'), '', null);
         if (!picked && !today.length) {
             // "Last brushed" is said of this person's own sessions only.
             const own = sessions.filter((s) => !s.unsure).pop();
-            return plain(t(hass, 'daily_not_yet'), own
-                ? t(hass, 'daily_last').replace('{when}', this._ageText(hass, own.endedAt)) : '', own || null);
+            return withList(plain(t(hass, 'daily_not_yet'), own
+                ? t(hass, 'daily_last').replace('{when}', this._ageText(hass, own.endedAt)) : '', own || null), own);
         }
         const last = picked || newest;
         if (last.unsure) {
-            return plain(html`${t(hass, 'head_unsure')} <span class="done-age">(${this._ageText(hass, last.endedAt)})</span>`,
-                `${this._durationText(last)} · ${t(hass, unsureReason(last))}`, last);
+            return withList(plain(html`${t(hass, 'head_unsure')} <span class="done-age">(${this._ageText(hass, last.endedAt)})</span>`,
+                `${this._durationText(last)} · ${t(hass, unsureReason(last))}`, last), last);
         }
         const rec = this._recFor(last, zones);
         const aborted = !rec.isFull;
@@ -4867,7 +5031,7 @@ export class ToothbrushCard extends LitElement {
             ? t(hass, zones === 6 ? 'aborted_sextants' : 'aborted_quadrants')
                 .replace('{x}', v.zonesDone).replace('{y}', v.zones)
             : t(hass, zones === 6 ? 'done_sextants' : 'done_quadrants');
-        return html`<div class="${['done-badge show day', badgeToneClass, picked ? 'picked' : '']
+        return withList(html`<div class="${['done-badge show day', badgeToneClass, picked ? 'picked' : '']
             .filter(Boolean).join(' ')}">
             <div class="done-body ${recapFace || recapScore ? '' : 'text-only'}">
                 ${recapFace ? html`<div class="done-face">
@@ -4883,9 +5047,9 @@ export class ToothbrushCard extends LitElement {
                     <span>${this._durationText(last)} · ${zonesText}${recapPressure
                         || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}${last.tentative ? ` · ${t(hass, 'order_tentative')}` : ''}</span>
                 </div>
-                ${this._openButton(hass, last)}
+                ${this._giveButton(hass, last)}${this._openButton(hass, last)}
             </div>
-        </div>`;
+        </div>`, last);
     }
 
     /**

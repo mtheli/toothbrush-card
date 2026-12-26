@@ -325,5 +325,9 @@
   "order_off": "niet met deze borstel",
   "order_preview": "Voorbeeld met de laatste sessies",
   "week_streak_title_once": "Eén keer per dag gepoetst, {n} dagen op rij",
-  "order_unsaved_hint": "Nog niet opgeslagen. De opslaanknop van dit venster is niet genoeg, gebruik ‘Opslaan voor alle kaarten’."
+  "order_unsaved_hint": "Nog niet opgeslagen. De opslaanknop van dit venster is niet genoeg, gebruik ‘Opslaan voor alle kaarten’.",
+  "give_title": "Persoon wijzigen",
+  "give_auto": "Automatisch",
+  "give_by_hand": "handmatig",
+  "give_estimated": "geschat"
 }

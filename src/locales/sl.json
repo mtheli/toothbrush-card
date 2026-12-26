@@ -325,5 +325,9 @@
   "order_off": "ne s to ščetko",
   "order_preview": "Predogled z zadnjimi sejami",
   "week_streak_title_once": "Enkrat na dan, {n} dni zapored",
-  "order_unsaved_hint": "Še ni shranjeno. Gumb za shranjevanje tega okna ne zadošča, uporabi »Shrani za vse kartice«."
+  "order_unsaved_hint": "Še ni shranjeno. Gumb za shranjevanje tega okna ne zadošča, uporabi »Shrani za vse kartice«.",
+  "give_title": "Spremeni osebo",
+  "give_auto": "Samodejno",
+  "give_by_hand": "ročno",
+  "give_estimated": "ocena"
 }

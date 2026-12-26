@@ -314,7 +314,9 @@ export class ToothbrushCardEditor extends LitElement {
     _renderPreview(rule, name) {
         const now = Date.now();
         const from = now - PREVIEW_DAYS * 86400000;
-        const sessions = heldSessions(this._config.device_id).filter((s) => s.endedAt >= from);
+        // What the rule itself makes of them, without what was put right by hand.
+        const sessions = heldSessions(this._config.device_id).filter((s) => s.endedAt >= from)
+            .map(({ person, ...s }) => s);
         if (!sessions.length || !rule.order.length) return '';
         const text = (key) => t(this.hass, key);
         const { order } = rule;

@@ -77,4 +77,17 @@ The people symbol in the header of each card shows what is set.
 - Until something is set, every session is marked **?** on a card with a `person`.
 - Sessions marked **?** appear on every person's card. They do not count towards goal, average or streak, and do not break a streak either.
 - Changing the setting sorts the sessions already brushed again.
+
+### Putting a session right
+
+With a version of Oral-B Live that has the `assign_session` action (from the beta 0.11.0b1 on), you can say whose session it was. This does not need an administrator.
+
+1. Tap the session in the week or the day. A **?** works the same way.
+2. Tap the person symbol in the line below. It is blue where nobody is known.
+3. Choose the person. **Automatic** goes back to the estimate.
+
+- What you choose is kept with the session in Oral-B Live and goes before the estimate, on every card.
+- **By order**, the other sessions of that morning or evening are sorted again: if two of you swapped, putting one right puts both right.
+- A session given to somebody else leaves the card. **Undo** brings it back for half a minute, later you can change it on the other person's card.
+- Other integrations cannot keep this yet, so the symbol does not appear there.
 - While somebody brushes, every card shows it.

@@ -151,6 +151,13 @@ On other brushes a card with a `person` adds a **people symbol** instead, always
 blue, once a time per person or a brushing order is set for the handle. It opens
 what is set. It does not say who is brushing.
 
+Where the integration can keep it (`oralb_live` with the `assign_session`
+action), the line below the week and the day has a **person symbol** next to the
+tooth. It opens the list to say whose session it was: blue on a round ground
+while nobody is known, else in the secondary text colour. In the list the person
+the session counts for has a check mark, with "by hand" or "estimated" beside
+the name.
+
 ## Chips and corner markers
 
 One reading each — battery, battery time, pressure, intensity, mode, score,
