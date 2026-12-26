@@ -1739,6 +1739,18 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     min-height: 0;
     color: var(--secondary-text-color);
 }
+/* Beside the date it would run into the next one here: below it instead. */
+@container (max-width: 320px) {
+    .week-panel button.week-label { padding-bottom: 6px; }
+    .week-dn .week-extra {
+        left: 50%;
+        top: 100%;
+        margin: -2px 0 0;
+        transform: translateX(-50%);
+        line-height: 1;
+        letter-spacing: 0;
+    }
+}
 .week-panel .week-place {
     align-self: stretch;
     height: auto;
