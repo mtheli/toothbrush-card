@@ -80,7 +80,7 @@ The people symbol in the header of each card shows what is set.
 
 ### Putting a session right
 
-With a version of Oral-B Live that has the `assign_session` action (from the beta 0.11.0b1 on), you can say whose session it was. This does not need an administrator.
+With a version of Oral-B Live that has the `assign_session` action (from 0.11.0 on), you can say whose session it was. This does not need an administrator.
 
 1. Tap the session in the week or the day. A **?** works the same way.
 2. Tap the person symbol in the line below. It is blue where nobody is known.
