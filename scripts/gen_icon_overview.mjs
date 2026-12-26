@@ -32,7 +32,7 @@ const version = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'))
 const generated = new Date().toISOString().slice(0, 10);
 const iconsJs = readFileSync(join(repoRoot, 'src/icons.js'), 'utf8');
 const link = {};
-for (const [map, keys] of [['LINK_ICONS', ['on', 'reading', 'off']],
+for (const [map, keys] of [['LINK_ICONS', ['on', 'reading', 'near', 'off']],
     ['PATH_ICONS', ['bridge', 'bridge_off', 'gateway', 'gateway_off', 'charger']]]) {
     for (const key of keys) link[key] = iconsJs.match(new RegExp(`${map} = \\{[\\s\\S]*?\\b${key}: '([^']+)'`))[1];
 }
@@ -160,7 +160,9 @@ const pressureBars = (active, color) => {
 // The round toothbrush at the left of the header, as the card draws it: the
 // icon's color over a 20 % tint of itself, on the tinted header or in a ring.
 // The connection is a badge on it, as on Home Assistant's tile card.
-const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${color}"/><path transform="translate(2 2) scale(.5)" fill="#fff" d="${link[kind]}"/></svg>`;
+// Pale as in .link-badge: 18 % of the color on the (white) card behind it.
+const pale = (hex) => `#${[1, 3, 5].map((i) => Math.round(255 - 0.18 * (255 - parseInt(hex.slice(i, i + 2), 16))).toString(16).padStart(2, '0')).join('')}`;
+const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${pale(color)}"/><path transform="translate(2 2) scale(.5)" fill="${color}" d="${link[kind]}"/></svg>`;
 const brushIcon = (color, { ring = '', header: tint = '', badge: mark = '', path = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px ${path ? 8 : 4}px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}${mark && `<span style="position:absolute;top:-3px;right:-6px;line-height:0">${mark}</span>`}${path && `<span style="position:absolute;bottom:-3px;right:-6px;line-height:0">${path}</span>`}</span></span>`;
 header.push(section('Toothbrush', ['all integrations'], 'The icon tells the state of the brush. The accent color - accent_color, or the color the handle reports for its light ring - never replaces it: it tints the header around it, or draws a ring around the icon with accent_style: icon.', [
     cell(brushIcon('#9e9e9e'), 'not brushing', 'mdi:toothbrush-electric', 'var(--state-inactive-color)'),
@@ -170,9 +172,11 @@ header.push(section('Toothbrush', ['all integrations'], 'The icon tells the stat
     cell(brushIcon('#9e9e9e', { ring: '#0085ff' }), 'accent, ring', 'accent_style: icon', '#0085ff example'),
 ]));
 
-header.push(section('Connection', ['all integrations'], 'A badge at the top right of the toothbrush, sized and placed as on a Home Assistant tile card. Its tooltip says the same in words, and whether live data is coming in.', [
+header.push(section('Connection', ['all integrations'], 'A pale badge at the top right of the toothbrush, sized and placed as on a Home Assistant tile card; the one-row tile shows it too. The ring appears in the tile, today and week views while the brush is being connected. Its tooltip says the same in words, and whether live data is coming in.', [
     cell(brushIcon('#9e9e9e', { badge: linkBadge('on', C.primary) }), 'connected', 'mdi:bluetooth', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: `<span style="display:inline-block;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px ${C.primary}73">${linkBadge('on', C.primary)}</span>` }), 'being connected', 'mdi:bluetooth with a ring', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('reading', C.primary) }), 'reading stored sessions', 'mdi:sync', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: linkBadge('near', C.primary) }), 'in reach, not connected', 'mdi:access-point', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e') }), 'not connected', 'mdi:bluetooth-off', 'var(--state-inactive-color)'),
 ]));
 
@@ -251,7 +255,7 @@ const modes = [
     ['intense', mdiShapeCirclePlus, 'shape-circle-plus'],
     ['massage', mdiSpa, 'spa'],
     ['off', mdiPower, 'power'],
-    ['sensitive / super_sensitive', mdiFeather, 'feather'],
+    ['sensitive / super_sensitive / gentle / extra_gentle', mdiFeather, 'feather'],
     ['settings', mdiCogOutline, 'cog-outline'],
     ['smart_adapt', mdiAutoFix, 'auto-fix'],
     ['tongue_clean(ing)', mdiGateAnd, 'gate-and'],
@@ -481,6 +485,12 @@ ${group('Palette',
 // hold inline SVG. Same drawings as above.
 const readmeIcons = {
     bluetooth: linkBadge('on', C.primary, 28),
+    bluetooth_near: linkBadge('near', C.primary, 28),
+    bluetooth_off: linkBadge('off', '#9e9e9e', 28),
+    bridge: linkBadge('bridge', C.primary, 28),
+    bridge_off: linkBadge('bridge_off', '#9e9e9e', 28),
+    gateway: linkBadge('gateway', C.primary, 28),
+    charger: linkBadge('charger', C.primary, 28),
     battery: svg(mdiBattery80, C.green),
     pressure_ok: pressureBars(2, C.green),
     pressure_high: pressureBars('all', C.red),

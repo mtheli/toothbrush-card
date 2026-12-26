@@ -23,6 +23,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 - [Overview](#overview)
 - [What the Symbols Mean](#what-the-symbols-mean)
 - [Screenshots](#screenshots)
+  - [All states of the tile](#all-states-of-the-tile)
 - [One Card per Person](#one-card-per-person)
 - [Supported Languages](#supported-languages)
 - [Features](#features)
@@ -115,17 +116,36 @@ While brushing, while nobody brushes, and the compact view (`tooth_style: none`)
 | :---: | :---: | :---: |
 | <a href="screenshots/SonicareBrushing.png"><img src="screenshots/SonicareBrushing.png" alt="Brushing" width="270"></a> | <a href="screenshots/WeekView.png"><img src="screenshots/WeekView.png" alt="The last seven days" width="270"></a> | <a href="screenshots/CompactRunning.png"><img src="screenshots/CompactRunning.png" alt="Compact while brushing" width="270"></a> |
 
-More of them under [Screenshots](#screenshots).
+Three smaller views of the same card, for a dashboard with less room or next to the full card: the [tile](#tile-one-row), a single row that opens into the full card, and [today](#today-todays-sessions-only) or the [week](#week-the-last-seven-days-only) on their own. Both are also part of the full card, see [the difference](#today-and-the-week-in-the-full-card-or-on-their-own):
+
+| | At rest | Brushing |
+| :---: | :---: | :---: |
+| **Tile** | <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> |
+| **Today** | <a href="screenshots/TodayCard.png"><img src="screenshots/TodayCard.png" alt="The today card at rest" width="400"></a> | <a href="screenshots/TodayCardBrushing.png"><img src="screenshots/TodayCardBrushing.png" alt="The today card while brushing, with the ring of this morning filling up" width="400"></a> |
+| **Week** | <a href="screenshots/WeekCard.png"><img src="screenshots/WeekCard.png" alt="The week card at rest" width="400"></a> | <a href="screenshots/WeekCardBrushing.png"><img src="screenshots/WeekCardBrushing.png" alt="The week card while brushing, with a brush in the place of this morning" width="400"></a> |
+
+The full card, the compact one, the tile, today and the week each have an entry of their own in Home Assistant's card list, and all five are suggested when you pick an entity of the brush.
+
+The tile also shows connecting, too much pressure, the result, charging, a low battery and a worn brush head: [all states of the tile](#all-states-of-the-tile). More pictures are under [Screenshots](#screenshots).
 
 ## What the Symbols Mean
+
+**The connection**, as badges on the toothbrush icon
+
+| | | | |
+| :---: | :--- | :---: | :--- |
+| <img src="docs/icons/bluetooth.svg" alt="blue Bluetooth badge" width="28"> | the brush is connected | <img src="docs/icons/bluetooth_off.svg" alt="grey crossed-out Bluetooth badge" width="28"> | not connected, normal between sessions |
+| <img src="docs/icons/bluetooth_near.svg" alt="blue badge with radio waves" width="28"> | in reach, but not connected: the card shows what the brush sends out | | |
+| <img src="docs/icons/bridge.svg" alt="blue badge with a screen on a network line" width="28"> | reached through the ESP bridge | <img src="docs/icons/gateway.svg" alt="blue badge with a router" width="28"> | reached through the MQTT gateway |
+| <img src="docs/icons/bridge_off.svg" alt="grey crossed-out bridge badge" width="28"> | the bridge is offline; the gateway is crossed out the same way | <img src="docs/icons/charger.svg" alt="blue badge with a plug" width="28"> | Oral-B Live: reached through the charging station |
 
 **The brush**
 
 | | | | |
 | :---: | :--- | :---: | :--- |
-| <img src="docs/icons/bluetooth.svg" alt="Bluetooth" width="28"> | the brush is connected | <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red |
 | <img src="docs/icons/pressure_ok.svg" alt="two green bars" width="28"> | pressure is right | <img src="docs/icons/pressure_high.svg" alt="four red bars" width="28"> | pressing too hard |
 | <img src="docs/icons/head.svg" alt="brush head" width="20"> | wear of the brush head | <img src="docs/icons/head_person.svg" alt="blue brush head" width="28"> | with a `person`: their own head is on the handle |
+| <img src="docs/icons/battery.svg" alt="battery" width="28"> | battery, green over amber to red | | |
 
 **The week**, a morning and an evening place per day
 
@@ -175,6 +195,22 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | One day | Today |
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
+
+### All states of the tile
+
+The [tile](#tile-one-row) is one row that changes with the state of the brush. A tap expands it to the full card.
+
+| At rest | Connecting |
+| :---: | :---: |
+| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile at rest" width="400"></a> | <a href="screenshots/TileConnecting.png"><img src="screenshots/TileConnecting.png" alt="The tile while the brush is being connected" width="400"></a> |
+| **Brushing** | **Brushing too hard** |
+| <a href="screenshots/TileBrushing.png"><img src="screenshots/TileBrushing.png" alt="The tile while brushing" width="400"></a> | <a href="screenshots/TilePressureHigh.png"><img src="screenshots/TilePressureHigh.png" alt="The tile while the brush is pressed too hard" width="400"></a> |
+| **Just finished** | **Charging** |
+| <a href="screenshots/TileDone.png"><img src="screenshots/TileDone.png" alt="The tile right after a session" width="400"></a> | <a href="screenshots/TileCharging.png"><img src="screenshots/TileCharging.png" alt="The tile while charging" width="400"></a> |
+| **Battery almost empty** | **Brush head worn** |
+| <a href="screenshots/TileBatteryLow.png"><img src="screenshots/TileBatteryLow.png" alt="The tile with a nearly empty battery" width="400"></a> | <a href="screenshots/TileHeadWorn.png"><img src="screenshots/TileHeadWorn.png" alt="The tile with a worn brush head" width="400"></a> |
+
+### Themes and integrations
 
 Theme — the card follows Home Assistant's light and dark theme, and the header takes the configured [`accent_color`](#header):
 
@@ -237,29 +273,37 @@ The card automatically detects the language configured in your Home Assistant in
 
 ## Features
 
-- Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
-- [One card per person](#one-card-per-person) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
-- Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
-- Configurable layout: place every reading as a chip or a corner marker — or hide it
-- Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
-- Connection status as badges on the header icon: whether the brush is connected, and below it the ESP bridge, MQTT gateway or charging station it is reached through ([icon reference](docs/ICONS.md#header))
-- Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
-- The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
-- After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts
-- Charging view: while the brush charges and stays connected, a battery filling up with the level under it, up to a level you can set (80 % by default). A Philips Sonicare is kept awake on its charger for this by the Philips Sonicare BLE integration
-- Session recap banner: green when the routine was completed, red with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
-- A verdict on the finished session: the Oral-B display face or the Xiaomi score where the handle reports one — and on a handle that reports neither but records its own sessions, one the card works out from how far the session got and how much of it was brushed too hard ([icon reference](docs/ICONS.md#done-badge))
-- Automatic entity discovery — no manual YAML required
-- Sector tracking: device-reported (Oral-B), integration-derived (Sonicare) or time-based calculation (Xiaomi, Laifen)
-- Configurable title, subtitle, and accent color, over the whole header or as a ring around its icon — left unset, the accent follows the color the brush's own light ring is set to, converted from the handle's LED drive levels so it matches what the ring shows
-- Configurable tooth, active-sector, and completed-sector colors
-- Configurable sector order with drag & drop and up/down buttons
-- Responsive layout with container queries (on narrow cards, reading tiles hide their labels and stack icon and value vertically)
-- Built on Home Assistant theme tokens (colours, typography, and border radii), adapting automatically to light, dark, and custom themes with keyboard navigation and reduced-motion support
-- Supports Sections dashboard grid sizing (`getGridOptions`), full width by default and resizable down to half width
-- State-driven icons: battery, pressure, score and brush head step their icon shape and colour with the value, so they stay readable at a glance — see the [icon & colour reference](docs/ICONS.md)
-- Multi-language support (auto-detects Home Assistant language)
-- Light and dark mode support via HA CSS variables
+### While brushing
+
+- **Live tooth ring**<br>The teeth fill up zone by zone, in 4 or 6 sectors.
+- **Zone tracking**<br>The zone comes from the brush (Oral-B), from the integration (Sonicare) or from the time (Xiaomi, Laifen). The order can be changed.
+- **Progress bar**<br>One segment per zone, measured against the routine length of the brush where it reports one.
+- **Pressure warning**<br>The card warns you in red while you press too hard, on brushes that report the pressure.
+
+### After brushing
+
+- **Session recap**<br>A banner says whether the session was complete or stopped early. It works on every browser and device.
+- **Verdict**<br>The face of the Oral-B display, the score of the brush, or a rating by the card from duration and pressure ([icon reference](docs/ICONS.md#done-badge)).
+- **The last seven days**<br>A morning and an evening place per day, with a mark for too much pressure. The arrows page further back.
+- **Today's sessions**<br>A ring per session, instead of the week.
+- **Sessions from the brush**<br>Philips Sonicare, quip and Oclean hand over their stored sessions, so days out of Bluetooth range fill in later. Otherwise the history of Home Assistant is used.
+
+### Readings and status
+
+- **Readings**<br>Battery, pressure, intensity, mode, score and brush head, each as a chip, as a corner marker or hidden.
+- **Icons that change**<br>Their shape and color change with the value ([icon and color reference](docs/ICONS.md)).
+- **Connection**<br>Badges on the toothbrush icon show whether the brush is connected, and through which bridge, gateway or charging station ([icon reference](docs/ICONS.md#header)).
+- **Charging view**<br>A battery fills up while the brush charges and stays connected, up to a level you can set.
+
+### Cards and look
+
+- **Five cards**<br>The full card, a compact one for small wall panels, a [one-row tile](#tile-one-row) that expands to the full card with a tap, and [today or the week](#today-and-the-week-in-the-full-card-or-on-their-own) on their own.
+- **One card per person**<br>Several people share one handle, and each sees only their own sessions. The brush head tells them apart ([Philips Sonicare](#one-card-per-person)).
+- **Easy setup**<br>Pick the brush, and the card finds its entities. Everything common is set in the editor, without YAML.
+- **Colors**<br>Teeth, zones and accent can be set. Without an accent color, the card takes the one of the light ring on the brush, if it reports it.
+- **Fits your theme**<br>Follows light, dark and custom themes, and can be used with the keyboard and with reduced motion.
+- **Fits your dashboard**<br>Adapts to narrow columns, and can be resized in a sections view.
+- **Many languages**<br>Follows the language of Home Assistant ([supported languages](#supported-languages)).
 
 ## Community
 
@@ -330,6 +374,7 @@ The card is configured via the UI — just add it and select your toothbrush dev
 |---------------|----------|---------|----------------------------------------------|
 | device_id     | string   | —       | **(required)** Toothbrush device to use      |
 | person        | string   | —       | Show only this person's sessions, e.g. `person.alex`, told apart by brush head on `philips_sonicare_ble`, by time or brushing order elsewhere (see [Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)) |
+| view          | `card` \| `tile` \| `today` \| `week` | `card` | `tile` shows the brush in a single row that opens into the full card, see [Tile](#tile-one-row); `today` shows today's sessions only, also while brushing, see [Today](#today-todays-sessions-only); `week` shows the last seven days only, also while brushing, see [Week](#week-the-last-seven-days-only) |
 
 ### Header
 
@@ -395,6 +440,10 @@ integration side would be corrected twice.
 | layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four reading tiles in a row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
 | chips_position | `top` \| `bottom` | `top` | Where the row of reading tiles sits: above the teeth or at the bottom of the card |
 
+In the editor, the position of the row is picked from two pictures, and the lists for the corner markers stand in the corners they fill:
+
+<a href="screenshots/EditorLayout.png"><img src="screenshots/EditorLayout.png" alt="The layout section of the editor, with pictures for the position of the chips and a list in each corner" width="394"></a>
+
 ### While nobody brushes
 
 | Option        | Type     | Default | Description                                  |
@@ -405,7 +454,7 @@ integration side would be corrected twice.
 | merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same morning or evening, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
 | show_legend | boolean | true | With `week` or `today`: an ⓘ beside the heading opens a legend over the view, saying what the pills, rings and frames mean. `false` leaves the ⓘ out. Tapping a session explains it in the line below either way. |
 | streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with both places brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |
-| daily_sessions | number  | 2       | (YAML only) With `today`: how many sessions a day the rings count towards. The week always has two places a day. |
+| daily_sessions | number  | 2       | (YAML only) With `idle_view: today` or `view: today`: how many sessions a day the rings count towards. The week always has two places a day. |
 | show_charging | boolean | true    | While the brush charges and stays connected, a battery filling up takes the place of the teeth or the view, with the level under it, up to `charging_until`. A tap puts it away until the brush next starts charging. `false` leaves it out. |
 | charging_until | number | 80      | Up to which battery level, in percent, the battery shows. Above it the teeth or the view stay, so a brush that is always put back on its charger does not hide them. `100` shows it until the brush is full, and then as fully charged. |
 
@@ -485,6 +534,63 @@ layout:
 
 A screenshot of the compact view is in the [Overview](#overview) at the top.
 
+### Tile (one row)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: tile
+```
+
+One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#what-the-symbols-mean), as in the header of the full card; they step aside while the verdict is shown in place of the icon.
+
+**Tap the tile to expand it to the full card**, with readings, week and everything else. The arrow at the top right, or a click anywhere else, folds it up again.
+
+| Tile | After a tap |
+| :---: | :---: |
+| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile" width="400"></a> | <a href="screenshots/TileOpen.png"><img src="screenshots/TileOpen.png" alt="The tile expanded to the full card, with an arrow to fold it up" width="400"></a> |
+
+The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+
+What it shows while connecting, brushing, charging and so on: [all states of the tile](#all-states-of-the-tile).
+
+### Today and the week: in the full card or on their own
+
+You can see today's sessions and the last seven days in two ways:
+
+| | In the full card | As a card of its own |
+| --- | --- | --- |
+| **How to get it** | `idle_view: week` (the default) or `idle_view: today` | `view: week` or `view: today`, or the entry in the card list |
+| **While nobody brushes** | shown below the readings | shown alone, without readings |
+| **While you brush** | the teeth take its place, and it comes back after the session | it stays, and shows the current session as it runs |
+| **Good for** | one card for everything | a dashboard with little room, or next to a full card that keeps its teeth (`idle_view: teeth`) |
+
+### Today (today's sessions only)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: today
+```
+
+Today's sessions as rings, one for the morning and one for the evening, and they stay on screen: while the brush runs, the ring of now fills up towards the routine with the time in it, and the result takes its place as the session ends. A second time the same morning gets a ring of its own. The arrows page to earlier days, and `daily_sessions` sets another number of rings.
+
+As with the week below, `show_header: false` leaves out the name, and options for teeth, sectors, readings and charging have no effect.
+
+### Week (the last seven days only)
+
+```yaml
+type: custom:toothbrush-card
+device_id: 1234567890abcdef
+view: week
+```
+
+The week without readings and teeth, and it stays on screen: while the brush runs, a small brush moves in the place of this morning or evening, and the result takes its place as the session ends. A tap on a place shows that session, a tap on a weekday the whole day, as in the full card.
+
+It goes well next to a full card that keeps its teeth (`idle_view: teeth`), in the section beside it or below, so that both are in view while brushing. `show_header: false` leaves out the name there.
+
+Options for teeth, sectors, readings and charging have no effect on it; the editor leaves them out. A brush whose integration reports no brushing time, such as `xiaomi_ble`, has no history to show here.
+
 ## Known Issues
 
 Known problems and their workarounds are listed in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), such as six-sector Oral-B iO brushes on older Home Assistant versions, or an iO Sense charger that keeps the brush from Home Assistant.
@@ -508,14 +614,12 @@ Cutting a release? See [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Credits
 
-### Ideas
+**Ideas**
 
-- **The tooth ring:** the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) in the Home Assistant community, whose first post shows a card that colours the teeth by the sectors already brushed
-- **The session rings in the day views:** [@iamdabe](https://github.com/iamdabe) with the [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) templates for `button-card`, which show today's Oral-B sessions as rings
+- The tooth ring: the thread [Oral-B progress card](https://community.home-assistant.io/t/oral-b-progress-card/893969) by [@marcokreeft87](https://community.home-assistant.io/u/marcokreeft87) in the Home Assistant community
+- The session rings in the day views: [oralb-toothbrush](https://github.com/iamdabe/iamdabe-home-assistant/tree/main/button-card-templates/oralb-toothbrush) by [@iamdabe](https://github.com/iamdabe)
 
-Have a look at both if you like to build your cards yourself.
-
-### Design and code
+**Design and code**
 
 - [@fabioscarparo](https://github.com/fabioscarparo): the design in the style of Home Assistant's own cards
 - [@ciaran-png](https://github.com/ciaran-png): support for the quip Rev Smart
@@ -523,17 +627,7 @@ Have a look at both if you like to build your cards yourself.
 - [@deniskie](https://github.com/deniskie): the stored sessions of Oclean brushes
 - [@rudizl](https://github.com/rudizl): a readable legend on transparent themes
 
-### Translations
-
-- **Bulgarian:** [@rudizl](https://github.com/rudizl)
-- **Chinese:** [@shaoyou11](https://github.com/shaoyou11)
-- **Danish:** reviewed by [@BalooDK](https://github.com/BalooDK)
-- **Dutch:** [@mhoogenbosch](https://github.com/mhoogenbosch)
-- **Greek:** [@gchrisak](https://github.com/gchrisak)
-- **Italian:** mode names with the help of [@antonio-pier](https://github.com/antonio-pier)
-- **Japanese:** [@rogervokma-stack](https://github.com/rogervokma-stack)
-- **Russian:** reviewed by [@dengi76](https://github.com/dengi76)
-- **Spanish:** [@JonyBCN](https://github.com/JonyBCN)
+**Translations:** [@rudizl](https://github.com/rudizl) (Bulgarian), [@shaoyou11](https://github.com/shaoyou11) (Chinese), [@BalooDK](https://github.com/BalooDK) (Danish, review), [@mhoogenbosch](https://github.com/mhoogenbosch) (Dutch), [@gchrisak](https://github.com/gchrisak) (Greek), [@antonio-pier](https://github.com/antonio-pier) (Italian, mode names), [@rogervokma-stack](https://github.com/rogervokma-stack) (Japanese), [@dengi76](https://github.com/dengi76) (Russian, review), [@JonyBCN](https://github.com/JonyBCN) (Spanish)
 
 Thank you, and thanks to everyone who reported problems, sent captures of their brush or tested a beta!
 

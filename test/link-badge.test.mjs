@@ -31,7 +31,7 @@ async function header(states, { attributes = {}, platform = 'philips_sonicare_bl
     };
     const html = markup(el.render());
     const badge = (cls) => new RegExp(`class="link-badge ${cls}"[^>]*aria-label="([^"]*)".*?d="([^"]*)"`, 's').exec(html);
-    const main = badge('(on|off|reading)'), path = badge('path (on|off)');
+    const main = badge('(on|near|off|reading)'), path = badge('path (on|off)');
     return { kind: main?.[1], says: main?.[2], state: /header-state">([^<]*)</.exec(html)?.[1],
         path: path && [path[1], path[2], Object.keys(PATH_ICONS).find((k) => PATH_ICONS[k] === path[3])] };
 }
@@ -89,5 +89,32 @@ describe('the badge on the header icon', () => {
         assert.match(live.says, /to the charging station$/);
         assert.deepEqual(live.path, ['on', 'Live data via the charging station', 'charger']);
         assert.deepEqual((await via('ble')).path, ['on', 'Charging station paired', 'charger']);
+    });
+
+    const oralB = (attributes, state = 'idle') => header({ 'sensor.s_state': state },
+        { platform: 'oralb_live', key: 'toothbrush_state', attributes: { 'sensor.s_state': attributes } })
+        .then(({ kind, says }) => [kind, says]);
+    const NEAR = ['near', 'In reach, not connected'];
+
+    test('an Oral-B heard from is not called connected', async () => {
+        assert.deepEqual(await oralB({ live_connection: false, data_source: 'advertisement' }), NEAR);
+        assert.deepEqual(await oralB({ live_connection: false, data_source: 'advertisement' }, 'running'), NEAR);
+        assert.deepEqual(await oralB({ live_connection: true, data_source: 'direct_brush' }), ['on', 'Bluetooth connected']);
+        // An older Oral-B Live does not say.
+        assert.deepEqual(await oralB({}), ['on', 'Bluetooth connected']);
+    });
+
+    test('its charging station holds the connection', async () => {
+        assert.equal((await oralB({ live_connection: false, charger_address: 'AA', data_source: 'charger_bridge' }))[0], 'on');
+    });
+
+    test('a state it only retained says nothing about now', async () => {
+        assert.equal((await oralB({ live_connection: false, assumed_state: true }))[0], 'off');
+        assert.equal((await oralB({ live_connection: false }, 'unknown'))[0], 'off');
+    });
+
+    test('an integration that never holds a connection', async () => {
+        const { kind, says } = await header({}, { platform: 'oralb', key: 'toothbrush_state' });
+        assert.deepEqual([kind, says], NEAR);
     });
 });

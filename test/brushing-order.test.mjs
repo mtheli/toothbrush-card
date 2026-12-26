@@ -520,3 +520,38 @@ test('every language has every text of the order, with its places kept', () => {
         }
     }
 });
+
+describe('the tile, today and week cards per person by time or order', () => {
+    const days = () => [run(7, 6, 10), run(7, 7, 0), run(8, 6, 10), run(8, 7, 0), run(9, 6, 20), run(9, 7, 0)];
+    test('tile: a part of the day without a time is not due', async (t) => {
+        const tile = await (await card(t, home(days(), clock), SAM, { view: 'tile', streak_min: 2 })).show();
+        assert.match(tile, /tile-name">Sam</);
+        assert.match(tile, /1 of 1/);
+        assert.match(tile, /week-place off" role="img" title="[^"]*not with this brush/);
+        assert.match(tile, /Brushed once a day, 3 days in a row/);
+        assert.doesNotMatch(tile, /week_place_off|undefined/);
+    });
+    test('tile: Alex has both, the evening still to come', async (t) => {
+        const tile = await (await card(t, home(days(), clock), ALEX, { view: 'tile' })).show();
+        assert.match(tile, /1 of 2/);
+        assert.match(tile, /week-place open/);
+    });
+    test('tile: a session that may change hands has the dashed outline', async (t) => {
+        const tile = await (await card(t, home([run(9, 20, 0)]), SAM, { view: 'tile' })).show();
+        assert.match(tile, /week-pill[^"]*tentative/);
+    });
+    test('today and week card', async (t) => {
+        for (const view of ['today', 'week']) {
+            const shown = await (await card(t, home(days(), clock), SAM, { view })).show();
+            assert.match(shown, view === 'today' ? /1 of 1/ : /3 of 3/);
+            assert.match(shown, /not with this brush/);
+            assert.match(shown, /order-btn/);
+            assert.doesNotMatch(shown, /undefined/);
+        }
+    });
+    test('without a rule they say what is to set up', async (t) => {
+        for (const view of ['today', 'week']) {
+            assert.match(await (await card(t, home(days(), null), SAM, { view })).show(), /order-hint/);
+        }
+    });
+});

@@ -75,9 +75,12 @@ ha-card {
 .header-title:focus-visible { box-shadow: 0 0 0 2px var(--tb-primary); }
 .header-accent.hard { color: var(--tb-bad); }
 /* The link to the handle at the top, and below it the bridge, gateway or
-   charging station it is reached through. Where and as Home Assistant's tile card
-   shows its badge. */
+   charging station it is reached through. Where Home Assistant's tile card shows
+   its badge, but in a pale tint: they are a side note, not the message. The ring
+   in the color behind them sets them off from the icon's circle. */
 .link-badge {
+    --tb-behind: var(--ha-card-background, var(--card-background-color, #fff));
+    --tb-link: var(--tb-primary);
     position: absolute;
     top: -3px;
     inset-inline-end: -6px;
@@ -87,13 +90,34 @@ ha-card {
     width: 16px;
     height: 16px;
     border-radius: var(--ha-border-radius-md, 8px);
-    background: var(--tb-primary);
-    color: var(--white-color, #fff);
-    transition: background-color 280ms ease-in-out;
+    background: color-mix(in srgb, var(--tb-link) 18%, var(--tb-behind));
+    color: var(--tb-link);
+    box-shadow: 0 0 0 1.5px var(--tb-behind);
+    transition: background-color 280ms ease-in-out, color 280ms ease-in-out;
 }
 .link-badge.path { top: auto; bottom: -3px; }
-.link-badge.off { background: var(--state-inactive-color, #9e9e9e); }
+.link-badge.off { --tb-link: var(--state-inactive-color, #9e9e9e); }
+.card-header.tinted .link-badge {
+    --tb-behind: color-mix(in srgb, var(--accent-color) 12%, var(--ha-card-background, var(--card-background-color, #fff)));
+}
 .link-badge svg { width: 12px; height: 12px; fill: currentColor; }
+/* Being connected: a faint ring leaves the badge, as on the connecting screen,
+   and the icon is not crossed out while it does. */
+.link-badge.linking::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--tb-primary);
+    animation: link-badge-ring 1.6s ease-out infinite;
+}
+@keyframes link-badge-ring {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .link-badge.linking::after { animation: none; transform: scale(1.3); opacity: 0.45; }
+}
 .header-text { min-width: 0; }
 .header-state {
     display: block;
@@ -1715,6 +1739,18 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     min-height: 0;
     color: var(--secondary-text-color);
 }
+/* Beside the date it would run into the next one here: below it instead. */
+@container (max-width: 320px) {
+    .week-panel button.week-label { padding-bottom: 6px; }
+    .week-dn .week-extra {
+        left: 50%;
+        top: 100%;
+        margin: -2px 0 0;
+        transform: translateX(-50%);
+        line-height: 1;
+        letter-spacing: 0;
+    }
+}
 .week-panel .week-place {
     align-self: stretch;
     height: auto;
@@ -1862,7 +1898,7 @@ button.week-place.unsure .week-pill {
 .week-pill.tentative .week-fill.stopped { opacity: 0.2; }
 .daily-ring.tentative .daily-arc { opacity: 0.55; }
 /* Nothing due in this part of the day: a dash, no place to fill. */
-.week-panel .week-place.off .week-pill {
+.week-panel .week-place.off .week-pill, .tile-pills .week-place.off .week-pill {
     background: linear-gradient(var(--secondary-text-color), var(--secondary-text-color)) center / 8px 1.5px no-repeat;
     opacity: 0.6;
 }
@@ -1876,3 +1912,118 @@ button.week-place.unsure .week-pill {
 }
 .heads-hint.heads-progress { width: auto; cursor: default; }
 .heads-progress .sync-bar { width: 100%; margin-top: 6px; }
+
+/* ---- The tile (view: tile) ----
+   One row of a sections view, 56px as Home Assistant's own tiles. What is
+   out of the ordinary colors the icon and takes the line. */
+.tile-card { box-sizing: border-box; height: 100%; min-height: 56px; position: relative; }
+.tile-card.tinted::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--accent-color); opacity: 0.12; pointer-events: none;
+}
+.tile {
+    position: relative; box-sizing: border-box; height: 100%; min-height: 54px; padding: 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tile:focus-visible, .tile-close:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: -2px; }
+.tile .header-accent.good { color: var(--tb-good); }
+.tile .header-accent.warn { color: var(--tb-warn); }
+.tile-face { width: 24px; height: 24px; fill: currentColor; }
+.tile-text { flex: 1 1 auto; min-width: 0; margin-inline-start: 4px; }
+.tile-name, .tile-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-name { font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-medium, 500); line-height: 18px; color: var(--primary-text-color); }
+.tile-line { font-size: var(--ha-font-size-s, 12px); line-height: 16px; letter-spacing: 0.2px; color: var(--secondary-text-color); }
+/* Mixed with the text color: orange and red alone are too pale to read on white. */
+.tile-line.warn { color: color-mix(in srgb, var(--tb-warn) 55%, var(--primary-text-color)); font-weight: var(--ha-font-weight-medium, 500); }
+.tile.hard .tile-line.warn, .tile.hard.active .tile-time { color: color-mix(in srgb, var(--tb-bad) 85%, var(--primary-text-color)); }
+.tile-time { flex: none; font-size: 22px; line-height: 32px; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+.tile-battery { flex: none; display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--secondary-text-color); --mdc-icon-size: 16px; }
+.tile.good .tile-battery ha-icon { color: var(--tb-good); }
+.tile.warn .tile-battery { color: color-mix(in srgb, var(--tb-warn) 55%, var(--primary-text-color)); }
+.tile-pills { flex: none; display: flex; gap: 4px; --tb-scale: 1; }
+.tile-pills .week-place { height: 14px; }
+.tile-pills .week-pill { flex: none; width: 28px; }
+.tile-pills .week-sign { width: 12px; height: 12px; }
+.tile-pills .week-sign.minus { width: 7px; height: 2px; }
+.tile-chevron { flex: none; margin-inline-end: -2px; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
+/* With the bar: 7 + 32 + 4 + 4 + 7. The gap makes up for the smaller icon, so the text stays put. */
+.tile.with-bar { align-items: flex-start; padding-top: 6px; gap: 14px; }
+.tile.with-bar .tile-text { margin-inline-start: 0; }
+.tile.with-bar .header-accent { width: 32px; height: 32px; --mdc-icon-size: 22px; }
+.tile.with-bar .tile-text { line-height: 16px; }
+.tile.with-bar .tile-name { line-height: 17px; }
+.tile.with-bar .tile-line { line-height: 15px; }
+.tile.with-bar .tile-chevron { height: 32px; display: flex; align-items: center; margin-inline-start: -4px; }
+.tile-bar { position: absolute; inset-inline: 10px; bottom: 6px; display: flex; gap: 3px; }
+.tile-bar i { flex: 1 1 0; height: 4px; border-radius: 2px; overflow: hidden; background: var(--tb-track); }
+.tile-bar b { display: block; height: 100%; border-radius: 2px; background: var(--tb-primary); transition: width 1s linear; }
+.tile.good .tile-bar b { background: var(--tb-good); }
+.tile.warn .tile-bar b { background: var(--tb-warn); }
+.tile.hard .tile-bar b { background: var(--tb-bad); }
+.tile-close {
+    flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-inline-start: -8px; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--secondary-text-color); cursor: pointer;
+}
+.tile-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+/* Half a section: the name and one short line. */
+@container (max-width: 300px) {
+    .tile-wide, .tile .tile-chevron, .tile.with-bar .tile-chevron, .tile-pills { display: none; }
+    .tile.with-bar { gap: 10px; }
+}
+
+/* ---- The week card (view: week) ----
+   The week alone, as low as it gets: there are no teeth whose height it
+   would have to keep. */
+.week-card .week-panel { min-height: 0; }
+.week-card .week-panel .week-place { min-height: calc(36px * var(--tb-scale, 1)); }
+/* The legend needs more height than the week: the card grows while it is open. */
+.week-card .visual-area:has(.legend-sheet) { box-sizing: border-box; min-height: calc(252px * var(--tb-scale, 1)); }
+/* Being brushed right now: a brush at work in its place. */
+.week-place.live .week-pill,
+.week-key-pill.live { position: relative; overflow: hidden; background: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+.week-brush {
+    position: absolute; left: 50%; top: 50%;
+    width: calc(22px * var(--tb-scale, 1)); height: calc(22px * var(--tb-scale, 1));
+    margin: calc(-11px * var(--tb-scale, 1)) 0 0 calc(-11px * var(--tb-scale, 1));
+    fill: var(--tb-primary);
+}
+.week-key-pill .week-brush { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.week-place.live .week-brush { animation: week-brush 0.5s ease-in-out infinite alternate; }
+@keyframes week-brush { from { transform: translateX(-25%); } to { transform: translateX(25%); } }
+/* Half a section: the pills would run into one another. */
+@container (max-width: 300px) {
+    .week-card .week-panel > .week-grid { grid-template-columns: 14px repeat(7, minmax(0, 1fr)); }
+    .week-card .week-panel .week-place { padding: 0 1px; margin: 0; }
+    .week-card .week-panel button.week-label { margin: 0; }
+    .week-card .week-panel .week-pill { min-width: 0; height: 18px; }
+    .week-card .week-panel .week-sign { width: 12px; height: 12px; }
+    .week-card .week-panel .week-sign.minus { width: 7px; height: 2px; }
+    .week-card .week-panel .week-mark.high { width: 14px; }
+    .week-card .week-panel .week-brush { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+    .week-card .week-place.live .week-brush { animation-name: week-brush-small; }
+}
+@keyframes week-brush-small { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@media (prefers-reduced-motion: reduce) {
+    .week-place.live .week-brush { animation: none; }
+}
+
+/* ---- The today card (view: today) ---- */
+.today-card .daily-panel { min-height: 0; }
+.today-card .visual-area:has(.legend-sheet) { box-sizing: border-box; min-height: calc(290px * var(--tb-scale, 1)); }
+/* Being brushed right now: filling up in the accent colour. */
+.daily-ring.live { color: var(--tb-primary); }
+.daily-ring.live .daily-track { stroke: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+.daily-ring.live .daily-arc { transition: stroke-dashoffset 1s linear; }
+.key-ring.live { color: var(--tb-primary); }
+.key-ring.live .key-ring-track { stroke: color-mix(in srgb, var(--tb-primary) 25%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+    .daily-ring.live .daily-arc { transition: none; }
+}
+/* Half a section: the rings stay side by side, as large as fits. */
+@container (max-width: 300px) {
+    .today-card .daily-rings:not(.many) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; gap: 4px; }
+    .today-card .daily-rings:not(.many) .daily-slot { padding: 4px 0; min-width: 0; }
+    .today-card .daily-rings:not(.many) .daily-slot .daily-ring { width: min(100%, 80px); height: auto; aspect-ratio: 1; }
+    .today-card .daily-rings:not(.many) .daily-when { letter-spacing: 0; text-align: center; }
+}
