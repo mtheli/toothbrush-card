@@ -277,7 +277,7 @@ The card automatically detects the language configured in your Home Assistant in
 
 ### Cards and look
 
-- **Five cards**<br>The full card, a compact one for small wall panels, a [one-row tile](#tile-one-row), and [today or the week](#today-and-the-week-in-the-full-card-or-on-their-own) on their own.
+- **Five cards**<br>The full card, a compact one for small wall panels, a [one-row tile](#tile-one-row) that expands to the full card with a tap, and [today or the week](#today-and-the-week-in-the-full-card-or-on-their-own) on their own.
 - **One card per person**<br>Several people share one handle, and each sees only their own sessions. The brush head tells them apart ([Philips Sonicare](#one-card-per-person)).
 - **Easy setup**<br>Pick the brush, and the card finds its entities. Everything common is set in the editor, without YAML.
 - **Colors**<br>Teeth, zones and accent can be set. Without an accent color, the card takes the one of the light ring on the brush, if it reports it.
@@ -524,7 +524,15 @@ view: tile
 
 One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#what-the-symbols-mean), as in the header of the full card; they step aside while the verdict is shown in place of the icon.
 
-A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+**Tap the tile to expand it to the full card**, with readings, week and everything else. The arrow at the top right, or a click anywhere else, folds it up again.
+
+| Tile | After a tap |
+| :---: | :---: |
+| <a href="screenshots/Tile.png"><img src="screenshots/Tile.png" alt="The tile" width="400"></a> | <a href="screenshots/TileOpen.png"><img src="screenshots/TileOpen.png" alt="The tile expanded to the full card, with an arrow to fold it up" width="400"></a> |
+
+The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
+
+The tile in its states:
 
 | At rest | Connecting |
 | :---: | :---: |
