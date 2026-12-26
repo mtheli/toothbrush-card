@@ -253,29 +253,37 @@ The card automatically detects the language configured in your Home Assistant in
 
 ## Features
 
-- Real-time brushing visualization with animated tooth SVG (4 or 6 sectors)
-- [One card per person](#one-card-per-person) on a shared handle: each with the sessions, week, streak and brush head wear of that person, told apart by brush head (Philips Sonicare)
-- Tile-style readings above the teeth or at the bottom for battery, pressure/intensity, brushing mode, score, brush head, and head time
-- Configurable layout: place every reading as a chip or a corner marker — or hide it
-- Compact panel mode: hideable header and tooth ring with a large standalone timer (two cards fit side by side on a 480×480 wall panel)
-- Connection status as badges on the header icon: whether the brush is connected, and below it the ESP bridge, MQTT gateway or charging station it is reached through ([icon reference](docs/ICONS.md#header))
-- Sector-segmented progress bar based on the brushing target (uses the device routine length when available)
-- The last seven days while nobody brushes: a morning and an evening place per day, filled against the routine with a mark for how hard it was brushed; missed places stay an empty grey track, and the arrows page back as far as the data reaches. Sessions come from the brush's own memory where the integration hands them over (Philips Sonicare, quip, Oclean), so days out of Bluetooth range fill in later, otherwise from recorder history. `idle_view: today` shows today's sessions as rings instead
-- After brushing, the finished session's teeth for 20 seconds — as long as an Oral-B handle shows its face — then the week, with a line naming the verdict and its reason ("2:04 · a little firm (26 %)") while its morning or evening lasts
-- Charging view: while the brush charges and stays connected, a battery filling up with the level under it, up to a level you can set (80 % by default). A Philips Sonicare is kept awake on its charger for this by the Philips Sonicare BLE integration
-- Session recap banner: green when the routine was completed, red with partial progress when brushing stopped early — read from the brush's own record where an integration exposes one, otherwise rebuilt from recorder history, so it shows on any browser or device
-- A verdict on the finished session: the Oral-B display face or the Xiaomi score where the handle reports one — and on a handle that reports neither but records its own sessions, one the card works out from how far the session got and how much of it was brushed too hard ([icon reference](docs/ICONS.md#done-badge))
-- Automatic entity discovery — no manual YAML required
-- Sector tracking: device-reported (Oral-B), integration-derived (Sonicare) or time-based calculation (Xiaomi, Laifen)
-- Configurable title, subtitle, and accent color, over the whole header or as a ring around its icon — left unset, the accent follows the color the brush's own light ring is set to, converted from the handle's LED drive levels so it matches what the ring shows
-- Configurable tooth, active-sector, and completed-sector colors
-- Configurable sector order with drag & drop and up/down buttons
-- Responsive layout with container queries (on narrow cards, reading tiles hide their labels and stack icon and value vertically)
-- Built on Home Assistant theme tokens (colours, typography, and border radii), adapting automatically to light, dark, and custom themes with keyboard navigation and reduced-motion support
-- Supports Sections dashboard grid sizing (`getGridOptions`), full width by default and resizable down to half width
-- State-driven icons: battery, pressure, score and brush head step their icon shape and colour with the value, so they stay readable at a glance — see the [icon & colour reference](docs/ICONS.md)
-- Multi-language support (auto-detects Home Assistant language)
-- Light and dark mode support via HA CSS variables
+### While brushing
+
+- **Live tooth ring**<br>The teeth fill up zone by zone, in 4 or 6 sectors.
+- **Zone tracking**<br>The zone comes from the brush (Oral-B), from the integration (Sonicare) or from the time (Xiaomi, Laifen). The order can be changed.
+- **Progress bar**<br>One segment per zone, measured against the routine length of the brush where it reports one.
+- **Pressure warning**<br>The card warns you in red while you press too hard, on brushes that report the pressure.
+
+### After brushing
+
+- **Session recap**<br>A banner says whether the session was complete or stopped early. It works on every browser and device.
+- **Verdict**<br>The face of the Oral-B display, the score of the brush, or a rating by the card from duration and pressure ([icon reference](docs/ICONS.md#done-badge)).
+- **The last seven days**<br>A morning and an evening place per day, with a mark for too much pressure. The arrows page further back.
+- **Today's sessions**<br>A ring per session, instead of the week.
+- **Sessions from the brush**<br>Philips Sonicare, quip and Oclean hand over their stored sessions, so days out of Bluetooth range fill in later. Otherwise the history of Home Assistant is used.
+
+### Readings and status
+
+- **Readings**<br>Battery, pressure, intensity, mode, score and brush head, each as a chip, as a corner marker or hidden.
+- **Icons that change**<br>Their shape and color change with the value ([icon and color reference](docs/ICONS.md)).
+- **Connection**<br>Badges on the toothbrush icon show whether the brush is connected, and through which bridge, gateway or charging station ([icon reference](docs/ICONS.md#header)).
+- **Charging view**<br>A battery fills up while the brush charges and stays connected, up to a level you can set.
+
+### Cards and look
+
+- **Five cards**<br>The full card, a compact one for small wall panels, a [one-row tile](#tile-one-row), and [today or the week](#today-and-the-week-in-the-full-card-or-on-their-own) on their own.
+- **One card per person**<br>Several people share one handle, and each sees only their own sessions. The brush head tells them apart ([Philips Sonicare](#one-card-per-person)).
+- **Easy setup**<br>Pick the brush, and the card finds its entities. Everything common is set in the editor, without YAML.
+- **Colors**<br>Teeth, zones and accent can be set. Without an accent color, the card takes the one of the light ring on the brush, if it reports it.
+- **Fits your theme**<br>Follows light, dark and custom themes, and can be used with the keyboard and with reduced motion.
+- **Fits your dashboard**<br>Adapts to narrow columns, and can be resized in a sections view.
+- **Many languages**<br>Follows the language of Home Assistant ([supported languages](#supported-languages)).
 
 ## Community
 
