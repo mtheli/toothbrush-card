@@ -2361,7 +2361,7 @@ const $930552a63f9e9686$var$FIRE_PATH = 'M17.66 11.2c-.23-.3-.51-.56-.77-.82-.67
 const $930552a63f9e9686$var$HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0 0 1-3-3V3a1 1 0 0 1 1-1zm1 2v2h1.4V4zm2.3 0v2h1.4V4zM13.6 4v2H15V4z';
 const $930552a63f9e9686$var$SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const $930552a63f9e9686$var$MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
-const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.46.1";
+const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.48.0";
 const $930552a63f9e9686$export$1a6ef95039f86f17 = {
     oralb: {
         translationKey: 'toothbrush_state',

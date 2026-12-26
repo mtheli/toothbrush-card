@@ -1,7 +1,7 @@
 {
   "source": "src/index.js",
   "module": "dist/toothbrush-card.js",
-  "version": "0.46.1",
+  "version": "0.48.0",
   "targets": {
     "module": {
       "includeNodeModules": true
