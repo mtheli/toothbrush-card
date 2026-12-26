@@ -23,6 +23,7 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 - [Overview](#overview)
 - [What the Symbols Mean](#what-the-symbols-mean)
 - [Screenshots](#screenshots)
+  - [All states of the tile](#all-states-of-the-tile)
 - [One Card per Person](#one-card-per-person)
 - [Supported Languages](#supported-languages)
 - [Features](#features)
@@ -124,7 +125,7 @@ Three smaller views of the same card, for a dashboard with less room or next to 
 
 The full card, the compact one, the tile, today and the week each have an entry of their own in Home Assistant's card list, and all five are suggested when you pick an entity of the brush.
 
-More of them under [Screenshots](#screenshots).
+The tile also shows connecting, too much pressure, the result, charging, a low battery and a worn brush head: [all states of the tile](#all-states-of-the-tile). More pictures are under [Screenshots](#screenshots).
 
 ## What the Symbols Mean
 
@@ -194,7 +195,9 @@ While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes)
 | :---: | :---: |
 | <a href="screenshots/DayDetail.png"><img src="screenshots/DayDetail.png" alt="All sessions of one day" width="270"></a> | <a href="screenshots/TodayView.png"><img src="screenshots/TodayView.png" alt="Today as rings" width="270"></a> |
 
-The [tile](#tile-one-row) — one row that changes with the state of the brush; a tap expands it to the full card:
+### All states of the tile
+
+The [tile](#tile-one-row) is one row that changes with the state of the brush. A tap expands it to the full card.
 
 | At rest | Connecting |
 | :---: | :---: |
@@ -205,6 +208,8 @@ The [tile](#tile-one-row) — one row that changes with the state of the brush; 
 | <a href="screenshots/TileDone.png"><img src="screenshots/TileDone.png" alt="The tile right after a session" width="400"></a> | <a href="screenshots/TileCharging.png"><img src="screenshots/TileCharging.png" alt="The tile while charging" width="400"></a> |
 | **Battery almost empty** | **Brush head worn** |
 | <a href="screenshots/TileBatteryLow.png"><img src="screenshots/TileBatteryLow.png" alt="The tile with a nearly empty battery" width="400"></a> | <a href="screenshots/TileHeadWorn.png"><img src="screenshots/TileHeadWorn.png" alt="The tile with a worn brush head" width="400"></a> |
+
+### Themes and integrations
 
 Theme — the card follows Home Assistant's light and dark theme, and the header takes the configured [`accent_color`](#header):
 
@@ -544,7 +549,7 @@ One row of a sections view, half a section wide by default. While brushing it sh
 
 The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
 
-What it shows while connecting, brushing, charging and so on is under [Screenshots](#screenshots).
+What it shows while connecting, brushing, charging and so on: [all states of the tile](#all-states-of-the-tile).
 
 ### Today and the week: in the full card or on their own
 
