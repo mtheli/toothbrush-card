@@ -411,6 +411,10 @@ integration side would be corrected twice.
 | layout        | object   | —       | Place the readings (`battery`, `pressure`, `intensity`, `mode`, `score`, `brush_head`, `head_time`, `head_type`, `battery_time`) freely: up to four reading tiles in a row (`layout.chips`) and four corner markers (`layout.corners.top_left` … `bottom_right`). Each reading can be used once; omitting `layout` keeps the classic arrangement. Editable in the UI. |
 | chips_position | `top` \| `bottom` | `top` | Where the row of reading tiles sits: above the teeth or at the bottom of the card |
 
+In the editor, the position of the row is picked from two pictures, and the lists for the corner markers stand in the corners they fill:
+
+<a href="screenshots/EditorLayout.png"><img src="screenshots/EditorLayout.png" alt="The layout section of the editor, with pictures for the position of the chips and a list in each corner" width="394"></a>
+
 ### While nobody brushes
 
 | Option        | Type     | Default | Description                                  |
@@ -509,7 +513,7 @@ device_id: 1234567890abcdef
 view: tile
 ```
 
-One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#overview), as in the header of the full card.
+One row of a sections view, half a section wide by default. While brushing it shows the zone, the time and the progress bar; right after, the verdict; otherwise how today stands. A nearly empty battery, a worn brush head or a brush not heard from for two days take the line instead. The badges on the icon show the [connection](#what-the-symbols-mean), as in the header of the full card; they step aside while the verdict is shown in place of the icon.
 
 A tap opens the full card in its place; the arrow at its top right, or a click anywhere else, closes it again. The card needs room to grow: with a fixed number of rows (`grid_options`) a tap shows the entity's details instead.
 

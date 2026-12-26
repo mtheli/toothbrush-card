@@ -97,12 +97,14 @@ session, `--error-color` while it is pressed too hard. The accent color - set as
 tints the whole header, or draws a ring around the icon with
 `accent_style: icon`.
 
-The badge at its top right tells whether the brush is connected, the way the
-tile card of Home Assistant marks where a person is:
+The badge at its top right tells whether the brush is connected. It sits where
+the tile card of Home Assistant shows its badge, but in a pale tint of its color
+(18 %) with the icon in the full color, because it is a side note:
 
 | Badge | Meaning |
 | --- | --- |
 | blue, Bluetooth | connected |
+| blue, Bluetooth, with a faint ring leaving it | the brush is being connected (`view: tile`, `today` and `week`; the full card shows a screen of its own) |
 | blue, arrows in a circle | connected, stored sessions are being read |
 | grey, Bluetooth crossed out | not connected - for most handles the normal state between sessions |
 
@@ -119,6 +121,10 @@ It is blue while the bridge or gateway is online, and grey and crossed out while
 it is offline. That is not shown as a warning, because a bridge may well be
 switched off for most of the day. A charging station is always blue. The tooltip
 of each badge says the same in words, and whether live data is coming in.
+
+The one-row tile (`view: tile`) shows the same badges on its icon. Only while the
+verdict on the last session, a face or a star, stands in the icon's place do they
+leave, so that it is not covered.
 
 At the right is the way into the device page.
 

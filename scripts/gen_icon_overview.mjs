@@ -172,8 +172,9 @@ header.push(section('Toothbrush', ['all integrations'], 'The icon tells the stat
     cell(brushIcon('#9e9e9e', { ring: '#0085ff' }), 'accent, ring', 'accent_style: icon', '#0085ff example'),
 ]));
 
-header.push(section('Connection', ['all integrations'], 'A badge at the top right of the toothbrush, sized and placed as on a Home Assistant tile card. Its tooltip says the same in words, and whether live data is coming in.', [
+header.push(section('Connection', ['all integrations'], 'A pale badge at the top right of the toothbrush, sized and placed as on a Home Assistant tile card; the one-row tile shows it too. The ring appears in the tile, today and week views while the brush is being connected. Its tooltip says the same in words, and whether live data is coming in.', [
     cell(brushIcon('#9e9e9e', { badge: linkBadge('on', C.primary) }), 'connected', 'mdi:bluetooth', 'var(--primary-color)'),
+    cell(brushIcon('#9e9e9e', { badge: `<span style="display:inline-block;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px ${C.primary}73">${linkBadge('on', C.primary)}</span>` }), 'being connected', 'mdi:bluetooth with a ring', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('reading', C.primary) }), 'reading stored sessions', 'mdi:sync', 'var(--primary-color)'),
     cell(brushIcon('#9e9e9e', { badge: linkBadge('off', '#9e9e9e') }), 'not connected', 'mdi:bluetooth-off', 'var(--state-inactive-color)'),
 ]));
