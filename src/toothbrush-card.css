@@ -75,9 +75,12 @@ ha-card {
 .header-title:focus-visible { box-shadow: 0 0 0 2px var(--tb-primary); }
 .header-accent.hard { color: var(--tb-bad); }
 /* The link to the handle at the top, and below it the bridge, gateway or
-   charging station it is reached through. Where and as Home Assistant's tile card
-   shows its badge. */
+   charging station it is reached through. Where Home Assistant's tile card shows
+   its badge, but in a pale tint: they are a side note, not the message. The ring
+   in the color behind them sets them off from the icon's circle. */
 .link-badge {
+    --tb-behind: var(--ha-card-background, var(--card-background-color, #fff));
+    --tb-link: var(--tb-primary);
     position: absolute;
     top: -3px;
     inset-inline-end: -6px;
@@ -87,12 +90,16 @@ ha-card {
     width: 16px;
     height: 16px;
     border-radius: var(--ha-border-radius-md, 8px);
-    background: var(--tb-primary);
-    color: var(--white-color, #fff);
-    transition: background-color 280ms ease-in-out;
+    background: color-mix(in srgb, var(--tb-link) 18%, var(--tb-behind));
+    color: var(--tb-link);
+    box-shadow: 0 0 0 1.5px var(--tb-behind);
+    transition: background-color 280ms ease-in-out, color 280ms ease-in-out;
 }
 .link-badge.path { top: auto; bottom: -3px; }
-.link-badge.off { background: var(--state-inactive-color, #9e9e9e); }
+.link-badge.off { --tb-link: var(--state-inactive-color, #9e9e9e); }
+.card-header.tinted .link-badge {
+    --tb-behind: color-mix(in srgb, var(--accent-color) 12%, var(--ha-card-background, var(--card-background-color, #fff)));
+}
 .link-badge svg { width: 12px; height: 12px; fill: currentColor; }
 .header-text { min-width: 0; }
 .header-state {

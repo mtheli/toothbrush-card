@@ -160,7 +160,9 @@ const pressureBars = (active, color) => {
 // The round toothbrush at the left of the header, as the card draws it: the
 // icon's color over a 20 % tint of itself, on the tinted header or in a ring.
 // The connection is a badge on it, as on Home Assistant's tile card.
-const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${color}"/><path transform="translate(2 2) scale(.5)" fill="#fff" d="${link[kind]}"/></svg>`;
+// Pale as in .link-badge: 18 % of the color on the (white) card behind it.
+const pale = (hex) => `#${[1, 3, 5].map((i) => Math.round(255 - 0.18 * (255 - parseInt(hex.slice(i, i + 2), 16))).toString(16).padStart(2, '0')).join('')}`;
+const linkBadge = (kind, color, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${pale(color)}"/><path transform="translate(2 2) scale(.5)" fill="${color}" d="${link[kind]}"/></svg>`;
 const brushIcon = (color, { ring = '', header: tint = '', badge: mark = '', path = '' } = {}) => `<span style="display:inline-flex;padding:4px 10px ${path ? 8 : 4}px;border-radius:8px;${tint ? `background:${tint}1f` : ''}"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color}33;${ring ? `box-shadow:0 0 0 2px ${ring}` : ''}">${svg(mdiToothbrushElectric, color, 1, 24)}${mark && `<span style="position:absolute;top:-3px;right:-6px;line-height:0">${mark}</span>`}${path && `<span style="position:absolute;bottom:-3px;right:-6px;line-height:0">${path}</span>`}</span></span>`;
 header.push(section('Toothbrush', ['all integrations'], 'The icon tells the state of the brush. The accent color - accent_color, or the color the handle reports for its light ring - never replaces it: it tints the header around it, or draws a ring around the icon with accent_style: icon.', [
     cell(brushIcon('#9e9e9e'), 'not brushing', 'mdi:toothbrush-electric', 'var(--state-inactive-color)'),
