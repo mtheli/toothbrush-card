@@ -86,6 +86,8 @@ With a version of Oral-B Live that has the `assign_session` action (from the bet
 2. Tap the person symbol in the line below. It is blue where nobody is known.
 3. Choose the person. **Automatic** goes back to the estimate.
 
+<a href="../screenshots/SharedBrushChange.png"><img src="../screenshots/SharedBrushChange.png" alt="The list to say whose session it was" width="400"></a>
+
 - What you choose is kept with the session in Oral-B Live and goes before the estimate, on every card.
 - **By order**, the other sessions of that morning or evening are sorted again: if two of you swapped, putting one right puts both right.
 - A session given to somebody else leaves the card. **Undo** brings it back for half a minute, later you can change it on the other person's card.

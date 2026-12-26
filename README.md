@@ -248,6 +248,10 @@ This works with a Philips Sonicare whose brush heads carry a chip, and needs `ph
 
 On other brushes, such as an Oral-B, the card can go by the time each of you brushes, or by the order you brush in: set it once in the card editor, under **Shared brush**. That is an estimate, and what it does not settle is marked **?**. With a version of Oral-B Live that has the `assign_session` action (currently a beta), you can [put a session right](docs/SEVERAL_PEOPLE.md#putting-a-session-right) on the card.
 
+| Alex | Sam | Whose session was it? |
+| :---: | :---: | :---: |
+| <a href="screenshots/SharedBrushAlex.png"><img src="screenshots/SharedBrushAlex.png" alt="The week of the first person on a shared iO 9" width="270"></a> | <a href="screenshots/SharedBrushSam.png"><img src="screenshots/SharedBrushSam.png" alt="The week of the second person on the same handle" width="270"></a> | <a href="screenshots/SharedBrushChange.png"><img src="screenshots/SharedBrushChange.png" alt="The list to say whose session it was" width="270"></a> |
+
 👥 **[Several people, one toothbrush](docs/SEVERAL_PEOPLE.md)**: how to set it up, and what happens to heads and sessions nobody is named for.
 
 ## Supported Languages
