@@ -5,7 +5,7 @@ import { QUADRANT_ZONES, SEXTANT_ZONES, ACCENT_COLORS, isMainStateEntity,
          findDeviceEntities, readRingColor,
          CARD_VERSION, BUILD_DATE } from './toothbrush-card.js';
 import { t } from './translations.js';
-import { HEAD_INTEGRATIONS } from './brush-heads.js';
+import { filesHeads } from './brush-heads.js';
 import { assignSessions, cleanRule, heldSessions, MAX_PEOPLE, onSessions, PART_MINUTES, PARTS, saveRule,
          timeProblem, usesOrder, watchRule, windowOf } from './brush-order.js';
 import { sessionStart, slotOf } from './week-history.js';
@@ -110,7 +110,7 @@ export class ToothbrushCardEditor extends LitElement {
     /** Whether the sessions of this device say which brush head was on. */
     _filesHeads() {
         if (!this.hass || !this._config?.device_id) return false;
-        return HEAD_INTEGRATIONS.has(this._deviceIds()?.integration);
+        return filesHeads(this._deviceIds());
     }
 
     /** Whether they can be told apart by the order people brush in instead. */

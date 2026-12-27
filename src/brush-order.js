@@ -9,7 +9,7 @@
 // by hand (`person`, where the integration keeps that) is theirs, whatever the
 // rule says.
 
-import { HEAD_INTEGRATIONS } from './brush-heads.js';
+import { filesHeads } from './brush-heads.js';
 import { EVENING_FROM_HOUR, foldTouchUps, MORNING_FROM_HOUR, sessionStart, slotBounds, slotOf } from './week-history.js';
 
 /**
@@ -24,7 +24,7 @@ export const MAX_PEOPLE = 4;
 /** Whether the sessions of this handle are told apart by such a rule: where no head says it. */
 export function usesOrder(entityIds) {
     return !!entityIds?.integration && !!entityIds.duration
-        && !HEAD_INTEGRATIONS.has(entityIds.integration);
+        && !filesHeads(entityIds);
 }
 
 /** One entry per handle: writing replaces the whole of it. */

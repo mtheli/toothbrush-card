@@ -606,6 +606,12 @@ describe('a session given to somebody by hand', () => {
         assert.deepEqual(sessionUids(foldTouchUps([{ ...run(8, 7, 0), uid: 'a' }, run(8, 7, 3, 20)])[0]), []);
         assert.deepEqual([sessionUids(null), sessionUids(run(8, 7, 0))], [[], []]);
     });
+    test('a person the brush head names is not one given by hand', () => {
+        const read = (source) => sessionsFromService({ status: 'ok', sessions: [{ started_at: '2026-12-08T06:00:00Z',
+            duration: 120, session_uid: 'a', brushhead_serial: '04', person: SAM, person_source: source }] })[0];
+        assert.deepEqual([read('brushhead').person, read('brushhead').uid], [undefined, 'a']);
+        assert.equal(read('manual').person, SAM);
+    });
     test('read only where the session has a name; a Sonicare says it of the head', () => {
         const row = { started_at: '2026-12-08T06:00:00Z', duration: 120, person: SAM };
         const read = (x) => sessionsFromService({ status: 'ok', sessions: [{ ...row, ...x }] })[0];
@@ -616,6 +622,54 @@ describe('a session given to somebody by hand', () => {
     test('the session the card watched keeps both from the integration', () => {
         const [s] = mergeSession([{ ...run(9, 20, 0), uid: 'a', person: SAM }], { duration: 120, endedAt: ms(9, 20, 2), source: 'device' }, 120000);
         assert.deepEqual([s.uid, s.person], ['a', SAM]);
+    });
+});
+
+describe('a Sonicare for Kids, which reads no brush head', () => {
+    /** The same home with a Sonicare in it instead. */
+    function sonicare(model, list, rule = two) {
+        const h = home(list, rule);
+        h.hass.devices.dev1 = { id: 'dev1', name: 'Sonicare', manufacturer: 'Philips', model, config_entries: ['ce1'] };
+        for (const e of Object.values(h.hass.entities)) e.platform = 'philips_sonicare_ble';
+        h.hass.entities['sensor.io_history'] = { entity_id: 'sensor.io_history', device_id: 'dev1',
+            platform: 'philips_sonicare_ble', translation_key: 'session_history' };
+        h.hass.states['sensor.io_history'] = { ...h.hass.states['sensor.io_time'], state: '2', attributes: {} };
+        h.hass.services = { philips_sonicare_ble: { get_sessions: {}, assign_session: {} } };
+        return h;
+    }
+    const list = () => [{ ...run(8, 7, 0), uid: 'a' }, { ...run(8, 7, 20), uid: 'b' }];
+
+    for (const model of ['HX6340', 'HX6600', 'HX660BL', 'Sonicare4Kids']) {
+        test(`${model}: by order, and put right by hand`, async (t) => {
+            const h = sonicare(model, list());
+            const c = await card(t, h, SAM);
+            const html = await c.show();
+            assert.deepEqual(c.el._dailySessionList().map((s) => [s.uid, !!s.unsure]), [['b', false]]);
+            assert.match(html, /done-give/);
+            assert.doesNotMatch(html, /brush head/i);
+            assert.ok(await c.el._sendPerson(['b'], ALEX));
+            assert.deepEqual(h.calls.at(-1).service_data, { entity_id: 'sensor.io_history', session_uid: 'b', person: ALEX });
+            await c.show();
+            assert.deepEqual(c.el._dailySessionList().map((s) => s.uid), ['a']);
+        });
+    }
+    test('every other Sonicare goes by the brush head as before', async (t) => {
+        for (const model of ['HX999X', 'HX742X', 'HX6100', undefined]) {
+            const c = await card(t, sonicare(model, list()), SAM);
+            assert.doesNotMatch(await c.show(), /done-give|order-btn/);
+            assert.deepEqual(times(c.el), ['7?', '7?']);
+        }
+    });
+    test('the editor offers the shared brush there only', async () => {
+        const Editor = await loadEditor();
+        const offers = (model) => {
+            const ed = new Editor();
+            ed.setConfig({ type: 'custom:toothbrush-card', device_id: 'dev1', person: SAM });
+            ed.hass = sonicare(model, list()).hass;
+            return [ed._filesHeads(), ed._usesOrder()];
+        };
+        assert.deepEqual(offers('HX6600'), [false, true]);
+        assert.deepEqual(offers('HX999X'), [true, false]);
     });
 });
 

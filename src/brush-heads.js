@@ -9,7 +9,21 @@
 // Plain data in and out, as in week-history.js.
 
 /** Integrations that file the brush head with each session. */
-export const HEAD_INTEGRATIONS = new Set(['philips_sonicare_ble']);
+const HEAD_INTEGRATIONS = new Set(['philips_sonicare_ble']);
+
+// Their handles that read no brush head: every Sonicare for Kids. The older
+// HX63xx, and the HX6600, which can also go by its Bluetooth name.
+const HEADLESS_MODEL = /^(HX63|HX660|SONICARE4KIDS)/i;
+
+/** Whether a device of the registry is a handle that cannot tell its heads apart. */
+export function isHeadless(device) {
+    return HEADLESS_MODEL.test(device?.model || '');
+}
+
+/** Whether the sessions of this handle say which brush head was on (`headless`: see findDeviceEntities). */
+export function filesHeads(entityIds) {
+    return HEAD_INTEGRATIONS.has(entityIds?.integration) && !entityIds.headless;
+}
 
 /** What a get_sessions response says about brush heads. */
 export function headsFromService(response) {

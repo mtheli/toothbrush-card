@@ -8,7 +8,7 @@ import { isHistoryCard, isOutside, isTile, isTodayCard, isWeekCard, tileNotice }
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal, formatDaysAgo } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
-import { HEAD_INTEGRATIONS, headAsks, headFromSelect, headOwner, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
+import { filesHeads, headAsks, headFromSelect, headOwner, isHeadless, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
 import { assignSessions, noteSessions, PARTS, partsOff, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
@@ -816,6 +816,8 @@ export function findDeviceEntities(hass, deviceId) {
     if (unclassed && entityKeys.battery === null) {
         Object.defineProperty(entityKeys, 'incomplete', { value: true });
     }
+    // Not an entity, so not among them: this handle reads no brush head.
+    if (isHeadless(hass.devices?.[deviceId])) Object.defineProperty(entityKeys, 'headless', { value: true });
     return entityKeys;
 }
 
@@ -1520,13 +1522,13 @@ export class ToothbrushCard extends LitElement {
     _person() {
         const person = this.config?.person;
         return typeof person === 'string' && person.startsWith('person.')
-            && (HEAD_INTEGRATIONS.has(this._entityIds?.integration) || usesOrder(this._entityIds))
+            && (filesHeads(this._entityIds) || usesOrder(this._entityIds))
             ? person : null;
     }
 
     /** That person, where it is the brush head that tells. */
     _headPerson() {
-        return HEAD_INTEGRATIONS.has(this._entityIds?.integration) ? this._person() : null;
+        return filesHeads(this._entityIds) ? this._person() : null;
     }
 
     /**

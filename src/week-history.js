@@ -145,10 +145,10 @@ export function sessionsFromService(response) {
             // Without the key the head was not asked for; null: none read.
             ...(s.brushhead_serial !== undefined ? { head: s.brushhead_serial } : {}),
             // A session that can be given to a person by hand (assign_session)
-            // has a name of its own. Only there `person` says so: on a
-            // Sonicare it follows from the brush head.
+            // has a name of its own. Only there `person` says so, and not
+            // where a Sonicare says that it only follows from the brush head.
             ...(typeof s.session_uid === 'string' && s.session_uid ? { uid: s.session_uid,
-                ...(typeof s.person === 'string' && s.person.startsWith('person.') ? { person: s.person } : {}) } : {}),
+                ...(s.person_source !== 'brushhead' && typeof s.person === 'string' && s.person.startsWith('person.') ? { person: s.person } : {}) } : {}),
         });
     }
     out.sort((a, b) => a.endedAt - b.endedAt);

@@ -2,8 +2,8 @@
 
 One card per person, all for the same device, each with its `person`. Whose session it was is told
 
-- [by the brush head](#by-the-brush-head) on a Philips Sonicare, or
-- [by the time of day, or by the order you brush in](#by-time-or-by-order) on other brushes that report how long you brushed, which a Xiaomi does not. That is an estimate.
+- [by the brush head](#by-the-brush-head) on a Philips Sonicare, except the Sonicare for Kids, or
+- [by the time of day, or by the order you brush in](#by-time-or-by-order) on the Sonicare for Kids and on other brushes that report how long you brushed, which a Xiaomi does not. That is an estimate.
 
 ## By the brush head
 
@@ -35,7 +35,7 @@ Everybody needs a brush head of their own. It needs `philips_sonicare_ble` 0.43.
 
 ## By time or by order
 
-For handles that do not tell their brush heads apart, such as an Oral-B. It needs Home Assistant 2025.12 or later.
+For handles that do not tell their brush heads apart, such as an Oral-B or a Sonicare for Kids. It needs Home Assistant 2025.12 or later.
 
 ### Setup
 
@@ -80,7 +80,7 @@ The people symbol in the header of each card shows what is set.
 
 ### Putting a session right
 
-With a version of Oral-B Live that has the `assign_session` action (from 0.11.0 on), you can say whose session it was. This does not need an administrator.
+With an integration that has the `assign_session` action, you can say whose session it was. That is Oral-B Live from 0.11.0 on and, for the Sonicare for Kids, `philips_sonicare_ble` in a version with that action. This does not need an administrator.
 
 1. Tap the session in the week or the day. A **?** works the same way.
 2. Tap the person symbol in the line below. It is blue where nobody is known.
@@ -88,8 +88,8 @@ With a version of Oral-B Live that has the `assign_session` action (from 0.11.0 
 
 <a href="../screenshots/SharedBrushChange.png"><img src="../screenshots/SharedBrushChange.png" alt="The list to say whose session it was" width="400"></a>
 
-- What you choose is kept with the session in Oral-B Live and goes before the estimate, on every card.
+- What you choose is kept with the session in the integration and goes before the estimate, on every card.
 - **By order**, the other sessions of that morning or evening are sorted again: if two of you swapped, putting one right puts both right.
 - A session given to somebody else leaves the card. **Undo** brings it back for half a minute, later you can change it on the other person's card.
-- Other integrations cannot keep this yet, so the symbol does not appear there.
+- Other integrations cannot keep this yet, so the symbol does not appear there. Nor does it on a session the integration has not read from the brush, only seen running.
 - While somebody brushes, every card shows it.
