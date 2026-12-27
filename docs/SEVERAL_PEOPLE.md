@@ -80,7 +80,7 @@ The people symbol in the header of each card shows what is set.
 
 ### Putting a session right
 
-With an integration that has the `assign_session` action, you can say whose session it was. That is Oral-B Live from 0.11.0 on and, for the Sonicare for Kids, `philips_sonicare_ble` in a version with that action. This does not need an administrator.
+With an integration that has the `assign_session` action, you can say whose session it was. That is Oral-B Live from 0.11.0 on and, for the Sonicare for Kids, `philips_sonicare_ble` from 0.46.0 on (currently a beta). This does not need an administrator.
 
 1. Tap the session in the week or the day. A **?** works the same way.
 2. Tap the person symbol in the line below. It is blue where nobody is known.
