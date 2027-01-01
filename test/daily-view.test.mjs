@@ -517,3 +517,16 @@ describe('an older session opened from the day', () => {
         assert.equal(seen.at(-1)[3] ?? 4, 4, 'the newest still full');
     });
 });
+
+describe('a short run after a complete session in the same place', () => {
+    test('does not undo it, as in the week', async (t) => {
+        const { el } = await idleCard(t, {
+            config: { idle_view: 'today' },
+            rows: [...mountain(at(16, 0), 130), ...mountain(at(17, 30), 20)],
+        });
+        const html = await settle(el);
+        assert.ok(html.includes('daily-ring full'));
+        assert.ok(!html.includes('daily-ring stopped'));
+        assert.ok(!html.includes('0 complete'));
+    });
+});

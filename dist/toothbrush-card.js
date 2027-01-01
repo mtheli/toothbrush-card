@@ -6904,7 +6904,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // The today card shows its places before there is anything to put in them.
         const [today] = (0, $11175987bff6b595$export$358d7f28df906d5e)(list, [
             day
-        ], now, sessions ? this._daily?.coverage || -Infinity : Infinity, fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS, null, this._partsOff());
+        ], now, sessions ? this._daily?.coverage || -Infinity : Infinity, fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS, (s)=>(0, $f6f75536ca790a95$export$842ef0444a780171)(s.duration, s.target, zones).full, this._partsOff());
         const total = own.reduce((sum, s)=>sum + s.duration, 0);
         const item = (p, path, part)=>{
             const running = live && live.day === day && `week_${live.part}` === part ? this._liveSlot(hass, path) : '';

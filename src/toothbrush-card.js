@@ -4558,7 +4558,8 @@ export class ToothbrushCard extends LitElement {
         const fresh = last && !page && this._placeOpen(last) ? last : null;
         // The today card shows its places before there is anything to put in them.
         const [today] = weekSlots(list, [day], now, sessions ? this._daily?.coverage || -Infinity : Infinity,
-            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS, null, this._partsOff());
+            fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
+            (s) => classifySession(s.duration, s.target, zones).full, this._partsOff());
         const total = own.reduce((sum, s) => sum + s.duration, 0);
         const item = (p, path, part) => {
             const running = live && live.day === day && `week_${live.part}` === part ? this._liveSlot(hass, path) : '';
