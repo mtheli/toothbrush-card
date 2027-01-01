@@ -1343,6 +1343,52 @@ describe('pressure that arrives after the session', () => {
     }
 });
 
+describe('a later session the card never saw', () => {
+    // Brushed while the dashboard slept, or handed over from the handle's
+    // memory: nothing told the latch a session ran. Two full sessions are as
+    // long as one another, so the duration reading does not move either -
+    // the record is the only thing that changes, and it has to be read even
+    // though the one on the badge has nothing left to gain.
+    beforeEach((t) => t.mock.timers.enable({ apis: ['Date'], now: START }));
+
+    const FIRST = { source: 'retained_session', session_id: 620, pressure_seconds: 6 };
+    const LATER_STARTED = new Date(ENDED.getTime() + 30_000);
+    const LATER_ENDED = LATER_STARTED.getTime() + RECORD_DURATION * 1000;
+
+    // '160': the handle leaves its timer standing (Sonicare, Laifen).
+    // '0': it wipes the reading after a session (Oral-B).
+    for (const reading of [String(RECORD_DURATION), '0']) {
+        test(`its record replaces a complete one, the timer reading ${reading}`, async () => {
+            const { el, hass } = await idleCard({ record: { attributes: FIRST } });
+            hass.states['sensor.b_time'].state = reading;
+            el.hass = hass;
+            el.render();
+            el.render();
+            assert.equal(el._completedSource, 'device');
+            assert.equal(el._completedAt, ENDED.getTime());
+            assert.equal(el._completedPressure, 6);
+
+            hass.states['sensor.b_last'] = {
+                state: LATER_STARTED.toISOString(),
+                attributes: { duration_seconds: RECORD_DURATION, target_duration_seconds: 160,
+                              source: 'retained_session', session_id: 621, pressure_seconds: 40 },
+                last_changed: START.toISOString(),
+            };
+            el.hass = hass;
+            el.render();
+            assert.equal(el._completedAt, LATER_ENDED, 'the later session is on the badge');
+            assert.equal(el._completedPressure, 40, 'with its own pressure');
+
+            let renders = 0;
+            el.requestUpdate = () => { renders++; };
+            el.render();
+            el.render();
+            assert.equal(renders, 0, 'and once there, it asks for no further render');
+            assert.equal(el._completedPressure, 40);
+        });
+    }
+});
+
 describe('a touch-up seconds after a session', () => {
     test('is not replaced by a record of another length', async () => {
         // Watched: 0:12 ending at ENDED. On offer: a 2:40 record with no
