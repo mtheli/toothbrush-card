@@ -327,5 +327,13 @@
   "give_title": "Промяна на човека",
   "give_auto": "Автоматично",
   "give_by_hand": "ръчно",
-  "give_estimated": "приблизително"
+  "give_estimated": "приблизително",
+  "gaps_title": "Измито, с пропуски",
+  "gaps_sides": "Външно {x} от 4 · Вътрешно {y} от 4",
+  "zone_outer": "{zone} отвън",
+  "zone_inner": "{zone} отвътре",
+  "zones_short": "Твърде кратко",
+  "zones_missed": "Неизмито",
+  "awaiting_title": "Четката е активна",
+  "awaiting_text": "Следващото обновяване ще донесе сесията"
 }

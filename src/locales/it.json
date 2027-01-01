@@ -327,5 +327,13 @@
   "give_title": "Cambia persona",
   "give_auto": "Automatico",
   "give_by_hand": "a mano",
-  "give_estimated": "stimato"
+  "give_estimated": "stimato",
+  "gaps_title": "Spazzolato, con lacune",
+  "gaps_sides": "Esterno {x} su 4 · Interno {y} su 4",
+  "zone_outer": "{zone} esterno",
+  "zone_inner": "{zone} interno",
+  "zones_short": "Troppo breve",
+  "zones_missed": "Non spazzolato",
+  "awaiting_title": "Lo spazzolino è attivo",
+  "awaiting_text": "Il prossimo aggiornamento porterà la sessione"
 }

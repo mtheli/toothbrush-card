@@ -327,5 +327,13 @@
   "give_title": "Cambiar persona",
   "give_auto": "Automático",
   "give_by_hand": "a mano",
-  "give_estimated": "estimado"
+  "give_estimated": "estimado",
+  "gaps_title": "Cepillado, con huecos",
+  "gaps_sides": "Exterior {x} de 4 · Interior {y} de 4",
+  "zone_outer": "{zone} exterior",
+  "zone_inner": "{zone} interior",
+  "zones_short": "Demasiado corto",
+  "zones_missed": "Sin cepillar",
+  "awaiting_title": "El cepillo está activo",
+  "awaiting_text": "La próxima actualización traerá la sesión"
 }

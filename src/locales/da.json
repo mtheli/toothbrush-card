@@ -327,5 +327,13 @@
   "give_title": "Skift person",
   "give_auto": "Automatisk",
   "give_by_hand": "manuelt",
-  "give_estimated": "anslået"
+  "give_estimated": "anslået",
+  "gaps_title": "Børstet, med huller",
+  "gaps_sides": "Yderside {x} af 4 · Inderside {y} af 4",
+  "zone_outer": "{zone} yderside",
+  "zone_inner": "{zone} inderside",
+  "zones_short": "For kort",
+  "zones_missed": "Ikke børstet",
+  "awaiting_title": "Tandbørsten er vågen",
+  "awaiting_text": "Næste opdatering henter sessionen"
 }

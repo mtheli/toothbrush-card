@@ -327,5 +327,13 @@
   "give_title": "使用者を変更",
   "give_auto": "自動",
   "give_by_hand": "手動",
-  "give_estimated": "推定"
+  "give_estimated": "推定",
+  "gaps_title": "みがき残しあり",
+  "gaps_sides": "外側 {x}/4 · 内側 {y}/4",
+  "zone_outer": "{zone}の外側",
+  "zone_inner": "{zone}の内側",
+  "zones_short": "時間不足",
+  "zones_missed": "みがいていない",
+  "awaiting_title": "歯ブラシが起動しています",
+  "awaiting_text": "次の更新でセッションを取得します"
 }
