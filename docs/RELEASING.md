@@ -142,6 +142,16 @@ The failure this prevents has already happened: v0.35.0 corrected which face
 so the picture a reader looks at first kept the mapping the release had just
 replaced.
 
+## The property table travels with the mapping
+
+`docs/INTEGRATION_PROPERTIES.md` lists what each integration provides and what
+the card uses. A release that starts or stops reading a property changes its
+mark in the same commit.
+
+Before a release, compare the versions listed there with the current releases of
+the integrations. Where one has moved on, read its notes for new or dropped
+properties, update the rows, then the version and the date.
+
 ## Cutting the release
 
 1. Content commits first, pushed, `npm test` green.

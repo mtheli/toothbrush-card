@@ -65,7 +65,7 @@ What the card can show depends on what each integration provides:
 | Live timer | ✓ | ✓ | ✓ | ○ ¹ | ✓ | — | — |
 | Sectors | device-reported | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
 | Pressure | ✓ | ✓ | ✓ | — | ✓ ³ | — | — |
-| Intensity | — | — | ✓ | — | — | — | — |
+| Intensity | — | — | ✓ | — | ✓ | — | — |
 | Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | — |
 | **Sessions and history** | | | | | | | |
 | Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions |
@@ -89,6 +89,8 @@ What the card can show depends on what each integration provides:
 ⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, and while the card waits for a session. It waits when the brush was heard again after a longer silence and has not been read since, which takes the integration's signal strength sensor; the 20 seconds of `summary_duration` count from the moment the session arrives. The zones of the last session are the brush's own rating: the outer and inner side of each quadrant with `oclean_ble` 1.9.0 or later, the seconds per quadrant of an Oclean One with 1.11.0 or later, a quadrant counting from 20 seconds. Older sessions, a session with touch-ups and models that rate no zones keep the time-based ones\
 ¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; a Sonicare for Kids reads no head and goes by time or order instead ([setup](docs/SEVERAL_PEOPLE.md#by-the-brush-head))\
 ¹¹ an estimate from the time of day or the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-time-or-by-order))
+
+📖 **[Property table](docs/INTEGRATION_PROPERTIES.md)**: everything each integration provides, and what the card does not use yet.
 
 **Tested devices**
 
