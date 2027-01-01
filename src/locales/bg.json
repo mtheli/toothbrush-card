@@ -335,5 +335,17 @@
   "zones_short": "Твърде кратко",
   "zones_missed": "Неизмито",
   "awaiting_title": "Четката е активна",
-  "awaiting_text": "Следващото обновяване ще донесе сесията"
+  "awaiting_text": "Следващото обновяване ще донесе сесията",
+  "head_title": "Глава на четката",
+  "head_days_left": "Оставащи дни: {n}",
+  "head_since": "от {date}",
+  "head_new": "Нова глава",
+  "head_reset_ask": "Поставихте ли нова глава?",
+  "head_reset_note": "Четката ще брои отново от {n} дни. Това не може да се отмени.",
+  "head_reset_yes": "Да, нулирай",
+  "head_reset_cancel": "Отказ",
+  "head_reset_busy": "Нулиране…",
+  "head_reset_done": "Нулирано.",
+  "head_reset_failed": "Четката не отговори. Включете я за кратко и опитайте отново.",
+  "head_reset_retry": "Опитай отново"
 }

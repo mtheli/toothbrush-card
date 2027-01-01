@@ -66,7 +66,7 @@ What the card can show depends on what each integration provides:
 | Sectors | device-reported | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
 | Pressure | ✓ | ✓ | ✓ | — | ✓ ³ | — | — |
 | Intensity | — | — | ✓ | — | ✓ | — | — |
-| Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | — |
+| Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | last session |
 | **Sessions and history** | | | | | | | |
 | Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions |
 | Catches up on sessions brushed out of range | — | — | ✓ | — | — | ✓ | ✓ |
@@ -74,7 +74,7 @@ What the card can show depends on what each integration provides:
 | Score or face from the handle | — | ✓ face | — | ✓ score | — | — | ✓ score |
 | **Brush and handle** | | | | | | | |
 | Battery | ✓ | ✓ + time left | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
-| Brush head | — | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — | — |
+| Brush head | — | days · brushing hours left ⁷ | wear · type · sessions | wear | — | — | days left · reset ¹² |
 | Ring color | — | ✓ ⁶ | — | — | — | — | — |
 | Connection | ✓ | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ |
 
@@ -88,7 +88,8 @@ What the card can show depends on what each integration provides:
 ⁸ the quip Rev Smart reports a session only after it ends, so there is nothing live to show: the card shows the week and the last session, read from the handle's own record and only from there, so `device_recap: false` leaves it without a recap. The week needs a `quip_ble` release with the `get_sessions` service. Without one the week view keeps the teeth. The 20 seconds of `summary_duration` count from the moment the record arrives; `idle_view: teeth` keeps the recap longer. The zones of a recap are time-based, in step with the handle's own 30-second pulses; the integration's zone times are left out: they are orientation buckets from an accelerometer, not places in the mouth\
 ⁹ an Oclean handle hands over a session only after it ends, on the integration's next poll (every five minutes by default), so as with quip the card shows the last session and the week, and nothing live. The recap comes from the Last Session and Duration sensors (the duration is read in whatever unit Home Assistant shows it in), measured against the programme length the Duration sensor carries. The week comes from the `get_sessions` action of `oclean_ble` 1.8.1 or later (1.8.0 does not load on Home Assistant 2026.8 and later). It holds the sessions read since that update, up to 30 days, so right after the update the days before it stay empty. With an older release the week is read from the long-term statistics the integration writes for every session: each one is filed under the hour of its timestamp, so the week knows the hour rather than the minute, and of two sessions in the same hour only the one filed last remains. The Bluetooth icon lights for two minutes after each poll, and while the card waits for a session. It waits when the brush was heard again after a longer silence and has not been read since, which takes the integration's signal strength sensor; the 20 seconds of `summary_duration` count from the moment the session arrives. The zones of the last session are the brush's own rating: the outer and inner side of each quadrant with `oclean_ble` 1.9.0 or later, the seconds per quadrant of an Oclean One with 1.11.0 or later, a quadrant counting from 20 seconds. Older sessions, a session with touch-ups and models that rate no zones keep the time-based ones\
 ¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; a Sonicare for Kids reads no head and goes by time or order instead ([setup](docs/SEVERAL_PEOPLE.md#by-the-brush-head))\
-¹¹ an estimate from the time of day or the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-time-or-by-order))
+¹¹ an estimate from the time of day or the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-time-or-by-order))\
+¹² what is left of the three months [Oclean recommends](https://www.oclean.com/pages/warranty-support) for a brush head, counted from the last reset: a recommendation, not a measurement. The brush does not notice a new head by itself. Tap the reading (**▾**) and choose **New brush head**; the brush has to be in reach and answer. By default the reading sits beside the teeth, which the tooth symbol in the line of the last session opens; as a chip it is there in every view ([Layout](#layout))
 
 📖 **[Property table](docs/INTEGRATION_PROPERTIES.md)**: everything each integration provides, and what the card does not use yet.
 
@@ -197,6 +198,12 @@ An Oclean rates the zones itself, most models the outer and the inner side of th
 | Waiting for the session | Outer and inner sides | Oclean One |
 | :---: | :---: | :---: |
 | <a href="screenshots/OcleanWaiting.png"><img src="screenshots/OcleanWaiting.png" alt="The brush is awake and its session still to be read" width="270"></a> | <a href="screenshots/OcleanZones.png"><img src="screenshots/OcleanZones.png" alt="Recap with the zones an Oclean rated" width="270"></a> | <a href="screenshots/OcleanOne.png"><img src="screenshots/OcleanOne.png" alt="Recap with the seconds per quadrant of an Oclean One" width="270"></a> |
+
+It also counts the days since its brush head was changed. The card shows what is left of the recommended three months, and sets the counter back when a new head is on. A session picked in the week shows the score the brush gave it:
+
+| Days left of the brush head | A new brush head | Score of an older session |
+| :---: | :---: | :---: |
+| <a href="screenshots/OcleanHead.png"><img src="screenshots/OcleanHead.png" alt="The panel of the brush head with the days left" width="270"></a> | <a href="screenshots/OcleanHeadAsk.png"><img src="screenshots/OcleanHeadAsk.png" alt="The question before the counter is set back" width="270"></a> | <a href="screenshots/OcleanScore.png"><img src="screenshots/OcleanScore.png" alt="An older session of the week with its own score" width="270"></a> |
 
 While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes) shows all of its sessions, and `idle_view: today` draws today's sessions as rings:
 

@@ -142,6 +142,8 @@ export function sessionsFromService(response) {
             source: 'device',
             // Unknown stays unknown: a missing value is not "never too hard".
             pressureSeconds: typeof seconds === 'number' && Number.isFinite(seconds) ? seconds : null,
+            // The handle's own score, where it gives one (oclean_ble).
+            ...(typeof s.score === 'number' && s.score > 0 ? { score: s.score } : {}),
             // Without the key the head was not asked for; null: none read.
             ...(s.brushhead_serial !== undefined ? { head: s.brushhead_serial } : {}),
             // A session that can be given to a person by hand (assign_session)

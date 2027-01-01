@@ -335,5 +335,17 @@
   "zones_short": "Prekratko",
   "zones_missed": "Neščetkano",
   "awaiting_title": "Ščetka je budna",
-  "awaiting_text": "Naslednja posodobitev prinese sejo"
+  "awaiting_text": "Naslednja posodobitev prinese sejo",
+  "head_title": "Glava ščetke",
+  "head_days_left": "Preostali dnevi: {n}",
+  "head_since": "od {date}",
+  "head_new": "Nova glava",
+  "head_reset_ask": "Ste namestili novo glavo?",
+  "head_reset_note": "Ščetka bo znova štela od {n} dni. Tega ni mogoče razveljaviti.",
+  "head_reset_yes": "Da, ponastavi",
+  "head_reset_cancel": "Prekliči",
+  "head_reset_busy": "Ponastavljanje…",
+  "head_reset_done": "Ponastavljeno.",
+  "head_reset_failed": "Ščetka se ni odzvala. Za trenutek jo vklopite in poskusite znova.",
+  "head_reset_retry": "Poskusi znova"
 }

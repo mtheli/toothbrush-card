@@ -606,7 +606,7 @@ export class ToothbrushCardEditor extends LitElement {
         if (ids.score) a.add('score');
         // Oral-B fills the same slot with its day counter where there is no
         // wear reading, and offers brushing time as a second placeable one.
-        if (ids.brushhead_wear || ids.refill_days) a.add('brush_head');
+        if (ids.brushhead_wear || ids.refill_days || ids.head_age) a.add('brush_head');
         if (ids.refill_brushing_time) a.add('head_time');
         if (ids.brushhead_type) a.add('head_type');
         if (ids.battery_time) a.add('battery_time');
@@ -620,7 +620,7 @@ export class ToothbrushCardEditor extends LitElement {
         // reading the card is not going to draw.
         if (prop === 'brush_head') {
             const ids = this._deviceIds();
-            return t(this.hass, !ids.brushhead_wear && ids.refill_days
+            return t(this.hass, !ids.brushhead_wear && (ids.refill_days || ids.head_age)
                 ? 'chip_head_days' : 'chip_head') || prop;
         }
         return t(this.hass, 'chip_' + prop) || prop;

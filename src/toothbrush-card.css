@@ -1959,6 +1959,8 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
     min-height: 32px; padding: 0 12px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4)); border-radius: 16px;
     background: none; color: inherit; font: inherit; font-size: var(--ha-font-size-s, 12px); cursor: pointer;
 }
+.heads-act:disabled { opacity: 0.6; cursor: default; }
+.reset-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .heads-act.heads-all { justify-self: start; }
 .heads-act.primary { background: var(--tb-primary); border-color: transparent; color: var(--text-primary-color, #fff); }
 /* The person's head while it is not on the handle: the content, not the frame. */

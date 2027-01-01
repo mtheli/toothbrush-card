@@ -64,7 +64,7 @@ describe('oclean_ble entity mapping', () => {
         assert.equal(ids.mac_address, `sensor.${P}_mac_address`);
     });
 
-    test('zones, raw pressure, mode and head counters are left unmapped', () => {
+    test('zones and raw pressure are left unmapped, the head has no wear', () => {
         const ids = findDeviceEntities(ocleanHass(), 'dev1');
         // Raw per-zone values whose meaning differs by model.
         assert.equal(ids.sector, null);
@@ -73,9 +73,8 @@ describe('oclean_ble entity mapping', () => {
         assert.equal(ids.pressure, null);
         assert.equal(ids.pressure_state, null);
         assert.equal(ids.intensity, null);
-        // A programme name, not one of the card's modes.
-        assert.equal(ids.mode, null);
-        // Sessions and days since the reset, but no limit to wear against.
+        // Sessions and days since the reset, but no limit to wear against:
+        // see oclean-head.test.mjs for what the card makes of them.
         assert.equal(ids.brushhead_wear, null);
         assert.equal(ids.brushhead_sessions, null);
     });

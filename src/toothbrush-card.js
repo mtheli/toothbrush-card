@@ -10,6 +10,7 @@ import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecim
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { filesHeads, headAsks, headFromSelect, headOwner, isHeadless, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
+import { HEAD_LIFE_DAYS, headAge, headDaysLeft } from './head-age.js';
 import { assignSessions, noteSessions, PARTS, partsOff, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
@@ -373,6 +374,10 @@ export function resolveLayoutForDevice(layout, ids) {
         && !ids.mode && !ids.mode_select && ids.score) {
         return { chips: ['battery', 'score', 'brush_head'], corners: {} };
     }
+    // An Oclean has a mode, but no contact feedback: its score takes that chip.
+    if (layout.defaulted && ids.integration === 'oclean_ble' && ids.score) {
+        return { ...layout, chips: layout.chips.map((p) => (p === 'pressure' ? 'score' : p)) };
+    }
     // Only the neutral default 'pressure' is rewritten, and only for handles
     // that have intensity but no pressure — an explicit choice is left intact so
     // a device exposing both can carry either (or both).
@@ -477,6 +482,7 @@ export function findDeviceEntities(hass, deviceId) {
         routine_length: null, routine_length_number: null, integration: null,
         brushhead_wear: null, brushhead_type: null,
         refill_days: null, refill_brushing_time: null,
+        head_age: null, head_sessions: null, head_reset: null,
         brushhead_sessions: null, activity: null,
         mode_select: null, esp_bridge_alive: null, gateway_online: null,
         ble_connected: null, score: null, pacer_30s: null,
@@ -658,6 +664,17 @@ export function findDeviceEntities(hass, deviceId) {
                 entityKeys.duration = entityId;
             } else if (tk === 'last_brush_score') {
                 entityKeys.score = entityId;
+            } else if (tk === 'last_scheme') {
+                // The programme of the last session. `brush_mode` is a bare
+                // number, and the select writes to the handle.
+                entityKeys.mode = entityId;
+            } else if (tk === 'brush_head_days') {
+                entityKeys.head_age = entityId;
+            } else if (tk === 'brush_head_usage') {
+                entityKeys.head_sessions = entityId;
+            } else if (entityId.startsWith('button.')) {
+                // The buttons come without a translation_key (1.11.0).
+                if (tk === 'reset_brush_head' || entityId.endsWith('_reset_brush_head')) entityKeys.head_reset = entityId;
             } else if (tk === 'last_poll') {
                 // When the integration last reached the handle, as a value:
                 // a restart rewrites every state but not this.
@@ -1552,7 +1569,8 @@ export class ToothbrushCard extends LitElement {
             fromStore: false,
             source: session.source || 'history',
             face: null,
-            score: null,
+            // The handle's own score for this session, where its list has one.
+            score: session.score ?? null,
             // The handle's seconds too hard, where the session carries them:
             // the recap then judges it as the week view's dot does.
             pressure: session.pressureSeconds ?? null,
@@ -2575,6 +2593,7 @@ export class ToothbrushCard extends LitElement {
             this._handleRan = false;
             this._beforeSession = null;
             this._headsOpen = false;
+            this._reset = null;
             this._headUndo = null;
             this._applySessionState({
                 ...initialSessionState(),
@@ -2630,6 +2649,7 @@ export class ToothbrushCard extends LitElement {
         this._giveDone = null;
         this._legendOpen = false;
         this._headsOpen = false;
+        this._reset = null;
         this._weekPage = 0;
         this._dayPage = 0;
         this._tileResized(ev, '.tile');
@@ -3285,7 +3305,10 @@ export class ToothbrushCard extends LitElement {
             const value = parseFloat(st.state);
             return Number.isFinite(value) ? value : null;
         };
-        const refillDays = refillCounter(entityIds.refill_days);
+        // An Oclean counts up from the last reset: what is left of the three
+        // months its maker recommends stands in the same place.
+        const headAgeDays = entityIds.head_age ? headAge(hass.states, entityIds) : null;
+        const refillDays = entityIds.head_age ? headDaysLeft(headAgeDays) : refillCounter(entityIds.refill_days);
         const refillHours = refillCounter(entityIds.refill_brushing_time);
         const batteryMinutes = batteryTimeMinutes(entityIds.battery_time
             ? hass.states[entityIds.battery_time] : null);
@@ -3798,7 +3821,11 @@ export class ToothbrushCard extends LitElement {
         const pressureColor = this._getPressureColor(pressure);
         const pressureClass = this._getPressureClass(pressure);
         const intensityColor = this._getIntensityColor(intensity);
-        const modeUnavailable = mode === 'unavailable' || mode === 'unknown' || mode === 'N/A';
+        // oclean_ble names a programme it does not know by its number.
+        const modeUnavailable = mode === 'unavailable' || mode === 'unknown' || mode === 'N/A'
+            || (entityIds.integration === 'oclean_ble' && /^\d+$/.test(mode));
+        const modeMissing = (!entityIds.mode && !entityIds.mode_select)
+            || (modeUnavailable && entityIds.integration === 'oclean_ble');
         const modeIcon = modeUnavailable ? 'mdi:brush-variant' : this._getModeIcon(mode);
         const modeLabel = modeUnavailable ? '–' : this._getModeLabel(mode);
         const progressPct = showCompleted
@@ -4040,7 +4067,12 @@ export class ToothbrushCard extends LitElement {
         // one, otherwise Oral-B's day counter. Never both — no handle offers
         // both, and the label says which is on screen.
         const headIsCountdown = brushheadPct === null && refillDays !== null;
-        const headEntity = headIsCountdown ? entityIds.refill_days : entityIds.brushhead_wear;
+        const headEntity = headIsCountdown ? entityIds.head_age || entityIds.refill_days : entityIds.brushhead_wear;
+        // Where the handle counts from a reset, the reading opens it.
+        const canResetHead = headIsCountdown && !!entityIds.head_reset
+            && !!hass.states[entityIds.head_reset] && hass.states[entityIds.head_reset].state !== 'unavailable';
+        const openHead = () => (canResetHead ? this._toggleReset() : showHead(headEntity));
+        const headCaret = canResetHead ? html`<span class="mode-caret"> ${this._reset ? '▴' : '▾'}</span>` : '';
         const headLabel = t(hass, headIsCountdown ? 'chip_head_days' : 'chip_head');
         const headShown = headIsCountdown ? daysValue : headValue;
         const headColor = headIsCountdown ? daysColor : bhColor;
@@ -4082,7 +4114,7 @@ export class ToothbrushCard extends LitElement {
                         <div class="chip-value ${intensityColor}">${displayIntensity}</div>
                     </div>`;
                 case 'mode':
-                    if (!entityIds.mode && !entityIds.mode_select) return '';
+                    if (modeMissing) return '';
                     return html`<div class="chip mode-chip-wrap ${canSelectMode ? 'selectable' : ''}" role="button" tabindex="0" @click="${(e) => this._handleModeChipClick(e)}">
                         <div class="chip-icon ${modeUnavailable ? 'muted' : 'blue'}"><ha-icon icon="${modeIcon}"></ha-icon></div>
                         <span class="chip-label">${t(hass, 'chip_mode')}</span>
@@ -4112,10 +4144,10 @@ export class ToothbrushCard extends LitElement {
                     </div>`;
                 case 'brush_head':
                     if (!headAvailable) return '';
-                    return html`<div class="chip ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${() => showHead(headEntity)}">
+                    return html`<div class="chip ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${openHead}">
                         <div class="chip-icon">${headGlyph()}</div>
                         <span class="chip-label">${headLabel}</span>
-                        <div class="chip-value prose ${headColor}">${headShown}</div>
+                        <div class="chip-value prose ${headColor}">${headShown}${headCaret}</div>
                     </div>`;
                 case 'head_time':
                     if (refillHours === null) return '';
@@ -4149,10 +4181,10 @@ export class ToothbrushCard extends LitElement {
             const cls = POS_CLASS[pos];
             if (prop === 'brush_head') {
                 if (!headAvailable) return '';
-                return html`<div class="card-corner ${cls} brushhead-indicator ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${() => showHead(headEntity)}">
+                return html`<div class="card-corner ${cls} brushhead-indicator ${headAway}" title="${headTitle}" role="button" tabindex="0" @click="${openHead}">
                     ${headGlyph()}
                     <span class="corner-lbl">${headLabel}</span>
-                    <span class="corner-val ${headColor}">${headShown}</span>
+                    <span class="corner-val ${headColor}">${headShown}${headCaret}</span>
                 </div>`;
             }
             if (prop === 'head_time') {
@@ -4193,7 +4225,7 @@ export class ToothbrushCard extends LitElement {
                     return glyphMarker(intensityEntity, this._intensityDial(intensity),
                         intensityColor, t(hass, 'chip_intensity'), displayIntensity);
                 case 'mode':
-                    if (!entityIds.mode && !entityIds.mode_select) return '';
+                    if (modeMissing) return '';
                     return marker(entityIds.mode_select || entityIds.mode, modeIcon, modeUnavailable ? 'muted' : 'blue', t(hass, 'chip_mode'), modeLabel);
                 case 'score':
                     if (!scoreAvailable) return '';
@@ -4332,6 +4364,7 @@ export class ToothbrushCard extends LitElement {
                 ${person && !headPerson ? this._orderPanel(hass) : ''}
 
                 ${chipsOnTop ? chipsRow : ''}
+                ${canResetHead && !historyCard ? this._resetPanel(hass, entityIds, headAgeDays) : ''}
 
                 <!-- Tooth visual -->
                 <div class="visual-area">
@@ -5302,6 +5335,60 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /** The panel of a brush head counted from a reset. */
+    _toggleReset(open = !this._reset) {
+        this._reset = open ? { step: 'info' } : null;
+        this.requestUpdate();
+    }
+
+    _resetStep(step) {
+        this._reset = { step };
+        this.requestUpdate();
+    }
+
+    /** Sets the handle's counter back. The call returns once the handle has confirmed. */
+    async _resetHead() {
+        const mine = this._reset = { step: 'busy' };
+        this.requestUpdate();
+        let step = 'done';
+        try {
+            // The panel says itself when it fails, so no toast on top.
+            await this._hass.callService('button', 'press',
+                { entity_id: this._entityIds.head_reset }, undefined, false);
+        } catch (e) {
+            console.debug('toothbrush-card: brush head reset failed', e);
+            step = 'failed';
+        }
+        // Closed, or another device by now: the answer is for nobody.
+        if (this._reset === mine) this._resetStep(step);
+    }
+
+    _resetPanel(hass, entityIds, age) {
+        if (!this._reset) return '';
+        const { step } = this._reset;
+        const sessions = Number(hass.states[entityIds.head_sessions]?.state);
+        const left = t(hass, 'head_days_left').replace('{n}', Math.round(headDaysLeft(age)));
+        const act = (key, run, primary = false) => html`<button class="heads-act ${primary ? 'primary' : ''}"
+            ?disabled=${step === 'busy'} @click=${run}>${t(hass, key)}</button>`;
+        const confirming = step === 'ask' || step === 'busy';
+        const text = confirming ? t(hass, 'head_reset_note').replace('{n}', HEAD_LIFE_DAYS)
+            : step === 'failed' ? t(hass, 'head_reset_failed')
+            : step === 'done' ? `${t(hass, 'head_reset_done')} ${left}`
+            : [left, t(hass, 'head_since').replace('{date}', formatDayMonth(hass, Date.now() - age * 86400000)),
+                sessions > 0 ? t(hass, sessions === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', sessions) : '',
+            ].filter(Boolean).join(' · ');
+        return html`<div class="heads-panel" role="group" aria-label="${t(hass, 'head_title')}">
+            <div class="heads-head"><span>${t(hass, confirming ? 'head_reset_ask' : 'head_title')}</span>
+                <button class="legend-close" aria-label="${t(hass, 'heads_close')}" @click=${() => this._toggleReset(false)}>×</button></div>
+            <div class="heads-note ${step === 'failed' ? 'error' : ''}" role="status">${text}</div>
+            ${step === 'done' ? '' : html`<div class="reset-acts">${
+                step === 'info' ? act('head_new', () => this._resetStep('ask'), true)
+                : step === 'failed' ? act('head_reset_retry', () => this._resetHead(), true)
+                : html`${act(step === 'busy' ? 'head_reset_busy' : 'head_reset_yes', () => this._resetHead(), true)}
+                    ${act('head_reset_cancel', () => this._resetStep('info'))}`}</div>`}
+        </div>`;
+    }
+
     /**
      * Whose heads: this person's, and those still to assign. Without a
      * header, a line opens it where there is something to do.
@@ -5437,7 +5524,12 @@ export class ToothbrushCard extends LitElement {
 
     _getModeIcon(mode) {
         const cleanMode = String(mode).toLowerCase().replace(/ /g, '_');
-        return MODE_ICONS[cleanMode] || MODE_ICONS.default;
+        if (MODE_ICONS[cleanMode]) return MODE_ICONS[cleanMode];
+        // oclean_ble has some forty programmes, named by what they do.
+        const kind = this._entityIds?.integration === 'oclean_ble'
+            && [[/whiten/, 'whiten'], [/gum/, 'gum_care'], [/spa|massage/, 'massage'],
+                [/sensitiv|gentle/, 'sensitive'], [/clean|brush/, 'clean']].find(([re]) => re.test(cleanMode));
+        return MODE_ICONS[kind ? kind[1] : 'default'];
     }
 
     _getModeLabel(mode) {

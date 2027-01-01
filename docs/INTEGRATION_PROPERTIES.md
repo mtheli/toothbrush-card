@@ -37,7 +37,7 @@ Last checked: 2027-01-01, toothbrush-card 0.51.1
 | Sector timer | O | O | – | – | – | – | – |
 | 30-second reminder | – | – | – | – | X | – | – |
 | Pressure or pressure warning | X | X | X | – | X | – | – |
-| Mode | X | X | X | – | X | – | O |
+| Mode | X | X | X | – | X | – | X |
 | Choosing the mode or program | – | – | X | – | X | – | O |
 | Intensity | – | – | X | – | X | O ² | – |
 | Setting the intensity | – | – | O | – | O | – | – |
@@ -53,7 +53,7 @@ Last checked: 2027-01-01, toothbrush-card 0.51.1
 | Seconds pressed too hard | – | X | X | – | – | O ³ | – |
 | Average or maximum pressure | – | O | – | – | – | – | O |
 | Score or face of the last session | – | X | – | X | – | – | X |
-| Score of each older session | – | – | – | – | – | – | O |
+| Score of each older session | – | – | – | – | – | – | X |
 | Measured zones | – | – | – | – | – | O ⁴ | X ⁵ |
 | Pacer sectors reached ¹ | – | O | – | – | – | – | – |
 | Coverage pictures | – | – | – | – | – | – | O |
@@ -65,7 +65,8 @@ Last checked: 2027-01-01, toothbrush-card 0.51.1
 
 | Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Wear or time left | – | X | X | X | – | – | – |
+| Wear or time left | – | X | X | X | – | – | X ⁹ |
+| Setting the counter back | – | – | – | – | – | – | X |
 | Age, usage, limit | – | – | O | – | – | – | O |
 | Type, serial number, person | – | – | X | – | – | – | – |
 | Counterfeit warning | – | – | O | – | – | – | – |
@@ -114,15 +115,19 @@ entities are available.
 
 ⁸ Only used to tell that new data is about to arrive, never shown.
 
+⁹ The days left of the three months Oclean recommends, from the days since the
+last reset. The limit the integration offers is in minutes of brushing, and how
+many of them are used up is not given.
+
 Left out of the tables: raw diagnostic values, details of the ESP bridge and the
 Laifen hair dryer.
 
 ## Worth considering
 
-- **Oclean brush head**: age, usage and limit are there, the card shows none of it.
-- **Sonicare counterfeit warning**: a small hint when a head is reported as not genuine.
-- **Oclean mode and program**: show it, and let it be chosen.
-- **Oclean score per session**: in the week view.
+- **Oclean program**: let it be chosen from the card, through `select.brush_scheme`.
+
+Looked at and left out: the **Sonicare counterfeit warning**. It is raised when no
+chip could be read while brushing, which a genuine head without a chip does too.
 
 ## Integrations the card does not support yet
 

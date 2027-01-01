@@ -56,7 +56,11 @@ const ENTITIES = [
     { domain: 'image', key: 'brush_coverage_diagram', id: 'brush_coverage_arch' },
     { domain: 'image', key: 'brush_coverage_ring', id: 'brush_coverage_ring' },
     { domain: 'select', key: 'brush_scheme', id: 'brush_scheme' },
-    { domain: 'button', key: 'poll_now', id: 'update_now' },
+    // ButtonEntityDescription sets a name but no translation_key, so the
+    // registry hands the card none.
+    { domain: 'button', key: 'sync_time', id: 'sync_time', noKey: true },
+    { domain: 'button', key: 'reset_brush_head', id: 'reset_brush_head', noKey: true },
+    { domain: 'button', key: 'poll_now', id: 'update_now', noKey: true },
 ];
 
 function entityId(entity) {
@@ -79,6 +83,8 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
  * @param order       'registry', or 'zones-first'
  * @param levels      the eight zones' ratings (v1.9.0 on), in the order of ZONES
  * @param quadrants   the Oclean One's seconds per quadrant (v1.11.0 on)
+ * @param headAge     days since the brush head's last reset
+ * @param scheme      the last session's programme, a number where unnamed
  * @param signal      { value, at }: the signal strength and when it was written
  */
 export function ocleanHass({
@@ -92,6 +98,8 @@ export function ocleanHass({
     levels = null,
     quadrants = null,
     signal = null,
+    headAge = 14,
+    scheme = 'Gum Care',
 } = {}) {
     const entities = {};
     const states = {};
@@ -107,7 +115,7 @@ export function ocleanHass({
             entity_id: id,
             device_id: 'dev1',
             platform: 'oclean_ble',
-            translation_key: entity.key,
+            ...(entity.noKey ? {} : { translation_key: entity.key }),
         };
         const attributes = {};
         if (entity.deviceClass) attributes.device_class = entity.deviceClass;
@@ -128,8 +136,9 @@ export function ocleanHass({
     // state: 131 s reads 2.183333333333333.
     set('last_brush_duration', unit === 'min' ? String(duration / 60) : String(duration), { unit_of_measurement: unit, scheduled_duration_s: 120 });
     set('brush_head_usage', '23');
-    set('brush_head_days', '14');
-    set('brush_mode', 'Standard Clean');
+    set('brush_head_days', String(headAge));
+    set('brush_mode', '30');
+    set('last_scheme', scheme);
     set('last_poll', polledAt);
     set('mac_address', MAC);
     if (!quadrants) {

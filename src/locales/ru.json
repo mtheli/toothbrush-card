@@ -335,5 +335,17 @@
   "zones_short": "Слишком мало",
   "zones_missed": "Не почищено",
   "awaiting_title": "Щётка активна",
-  "awaiting_text": "Сеанс появится при следующем обновлении"
+  "awaiting_text": "Сеанс появится при следующем обновлении",
+  "head_title": "Насадка",
+  "head_days_left": "Осталось дней: {n}",
+  "head_since": "с {date}",
+  "head_new": "Новая насадка",
+  "head_reset_ask": "Установили новую насадку?",
+  "head_reset_note": "Щётка снова начнёт отсчёт с {n} дней. Это нельзя отменить.",
+  "head_reset_yes": "Да, сбросить",
+  "head_reset_cancel": "Отмена",
+  "head_reset_busy": "Сброс…",
+  "head_reset_done": "Сброшено.",
+  "head_reset_failed": "Щётка не ответила. Ненадолго включите её и попробуйте ещё раз.",
+  "head_reset_retry": "Повторить"
 }

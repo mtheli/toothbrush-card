@@ -335,5 +335,17 @@
   "zones_short": "Zu kurz",
   "zones_missed": "Nicht geputzt",
   "awaiting_title": "Zahnbürste ist wach",
-  "awaiting_text": "Die nächste Abfrage holt die Sitzung"
+  "awaiting_text": "Die nächste Abfrage holt die Sitzung",
+  "head_title": "Bürstenkopf",
+  "head_days_left": "Verbleibende Tage: {n}",
+  "head_since": "seit {date}",
+  "head_new": "Neuer Kopf",
+  "head_reset_ask": "Neuen Bürstenkopf aufgesetzt?",
+  "head_reset_note": "Die Bürste zählt dann wieder von {n} Tagen. Das lässt sich nicht rückgängig machen.",
+  "head_reset_yes": "Ja, zurücksetzen",
+  "head_reset_cancel": "Abbrechen",
+  "head_reset_busy": "Wird zurückgesetzt…",
+  "head_reset_done": "Zurückgesetzt.",
+  "head_reset_failed": "Die Bürste hat nicht geantwortet. Kurz einschalten und noch einmal versuchen.",
+  "head_reset_retry": "Noch einmal"
 }

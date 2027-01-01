@@ -335,5 +335,17 @@
   "zones_short": "Too short",
   "zones_missed": "Not brushed",
   "awaiting_title": "Toothbrush is awake",
-  "awaiting_text": "The next update brings the session"
+  "awaiting_text": "The next update brings the session",
+  "head_title": "Brush head",
+  "head_days_left": "Days left: {n}",
+  "head_since": "in use since {date}",
+  "head_new": "New brush head",
+  "head_reset_ask": "New brush head fitted?",
+  "head_reset_note": "The brush then counts from {n} days again. This cannot be undone.",
+  "head_reset_yes": "Yes, reset",
+  "head_reset_cancel": "Cancel",
+  "head_reset_busy": "Resetting…",
+  "head_reset_done": "Reset.",
+  "head_reset_failed": "The brush did not answer. Switch it on briefly and try again.",
+  "head_reset_retry": "Try again"
 }

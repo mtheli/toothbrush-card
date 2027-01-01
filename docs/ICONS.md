@@ -52,9 +52,9 @@ integration documents.
 | Battery time | — | ● | — | — | — | — | — |
 | Pressure | ● | ● | ● | — | Wave Pro | — | — |
 | Intensity | — | — | ● | — | ● | — | — |
-| Mode | ● | ● | ● settable | — | ● settable | — | — |
+| Mode | ● | ● | ● settable | — | ● settable | — | ● last session |
 | Score | — | — | — | ● | — | — | ● |
-| Brush head | — | ● days left | ● sub-device | ● % left | — | — | — |
+| Brush head | — | ● days left | ● sub-device | ● % left | — | — | ● days left |
 | Head time | — | ● hours left | — | — | — | — | — |
 | Head type | — | — | ● sub-device | — | — | — | — |
 | Sector | reported | reported | derived | from time | from time | from time, recap only | rated by the brush, recap only; else from time |

@@ -335,5 +335,17 @@
   "zones_short": "Troppo breve",
   "zones_missed": "Non spazzolato",
   "awaiting_title": "Lo spazzolino è attivo",
-  "awaiting_text": "Il prossimo aggiornamento porterà la sessione"
+  "awaiting_text": "Il prossimo aggiornamento porterà la sessione",
+  "head_title": "Testina",
+  "head_days_left": "Giorni rimanenti: {n}",
+  "head_since": "dal {date}",
+  "head_new": "Nuova testina",
+  "head_reset_ask": "Hai montato una nuova testina?",
+  "head_reset_note": "Lo spazzolino riparte da {n} giorni. Non si può annullare.",
+  "head_reset_yes": "Sì, azzera",
+  "head_reset_cancel": "Annulla",
+  "head_reset_busy": "Azzeramento…",
+  "head_reset_done": "Azzerato.",
+  "head_reset_failed": "Lo spazzolino non ha risposto. Accendilo un momento e riprova.",
+  "head_reset_retry": "Riprova"
 }
