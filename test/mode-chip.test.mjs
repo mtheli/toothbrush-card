@@ -116,6 +116,26 @@ describe('the selectable mode chip', () => {
         assert.match(css, fourChipRule);
         assert.match(css, threeRowRule);
     });
+
+    test('opens the dropdown towards the side of the card with more room', async () => {
+        const { el } = await renderMode();
+        el.getBoundingClientRect = () => ({ left: 100, right: 500 });
+        const open = (left, right) => {
+            el._showModeDropdown = false;
+            el._handleModeChipClick({ currentTarget: {
+                getBoundingClientRect: () => ({ top: 80, bottom: 130, left, right }) } });
+            return /class="mode-dropdown[^"]* start"/.test(markup(el.render()));
+        };
+        globalThis.innerHeight ??= 900;
+        assert.equal(open(112, 230), true, 'the first chip');
+        assert.equal(open(370, 488), false, 'the last chip');
+        assert.equal(open(112, 488), false, 'the only chip');
+        assert.equal(el._modeDropdownShift, 0);
+        // In the middle of a narrow card it is moved over to fit.
+        el.getBoundingClientRect = () => ({ left: 0, right: 240 });
+        assert.equal(open(73, 166), true);
+        assert.equal(el._modeDropdownShift, 25);
+    });
 });
 
 // The Sonicare for Kids HX6600 has two modes no other handle has

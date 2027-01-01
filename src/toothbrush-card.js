@@ -329,6 +329,8 @@ export function resolveAccentColor(config, hass, entityIds) {
 
 // The tallest the mode list gets (max-height in the CSS) plus its gap.
 const MODE_DROPDOWN_HEIGHT = 268;
+// Its width (min-width in the CSS) and the card's padding beside it.
+const MODE_DROPDOWN_WIDTH = 192;
 
 /** Trigger clicks on Enter/Space for non-button role="button" elements, matching HA tile cards. */
 function pressKey(e) {
@@ -4041,7 +4043,7 @@ export class ToothbrushCard extends LitElement {
                                 e.stopPropagation();
                                 this._closeModeDropdown();
                             }}"></div>
-                            <div class="mode-dropdown${this._modeDropdownUp ? ' up' : ''}">
+                            <div class="mode-dropdown${this._modeDropdownUp ? ' up' : ''}${this._modeDropdownStart ? ' start' : ''}" style="${this._modeDropdownShift ? `margin-${this._modeDropdownStart ? 'left' : 'right'}: -${Math.round(this._modeDropdownShift)}px` : ''}">
                                 ${modeOptions.map(opt => html`
                                     <div class="mode-option ${opt === mode ? 'active' : ''}" role="button" tabindex="0"
                                          @click="${(e) => { e.stopPropagation(); this._selectMode(opt); }}">
@@ -5414,6 +5416,14 @@ export class ToothbrushCard extends LitElement {
             const chip = e?.currentTarget?.getBoundingClientRect?.();
             const below = chip ? window.innerHeight - chip.bottom : 0;
             this._modeDropdownUp = !!chip && below < MODE_DROPDOWN_HEIGHT && chip.top > below;
+            // Wider than its chip: it grows towards the side of the card with more room.
+            const card = this.getBoundingClientRect?.();
+            const toEnd = chip && card ? card.right - chip.left : 0;
+            const toStart = chip && card ? chip.right - card.left : 0;
+            this._modeDropdownStart = toEnd > toStart;
+            // A chip in the middle of a narrow card leaves too little on either side.
+            this._modeDropdownShift = toEnd || toStart
+                ? Math.max(0, MODE_DROPDOWN_WIDTH - Math.max(toEnd, toStart)) : 0;
             this.requestUpdate();
         } else {
             this._showMoreInfo(entityIds.mode || entityIds.mode_select);
