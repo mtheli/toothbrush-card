@@ -371,10 +371,12 @@ other.push(section('Other colour roles (not state icons)', null, 'Design tones â
     swatch(C.primary, 'Accent', 'completed teeth, progress bar, mode, live connection: var(--primary-color)'),
     swatch('rgba(0,154,199,.25)', 'Active sector', 'currently brushing zone (pulsing, 25-60 %; a configured active_color 60-100 %)'),
     swatch(C.green, 'Complete', 'teeth and progress bar on a finished routine: var(--success-color)'),
+    swatch(C.green, 'Zone covered', 'rated by the brush (oclean_ble): var(--success-color)'),
+    swatch(C.amber, 'Zone too short', 'rated by the brush (oclean_ble): var(--warning-color)'),
     swatch('rgba(67,160,71,.12)', 'Banner tint', 'status tone behind banner text, matching ha-alert'),
     swatch('rgba(189,189,189,.2)', 'Reading tile', 'tile background behind readings: var(--disabled-color) at 20%'),
     swatch('rgba(219,68,55,.2)', 'Alert tile', 'full-tile error tint for high pressure or low battery'),
-    swatch('rgba(189,189,189,.55)', 'Track', 'idle teeth, empty slots, and unfilled progress track'),
+    swatch('rgba(189,189,189,.55)', 'Track', 'idle teeth, zones not brushed, empty slots, and unfilled progress track'),
     swatch(C.muted, 'Muted', 'unavailable states and disconnected icons: var(--disabled-text-color)'),
 ]));
 

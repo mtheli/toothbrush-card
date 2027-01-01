@@ -140,7 +140,7 @@ export function ocleanHass({
     }
     if (signal) {
         set('rssi', String(signal.value));
-        states[entityId(list.find((e) => e.key === 'rssi'))].last_updated = new Date(signal.at).toISOString();
+        states[entityId(list.find((e) => e.key === 'rssi'))].last_changed = new Date(signal.at).toISOString();
     }
     for (const z of ZONES) set(`zone_${z}`, '18');
     set('charging', charging ? 'on' : 'off');

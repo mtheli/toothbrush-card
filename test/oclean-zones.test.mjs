@@ -7,6 +7,7 @@ import { loadCard } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
 import { resetStorage } from './helpers/dom-shim.mjs';
 import { ocleanHass } from './helpers/oclean-integration.mjs';
+import { quipHass } from './helpers/quip-integration.mjs';
 
 const P = 'sensor.oclean_x_pro_elite_';
 const C = 'covered', S = 'too_short', N = 'not_brushed';
@@ -55,6 +56,10 @@ describe('eight rated zones', () => {
         assert.match(html, /Not brushed:<\/b> upper right</);
         assert.match(html, /done-badge show severe/);
     });
+    test('the tile names the gaps, and the timer-only look keeps the list', async () => {
+        assert.match(await shown({ levels: GAPS }, { view: 'tile' }), /Brushed, with gaps/);
+        assert.match(await shown({ levels: GAPS }, { tooth_style: 'none' }), /zone-list/);
+    });
     test('six zones in the configuration do not disturb it', async () => {
         assert.equal(count(await shown({ levels: GAPS }, { num_sectors: 6 }), 'class="rated '), 8);
     });
@@ -87,6 +92,11 @@ describe('the quadrants of an Oclean One', () => {
         assert.match(html, /3 of 4 zones finished/);
         assert.match(html, /Too short:<\/b> lower left</);
     });
+    test('the seconds never read higher than they were rated', async () => {
+        const html = await shown({ quadrants: { ...quadrants, lower_left: 19.6, lower_right: 35.4 } });
+        assert.match(html, />19 s</);
+        assert.match(html, /Too short:<\/b> lower left</);
+    });
     test('seconds of another session are not shown', async () => {
         assert.doesNotMatch(await shown({ quadrants, duration: 150 }), /class="rated /);
     });
@@ -101,6 +111,18 @@ describe('the end screen of a session read late', () => {
     });
     test('is over once that is past, after a reload too', async () => {
         assert.equal(open(await at(ocleanHass({ stamp: ago(425), duration: 125, polledAfter: 240 }))), false);
+    });
+    test('nor does a restart bring it back, which writes the record but reads nothing', async () => {
+        for (const poll of [ago(1600), 'unknown']) {
+            const hass = ocleanHass({ stamp: ago(1925), duration: 125 });
+            hass.states[`${P}last_session`].last_changed = ago(2);
+            hass.states[`${P}last_poll`].state = poll;
+            assert.equal(open(await at(hass)), false);
+        }
+    });
+    test('the same for quip', async () => {
+        assert.equal(open(await at(quipHass({ startedAt: ago(425), duration: 125, syncedAfter: 295 }))), true);
+        assert.equal(open(await at(quipHass({ startedAt: ago(425), duration: 125, syncedAfter: 200 }))), false);
     });
     test('does not come back with a restart hours later', async () => {
         assert.equal(open(await at(ocleanHass({ stamp: ago(5 * 3600), duration: 125, polledAfter: 5 * 3600 - 130 }))), false);
@@ -124,6 +146,32 @@ describe('waiting for the session', () => {
             { ...old, polledAfter: 12 * 3600 - 300, signal: { value: -61, at: Date.now() } }]) {
             assert.doesNotMatch(await shown(opts, { hold_duration: 1 }), /Toothbrush is awake/);
         }
+    });
+    test('not because a poll wrote the same value again', async () => {
+        const hass = ocleanHass({ ...old, signal: { value: -61, at: Date.now() - 3600000 } });
+        hass.states[`${P}signal_strength`].last_updated = ago(1);
+        assert.doesNotMatch(markup((await card(hass, { hold_duration: 1 })).render()), /Toothbrush is awake/);
+    });
+    test('not over a session or a person picked in the week', async () => {
+        const el = await card(ocleanHass({ ...old, signal: { value: -61, at: Date.now() } }), { idle_view: 'week' });
+        el.render();
+        await new Promise((r) => setTimeout(r, 20));
+        assert.match(markup(el.render()), /Toothbrush is awake/);
+        for (const [key, value] of [['_pick', { t: Date.now(), at: 1, duration: 1 }], ['_giveDone', { t: Date.now(), person: 'person.x' }]]) {
+            el[key] = value;
+            assert.doesNotMatch(markup(el.render()), /Toothbrush is awake/, key);
+            el[key] = null;
+        }
+    });
+    test('not on the week and today cards', async () => {
+        for (const view of ['week', 'today']) {
+            assert.doesNotMatch(await shown({ ...old, signal: { value: -61, at: Date.now() } }, { view }), /Toothbrush is awake/);
+        }
+    });
+    test('lights the radio waves even under a recap that stays', async () => {
+        const waves = async (signal) => (await card(ocleanHass({ ...old, signal }), { hold_duration: 0 }));
+        const lit = await waves({ value: -61, at: Date.now() });
+        assert.notEqual(markup(lit.render()), markup((await waves(null)).render()));
     });
     test('ends by itself when no poll gets through', async () => {
         const hass = ocleanHass({ ...old, signal: { value: -61, at: Date.now() } });

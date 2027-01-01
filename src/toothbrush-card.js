@@ -3730,7 +3730,11 @@ export class ToothbrushCard extends LitElement {
         // The zones the brush rated itself take the place of those worked out
         // from the time.
         const zones = showRecap && !sessionWithheld ? this._zonesFor(hass, rec) : null;
-        const awaiting = !active && !showRecap && !showCharging && this._awaiting(hass);
+        const brushHeard = !active && this._awaiting(hass);
+        // Said in the place of the newest session's banner, so not over what
+        // somebody has just picked there; the week and today cards have none.
+        const awaiting = brushHeard && !showRecap && !showCharging && !historyCard
+            && !this._pick && !this._give && !this._giveDone;
         const batteryColor = batteryUnavailable ? 'muted' : this._getBatteryChipColor(batteryLevel);
         const statusCharging = status === 'charging' || status === 'charge';
         // Most handles say so in their status; oclean_ble has a charging
@@ -3784,7 +3788,7 @@ export class ToothbrushCard extends LitElement {
             ? t(hass, intensityKey)
             : intensity.replace(/_/g, ' ');
         // A brush just heard from is there, whenever it was last read.
-        const btConnected = awaiting || handleIsPresent({
+        const btConnected = brushHeard || handleIsPresent({
             integration: entityIds.integration,
             connectionState: entityIds.ble_connected
                 ? hass.states[entityIds.ble_connected]?.state ?? 'off' : null,
@@ -4203,7 +4207,7 @@ export class ToothbrushCard extends LitElement {
                 // The verdict takes the icon's place; the badges would cover part of it.
                 return this._renderTile(hass, { name: tileName, link: recapFace || recapScore ? null : link,
                     tone: { aborted: 'warn', severe: 'hard' }[badgeToneClass] || 'good', face: recapFace, score: recapScore,
-                    line: html`${t(hass, showAborted ? 'week_legend_stopped' : 'complete')}${recapPressure}`,
+                    line: html`${t(hass, showAborted ? 'week_legend_stopped' : zones?.gaps ? 'gaps_title' : 'complete')}${recapPressure}`,
                     value: time, segments });
             }
             const level = batteryUnavailable ? NaN : Number(batteryLevel);
@@ -4681,15 +4685,17 @@ export class ToothbrushCard extends LitElement {
     /**
      * When a session that ended at `end` reached Home Assistant. A handle with
      * no live state hands it over minutes later, and an end screen counted
-     * from the end of the session would be over before it could show. Only for
-     * a recent session: a restart of Home Assistant writes the record anew.
+     * from the end of the session would be over before it could show. A
+     * restart of Home Assistant writes the record anew without reading the
+     * handle, so the two have to go together.
      */
     _recordArrived(end) {
         const ids = this._entityIds;
         if (SUPPORTED_INTEGRATIONS[ids?.integration]?.live !== false
             || Date.now() - end > this.constructor.ARRIVAL_MS) return end;
         const at = Date.parse(this._hass?.states[ids.last_session]?.last_changed);
-        return Number.isFinite(at) ? Math.max(end, at) : end;
+        const read = Date.parse(this._hass?.states[ids.last_sync]?.state);
+        return Math.abs(at - read) <= this.constructor.RECORD_CLOCK_SLACK_MS ? Math.max(end, at) : end;
     }
 
     static ARRIVAL_MS = 3600_000;

@@ -59,7 +59,9 @@ const POLLED_MS = 10 * 60_000;
 export function awaitsPoll(hass, ids, now) {
     const signal = ids?.signal ? hass.states[ids.signal] : null;
     if (!signal || !Number.isFinite(parseFloat(signal.state))) return false;
-    const heard = Date.parse(signal.last_updated);
+    // When the value changed: every poll writes the sensor again, and its
+    // attributes alone may differ then.
+    const heard = Date.parse(signal.last_changed);
     const polled = Date.parse(hass.states[ids.last_sync]?.state);
     // Unknown after a restart of Home Assistant, until the brush is read again.
     return now - heard < AWAIT_MS && !(heard - polled <= POLLED_MS);

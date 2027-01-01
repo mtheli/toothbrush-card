@@ -149,6 +149,6 @@ export const ToothSVGZones = ({ split, levels, seconds }, label) => html`
     ${split ? svg`<path class="midline" d="${MIDLINE}"/>` : ''}
   </g>
   ${seconds ? Object.entries(SECONDS_AT).map(([quadrant, [x, y]]) => svg`<text class="zone-seconds" x="${x}" y="${y}"
-      text-anchor="middle">${Math.round(seconds[quadrant])} s</text>`) : ''}
+      text-anchor="middle">${Math.floor(seconds[quadrant])} s</text>`) : ''}
 </svg>
 `;
