@@ -258,16 +258,18 @@ export function nextSessionState(prev, {
             // card did watch end would otherwise be relabelled a moment
             // later by the reading that outlived it.
             state.completedSource = 'reading';
+            state.completedPressure = null;
+            state.completedTarget = 0;
         }
         state.completed = true;
         state.completedFromStash = false;
-        state.completedPressure = null;
-        state.completedTarget = 0;
         // Not cleared here: the mark belongs to the session that just ended,
         // and this is the moment a record of it is about to be waited for.
         // It is set when a session starts and dropped with the recap.
-        state.completedIsFull =
-            duration >= (routineLength || BRUSHING_DURATION) * COMPLETION_TOLERANCE;
+        // The routine the recap knows goes before the live one, which may
+        // have been switched since.
+        state.completedIsFull = duration
+            >= (state.completedTarget || routineLength || BRUSHING_DURATION) * COMPLETION_TOLERANCE;
     } else if (holdCompleted && !state.holdDismissed && !state.completed
             && hasDurationEntity) {
         // Issue #11: Oral-B wipes the reported values seconds after powering

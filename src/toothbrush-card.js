@@ -34,7 +34,7 @@ const HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
 import { nextSessionState, initialSessionState, isVerdictFace,
-         BRUSHING_DURATION, MIN_RECAP_SECONDS } from './session-state.js';
+         BRUSHING_DURATION, COMPLETION_TOLERANCE, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
@@ -1309,6 +1309,36 @@ export class ToothbrushCard extends LitElement {
         return true;
     }
 
+    /** The duration rows a recap can come from, and the routine in force at a moment (0 = unknown). */
+    async _recapHistory(hass, config, entityIds, leastHours = 0) {
+        const holdHours = this._recapWindowHours(config);
+        // Sessions older than the hold window would be hidden anyway; with
+        // hold_duration: 0 ("until next session") there is no time limit, so
+        // look back generously — the recorder returns only what it still
+        // retains (purge default: 10 days).
+        const windowHours = holdHours > 0 ? Math.max(holdHours, leastHours) : 30 * 24;
+        const end = new Date();
+        const start = new Date(end.getTime() - windowHours * 3600000);
+        const resp = await hass.callWS({
+            type: 'history/history_during_period',
+            start_time: start.toISOString(),
+            end_time: end.toISOString(),
+            entity_ids: [entityIds.duration, entityIds.routine_length,
+                entityIds.routine_length_number].filter(Boolean),
+            minimal_response: true,
+            no_attributes: true,
+            significant_changes_only: false,
+        });
+        const rowsOf = (id) => (id && resp?.[id]) || [];
+        return {
+            start,
+            rows: rowsOf(entityIds.duration),
+            routineAtEnd: (at) => this._routineAtFromHistory(rowsOf(entityIds.routine_length), at,
+                entityIds.routine_length_minutes)
+                || this._routineAtFromHistory(rowsOf(entityIds.routine_length_number), at, true),
+        };
+    }
+
     async _maybeLoadRecapFromHistory(hass, config, entityIds, routineFromEntity) {
         if (this._historyRecapState) return;
         if (Date.now() < this._historyRecapRetryAt) return;
@@ -1317,35 +1347,10 @@ export class ToothbrushCard extends LitElement {
         // switch in the editor neither blocks the new device's own query nor
         // shows it this device's session.
         const forDevice = config.device_id;
-        const holdHours = this._recapWindowHours(config);
-        // Sessions older than the hold window would be hidden anyway; with
-        // hold_duration: 0 ("until next session") there is no time limit, so
-        // look back generously — the recorder returns only what it still
-        // retains (purge default: 10 days).
-        const windowHours = holdHours > 0 ? holdHours : 30 * 24;
-        const end = new Date();
-        const start = new Date(end.getTime() - windowHours * 3600000);
         let rows = [];
-        let routineRows = [];
-        let routineNumberRows = [];
+        let routineAtEnd = () => 0;
         try {
-            const resp = await hass.callWS({
-                type: 'history/history_during_period',
-                start_time: start.toISOString(),
-                end_time: end.toISOString(),
-                entity_ids: [entityIds.duration, entityIds.routine_length,
-                    entityIds.routine_length_number].filter(Boolean),
-                minimal_response: true,
-                no_attributes: true,
-                significant_changes_only: false,
-            });
-            rows = resp?.[entityIds.duration] || [];
-            routineRows = entityIds.routine_length
-                ? resp?.[entityIds.routine_length] || []
-                : [];
-            routineNumberRows = entityIds.routine_length_number
-                ? resp?.[entityIds.routine_length_number] || []
-                : [];
+            ({ rows, routineAtEnd } = await this._recapHistory(hass, config, entityIds));
         } catch (e) {
             // Recorder still starting, or a transient socket error — retry on
             // a later render instead of giving up for the page's lifetime:
@@ -1393,9 +1398,7 @@ export class ToothbrushCard extends LitElement {
         // measuring an aborted long routine against the short default would
         // announce it as complete.
         const target = Number(config.routine_length)
-            || this._routineAtFromHistory(routineRows, session.endedAt,
-                entityIds.routine_length_minutes)
-            || this._routineAtFromHistory(routineNumberRows, session.endedAt, true)
+            || routineAtEnd(session.endedAt)
             || routineFromEntity
             || ((entityIds.routine_length || entityIds.routine_length_number)
                 ? 0 : BRUSHING_DURATION);
@@ -1416,6 +1419,47 @@ export class ToothbrushCard extends LitElement {
         // answer: the session it rebuilt was one nobody was there to see.
         this._face = null;
         this._completedFace = null;
+        this.requestUpdate();
+    }
+
+    /**
+     * The routine a recap worked out from a standing reading was brushed
+     * with. The reading says how long, not for how long it was meant to be,
+     * and the mode may have been switched since - so the recorder is asked
+     * what was in force when that session ended. Until it answers, and where
+     * it cannot, the recap is measured against the routine set now.
+     */
+    async _maybeLookUpRoutine(hass, config, entityIds) {
+        if (!this._completed || this._completedSource !== 'reading' || this._completedTarget
+            || Number(config.routine_length)
+            || !(entityIds.routine_length || entityIds.routine_length_number)) return;
+        const key = `${config.device_id}|${this._completedAt}|${this._completedDuration}`;
+        if (this._routineLookup?.key !== key) this._routineLookup = { key, tries: 0, retryAt: 0 };
+        const lookup = this._routineLookup;
+        if (lookup.pending || lookup.tries >= 3 || Date.now() < lookup.retryAt) return;
+        lookup.pending = true;
+        lookup.tries++;
+        // The recorder writes with a delay, so a session just ended may not
+        // be there yet, and it may still be starting.
+        lookup.retryAt = Date.now() + 30000;
+        let target = 0;
+        try {
+            // A day at least: after a restart the reading looks newer than the session.
+            const { start, rows, routineAtEnd } = await this._recapHistory(hass, config, entityIds, 24);
+            // The session by its own rows, not by when the reading was last
+            // written: a restart writes it again, hours after the brushing.
+            const session = sessionsFromHistory(rows, MIN_RECAP_SECONDS, start.getTime()).at(-1);
+            if (session?.duration === this._completedDuration) target = routineAtEnd(session.endedAt);
+        } catch (e) {
+            console.debug('toothbrush-card: routine of the last session not answered', e);
+        }
+        lookup.pending = false;
+        // Another device, session or a record took the recap over meanwhile.
+        if (!target || this._routineLookup !== lookup || !this._completed
+            || this._completedSource !== 'reading' || this._completedTarget
+            || key !== `${this.config?.device_id}|${this._completedAt}|${this._completedDuration}`) return;
+        this._completedTarget = target;
+        this._completedIsFull = this._completedDuration >= target * COMPLETION_TOLERANCE;
         this.requestUpdate();
     }
 
@@ -3354,14 +3398,16 @@ export class ToothbrushCard extends LitElement {
                 this._maybeLoadRecapFromHistory(hass, config, entityIds, target);
             }
         } else if (this._completed && config.device_recap !== false
-                && entityIds.last_session
-                && (this._completedSource !== 'device'
-                    || !this._completedFromStore
-                    || this._completedPressure === null)) {
-            // Still worth asking while the reading can improve on what the
-            // badge holds. Twice over, because a record arrives in two
-            // stages on a handle whose integration counts the session as it
-            // watches: its own account first, and the handle's - which knows
+                && entityIds.last_session) {
+            // Asked on every render a recap is up, whatever the badge holds:
+            // a second session as long as the first, brushed while the card
+            // was not watching, moves no reading - only the record changes.
+            // One already on the badge is let through at once.
+            //
+            // It can also improve on what the badge holds. Twice over, because
+            // a record arrives in two stages on a handle whose integration
+            // counts the session as it watches: its own account first, and the
+            // handle's - which knows
             // the session number and how hard it was brushed - whenever the
             // handle gets round to filing it, which can be the next time
             // anything connects. Stopping at the first would leave the badge
@@ -3376,6 +3422,9 @@ export class ToothbrushCard extends LitElement {
             // arrives.
             this._recapFromLastSession(hass, config, entityIds,
                 Math.round(routineFromEntity), this._completedAt);
+        }
+        if (!noLiveState && config.history_recap !== false) {
+            this._maybeLookUpRoutine(hass, config, entityIds);
         }
         // The daily view takes the place of the teeth while nobody brushes -
         // the default; idle_view: teeth keeps the teeth. It needs the teeth to

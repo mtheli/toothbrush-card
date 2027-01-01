@@ -173,6 +173,36 @@ describe('deriving a recap from a frozen reading', () => {
 });
 
 describe('the routine a session is measured against', () => {
+    test('a mode switched afterwards does not judge the finished session anew', () => {
+        const { state } = run([
+            { active: true, duration: 0 },
+            { active: true, duration: 120 },
+            { active: false, duration: 120 },
+            { active: false, duration: 120, routineLength: 180 },
+        ]);
+        assert.equal(state.completedIsFull, true);
+        assert.equal(state.completedTarget, 120);
+        // Nor does a shorter one complete a session stopped early.
+        const short = run([
+            { active: true, duration: 0, routineLength: 180 },
+            { active: true, duration: 120, routineLength: 180 },
+            { active: false, duration: 120, routineLength: 180 },
+            { active: false, duration: 120, routineLength: 120 },
+        ]).state;
+        assert.equal(short.completedIsFull, false);
+        assert.equal(short.completedTarget, 180);
+    });
+
+    test('a reading that outlives a recap leaves what the recap knows', () => {
+        const { state } = run([{ duration: 120, routineLength: 200 }], {
+            ...initialSessionState(), completed: true, completedDuration: 120, completedAt: NOW,
+            completedIsFull: true, completedSource: 'device', completedTarget: 120, completedPressure: 8,
+        });
+        assert.equal(state.completedPressure, 8);
+        assert.equal(state.completedTarget, 120);
+        assert.equal(state.completedIsFull, true);
+    });
+
     test('is the one in force while it ran, not the one reported after', () => {
         const { state } = run([
             { active: true, duration: 60, routineLength: 180 },
