@@ -477,13 +477,15 @@ In the editor, the position of the row is picked from two pictures, and the list
 
 | Option        | Type     | Default | Description                                  |
 |---------------|----------|---------|----------------------------------------------|
-| idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
+| idle_view     | string   | `week`  | What replaces the teeth while nobody brushes: `week` (the last seven days, a morning and an evening place per day, and a midday one with `daily_sessions: 3`), `today` (a ring per session today) or `teeth` (the teeth, with the recap banner below). Morning is 03:00–14:00, evening 14:00–03:00 — a session after midnight counts for the evening before. |
 | summary_duration | number | 20     | With `week` or `today`: how long the finished session's teeth stay, in seconds, before the view takes over. The banner below then stays, for the newest session, in its colour. |
 | pressure_limit | number  | 10      | (YAML only) The share of a session, in percent, brushed too hard above which it is marked — for the week's marks, the line and the recap's verdict alike. There are two steps: above this share a little firm (an amber dot under the pill), above 40 % too hard (an amber bar). |
-| merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same morning or evening, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
+| merge_touch_ups | boolean | true   | With `week` or `today`: a run that starts within 5 minutes after the previous one, in the same part of the day, counts as part of it — shown as `2:05 + 0:15` and judged by the total. `false` keeps every run a session of its own. Runs shorter than 10 seconds are never counted. |
 | show_legend | boolean | true | With `week` or `today`: an ⓘ beside the heading opens a legend over the view, saying what the pills, rings and frames mean. `false` leaves the ⓘ out. Tapping a session explains it in the line below either way. |
-| streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with both places brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |
-| daily_sessions | number  | 2       | (YAML only) With `idle_view: today` or `view: today`: how many sessions a day the rings count towards. The week always has two places a day. |
+| streak_min | number | 3 | (YAML only) With `week`: from how many days in a row with every place brushed the line under the heading shows the streak (🔥 12 days). `0` leaves it out. The card loads four weeks before the shown one for it; a streak that reaches back further is shown as "35+ days". |
+| daily_sessions | number  | 2       | How many sessions a day count. `2` is a morning and an evening; `3` adds midday between them, in the week, today's rings, the tile and the streak. Another number (YAML only) draws that many rings for today in the order brushed and leaves the week at two places a day. Cards of a shared brush whose sessions are told apart by order need the same value, and the same midday hours. |
+| midday_from | number | 11 | With `daily_sessions: 3`: the full hour midday begins and the morning ends, after 3. Hours that do not fit leave both at their defaults. |
+| midday_until | number | 17 | With `daily_sessions: 3`: the full hour midday ends and the evening begins, up to 23. |
 | show_charging | boolean | true    | While the brush charges and stays connected, a battery filling up takes the place of the teeth or the view, with the level under it, up to `charging_until`. A tap puts it away until the brush next starts charging. `false` leaves it out. |
 | charging_until | number | 80      | Up to which battery level, in percent, the battery shows. Above it the teeth or the view stay, so a brush that is always put back on its charger does not hide them. `100` shows it until the brush is full, and then as fully charged. |
 
@@ -602,7 +604,7 @@ device_id: 1234567890abcdef
 view: today
 ```
 
-Today's sessions as rings, one for the morning and one for the evening, and they stay on screen: while the brush runs, the ring of now fills up towards the routine with the time in it, and the result takes its place as the session ends. A second time the same morning gets a ring of its own. The arrows page to earlier days, and `daily_sessions` sets another number of rings.
+Today's sessions as rings, one for the morning and one for the evening (and one for midday with `daily_sessions: 3`), and they stay on screen: while the brush runs, the ring of now fills up towards the routine with the time in it, and the result takes its place as the session ends. A second time the same morning gets a ring of its own. The arrows page to earlier days, and any other `daily_sessions` sets that number of rings.
 
 As with the week below, `show_header: false` leaves out the name, and options for teeth, sectors, readings and charging have no effect.
 

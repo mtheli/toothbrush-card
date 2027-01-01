@@ -274,11 +274,11 @@ describe('the recap and the daily view', () => {
     });
 
     test('another daily goal keeps the rings in the order brushed', async (t) => {
-        const { el } = await idleCard(t, { config: { idle_view: 'today', daily_sessions: 3 },
+        const { el } = await idleCard(t, { config: { idle_view: 'today', daily_sessions: 4 },
             rows: mountain(at(17, 19), 124) });
         const html = await settle(el);
         assert.ok(!html.includes('daily-part'));
-        assert.ok(html.includes('1 of 3'));
+        assert.ok(html.includes('1 of 4'));
     });
 });
 

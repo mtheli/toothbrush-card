@@ -14,7 +14,7 @@ import { HEAD_LIFE_DAYS, headAge, headDaysLeft } from './head-age.js';
 import { assignSessions, noteSessions, PARTS, partsOff, PERSON_RUN_S, usesOrder, watchRule } from './brush-order.js';
 import { SESSION_SERVICES, sessionsFromService, SESSION_STATISTICS, sessionsFromStatistics, statisticSlug,
     pressureSecondsFromHistory, pressureVerdict, PRESSURE_HARD_SHARE,
-    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, slotOf, slotBounds,
+    PRESSURE_SHARE, weekSlots, pageDays, sessionStart, dayParts, slotOf, slotBounds,
     foldTouchUps, sessionUids, touchUpSplit, brushStreak } from './week-history.js';
 
 // Morning and evening, in the week's rows and under today's rings.
@@ -34,6 +34,9 @@ const AUTO_PATH = 'M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8.6 4.5 10 7 7.5 5.6m12
 const HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0 0 1-3-3V3a1 1 0 0 1 1-1zm1 2v2h1.4V4zm2.3 0v2h1.4V4zM13.6 4v2H15V4z';
 const SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
+// Knife and fork: the sun already stands for the morning.
+const MIDDAY_PATH = 'M8 4v16M5 4v4a3 3 0 0 0 6 0V4M17 20V4c-2 1.5-3 4-3 8h3';
+const PART_ICONS = { morning: SUN_PATH, midday: MIDDAY_PATH, evening: MOON_PATH };
 import { nextSessionState, initialSessionState, isVerdictFace,
          BRUSHING_DURATION, COMPLETION_TOLERANCE, MIN_RECAP_SECONDS } from './session-state.js';
 import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
@@ -1764,7 +1767,7 @@ export class ToothbrushCard extends LitElement {
         if (added) list = mergeSession(list, { duration, endedAt: at, source: 'device' }, slack, this._apart());
         let near = null;
         let gap = slack;
-        for (const s of assignSessions(list, this._rule, Date.now(), false)) {
+        for (const s of assignSessions(list, this._rule, Date.now(), false, this._parts())) {
             const d = Math.abs(s.endedAt - at);
             if (d <= gap && sameDuration(s.duration, duration)) { near = s; gap = d; }
         }
@@ -1781,13 +1784,14 @@ export class ToothbrushCard extends LitElement {
         if (!merged) return null;
         // Where several people brush one after the other, a full run soon
         // after another is the next person, on everybody's card as well.
+        const parts = this._parts();
         const fold = (list) => (!this._mergesTouchUps() ? list
-            : this._rule?.mode === 'time' ? assignSessions(list, this._rule, Date.now()).map(({ who, why, ...s }) => s)
-                : foldTouchUps(list, undefined, this._rule ? PERSON_RUN_S : undefined));
+            : this._rule?.mode === 'time' ? assignSessions(list, this._rule, Date.now(), true, parts).map(({ who, why, ...s }) => s)
+                : foldTouchUps(list, undefined, this._rule ? PERSON_RUN_S : undefined, parts));
         const person = this._person();
         if (person && !this._headPerson()) {
             if (this._rule === undefined) return null;
-            const all = assignSessions(merged, this._rule, Date.now(), this._mergesTouchUps());
+            const all = assignSessions(merged, this._rule, Date.now(), this._mergesTouchUps(), parts);
             return {
                 shown: all.filter((s) => !s.who || s.who === person)
                     .map((s) => (s.who ? s : { ...s, unsure: true })),
@@ -1808,10 +1812,20 @@ export class ToothbrushCard extends LitElement {
         return { shown: fold(shown), others };
     }
 
+    /** The parts of the day this card counts by. */
+    _parts() {
+        return dayParts(this.config);
+    }
+
+    /** How many sessions a day count towards. */
+    _dailyGoal() {
+        return Math.max(1, Number(this.config?.daily_sessions) || 2);
+    }
+
     /** The parts of the day the person of this card does not use the brush in. */
     _partsOff() {
         const person = this._person();
-        return person && !this._headPerson() ? partsOff(this._rule, person) : [];
+        return person && !this._headPerson() ? partsOff(this._rule, person, this._parts()) : [];
     }
 
     _mergedSessions() {
@@ -1945,8 +1959,8 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
-     * One day with all its sessions, in the order brushed: the week shows a
-     * morning and an evening and counts the rest as "+N". A day belongs to
+     * One day with all its sessions, in the order brushed: the week shows one
+     * per part of the day and counts the rest as "+N". A day belongs to
      * its sessions as in the week - an evening past midnight to the day
      * before. Smaller rings where there are many.
      */
@@ -2617,7 +2631,8 @@ export class ToothbrushCard extends LitElement {
     }
 
     getCardSize() {
-        return this._tileShown() ? 1 : isHistoryCard(this.config) ? 4 : 5;
+        return this._tileShown() ? 1 : isWeekCard(this.config) ? 2 + this._parts().length
+            : isHistoryCard(this.config) ? 4 : 5;
     }
 
     getGridOptions() {
@@ -2707,8 +2722,8 @@ export class ToothbrushCard extends LitElement {
                         : html`<span class="week-sign minus"></span>`}`}</span></span>`;
         };
         if (today) {
-            return [pill(today.morning.state, today.morning.state === 'done' ? today.morning.session : null, 'week_morning'),
-                pill(today.evening.state, today.evening.state === 'done' ? today.evening.session : null, 'week_evening')];
+            return this._parts().map(({ part }) => pill(today[part].state,
+                today[part].state === 'done' ? today[part].session : null, `week_${part}`));
         }
         return goal > 4 ? [] : Array.from({ length: goal }, (_, i) => (done[i] ? pill('done', done[i]) : pill('open')));
     }
@@ -2824,17 +2839,18 @@ export class ToothbrushCard extends LitElement {
         return `${t(hass, 'daily_today')} · ${t(hass, 'daily_count').replace('{n}', done).replace('{goal}', goal)}`;
     }
 
-    /** What counts today: how many of how many, the two places or the sessions themselves. */
+    /** What counts today: how many of how many, the places or the sessions themselves. */
     _todayCount(sessions) {
-        const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
+        const goal = this._dailyGoal();
+        const parts = this._parts();
         const now = Date.now();
-        // Match the day view's counting rule: a 2-session goal counts morning/evening
-        // slots; any other goal counts completed sessions directly.
+        // Match the day view's counting rule: a goal of 2 or 3 counts the parts
+        // of the day; any other goal counts completed sessions directly.
         const own = sessions.filter((s) => !s.unsure);
-        const [today = null] = goal === 2 ? weekSlots(own, [slotOf(now).day], now, -Infinity,
-            null, this.constructor.RECORD_CLOCK_SLACK_MS, null, this._partsOff()) : [];
+        const [today = null] = goal === parts.length ? weekSlots(own, [slotOf(now).day], now, -Infinity,
+            null, this.constructor.RECORD_CLOCK_SLACK_MS, null, this._partsOff(), parts) : [];
         const list = today ? [] : sessionsOnDay(own, startOfDay(now));
-        const places = today && [today.morning, today.evening];
+        const places = today && parts.map(({ part }) => today[part]);
         const done = places ? places.filter((p) => p.state === 'done').length : list.length;
         // A part of the day the person does not use the brush in is not due.
         return { done, goal: places ? places.filter((p) => p.due).length : goal, today, list };
@@ -4549,12 +4565,12 @@ export class ToothbrushCard extends LitElement {
         const shown = this._shiftDay(startOfDay(Date.now()), page);
         const today = sessionsOnDay(sessions, shown);
         const own = today.filter((s) => !s.unsure);
-        const goal = Math.max(1, Number(this.config?.daily_sessions) || 2);
+        const goal = this._dailyGoal();
         const total = own.reduce((sum, s) => sum + s.duration, 0);
         const ring = (s) => this._dayRing(hass, s, zones);
         // The session going on right now, on today's page only (and only the
         // today card is on screen then).
-        const live = this._liveSince && !page ? slotOf(this._liveSince) : null;
+        const live = this._liveSince && !page ? slotOf(this._liveSince, this._parts()) : null;
         return this._renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones, live);
     }
 
@@ -4617,11 +4633,11 @@ export class ToothbrushCard extends LitElement {
     }
 
     _renderDailyRings(hass, sessions, ring, today, goal, total, shown, page, zones, live) {
-        // Twice a day - the default - is a morning and an evening, the same
-        // places the week has: a session goes where it was brushed, and a
-        // morning gone by unbrushed says so. Any other goal keeps the rings
-        // in the order brushed.
-        if (goal === 2) return this._renderDailyPlaces(hass, sessions, ring, zones, live);
+        // Twice a day - the default - is a morning and an evening, three times
+        // has midday between them, the same places the week has: a session
+        // goes where it was brushed, and a morning gone by unbrushed says so.
+        // Any other goal keeps the rings in the order brushed.
+        if (goal === this._parts().length) return this._renderDailyPlaces(hass, sessions, ring, zones, live);
         const own = today.filter((s) => !s.unsure);
         // The one going on takes the next free ring, or one more.
         const slots = Math.max(goal, own.length + (live ? 1 : 0)) + today.length - own.length;
@@ -4649,9 +4665,10 @@ export class ToothbrushCard extends LitElement {
         </div>`;
     }
 
-    /** Today as the week has it: a morning and an evening ring. */
+    /** Today as the week has it: a ring for each part of the day. */
     _renderDailyPlaces(hass, sessions, ring, zones, live) {
         const now = Date.now();
+        const parts = this._parts();
         // The day still being brushed: until 3 o'clock that is yesterday's
         // evening. Paged back, the day that many before it.
         const page = this._dayPage || 0;
@@ -4663,7 +4680,8 @@ export class ToothbrushCard extends LitElement {
         // The today card shows its places before there is anything to put in them.
         const [today] = weekSlots(list, [day], now, sessions ? this._daily?.coverage || -Infinity : Infinity,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
-            (s) => classifySession(s.duration, s.target, zones).full, this._partsOff());
+            (s) => classifySession(s.duration, s.target, zones).full, this._partsOff(), parts);
+        const places = parts.map(({ part }) => today[part]);
         const total = own.reduce((sum, s) => sum + s.duration, 0);
         const item = (p, path, part) => {
             const running = live && live.day === day && `week_${live.part}` === part ? this._liveSlot(hass, path) : '';
@@ -4688,12 +4706,12 @@ export class ToothbrushCard extends LitElement {
         return html`<div class="daily-panel">
             <div class="daily-head">${(() => {
                 const nav = this._dayNav(hass, day, page);
-                const placed = [today.morning, today.evening].filter((p) => p.state === 'done').map((p) => p.session);
+                const placed = places.filter((p) => p.state === 'done').map((p) => p.session);
                 return this._viewHead('', nav.title, html`${this._countText(hass, 'daily_count', placed,
-                    [today.morning, today.evening].filter((p) => p.due).length, zones)}${own.length
+                    places.filter((p) => p.due).length, zones)}${own.length
                     ? html` · ${this._formatTime(total)}` : ''}`, nav.buttons);
             })()}</div>
-            <div class="daily-rings">${item(today.morning, SUN_PATH, 'week_morning')}${item(today.evening, MOON_PATH, 'week_evening')}</div>
+            <div class="daily-rings">${parts.map(({ part }) => item(today[part], PART_ICONS[part], `week_${part}`))}</div>
             ${this._legendPanel(hass, this._legendMarks, false, ['open', 'missed', 'unknown'])}
         </div>`;
     }
@@ -4982,14 +5000,15 @@ export class ToothbrushCard extends LitElement {
     }
 
     /**
-     * Whether a session's place - its morning or its evening - is still the
+     * Whether a session's place - its part of the day - is still the
      * current one. Until then the day views mark it as just brushed; after,
      * it is history, and nobody has to put it away by hand.
      */
     _placeOpen(s, now = Date.now()) {
         if (!s) return false;
-        const { day, part } = slotOf(sessionStart(s));
-        return now < slotBounds(day, part).end;
+        const parts = this._parts();
+        const { day, part } = slotOf(sessionStart(s), parts);
+        return now < slotBounds(day, part, parts).end;
     }
 
     /** As far back as the week view pages: eight weeks of days. */
@@ -5054,16 +5073,19 @@ export class ToothbrushCard extends LitElement {
     _streakText(hass, sessions, now) {
         const streakMin = this._streakMin();
         const off = this._partsOff();
+        const parts = this._parts();
         const streak = streakMin > 0 ? brushStreak(sessions || [], now, this._daily?.coverage || -Infinity,
-            this._daily?.from ?? -Infinity, undefined, off) : null;
+            this._daily?.from ?? -Infinity, undefined, off, parts) : null;
+        const title = { 1: 'week_streak_title_once', 3: 'week_streak_title_thrice' }[parts.length - off.length]
+            ?? 'week_streak_title';
         return streak && streak.days >= streakMin
-            ? html` <span class="week-streak" title="${t(hass, off.length ? 'week_streak_title_once' : 'week_streak_title').replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
+            ? html` <span class="week-streak" title="${t(hass, title).replace('{n}', streak.days)}">· <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FIRE_PATH}"/></svg>${t(hass, streak.capped ? 'week_streak_more' : 'week_streak')
                 .replace('{n}', streak.days)}</span>` : '';
     }
 
     /**
      * The week view in place of the teeth (idle_view: week, the default):
-     * seven days, each with a morning and an evening place. A place holds
+     * seven days, each with a place per part of the day. A place holds
      * the session brushed in it - filled as far as it ran against its
      * routine, green complete, amber stopped early, with a mark beside it
      * for how hard it was brushed - or says that nobody brushed (an empty track),
@@ -5093,10 +5115,10 @@ export class ToothbrushCard extends LitElement {
         const last = this._newestSession(sessions);
         // As the line does: a session of today's, until it is dismissed.
         const fresh = last && this._placeOpen(last) ? last : null;
-        const off = this._partsOff();
+        const parts = this._parts();
         const week = weekSlots(list, days, now, coverage,
             fresh ? fresh.endedAt : null, this.constructor.RECORD_CLOCK_SLACK_MS,
-            (s) => classifySession(s.duration, s.target, zones).full, off);
+            (s) => classifySession(s.duration, s.target, zones).full, this._partsOff(), parts);
         let done = 0;
         let complete = 0;
         let due = 0;
@@ -5104,7 +5126,8 @@ export class ToothbrushCard extends LitElement {
         let anyUnknown = false;
         let anyUnsure = false;
         for (const d of week) {
-            for (const place of [d.morning, d.evening]) {
+            for (const { part } of parts) {
+                const place = d[part];
                 if (place.state === 'done') {
                     done++; due++; total += place.session.duration;
                     if (classifySession(place.session.duration, place.session.target, zones).full) complete++;
@@ -5122,9 +5145,9 @@ export class ToothbrushCard extends LitElement {
         const mark = (p) => html`<span class="week-mark ${p === 'high' ? 'high' : p === 'firm' ? 'firm' : ''}"></span>`;
         // Where the session going on right now belongs (only the week card is
         // on screen then). A result already there comes back once it ends.
-        const live = this._liveSince ? slotOf(this._liveSince) : null;
+        const live = this._liveSince ? slotOf(this._liveSince, parts) : null;
         const cell = (d, place, part) => {
-            const label = `${formatWeekday(hass, d.day)} ${t(hass, part === 'morning' ? 'week_morning' : 'week_evening')}`;
+            const label = `${formatWeekday(hass, d.day)} ${t(hass, `week_${part}`)}`;
             if (live && live.day === d.day && live.part === part) {
                 const text = `${label}: ${t(hass, 'week_place_live')}`;
                 return html`<span class="week-place live${todayCol(d, part)}" role="img" title="${text}" aria-label="${text}">
@@ -5157,8 +5180,6 @@ export class ToothbrushCard extends LitElement {
                     style="width: ${fill.toFixed(1)}%"></span>${sign}</span>${mark(p)}
             </button>`;
         };
-        const sun = SUN_PATH;
-        const moon = MOON_PATH;
         const rowIcon = (path, part) => html`<span class="week-row-icon" title="${t(hass, part)}">
             <svg viewBox="0 0 24 24" aria-label="${t(hass, part)}"><path d="${path}"/></svg></span>`;
         // Older pages only where the data may reach them: it starts inside
@@ -5193,10 +5214,8 @@ export class ToothbrushCard extends LitElement {
                         title="${t(hass, 'day_all_open')}" @click=${() => this._showDayAll(d.day)}><span
                         class="week-wd">${formatWeekday(hass, d.day)}</span><span class="week-dn">${new Date(d.day).getDate()}${d.extra
                         ? html`<span class="week-extra">+${d.extra}</span>` : ''}</span></button>`)}
-                ${rowIcon(sun, 'week_morning')}
-                ${week.map((d) => cell(d, d.morning, 'morning'))}
-                ${rowIcon(moon, 'week_evening')}
-                ${week.map((d) => cell(d, d.evening, 'evening'))}
+                ${parts.map(({ part }) => html`${rowIcon(PART_ICONS[part], `week_${part}`)}
+                ${week.map((d) => cell(d, d[part], part))}`)}
             </div>
             ${note ? html`<div class="week-note">${anyUnknown ? html`${swatch('unknown')} ` : ''}${note}</div>` : ''}
             ${this._legendPanel(hass, dots, true)}

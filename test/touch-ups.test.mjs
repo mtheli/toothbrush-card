@@ -6,7 +6,7 @@ import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCard } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
-import { foldTouchUps, touchUpSplit, TOUCH_UP_GAP_MS } from '../src/week-history.js';
+import { dayParts, foldTouchUps, touchUpSplit, TOUCH_UP_GAP_MS } from '../src/week-history.js';
 
 // 18:00 local time: room for a morning and an afternoon session today.
 const NOW = new Date(2026, 11, 1, 18, 0, 0);
@@ -112,6 +112,12 @@ describe('folding touch-ups', () => {
         assert.equal(foldTouchUps([a, b])[0].pressureSeconds, 14);
         const c = run(a.endedAt + 60_000, 20, { pressureSeconds: null });
         assert.equal(foldTouchUps([a, c])[0].pressureSeconds, null, 'unknown stays unknown');
+    });
+
+    test('not across the start of midday, where the card has one', () => {
+        const list = [run(T(10, 57), 120), run(T(11, 1), 15)];
+        assert.equal(foldTouchUps(list).length, 1);
+        assert.equal(foldTouchUps(list, undefined, undefined, dayParts({ daily_sessions: 3 })).length, 2);
     });
 
     test('leaves the list it was given alone', () => {

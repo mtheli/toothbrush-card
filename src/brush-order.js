@@ -10,7 +10,7 @@
 // rule says.
 
 import { filesHeads } from './brush-heads.js';
-import { EVENING_FROM_HOUR, foldTouchUps, MORNING_FROM_HOUR, sessionStart, slotBounds, slotOf } from './week-history.js';
+import { EVENING_FROM_HOUR, foldTouchUps, MORNING_FROM_HOUR, sessionStart, slotBounds, slotOf, TWO_PARTS } from './week-history.js';
 
 /**
  * A run shorter than this, soon after another, is a touch-up; a longer one is
@@ -30,6 +30,7 @@ export function usesOrder(entityIds) {
 /** One entry per handle: writing replaces the whole of it. */
 export const orderKey = (deviceId) => `toothbrush-card-order-${deviceId}`;
 
+/** The parts a rule keeps times for: these two cover the day, however many parts a card counts by. */
 export const PARTS = ['morning', 'evening'];
 
 /**
@@ -107,10 +108,13 @@ export function cleanRule(value) {
     return { mode: value.mode === 'time' ? 'time' : 'order', order, fewer, times };
 }
 
-/** The parts of the day this person does not use the brush in, as their times say. */
-export function partsOff(rule, person) {
+/** Those of a card's `parts` of the day none of this person's times reaches into. */
+export function partsOff(rule, person, parts = TWO_PARTS) {
     if (rule?.mode !== 'time' || !rule.times[person]) return [];
-    return PARTS.filter((part) => !rule.times[person][part]);
+    const windows = PARTS.map((part) => windowOf(part, rule.times[person][part])).filter(Boolean);
+    const starts = (i) => (i < parts.length ? parts[i].from * 60 : 1440 + MORNING_FROM_HOUR * 60);
+    return parts.filter((_, i) => !windows.some(([from, until]) => from < starts(i + 1) && until > starts(i)))
+        .map(({ part }) => part);
 }
 
 /** A run again as the sessions it was folded from. */
@@ -118,9 +122,9 @@ const unfold = (run, sessions) => (!run.parts ? [run]
     : sessions.filter((s) => run.parts.some((p) => p.endedAt === s.endedAt && p.duration === s.duration)));
 
 /** The sessions with whose they are, see `assignByTime` and `assignByOrder`. */
-export function assignSessions(sessions, rule, now, merge = true) {
-    return rule?.mode === 'time' ? assignByTime(sessions, rule, merge)
-        : assignByOrder(sessions, rule, now, merge);
+export function assignSessions(sessions, rule, now, merge = true, parts = TWO_PARTS) {
+    return rule?.mode === 'time' ? assignByTime(sessions, rule, merge, parts)
+        : assignByOrder(sessions, rule, now, merge, parts);
 }
 
 /** Whose time it was at that moment, or null. */
@@ -140,9 +144,9 @@ function personAt(rule, ms) {
  * A touch-up is its session's, also just past the end of that time. Nothing
  * here is provisional: what others do later changes nothing.
  */
-export function assignByTime(sessions, rule, merge = true) {
+export function assignByTime(sessions, rule, merge = true, parts = TWO_PARTS) {
     const mine = new Map();
-    for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S)) {
+    for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S, parts)) {
         const start = sessionStart(run);
         // Known to the hour only: whose the whole hour is.
         const who = run.person || personAt(rule, start);
@@ -155,23 +159,23 @@ export function assignByTime(sessions, rule, merge = true) {
     for (const [who, list] of mine) {
         // One person pausing for long is still one session; of two runs
         // nobody can be named for, the second may be somebody else.
-        out.push(...(merge ? foldTouchUps(list, undefined, who ? undefined : PERSON_RUN_S) : list));
+        out.push(...(merge ? foldTouchUps(list, undefined, who ? undefined : PERSON_RUN_S, parts) : list));
     }
     return out.sort((a, b) => a.endedAt - b.endedAt);
 }
 
 /**
  * The sessions with whose they are: `who` (a person, or null with `why`), and
- * `tentative` where the morning or evening is not over and somebody may still
+ * `tentative` where that part of the day is not over and somebody may still
  * brush, which can change it. Touch-ups are folded first, or they would count
  * as a person; without `merge` they are listed on their own again, with the
  * run they belong to. A run given to somebody by hand settles the others too:
  * they are left to the people still without one, if that is as many.
  */
-export function assignByOrder(sessions, rule, now, merge = true) {
+export function assignByOrder(sessions, rule, now, merge = true, parts = TWO_PARTS) {
     const places = new Map();
-    for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S)) {
-        const { day, part } = slotOf(sessionStart(run));
+    for (const run of foldTouchUps(sessions, undefined, PERSON_RUN_S, parts)) {
+        const { day, part } = slotOf(sessionStart(run), parts);
         const key = `${day}|${part}`;
         if (!places.has(key)) places.set(key, { day, part, runs: [] });
         places.get(key).runs.push(run);
@@ -188,7 +192,7 @@ export function assignByOrder(sessions, rule, now, merge = true) {
         const left = !rule || vague ? []
             : (n >= people ? rule.order : rule.fewer[n] ?? []).filter((p) => !given.has(p));
         const who = left.length === runs.filter((run) => !run.person).length ? left.values() : null;
-        const open = n < people && now < slotBounds(day, part).end;
+        const open = n < people && now < slotBounds(day, part, parts).end;
         const why = !rule ? 'order_unset' : n > people ? 'order_more' : vague ? 'order_vague' : 'order_fewer';
         runs.forEach((run) => {
             const about = run.person ? { who: run.person }
