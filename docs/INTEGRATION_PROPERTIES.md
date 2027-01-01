@@ -66,7 +66,7 @@ Last checked: 2027-01-01, toothbrush-card 0.51.1
 | Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Wear or time left | – | X | X | X | – | – | X ⁹ |
-| Setting the counter back | – | – | – | – | – | – | X |
+| Setting the counter back | – | – | X ¹⁰ | – | – | – | X |
 | Age, usage, limit | – | – | O | – | – | – | O |
 | Type, serial number, person | – | – | X | – | – | – | – |
 | Counterfeit warning | – | – | O | – | – | – | – |
@@ -118,6 +118,9 @@ entities are available.
 ⁹ The days left of the three months Oclean recommends, from the days since the
 last reset. The limit the integration offers is in minutes of brushing, and how
 many of them are used up is not given.
+
+¹⁰ Only on a Sonicare for Kids, which cannot read its head: the integration
+reckons the wear from the sessions since the change, told by a button or a date.
 
 Left out of the tables: raw diagnostic values, details of the ESP bridge and the
 Laifen hair dryer.

@@ -482,7 +482,7 @@ export function findDeviceEntities(hass, deviceId) {
         routine_length: null, routine_length_number: null, integration: null,
         brushhead_wear: null, brushhead_type: null,
         refill_days: null, refill_brushing_time: null,
-        head_age: null, head_sessions: null, head_reset: null,
+        head_age: null, head_sessions: null, head_reset: null, head_changed: null,
         brushhead_sessions: null, activity: null,
         mode_select: null, esp_bridge_alive: null, gateway_online: null,
         ble_connected: null, score: null, pacer_30s: null,
@@ -827,6 +827,12 @@ export function findDeviceEntities(hass, deviceId) {
                     entityKeys.brushhead_person = entity.entity_id;
                 } else if (entity.translation_key === 'brushhead_type') {
                     entityKeys.brushhead_type = entity.entity_id;
+                } else if (entity.translation_key === 'brushhead_new') {
+                    // A Sonicare for Kids cannot read its head: the
+                    // integration counts from the change told by hand.
+                    entityKeys.head_reset = entity.entity_id;
+                } else if (entity.translation_key === 'brushhead_changed') {
+                    entityKeys.head_changed = entity.entity_id;
                 } else if (entity.translation_key === 'brushhead_sessions_left') {
                     entityKeys.brushhead_sessions = entity.entity_id;
                 } else if (entity.translation_key === 'esp_bridge_alive') {
@@ -4069,13 +4075,15 @@ export class ToothbrushCard extends LitElement {
         const headIsCountdown = brushheadPct === null && refillDays !== null;
         const headEntity = headIsCountdown ? entityIds.head_age || entityIds.refill_days : entityIds.brushhead_wear;
         // Where the handle counts from a reset, the reading opens it.
-        const canResetHead = headIsCountdown && !!entityIds.head_reset
+        const canResetHead = (headIsCountdown || !!entityIds.head_changed) && !!entityIds.head_reset
             && !!hass.states[entityIds.head_reset] && hass.states[entityIds.head_reset].state !== 'unavailable';
         const openHead = () => (canResetHead ? this._toggleReset() : showHead(headEntity));
         const headCaret = canResetHead ? html`<span class="mode-caret"> ${this._reset ? '▴' : '▾'}</span>` : '';
         const headLabel = t(hass, headIsCountdown ? 'chip_head_days' : 'chip_head');
-        const headShown = headIsCountdown ? daysValue : headValue;
-        const headColor = headIsCountdown ? daysColor : bhColor;
+        // Nothing counted yet: a dash, which opens the panel to begin.
+        const headUnset = !headIsCountdown && brushheadPct === null && canResetHead;
+        const headShown = headIsCountdown ? daysValue : headUnset ? '–' : headValue;
+        const headColor = headIsCountdown ? daysColor : headUnset ? 'muted' : bhColor;
         // The countdown fills to its tier: three quarters, two, one. The
         // handle reports only what is left, never the total, so a proportion
         // would need a scale invented for it - and the tiers are the scale
@@ -4085,8 +4093,8 @@ export class ToothbrushCard extends LitElement {
         const countdownSteps = { green: 3, amber: 2, red: 1 };
         const headGlyph = () => (headIsCountdown
             ? headSvg(TIER_COLOR[daysColor], countdownSteps[daysColor])
-            : headSvg(bhFill));
-        const headAvailable = headIsCountdown || brushheadPct !== null;
+            : headUnset ? headSvg(null, 0) : headSvg(bhFill));
+        const headAvailable = headIsCountdown || brushheadPct !== null || headUnset;
 
         // A property rendered as a full chip. Returns '' when the reading is
         // absent on this device, so the slot collapses instead of showing '–'.
@@ -5346,7 +5354,7 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
-    /** Sets the handle's counter back. The call returns once the handle has confirmed. */
+    /** Sets the counter back. For one the handle keeps, the call returns once it has confirmed. */
     async _resetHead() {
         const mine = this._reset = { step: 'busy' };
         this.requestUpdate();
@@ -5367,14 +5375,20 @@ export class ToothbrushCard extends LitElement {
         if (!this._reset) return '';
         const { step } = this._reset;
         const sessions = Number(hass.states[entityIds.head_sessions]?.state);
-        const left = t(hass, 'head_days_left').replace('{n}', Math.round(headDaysLeft(age)));
+        // Counted by the integration from the sessions, not by the handle.
+        const counted = !!entityIds.head_changed;
+        const rest = Number.parseInt(hass.states[entityIds.brushhead_sessions]?.state, 10);
+        const changed = Date.parse(`${hass.states[entityIds.head_changed]?.state}T12:00:00`);
+        const left = !counted ? t(hass, 'head_days_left').replace('{n}', Math.round(headDaysLeft(age)))
+            : Number.isFinite(rest) ? `${t(hass, 'head_display_sessions')}: ${rest}` : t(hass, 'head_reset_none');
+        const since = counted ? changed : Date.now() - age * 86400000;
         const act = (key, run, primary = false) => html`<button class="heads-act ${primary ? 'primary' : ''}"
             ?disabled=${step === 'busy'} @click=${run}>${t(hass, key)}</button>`;
         const confirming = step === 'ask' || step === 'busy';
-        const text = confirming ? t(hass, 'head_reset_note').replace('{n}', HEAD_LIFE_DAYS)
-            : step === 'failed' ? t(hass, 'head_reset_failed')
+        const text = confirming ? t(hass, counted ? 'head_reset_note_wear' : 'head_reset_note').replace('{n}', HEAD_LIFE_DAYS)
+            : step === 'failed' ? t(hass, counted ? 'heads_failed' : 'head_reset_failed')
             : step === 'done' ? `${t(hass, 'head_reset_done')} ${left}`
-            : [left, t(hass, 'head_since').replace('{date}', formatDayMonth(hass, Date.now() - age * 86400000)),
+            : [left, Number.isFinite(since) ? t(hass, 'head_since').replace('{date}', formatDayMonth(hass, since)) : '',
                 sessions > 0 ? t(hass, sessions === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', sessions) : '',
             ].filter(Boolean).join(' · ');
         return html`<div class="heads-panel" role="group" aria-label="${t(hass, 'head_title')}">

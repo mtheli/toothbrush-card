@@ -342,6 +342,8 @@
   "head_new": "Neuer Kopf",
   "head_reset_ask": "Neuen Bürstenkopf aufgesetzt?",
   "head_reset_note": "Die Bürste zählt dann wieder von {n} Tagen. Das lässt sich nicht rückgängig machen.",
+  "head_reset_note_wear": "Der Verschleiß beginnt dann bei null. Das Datum lässt sich am Gerät „Bürstenkopf“ ändern.",
+  "head_reset_none": "Noch kein Kopfwechsel eingetragen.",
   "head_reset_yes": "Ja, zurücksetzen",
   "head_reset_cancel": "Abbrechen",
   "head_reset_busy": "Wird zurückgesetzt…",

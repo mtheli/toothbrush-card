@@ -342,6 +342,8 @@
   "head_new": "Cabezal nuevo",
   "head_reset_ask": "¿Has puesto un cabezal nuevo?",
   "head_reset_note": "El cepillo volverá a contar desde {n} días. No se puede deshacer.",
+  "head_reset_note_wear": "El desgaste empieza entonces de cero. La fecha se puede cambiar en el dispositivo del cabezal.",
+  "head_reset_none": "Aún no se ha anotado ningún cambio de cabezal.",
   "head_reset_yes": "Sí, restablecer",
   "head_reset_cancel": "Cancelar",
   "head_reset_busy": "Restableciendo…",

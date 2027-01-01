@@ -342,6 +342,8 @@
   "head_new": "新しいヘッド",
   "head_reset_ask": "新しいブラシヘッドに交換しましたか？",
   "head_reset_note": "歯ブラシは再び{n}日から数え始めます。元に戻すことはできません。",
+  "head_reset_note_wear": "消耗はゼロから数え直します。日付はブラシヘッドのデバイスで変更できます。",
+  "head_reset_none": "ブラシヘッドの交換はまだ記録されていません。",
   "head_reset_yes": "はい、リセット",
   "head_reset_cancel": "キャンセル",
   "head_reset_busy": "リセット中…",

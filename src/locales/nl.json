@@ -342,6 +342,8 @@
   "head_new": "Nieuwe opzetborstel",
   "head_reset_ask": "Nieuwe opzetborstel geplaatst?",
   "head_reset_note": "De borstel telt dan weer vanaf {n} dagen. Dit kan niet ongedaan worden gemaakt.",
+  "head_reset_note_wear": "De slijtage begint dan bij nul. De datum is te wijzigen op het apparaat van de opzetborstel.",
+  "head_reset_none": "Nog geen wissel van de opzetborstel genoteerd.",
   "head_reset_yes": "Ja, resetten",
   "head_reset_cancel": "Annuleren",
   "head_reset_busy": "Wordt gereset…",

@@ -342,6 +342,8 @@
   "head_new": "Nova glava",
   "head_reset_ask": "Ste namestili novo glavo?",
   "head_reset_note": "Ščetka bo znova štela od {n} dni. Tega ni mogoče razveljaviti.",
+  "head_reset_note_wear": "Obraba se nato začne z ničle. Datum lahko spremenite pri napravi glave ščetke.",
+  "head_reset_none": "Menjava glave ščetke še ni zabeležena.",
   "head_reset_yes": "Da, ponastavi",
   "head_reset_cancel": "Prekliči",
   "head_reset_busy": "Ponastavljanje…",
