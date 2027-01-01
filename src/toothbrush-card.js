@@ -4083,13 +4083,19 @@ export class ToothbrushCard extends LitElement {
             && !!hass.states[entityIds.head_reset] && hass.states[entityIds.head_reset].state !== 'unavailable';
         // A question left open is not answered later, and brushing ends it.
         if (this._reset && !this._resetting && (active || (!canResetHead && this._reset.step === 'ask'))) this._reset = null;
+        // A brush that waits for the day of its head asks by itself, until it
+        // is told or the question is put away. Nobody looks for a new reading.
+        const headAsks = canResetHead && !historyCard && hass.states[entityIds.head_changed]?.state === 'unknown'
+            && [...layout.chips, ...Object.values(layout.corners)].includes('brush_head');
+        if (headAsks && !active && !this._reset && !this._headAskedBefore()) this._reset = { step: 'info', asked: true };
+        if (!headAsks && this._reset?.asked) this._reset = null;
         const openHead = () => (canResetHead ? this._toggleReset() : showHead(headEntity));
         const headCaret = canResetHead ? html`<span class="mode-caret"> ${this._reset ? '▴' : '▾'}</span>` : '';
         const headLabel = t(hass, headIsCountdown ? 'chip_head_days' : 'chip_head');
         // Nothing counted yet: a dash, which opens the panel to begin.
         const headUnset = !headIsCountdown && brushheadPct === null && canResetHead;
-        const headShown = headIsCountdown ? daysValue : headUnset ? '–' : headValue;
-        const headColor = headIsCountdown ? daysColor : headUnset ? 'muted' : bhColor;
+        const headShown = headIsCountdown ? daysValue : headAsks ? '+' : headUnset ? '–' : headValue;
+        const headColor = headIsCountdown ? daysColor : headAsks ? 'blue' : headUnset ? 'muted' : bhColor;
         // The countdown fills to its tier: three quarters, two, one. The
         // handle reports only what is left, never the total, so a proportion
         // would need a scale invented for it - and the tiers are the scale
@@ -5349,8 +5355,21 @@ export class ToothbrushCard extends LitElement {
         this.requestUpdate();
     }
 
+    /** Whether the question for the day of the head was put away on this screen. */
+    _headAskedBefore(now = false) {
+        const key = `toothbrush-card-head-asked-${this.config.device_id}`;
+        this._headAsked ||= {};
+        try {
+            if (now) localStorage.setItem(key, '1');
+            else if (localStorage.getItem(key)) return true;
+        } catch { /* kept for this page only */ }
+        if (now) this._headAsked[key] = true;
+        return !!this._headAsked[key];
+    }
+
     /** The panel of a brush head counted from a reset. */
     _toggleReset(open = !this._reset) {
+        if (!open && this._reset?.asked) this._headAskedBefore(true);
         // Opened again while the press is under way: still that press.
         this._reset = open ? this._resetting || { step: 'info' } : null;
         this.requestUpdate();

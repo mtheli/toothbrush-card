@@ -2,7 +2,7 @@
 // philips_sonicare_ble counts the sessions since the change told by hand, and
 // offers a button and a date on the brush head device.
 
-import test, { describe } from 'node:test';
+import test, { afterEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { findDeviceEntities } from '../src/toothbrush-card.js';
 import { loadCard } from './helpers/replay.mjs';
@@ -67,15 +67,47 @@ describe('the brush head of a Sonicare for Kids', () => {
         assert.doesNotMatch(text, /NaN|Days left/);
     });
 
-    test('nothing entered yet: a dash, and the panel says what for', async () => {
+    test('nothing entered yet: the panel is open and says what for', async () => {
         const hass = kidsHass({ wear: 'unknown', left: 'unknown', changed: 'unknown' });
         const el = await card(hass);
-        assert.match(markup(el.render()), /–[^▾]*▾/);
-        el._toggleReset();
         const text = markup(el.render());
+        assert.match(text, /\+[^▾]*▴/);
         assert.match(text, /cannot tell when its head is changed/);
         assert.match(text, /Enter date[^]*Just changed/);
         assert.doesNotMatch(text, /NaN|Invalid|in use since|New brush head/);
+    });
+
+    describe('the question for the day', () => {
+        const KEY = 'toothbrush-card-head-asked-dev1';
+        const unset = { wear: 'unknown', left: 'unknown', changed: 'unknown' };
+        const ASK = /cannot tell when its head is changed/;
+        afterEach(() => localStorage.removeItem(KEY));
+
+        test('put away it stays away, and a plus is left', async () => {
+            const el = await card(kidsHass(unset));
+            el.render();
+            el._toggleReset(false);
+            assert.doesNotMatch(markup(el.render()), ASK);
+            const text = markup((await card(kidsHass(unset))).render());
+            assert.doesNotMatch(text, ASK);
+            assert.match(text, /\+[^▾]*▾/);
+        });
+        test('goes once the day is entered', async () => {
+            const el = await card(kidsHass(unset));
+            el.render();
+            el.hass = kidsHass();
+            assert.doesNotMatch(markup(el.render()), /heads-panel/);
+        });
+        test('is not asked while brushing, starting up, with a day, or where the head is not shown', async () => {
+            const brushing = kidsHass(unset);
+            brushing.states['sensor.kids_state'].state = 'run';
+            const layout = { chips: ['battery', 'mode'], corners: {} };
+            for (const el of [await card(brushing), await card(kidsHass({ ...unset, changed: 'unavailable' })),
+                await card(kidsHass()), await card(kidsHass(unset), { layout }),
+                await card(kidsHass(unset), { view: 'week' })]) {
+                assert.doesNotMatch(markup(el.render()), ASK);
+            }
+        });
     });
 
     test('the day in the panel can be tapped', async () => {
