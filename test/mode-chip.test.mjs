@@ -94,6 +94,11 @@ describe('the selectable mode chip', () => {
         assert.equal(el._showModeDropdown, false);
     });
 
+    test('shares a narrow four-chip row evenly', async () => {
+        const Card = await loadCard();
+        assert.match(Card.styles.cssText, /\.chips-row\.four-chips\s*>\s*\.chip\s*\{[^}]*min-width:\s*0/);
+    });
+
     test('marks a four-chip row for its intermediate phone layout', async () => {
         const { result } = await renderMode({
             chips: ['battery', 'pressure', 'mode', 'intensity'],

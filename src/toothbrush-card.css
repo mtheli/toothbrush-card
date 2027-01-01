@@ -979,6 +979,8 @@ ha-card {
 }
 
 @container (max-width: 350px) {
+    /* The minimum width of the text-heavy chips would leave the others none. */
+    .chips-row.four-chips > .chip { flex: 1 1 0; min-width: 0; }
     .chip {
         grid-template-columns: 1fr;
         justify-items: center;
