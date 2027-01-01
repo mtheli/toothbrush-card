@@ -129,13 +129,18 @@ describe('which decimal sign the profile asks for', () => {
 
     test('an explicit format overrides the language', () => {
         assert.equal(one({ language: 'de', number_format: 'comma_decimal' }), '2.3');
-        assert.equal(one({ language: 'en', number_format: 'decimal_point' }), '2,3');
+        assert.equal(one({ language: 'en', number_format: 'decimal_comma' }), '2,3');
         assert.equal(one({ language: 'en', number_format: 'space_comma' }), '2,3');
+        assert.equal(one({ language: 'de', number_format: 'quote_decimal' }), '2.3');
     });
 
-    test('"system" and "none" answer without throwing', () => {
+    test('"system" answers without throwing', () => {
         assert.match(one({ language: 'de', number_format: 'system' }), /^2[.,]3$/);
-        assert.equal(one({ language: 'de', number_format: 'none' }), '2,3');
+    });
+
+    test('"none" is a decimal point without grouping, as in the frontend', () => {
+        assert.equal(one({ language: 'de', number_format: 'none' }), '2.3');
+        assert.equal(formatDecimal({ locale: { language: 'de', number_format: 'none' } }, 1234.5, 1), '1234.5');
     });
 
     test('a hass without a locale still gets a number', () => {
