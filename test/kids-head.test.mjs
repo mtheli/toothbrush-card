@@ -67,13 +67,29 @@ describe('the brush head of a Sonicare for Kids', () => {
         assert.doesNotMatch(text, /NaN|Days left/);
     });
 
-    test('nothing noted yet: a dash, and the panel says so', async () => {
-        const el = await card(kidsHass({ wear: 'unknown', left: 'unknown', changed: 'unknown' }));
+    test('nothing entered yet: a dash, and the panel says what for', async () => {
+        const hass = kidsHass({ wear: 'unknown', left: 'unknown', changed: 'unknown' });
+        const el = await card(hass);
         assert.match(markup(el.render()), /–[^▾]*▾/);
         el._toggleReset();
         const text = markup(el.render());
-        assert.match(text, /No change of head noted yet/);
-        assert.doesNotMatch(text, /NaN|Invalid|in use since/);
+        assert.match(text, /cannot tell when its head is changed/);
+        assert.match(text, /Enter date[^]*Just changed/);
+        assert.doesNotMatch(text, /NaN|Invalid|in use since|New brush head/);
+    });
+
+    test('the day in the panel can be tapped', async () => {
+        const el = await card(kidsHass());
+        el._toggleReset();
+        assert.match(markup(el.render()), /class="head-date"[^]*>in use since Dec 10<\/button>/);
+    });
+
+    test('a day without sessions counted yet stays without a number', async () => {
+        const el = await card(kidsHass({ wear: 'unknown', left: 'unknown' }));
+        el._toggleReset();
+        const text = markup(el.render());
+        assert.match(text, /in use since Dec 10/);
+        assert.doesNotMatch(text, /NaN|cannot tell/);
     });
 
     test('asks first, then presses the button once', async () => {

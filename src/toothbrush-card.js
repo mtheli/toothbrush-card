@@ -5379,8 +5379,12 @@ export class ToothbrushCard extends LitElement {
         const counted = !!entityIds.head_changed;
         const rest = Number.parseInt(hass.states[entityIds.brushhead_sessions]?.state, 10);
         const changed = Date.parse(`${hass.states[entityIds.head_changed]?.state}T12:00:00`);
+        // Nothing entered yet: says what for, and asks for the day first. The
+        // button alone would call a head used for weeks a new one.
+        const unset = counted && !Number.isFinite(changed);
         const left = !counted ? t(hass, 'head_days_left').replace('{n}', Math.round(headDaysLeft(age)))
-            : Number.isFinite(rest) ? `${t(hass, 'head_display_sessions')}: ${rest}` : t(hass, 'head_reset_none');
+            : unset ? t(hass, 'head_reset_none')
+            : Number.isFinite(rest) ? `${t(hass, 'head_display_sessions')}: ${rest}` : '';
         const since = counted ? changed : Date.now() - age * 86400000;
         const act = (key, run, primary = false) => html`<button class="heads-act ${primary ? 'primary' : ''}"
             ?disabled=${step === 'busy'} @click=${run}>${t(hass, key)}</button>`;
@@ -5388,15 +5392,21 @@ export class ToothbrushCard extends LitElement {
         const text = confirming ? t(hass, counted ? 'head_reset_note_wear' : 'head_reset_note').replace('{n}', HEAD_LIFE_DAYS)
             : step === 'failed' ? t(hass, counted ? 'heads_failed' : 'head_reset_failed')
             : step === 'done' ? `${t(hass, 'head_reset_done')} ${left}`
-            : [left, Number.isFinite(since) ? t(hass, 'head_since').replace('{date}', formatDayMonth(hass, since)) : '',
-                sessions > 0 ? t(hass, sessions === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', sessions) : '',
+            : [left, sessions > 0 ? t(hass, sessions === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', sessions) : '',
             ].filter(Boolean).join(' · ');
+        const enterDate = () => this._showMoreInfo(entityIds.head_changed);
+        const sinceText = step === 'info' && Number.isFinite(since)
+            ? t(hass, 'head_since').replace('{date}', formatDayMonth(hass, since)) : '';
         return html`<div class="heads-panel" role="group" aria-label="${t(hass, 'head_title')}">
             <div class="heads-head"><span>${t(hass, confirming ? 'head_reset_ask' : 'head_title')}</span>
                 <button class="legend-close" aria-label="${t(hass, 'heads_close')}" @click=${() => this._toggleReset(false)}>×</button></div>
-            <div class="heads-note ${step === 'failed' ? 'error' : ''}" role="status">${text}</div>
+            <div class="heads-note ${step === 'failed' ? 'error' : ''}" role="status">${text}${sinceText ? html`${text ? ' · ' : ''}${counted
+                ? html`<button class="head-date" aria-label="${sinceText}, ${t(hass, 'head_enter_date')}" @click=${enterDate}>${sinceText}</button>`
+                : sinceText}` : ''}</div>
             ${step === 'done' ? '' : html`<div class="reset-acts">${
-                step === 'info' ? act('head_new', () => this._resetStep('ask'), true)
+                step === 'info' && unset ? html`${act('head_enter_date', enterDate, true)}
+                    ${act('head_just_changed', () => this._resetHead())}`
+                : step === 'info' ? act('head_new', () => this._resetStep('ask'), true)
                 : step === 'failed' ? act('head_reset_retry', () => this._resetHead(), true)
                 : html`${act(step === 'busy' ? 'head_reset_busy' : 'head_reset_yes', () => this._resetHead(), true)}
                     ${act('head_reset_cancel', () => this._resetStep('info'))}`}</div>`}
