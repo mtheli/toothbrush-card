@@ -1413,15 +1413,17 @@ function $b973a26f761c9c78$export$912b1850c5c72a40(prev, { active: active, durat
             // card did watch end would otherwise be relabelled a moment
             // later by the reading that outlived it.
             state.completedSource = 'reading';
+            state.completedPressure = null;
+            state.completedTarget = 0;
         }
         state.completed = true;
         state.completedFromStash = false;
-        state.completedPressure = null;
-        state.completedTarget = 0;
         // Not cleared here: the mark belongs to the session that just ended,
         // and this is the moment a record of it is about to be waited for.
         // It is set when a session starts and dropped with the recap.
-        state.completedIsFull = duration >= (routineLength || $b973a26f761c9c78$export$918b2e620e4fca36) * $b973a26f761c9c78$export$b33b06990e544847;
+        // The routine the recap knows goes before the live one, which may
+        // have been switched since.
+        state.completedIsFull = duration >= (state.completedTarget || routineLength || $b973a26f761c9c78$export$918b2e620e4fca36) * $b973a26f761c9c78$export$b33b06990e544847;
     } else if (holdCompleted && !state.holdDismissed && !state.completed && hasDurationEntity) // Issue #11: Oral-B wipes the reported values seconds after powering
     // off, and an aborted run can leave a frozen below-target one, so the
     // current state often proves nothing. The last session is rebuilt from
