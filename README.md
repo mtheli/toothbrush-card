@@ -27,8 +27,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 - [One Card per Person](#one-card-per-person)
 - [Supported Languages](#supported-languages)
 - [Features](#features)
-- [Community](#community)
-- [Installation](#installation)
+- [Community](#community)<!-- ha-marketplace:exclude-start -->
+- [Installation](#installation)<!-- ha-marketplace:exclude-end -->
 - [Configuration](#configuration)
   - [Device](#device)
   - [Header](#header)
@@ -340,6 +340,7 @@ The card automatically detects the language configured in your Home Assistant in
 
 [tessera-toothbrush](https://github.com/Heronimonimo/tessera-toothbrush) by [@Heronimonimo](https://github.com/Heronimonimo) brings the card's brushing ring to [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) touch screens on ESP32 panels, for example a small display in the bathroom. It supports the same integrations as this card.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -376,6 +377,7 @@ services.home-assistant.customLovelaceModules = [
 ```
 
 </details>
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
