@@ -1528,8 +1528,11 @@ function $f6f75536ca790a95$export$fc142cbe2d77da88(rows, minDuration, windowStar
     for (const [i, { v: v, ts: ts }] of readings.entries()){
         // The recorder opens a window with the state in force at its start,
         // stamped with the start: a reading left standing from the last
-        // session, not a new one. It only sets where the run begins.
+        // session, not a new one. It only sets where the run begins, and the
+        // same value written again later is no new peak.
         if (windowStart !== null && ts <= windowStart) {
+            peak = v;
+            peakTs = ts;
             prev = v;
             prevTs = ts;
             continue;
