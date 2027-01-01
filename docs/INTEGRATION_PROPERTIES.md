@@ -14,13 +14,13 @@ properties exist on certain models only.
 
 ## Versions compared
 
-Last checked: 2027-01-01, toothbrush-card 0.51.1
+Last checked: 2027-01-01, toothbrush-card 0.52.0
 
 | Integration | Version |
 |---|---|
 | [`oralb`](https://github.com/home-assistant/core/tree/dev/homeassistant/components/oralb) | Home Assistant Core, `dev` on that day |
 | [`oralb_live`](https://github.com/thomasgregg/oralb-ha) | 0.11.0 |
-| [`philips_sonicare_ble`](https://github.com/mtheli/philips_sonicare_ble) | 0.47.0 |
+| [`philips_sonicare_ble`](https://github.com/mtheli/philips_sonicare_ble) | 0.48.0 |
 | [`xiaomi_ble`](https://github.com/home-assistant/core/tree/dev/homeassistant/components/xiaomi_ble) | Home Assistant Core, `dev` on that day |
 | [`laifen_ble`](https://github.com/UrbanTechIO/Laifen) | 3.0.6 |
 | [`quip_ble`](https://github.com/ciaran-png/ha-quip-ble) | 0.4.1 |

@@ -54,6 +54,16 @@ describe('oclean_ble brush head', () => {
         assert.doesNotMatch(markup((await card(hass)).render()), /Head · days/);
     });
 
+    test('the button of a second brush, and a renamed one, are found too', () => {
+        for (const id of [`${RESET}_2`, 'button.neuer_kopf']) {
+            const hass = ocleanHass();
+            hass.entities[id] = { ...hass.entities[RESET], entity_id: id };
+            hass.states[id] = { ...hass.states[RESET], entity_id: id, attributes: { icon: 'mdi:toothbrush-paste' } };
+            delete hass.entities[RESET]; delete hass.states[RESET];
+            assert.equal(findDeviceEntities(hass, 'dev1').head_reset, id);
+        }
+    });
+
     test('the arrow is there only with a button to press', async () => {
         assert.match(markup((await card(ocleanHass({ headAge: 62 }))).render()), /28 d[^▾]*▾/);
         const hass = ocleanHass({ headAge: 62 });
@@ -84,6 +94,10 @@ describe('the age right after a reset', () => {
     });
     test('without any press it is the reading', () => {
         assert.equal(headAge(states({ used: 0 }), ids, now), 62);
+    });
+    test('goes on by the day while the brush is out of reach', () => {
+        const s = { ...states({ used: 118 }), p: { state: new Date(now - 10 * 24 * HOUR - HOUR).toISOString() } };
+        assert.equal(headAge(s, { ...ids, last_sync: 'p' }, now), 72);
     });
 });
 
@@ -121,6 +135,48 @@ describe('resetting from the card', () => {
         const text = markup(el.render());
         assert.match(text, /did not answer/);
         assert.match(text, /28 d/);
+    });
+
+    test('opened again while waiting, it is still the same press', async () => {
+        const hass = ocleanHass();
+        let calls = 0, confirm;
+        hass.callService = () => { calls++; return new Promise((res) => { confirm = res; }); };
+        const el = await card(hass);
+        const done = el._resetHead();
+        el._toggleReset(false);
+        el._toggleReset();
+        assert.match(markup(el.render()), /Resetting/);
+        await el._resetHead();
+        assert.equal(calls, 1);
+        confirm();
+        await done;
+        assert.match(markup(el.render()), /Reset\./);
+    });
+
+    test('without permission, the brush is not blamed', async () => {
+        const hass = ocleanHass();
+        hass.callService = async () => { throw Object.assign(new Error('x'), { code: 'unauthorized' }); };
+        const el = await card(hass);
+        await el._resetHead();
+        assert.doesNotMatch(markup(el.render()), /did not answer/);
+        assert.match(markup(el.render()), /did not work/);
+    });
+
+    test('a question left open does not come back with the button', async () => {
+        const hass = ocleanHass({ headAge: 62 });
+        const el = await card(hass);
+        el._resetStep('ask');
+        const was = hass.states[RESET].state;
+        hass.states[RESET].state = 'unavailable';
+        el.render();
+        hass.states[RESET].state = was;
+        assert.doesNotMatch(markup(el.render()), /New brush head fitted/);
+    });
+
+    test('a day of another year says so', async () => {
+        const el = await card(ocleanHass({ headAge: 800 }));
+        el._toggleReset();
+        assert.match(markup(el.render()), /in use since [^<]*20\d\d/);
     });
 
     test('closed while waiting, it stays closed', async () => {

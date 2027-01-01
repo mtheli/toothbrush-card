@@ -90,7 +90,7 @@ What the card can show depends on what each integration provides:
 ¹⁰ needs `philips_sonicare_ble` 0.43.0 or later with **Record the brush head of each session** switched on, and a brush head of their own for each person, with a chip the handle can read; a Sonicare for Kids reads no head and goes by time or order instead ([setup](docs/SEVERAL_PEOPLE.md#by-the-brush-head))\
 ¹¹ an estimate from the time of day or the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-time-or-by-order))\
 ¹² what is left of the three months [Oclean recommends](https://www.oclean.com/pages/warranty-support) for a brush head, counted from the last reset: a recommendation, not a measurement. The brush does not notice a new head by itself. Tap the reading (**▾**) and choose **New brush head**; the brush has to be in reach and answer. By default the reading sits beside the teeth, which the tooth symbol in the line of the last session opens; as a chip it is there in every view ([Layout](#layout))\
-¹³ a Sonicare for Kids cannot read its head. The integration reckons the wear from the sessions since the head was changed, which needs a `philips_sonicare_ble` release after 0.47.0. Tap the reading (**▾**) and choose **New brush head**; the brush can be asleep. An earlier day is entered on the brush head device
+¹³ a Sonicare for Kids cannot read its head. The integration reckons the wear from the sessions since the head was changed, which needs `philips_sonicare_ble` 0.48.0 or later. Tap the reading (**▾**): at first it asks for the day the head was changed (**Enter date**, or **Just changed**), later it offers **New brush head**, and the day can be tapped to correct it. The brush can be asleep
 
 📖 **[Property table](docs/INTEGRATION_PROPERTIES.md)**: everything each integration provides, and what the card does not use yet.
 
@@ -205,6 +205,12 @@ It also counts the days since its brush head was changed. The card shows what is
 | Days left of the brush head | A new brush head | Score of an older session |
 | :---: | :---: | :---: |
 | <a href="screenshots/OcleanHead.png"><img src="screenshots/OcleanHead.png" alt="The panel of the brush head with the days left" width="270"></a> | <a href="screenshots/OcleanHeadAsk.png"><img src="screenshots/OcleanHeadAsk.png" alt="The question before the counter is set back" width="270"></a> | <a href="screenshots/OcleanScore.png"><img src="screenshots/OcleanScore.png" alt="An older session of the week with its own score" width="270"></a> |
+
+A Sonicare for Kids cannot read its brush head, so the card asks since when it is in use and shows its wear from then on:
+
+| No date yet | With a date |
+| :---: | :---: |
+| <a href="screenshots/KidsHeadDate.png"><img src="screenshots/KidsHeadDate.png" alt="The card asks since when the brush head is in use" width="270"></a> | <a href="screenshots/KidsHead.png"><img src="screenshots/KidsHead.png" alt="Sessions left and the button for a new brush head" width="270"></a> |
 
 While nobody brushes — a tap on a weekday of the [week](#while-nobody-brushes) shows all of its sessions, and `idle_view: today` draws today's sessions as rings:
 

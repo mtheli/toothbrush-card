@@ -26,7 +26,9 @@ export function headAge(states, entityIds, now = Date.now()) {
     if (pressed > readAt && reading(states[entityIds.head_sessions]) === 0) {
         return Math.max(0, Math.floor((now - pressed) / DAY_MS));
     }
-    return age;
+    // The integration keeps the last age while the handle is out of reach.
+    const polled = Date.parse(states[entityIds.last_sync]?.state) || readAt;
+    return age + (polled < now ? Math.floor((now - polled) / DAY_MS) : 0);
 }
 
 /** Days left of the recommended three months, never below zero. */

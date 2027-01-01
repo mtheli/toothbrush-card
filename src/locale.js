@@ -81,6 +81,18 @@ export function formatWeekday(hass, timestampMs) {
     }
 }
 
+/** Like formatDayMonth, with the year once the day could be taken for a later one. */
+export function formatDayMonthYear(hass, timestampMs, now = Date.now()) {
+    const date = new Date(timestampMs);
+    if (now - timestampMs < 300 * 86400000) return formatDayMonth(hass, timestampMs);
+    const style = { day: 'numeric', month: 'short', year: 'numeric' };
+    try {
+        return date.toLocaleDateString(tag(hass), style);
+    } catch {
+        return date.toLocaleDateString(undefined, style);
+    }
+}
+
 /** Day and month - "3 Dec", "3. Dez." - for the week view's paged title. */
 export function formatDayMonth(hass, timestampMs) {
     try {

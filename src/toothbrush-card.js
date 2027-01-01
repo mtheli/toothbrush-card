@@ -6,7 +6,7 @@ import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
 import { isHistoryCard, isOutside, isTile, isTodayCard, isWeekCard, tileNotice } from './tile-view.js';
-import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDecimal, formatDaysAgo } from './locale.js';
+import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDayMonthYear, formatDecimal, formatDaysAgo } from './locale.js';
 import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { filesHeads, headAsks, headFromSelect, headOwner, isHeadless, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
@@ -40,7 +40,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.51.1";
+export const CARD_VERSION = "0.52.0";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -673,8 +673,11 @@ export function findDeviceEntities(hass, deviceId) {
             } else if (tk === 'brush_head_usage') {
                 entityKeys.head_sessions = entityId;
             } else if (entityId.startsWith('button.')) {
-                // The buttons come without a translation_key (1.11.0).
-                if (tk === 'reset_brush_head' || entityId.endsWith('_reset_brush_head')) entityKeys.head_reset = entityId;
+                // The buttons come without a translation_key (1.11.0). Home
+                // Assistant numbers the id of a second brush, and a renamed
+                // one still has the icon.
+                if (tk === 'reset_brush_head' || /_reset_brush_head(_\d+)?$/.test(entityId)
+                    || hass.states[entityId]?.attributes?.icon === 'mdi:toothbrush-paste') entityKeys.head_reset = entityId;
             } else if (tk === 'last_poll') {
                 // When the integration last reached the handle, as a value:
                 // a restart rewrites every state but not this.
@@ -2600,6 +2603,7 @@ export class ToothbrushCard extends LitElement {
             this._beforeSession = null;
             this._headsOpen = false;
             this._reset = null;
+            this._resetting = null;
             this._headUndo = null;
             this._applySessionState({
                 ...initialSessionState(),
@@ -4077,6 +4081,8 @@ export class ToothbrushCard extends LitElement {
         // Where the handle counts from a reset, the reading opens it.
         const canResetHead = (headIsCountdown || !!entityIds.head_changed) && !!entityIds.head_reset
             && !!hass.states[entityIds.head_reset] && hass.states[entityIds.head_reset].state !== 'unavailable';
+        // A question left open is not answered later, and brushing ends it.
+        if (this._reset && !this._resetting && (active || (!canResetHead && this._reset.step === 'ask'))) this._reset = null;
         const openHead = () => (canResetHead ? this._toggleReset() : showHead(headEntity));
         const headCaret = canResetHead ? html`<span class="mode-caret"> ${this._reset ? '▴' : '▾'}</span>` : '';
         const headLabel = t(hass, headIsCountdown ? 'chip_head_days' : 'chip_head');
@@ -5345,7 +5351,8 @@ export class ToothbrushCard extends LitElement {
 
     /** The panel of a brush head counted from a reset. */
     _toggleReset(open = !this._reset) {
-        this._reset = open ? { step: 'info' } : null;
+        // Opened again while the press is under way: still that press.
+        this._reset = open ? this._resetting || { step: 'info' } : null;
         this.requestUpdate();
     }
 
@@ -5356,7 +5363,8 @@ export class ToothbrushCard extends LitElement {
 
     /** Sets the counter back. For one the handle keeps, the call returns once it has confirmed. */
     async _resetHead() {
-        const mine = this._reset = { step: 'busy' };
+        if (this._resetting) return;
+        const mine = this._reset = this._resetting = { step: 'busy' };
         this.requestUpdate();
         let step = 'done';
         try {
@@ -5365,8 +5373,11 @@ export class ToothbrushCard extends LitElement {
                 { entity_id: this._entityIds.head_reset }, undefined, false);
         } catch (e) {
             console.debug('toothbrush-card: brush head reset failed', e);
-            step = 'failed';
+            // Refused, or the connection to Home Assistant gone (a number):
+            // the brush has no part in it.
+            step = e?.code === 'unauthorized' || typeof e?.code === 'number' ? 'refused' : 'failed';
         }
+        if (this._resetting === mine) this._resetting = null;
         // Closed, or another device by now: the answer is for nobody.
         if (this._reset === mine) this._resetStep(step);
     }
@@ -5389,25 +5400,26 @@ export class ToothbrushCard extends LitElement {
         const act = (key, run, primary = false) => html`<button class="heads-act ${primary ? 'primary' : ''}"
             ?disabled=${step === 'busy'} @click=${run}>${t(hass, key)}</button>`;
         const confirming = step === 'ask' || step === 'busy';
+        const failed = step === 'failed' || step === 'refused';
         const text = confirming ? t(hass, counted ? 'head_reset_note_wear' : 'head_reset_note').replace('{n}', HEAD_LIFE_DAYS)
-            : step === 'failed' ? t(hass, counted ? 'heads_failed' : 'head_reset_failed')
+            : failed ? t(hass, counted || step === 'refused' ? 'heads_failed' : 'head_reset_failed')
             : step === 'done' ? `${t(hass, 'head_reset_done')} ${left}`
             : [left, sessions > 0 ? t(hass, sessions === 1 ? 'day_all_count_one' : 'day_all_count').replace('{n}', sessions) : '',
             ].filter(Boolean).join(' · ');
         const enterDate = () => this._showMoreInfo(entityIds.head_changed);
         const sinceText = step === 'info' && Number.isFinite(since)
-            ? t(hass, 'head_since').replace('{date}', formatDayMonth(hass, since)) : '';
+            ? t(hass, 'head_since').replace('{date}', formatDayMonthYear(hass, since)) : '';
         return html`<div class="heads-panel" role="group" aria-label="${t(hass, 'head_title')}">
             <div class="heads-head"><span>${t(hass, confirming ? 'head_reset_ask' : 'head_title')}</span>
                 <button class="legend-close" aria-label="${t(hass, 'heads_close')}" @click=${() => this._toggleReset(false)}>×</button></div>
-            <div class="heads-note ${step === 'failed' ? 'error' : ''}" role="status">${text}${sinceText ? html`${text ? ' · ' : ''}${counted
+            <div class="heads-note ${failed ? 'error' : ''}" role="status">${text}${sinceText ? html`${text ? ' · ' : ''}${counted
                 ? html`<button class="head-date" aria-label="${sinceText}, ${t(hass, 'head_enter_date')}" @click=${enterDate}>${sinceText}</button>`
                 : sinceText}` : ''}</div>
             ${step === 'done' ? '' : html`<div class="reset-acts">${
                 step === 'info' && unset ? html`${act('head_enter_date', enterDate, true)}
                     ${act('head_just_changed', () => this._resetHead())}`
                 : step === 'info' ? act('head_new', () => this._resetStep('ask'), true)
-                : step === 'failed' ? act('head_reset_retry', () => this._resetHead(), true)
+                : failed ? act('head_reset_retry', () => this._resetHead(), true)
                 : html`${act(step === 'busy' ? 'head_reset_busy' : 'head_reset_yes', () => this._resetHead(), true)}
                     ${act('head_reset_cancel', () => this._resetStep('info'))}`}</div>`}
         </div>`;
