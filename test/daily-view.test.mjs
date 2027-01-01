@@ -351,6 +351,14 @@ describe('the line before anybody brushed today', () => {
 });
 
 describe('the banner under the day views', () => {
+    test('only shows a hand where a tap does something', async () => {
+        const Card = await loadCard();
+        const pointers = Card.styles.cssText.match(/[^{}]+\{[^}]*cursor:\s*pointer/g).join();
+        assert.ok(!/\.done-badge\.show/.test(pointers));
+        assert.match(pointers, /\.done-body\.tap/);
+        assert.match(pointers, /\.done-open/);
+    });
+
     test('the same banner as after brushing, for the newest session', async (t) => {
         const { el } = await idleCard(t, { config: { idle_view: 'today' }, rows: mountain(at(17, 30), 124) });
         const html = await settle(el);
