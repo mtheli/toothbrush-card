@@ -346,6 +346,18 @@ describe('a fall that is not a correction (#31)', () => {
         assert.deepEqual(sessionsFromHistory(rows, 10).map((s) => s.duration), [20, 25]);
     });
 
+    test('the value a window opens with, written again, is no session', () => {
+        const rows = [ws(120, 1000), ws('unavailable', 5000), ws(120, 5060)];
+        assert.deepEqual(sessionsFromHistory(rows, 10, 1000 * 1000), []);
+        // Nor does it hide the one brushed after it.
+        const after = [...rows, ws(0, 6000), ws(60, 6060), ws(0, 6070)];
+        assert.deepEqual(sessionsFromHistory(after, 10, 1000 * 1000),
+            [{ duration: 60, endedAt: 6060 * 1000 }]);
+        // A run under way as the window opens still counts.
+        assert.deepEqual(sessionsFromHistory([ws(50, 1000), ws(120, 1070), ws(0, 1080)], 10, 1000 * 1000),
+            [{ duration: 120, endedAt: 1070 * 1000 }]);
+    });
+
     test('a correction of the value a window opens with is no session', () => {
         // The window opens on 60, stamped 1000: a 57 at 1010 cannot be a run
         // started since, so it corrects the last session - not one of this window.
