@@ -90,14 +90,16 @@ export function formatDayMonth(hass, timestampMs) {
     }
 }
 
-// The profile's number format, as the frontend resolves it: the two explicit
-// choices stand for a locale that writes numbers that way, 'system' leaves
-// it to the browser, and 'language' (or a missing setting) follows the
-// chosen language.
+// The profile's number format, as the frontend resolves it: the explicit
+// choices stand for a locale that writes numbers that way, 'none' is a plain
+// decimal point, 'system' leaves it to the browser, and 'language' (or a
+// missing setting) follows the chosen language.
 const NUMBER_FORMAT_LOCALES = {
     comma_decimal: ['en-US', 'en'],
-    decimal_point: ['de', 'es', 'it'],
+    decimal_comma: ['de', 'es', 'it'],
     space_comma: ['fr', 'sv', 'cs'],
+    quote_decimal: ['de-CH'],
+    none: ['en-US'],
 };
 
 function numberTag(hass) {

@@ -327,5 +327,13 @@
   "give_title": "Persoon wijzigen",
   "give_auto": "Automatisch",
   "give_by_hand": "handmatig",
-  "give_estimated": "geschat"
+  "give_estimated": "geschat",
+  "gaps_title": "Gepoetst, met gaten",
+  "gaps_sides": "Buiten {x} van 4 · Binnen {y} van 4",
+  "zone_outer": "{zone} buiten",
+  "zone_inner": "{zone} binnen",
+  "zones_short": "Te kort",
+  "zones_missed": "Niet gepoetst",
+  "awaiting_title": "Tandenborstel is wakker",
+  "awaiting_text": "De volgende update haalt de sessie op"
 }

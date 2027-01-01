@@ -77,6 +77,9 @@ export const DURATION_STATISTIC = `oclean_ble:${MAC.replace(/:/g, '_').toLowerCa
  * @param unit        the duration's display unit ('min' by default, as
  *                    suggested; 's' where the user changed it)
  * @param order       'registry', or 'zones-first'
+ * @param levels      the eight zones' ratings (v1.9.0 on), in the order of ZONES
+ * @param quadrants   the Oclean One's seconds per quadrant (v1.11.0 on)
+ * @param signal      { value, at }: the signal strength and when it was written
  */
 export function ocleanHass({
     stamp = new Date(Date.now() - 10 * 60000).toISOString(),
@@ -85,6 +88,10 @@ export function ocleanHass({
     charging = false,
     unit = 'min',
     order = 'registry',
+    score = 92,
+    levels = null,
+    quadrants = null,
+    signal = null,
 } = {}) {
     const entities = {};
     const states = {};
@@ -113,8 +120,8 @@ export function ocleanHass({
         states[id].attributes = { ...states[id].attributes, ...attributes };
     };
     set('battery', '80', { last_updated: polledAt });
-    set('last_brush_score', '92');
-    set('last_brush_coverage', '100');
+    set('last_brush_score', String(score));
+    set('last_brush_coverage', '100', quadrants ? { quadrant_seconds: quadrants } : {});
     set('last_brush_pressure', '118');
     set('last_brush_time', stamp);
     // Home Assistant converts to the suggested unit without rounding the
@@ -125,7 +132,16 @@ export function ocleanHass({
     set('brush_mode', 'Standard Clean');
     set('last_poll', polledAt);
     set('mac_address', MAC);
-    set('cleaned_zones', '8', Object.fromEntries(ZONES.map((z) => [z, 18])));
+    if (!quadrants) {
+        set('cleaned_zones', '8', {
+            ...Object.fromEntries(ZONES.map((z) => [z, 18])),
+            ...(levels ? { zone_levels: Object.fromEntries(ZONES.map((z, i) => [z, levels[i]])) } : {}),
+        });
+    }
+    if (signal) {
+        set('rssi', String(signal.value));
+        states[entityId(list.find((e) => e.key === 'rssi'))].last_changed = new Date(signal.at).toISOString();
+    }
     for (const z of ZONES) set(`zone_${z}`, '18');
     set('charging', charging ? 'on' : 'off');
 

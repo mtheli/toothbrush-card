@@ -110,6 +110,7 @@ export function quipHass({
         intensity: 3,
     });
     set('battery', '100');
+    set('last_sync', syncedAt);
     set('zone_1_duration', '40');
     set('pressure_or_idle_duration', '2');
     set('intensity', '3');

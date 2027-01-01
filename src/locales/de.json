@@ -327,5 +327,13 @@
   "give_title": "Person ändern",
   "give_auto": "Automatisch",
   "give_by_hand": "von Hand",
-  "give_estimated": "geschätzt"
+  "give_estimated": "geschätzt",
+  "gaps_title": "Geputzt, mit Lücken",
+  "gaps_sides": "Außen {x} von 4 · Innen {y} von 4",
+  "zone_outer": "{zone} außen",
+  "zone_inner": "{zone} innen",
+  "zones_short": "Zu kurz",
+  "zones_missed": "Nicht geputzt",
+  "awaiting_title": "Zahnbürste ist wach",
+  "awaiting_text": "Die nächste Abfrage holt die Sitzung"
 }

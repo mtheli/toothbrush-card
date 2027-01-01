@@ -327,5 +327,13 @@
   "give_title": "Изменить человека",
   "give_auto": "Автоматически",
   "give_by_hand": "вручную",
-  "give_estimated": "предположительно"
+  "give_estimated": "предположительно",
+  "gaps_title": "Почищено, с пропусками",
+  "gaps_sides": "Снаружи {x} из 4 · Внутри {y} из 4",
+  "zone_outer": "{zone} снаружи",
+  "zone_inner": "{zone} внутри",
+  "zones_short": "Слишком мало",
+  "zones_missed": "Не почищено",
+  "awaiting_title": "Щётка активна",
+  "awaiting_text": "Сеанс появится при следующем обновлении"
 }

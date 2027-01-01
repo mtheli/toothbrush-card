@@ -1,6 +1,7 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing } from 'lit';
 import { classMap } from 'lit-html/directives/class-map.js';
-import { ToothSVG } from './toothbrush-svg.js';
+import { ToothSVG, ToothSVGZones } from './toothbrush-svg.js';
+import { ZONE_QUADRANTS, readZones, coveredCount, awaitsPoll, AWAIT_MS } from './zones.js';
 import { MODE_ICONS, LINK_ICONS, PATH_ICONS, NAV_ICONS, smileyTier, SMILEY_TIERS } from './icons.js';
 import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
@@ -38,7 +39,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.50.0";
+export const CARD_VERSION = "0.51.0";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -479,7 +480,8 @@ export function findDeviceEntities(hass, deviceId) {
         ble_connected: null, score: null, pacer_30s: null,
         smiley: null, last_session: null, last_session_duration: null,
         ring_color: null, session_history: null, last_sync: null,
-        charging: null, mac_address: null
+        charging: null, mac_address: null,
+        zone_levels: null, quadrant_seconds: null, signal: null
     };
 
     const allEntities = hass.entities;
@@ -637,7 +639,8 @@ export function findDeviceEntities(hass, deviceId) {
         // main entity and nothing is live. Its eight zone sensors are raw
         // per-zone values whose meaning differs by model, its pressure is an
         // average of raw readings (not too-hard time), and its duration-like
-        // ratios are no timers: all of it stays unmapped.
+        // ratios are no timers: all of it stays unmapped. Its rating of the
+        // zones is read for the recap only, see zones.js.
         if (entity.platform === 'oclean_ble') {
             entityKeys.integration = 'oclean_ble';
             const tk = entity.translation_key;
@@ -659,6 +662,12 @@ export function findDeviceEntities(hass, deviceId) {
                 entityKeys.last_sync = entityId;
             } else if (tk === 'charging' && entityId.startsWith('binary_sensor.')) {
                 entityKeys.charging = entityId;
+            } else if (tk === 'cleaned_zones') {
+                entityKeys.zone_levels = entityId;
+            } else if (tk === 'last_brush_coverage') {
+                entityKeys.quadrant_seconds = entityId;
+            } else if (tk === 'rssi') {
+                entityKeys.signal = entityId;
             } else if (tk === 'mac_address') {
                 // Names the long-term statistics the integration writes.
                 entityKeys.mac_address = entityId;
@@ -3718,6 +3727,14 @@ export class ToothbrushCard extends LitElement {
         const sectorClassData = this._getSectorData(shownSector, shownIndex, sectorOrder, doneCount);
         const sectorLabel = this._getSectorLabel(shownSector, shownIndex, sectorOrder);
         const isSuccess = shownSector === 'success';
+        // The zones the brush rated itself take the place of those worked out
+        // from the time.
+        const zones = showRecap && !sessionWithheld ? this._zonesFor(hass, rec) : null;
+        const brushHeard = !active && this._awaiting(hass);
+        // Said in the place of the newest session's banner, so not over what
+        // somebody has just picked there; the week and today cards have none.
+        const awaiting = brushHeard && !showRecap && !showCharging && !historyCard
+            && !this._pick && !this._give && !this._giveDone;
         const batteryColor = batteryUnavailable ? 'muted' : this._getBatteryChipColor(batteryLevel);
         const statusCharging = status === 'charging' || status === 'charge';
         // Most handles say so in their status; oclean_ble has a charging
@@ -3770,7 +3787,8 @@ export class ToothbrushCard extends LitElement {
         const displayIntensity = t(hass, intensityKey) !== intensityKey
             ? t(hass, intensityKey)
             : intensity.replace(/_/g, ' ');
-        const btConnected = handleIsPresent({
+        // A brush just heard from is there, whenever it was last read.
+        const btConnected = brushHeard || handleIsPresent({
             integration: entityIds.integration,
             connectionState: entityIds.ble_connected
                 ? hass.states[entityIds.ble_connected]?.state ?? 'off' : null,
@@ -4189,7 +4207,7 @@ export class ToothbrushCard extends LitElement {
                 // The verdict takes the icon's place; the badges would cover part of it.
                 return this._renderTile(hass, { name: tileName, link: recapFace || recapScore ? null : link,
                     tone: { aborted: 'warn', severe: 'hard' }[badgeToneClass] || 'good', face: recapFace, score: recapScore,
-                    line: html`${t(hass, showAborted ? 'week_legend_stopped' : 'complete')}${recapPressure}`,
+                    line: html`${t(hass, showAborted ? 'week_legend_stopped' : zones?.gaps ? 'gaps_title' : 'complete')}${recapPressure}`,
                     value: time, segments });
             }
             const level = batteryUnavailable ? NaN : Number(batteryLevel);
@@ -4214,7 +4232,7 @@ export class ToothbrushCard extends LitElement {
                 pills: count ? this._tilePills(hass, count.today, count.goal, count.list, sectorOrder.length) : [] });
         }
         // Show the active zone above the timer, falling back to brush status when the header is hidden.
-        const zoneText = sectorLabel || (showHeader ? '' : displayStatus);
+        const zoneText = zones?.gaps ? '' : sectorLabel || (showHeader ? '' : displayStatus);
         // Too much pressure colors the zone red and is named in the header. Without
         // either of the two it is named under the timer, in place of the target: a
         // line of its own would run into the teeth.
@@ -4276,7 +4294,8 @@ export class ToothbrushCard extends LitElement {
                     : showTeeth ? html`
                     <div class="stage" @keydown=${pressKey}>
                         <div class="tooth-wrap ${isSuccess ? 'complete' : ''} ${pressingHard ? 'hard' : ''}">
-                            ${ToothSVG(sectorClassData, numSectors)}
+                            ${zones ? ToothSVGZones(zones, this._zonesText(hass, zones, showCompleted))
+                                : ToothSVG(sectorClassData, numSectors)}
                             <div class="center-info" role="button" tabindex="0" @click=${openDuration}>${timer}</div>
                         </div>
                         ${topLeftEl}${topRightEl}${bottomLeftEl}${bottomRightEl}
@@ -4297,16 +4316,19 @@ export class ToothbrushCard extends LitElement {
                     </div>` : ''}
 
                     <div class="progress-wrap ${historyCard && !opened ? '' : active || isSuccess || showAborted ? 'visible' : ''} ${isSuccess ? 'complete' : ''} ${config.progress_size === 'bold' ? 'bar-bold' : config.progress_size === 'xl' ? 'bar-xl' : ''}">
+                        ${zones ? this._zoneBar(zones) : html`
                         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct}">
                             ${segments.map((segment) => html`<div class="progress-seg" style="flex-grow: ${segment.seconds}">
                                         <div class="progress-fill" style="width: ${segment.pct}%"></div>
                                     </div>`)}
-                        </div>
+                        </div>`}
+                        ${zones ? this._zoneList(hass, zones) : ''}
                     </div>
                 </div>
 
                 <!-- Day views: the newest session's banner -->
-                ${dailyView && (!historyCard || this._giveDone || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
+                ${awaiting ? this._renderAwaiting(hass) : ''}
+                ${dailyView && !awaiting && (!historyCard || this._giveDone || dailySessions?.some((s) => this._isPicked(s))) ? this._renderDailyStrip(hass, dailySessions, sectorOrder.length) : ''}
 
                 <!-- Done badge -->
                 <div class="done-badge ${(isSuccess || showAborted) && !(historyCard && !opened) ? 'show' : ''} ${badgeToneClass}">
@@ -4349,13 +4371,13 @@ export class ToothbrushCard extends LitElement {
                             ${showAborted ? html`
                             <p><span title="${completedSourceLabel}">${t(hass, 'aborted_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, 'aborted_zones')
+                            <span>${zones ? this._zonesText(hass, zones, false) : t(hass, 'aborted_zones')
                                 .replace('{x}', Math.min(numSectors || 4, Math.floor(
                                     displayDuration / (recapTarget / (numSectors || 4)))))
                                 .replace('{y}', numSectors || 4)}${recapPressure}${recapReading}</span>` : html`
-                            <p><span title="${completedSourceLabel}">${recapFace || recapScore ? '' : html`&#10003; `}${t(hass, 'done_title')}</span>${completedAgo
+                            <p><span title="${completedSourceLabel}">${recapFace || recapScore || zones?.gaps ? '' : html`&#10003; `}${t(hass, zones?.gaps ? 'gaps_title' : 'done_title')}</span>${completedAgo
                                 ? html` <span class="done-age" title="${completedAtLabel}">(${completedAgo})</span>` : ''}</p>
-                            <span>${t(hass, 'done_zones')}${recapPressure}${recapReading}</span>`}
+                            <span>${zones ? this._zonesText(hass, zones, true) : t(hass, 'done_zones')}${recapPressure}${recapReading}</span>`}
                         </div>
                     </div>
                 </div>
@@ -4654,10 +4676,104 @@ export class ToothbrushCard extends LitElement {
         const same = this._summaryFor > 0
             && Math.abs(this._summaryFor - end) <= this.constructor.RECORD_CLOCK_SLACK_MS
             && sameDuration(this._summaryDuration, this._completedDuration);
-        if (!same) this._summaryAt = Math.min(end, Date.now());
+        if (!same) this._summaryAt = Math.min(this._recordArrived(end), Date.now());
         this._summaryFor = end;
         this._summaryDuration = this._completedDuration;
         return this._summaryAt;
+    }
+
+    /**
+     * When a session that ended at `end` reached Home Assistant. A handle with
+     * no live state hands it over minutes later, and an end screen counted
+     * from the end of the session would be over before it could show. A
+     * restart of Home Assistant writes the record anew without reading the
+     * handle, so the two have to go together.
+     */
+    _recordArrived(end) {
+        const ids = this._entityIds;
+        if (SUPPORTED_INTEGRATIONS[ids?.integration]?.live !== false
+            || Date.now() - end > this.constructor.ARRIVAL_MS) return end;
+        const at = Date.parse(this._hass?.states[ids.last_session]?.last_changed);
+        const read = Date.parse(this._hass?.states[ids.last_sync]?.state);
+        return Math.abs(at - read) <= this.constructor.RECORD_CLOCK_SLACK_MS ? Math.max(end, at) : end;
+    }
+
+    static ARRIVAL_MS = 3600_000;
+
+    /**
+     * The zones the brush rated in this session, or null. It rates its last
+     * session only, and one with touch-ups is more than that.
+     */
+    _zonesFor(hass, rec) {
+        const ids = this._entityIds;
+        if (!rec?.at || rec.parts?.length > 1 || !(ids?.zone_levels || ids?.quadrant_seconds)) return null;
+        const duration = durationSeconds(hass.states[ids.last_session_duration]);
+        const endedAt = recordEndedAt(hass.states[ids.last_session]?.state, duration, ids.integration);
+        return Math.abs(endedAt - rec.at) <= 5000 && sameDuration(duration, rec.duration)
+            ? readZones(hass, ids, duration) : null;
+    }
+
+    /** "Outer 4 of 4 · Inner 1 of 4", or by quadrant where the sides are not told apart. */
+    _zonesText(hass, zones, full) {
+        if (full && !zones.gaps) return t(hass, 'done_zones');
+        return zones.split
+            ? t(hass, 'gaps_sides').replace('{x}', coveredCount(zones, 'out')).replace('{y}', coveredCount(zones, 'in'))
+            : t(hass, 'aborted_zones').replace('{x}', coveredCount(zones)).replace('{y}', 4);
+    }
+
+    /** The zones with this rating by name; a quadrant with both sides is named once. */
+    _zoneNames(hass, zones, rating) {
+        const named = (key, side) => {
+            const name = side ? t(hass, side).replace('{zone}', t(hass, key)) : t(hass, key);
+            return name.charAt(0).toLowerCase() + name.slice(1);
+        };
+        return ZONE_QUADRANTS.flatMap((q) => {
+            if (!zones.split) return zones.levels[q] === rating ? [named(`zone_${q}`)] : [];
+            const out = zones.levels[`${q}_out`] === rating;
+            const inner = zones.levels[`${q}_in`] === rating;
+            return out && inner ? [named(`zone_${q}`)]
+                : out ? [named(`zone_${q}`, 'zone_outer')] : inner ? [named(`zone_${q}`, 'zone_inner')] : [];
+        }).join(', ');
+    }
+
+    /** The bar under the ring: a segment per quadrant, outer side above inner. */
+    _zoneBar(zones) {
+        return html`<div class="progress-track zone-track" aria-hidden="true">
+            ${ZONE_QUADRANTS.map((q) => html`<div class="progress-seg">${(zones.split ? [`${q}_out`, `${q}_in`] : [q])
+                .map((name) => html`<div class="zone-strip ${zones.levels[name]}"></div>`)}</div>`)}
+        </div>`;
+    }
+
+    /** What was brushed too briefly and what not at all. */
+    _zoneList(hass, zones) {
+        const lines = [['too_short', 'zones_short'], ['not_brushed', 'zones_missed']]
+            .map(([rating, key]) => [rating, key, this._zoneNames(hass, zones, rating)])
+            .filter(([, , names]) => names);
+        return lines.length ? html`<div class="zone-list">${lines.map(([rating, key, names]) => html`
+            <div><span class="zone-dot ${rating}" aria-hidden="true"></span><span><b>${t(hass, key)}:</b> ${names}</span></div>`)}</div>` : '';
+    }
+
+    /**
+     * The brush is awake and its session still to be read. Said for one poll
+     * interval at most: a brush that keeps talking without a poll getting
+     * through must not leave the card waiting for good.
+     */
+    _awaiting(hass) {
+        const now = Date.now();
+        if (!awaitsPoll(hass, this._entityIds, now)) {
+            this._awaitSince = 0;
+            return false;
+        }
+        this._awaitSince ||= now;
+        return now - this._awaitSince < AWAIT_MS;
+    }
+
+    _renderAwaiting(hass) {
+        return html`<div class="done-badge show day quiet awaiting" role="status"><div class="done-body">
+            <div class="done-face"><svg class="done-reading" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${LINK_ICONS.reading}"/></svg></div>
+            <div class="done-text"><p><span>${t(hass, 'awaiting_title')}</span></p><span>${t(hass, 'awaiting_text')}</span></div>
+            <span class="done-countdown"><span></span></span>
+        </div></div>`;
     }
 
     /** Page the week view: -1 back, +1 forward; touching it restarts its clock. */
@@ -4692,6 +4808,7 @@ export class ToothbrushCard extends LitElement {
      * the session; too hard named as the reason; stopped early in red.
      */
     _verdictOf(hass, rec, targetDuration, showVerdict, showAborted) {
+        const gaps = !!this._zonesFor(hass, rec)?.gaps;
         const ownVerdict = showVerdict && rec.source === 'device'
                 && !rec.face
                 && !Number.isFinite(parseFloat(rec.score))
@@ -4702,7 +4819,7 @@ export class ToothbrushCard extends LitElement {
                 // handle is set to now would judge the wrong routine.
                 const ran = rec.duration / (rec.target || targetDuration);
                 if (ran < 0.5) return 'poor';
-                if (ran < 0.9) return 'fair';
+                if (ran < 0.9 || gaps) return 'fair';
                 if (!Number.isFinite(rec.pressure)) return 'good';
                 const pressed = rec.pressure / rec.duration;
                 // As the manufacturer's app: up to the share great, up to
@@ -4753,7 +4870,7 @@ export class ToothbrushCard extends LitElement {
         // Stopped early is red, as in the week and the day; amber is left
         // for a session brushed too hard.
         const badgeTone = Math.max(
-            showAborted ? 2 : 0, TONE_RANK[verdictTone] ?? 0,
+            showAborted ? 2 : gaps ? 1 : 0, TONE_RANK[verdictTone] ?? 0,
         );
         const badgeToneClass = ['', 'aborted', 'severe'][badgeTone];
         return { recapFace, recapScore, recapPressure, badgeToneClass };
@@ -5029,7 +5146,8 @@ export class ToothbrushCard extends LitElement {
             hass, rec, rec.target || last.target, this.config?.show_verdict !== false, aborted);
         const v = classifySession(last.duration, last.target, zones);
         const p = pressureVerdict(last, this._pressureShare());
-        const zonesText = aborted
+        const rated = this._zonesFor(hass, rec);
+        const zonesText = rated ? this._zonesText(hass, rated, !aborted) : aborted
             ? t(hass, 'aborted_zones')
                 .replace('{x}', v.zonesDone).replace('{y}', v.zones)
             : t(hass, 'done_zones');
@@ -5044,7 +5162,7 @@ export class ToothbrushCard extends LitElement {
                     <ha-icon class="done-score ${recapScore.color}" icon="${recapScore.icon}"></ha-icon>
                     <span class="done-face-value ${recapScore.color}">${recapScore.value}</span></div>` : ''}
                 <div class="done-text">
-                    <p><span>${aborted ? t(hass, 'aborted_title') : html`${recapFace || recapScore ? '' : html`&#10003; `}${t(hass, 'done_title')}`}</span>
+                    <p><span>${aborted ? t(hass, 'aborted_title') : html`${recapFace || recapScore || rated?.gaps ? '' : html`&#10003; `}${t(hass, rated?.gaps ? 'gaps_title' : 'done_title')}`}</span>
                         <span class="done-age">(${this._ageText(hass, last.endedAt)})</span></p>
                     <span>${this._durationText(last)} · ${zonesText}${recapPressure
                         || (p === 'normal' ? ` · ${t(hass, 'daily_pressure_ok')}` : '')}${reading}${last.tentative ? ` · ${t(hass, 'order_tentative')}` : ''}</span>

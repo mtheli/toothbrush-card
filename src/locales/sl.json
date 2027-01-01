@@ -327,5 +327,13 @@
   "give_title": "Spremeni osebo",
   "give_auto": "Samodejno",
   "give_by_hand": "ročno",
-  "give_estimated": "ocena"
+  "give_estimated": "ocena",
+  "gaps_title": "Ščetkano, z vrzelmi",
+  "gaps_sides": "Zunaj {x} od 4 · Znotraj {y} od 4",
+  "zone_outer": "{zone} zunaj",
+  "zone_inner": "{zone} znotraj",
+  "zones_short": "Prekratko",
+  "zones_missed": "Neščetkano",
+  "awaiting_title": "Ščetka je budna",
+  "awaiting_text": "Naslednja posodobitev prinese sejo"
 }

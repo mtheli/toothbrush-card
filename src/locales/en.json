@@ -327,5 +327,13 @@
   "give_title": "Change person",
   "give_auto": "Automatic",
   "give_by_hand": "by hand",
-  "give_estimated": "estimated"
+  "give_estimated": "estimated",
+  "gaps_title": "Brushed, with gaps",
+  "gaps_sides": "Outer {x} of 4 · Inner {y} of 4",
+  "zone_outer": "{zone} outer",
+  "zone_inner": "{zone} inner",
+  "zones_short": "Too short",
+  "zones_missed": "Not brushed",
+  "awaiting_title": "Toothbrush is awake",
+  "awaiting_text": "The next update brings the session"
 }

@@ -577,6 +577,33 @@ ha-card {
     .brushing .zone { animation: none; opacity: var(--tb-pulse-to, 0.45); }
 }
 
+/* Zones the brush rated itself (zones.js). */
+.covered { --tb-rating: var(--tb-done-color, var(--tb-good)); }
+.too_short { --tb-rating: var(--tb-warn); }
+.not_brushed { --tb-rating: var(--tb-tooth-color, var(--tb-track)); }
+.rated .zone { fill: var(--tb-rating); }
+.midline { stroke: var(--ha-card-background, var(--card-background-color, #fff)); stroke-width: 20; }
+.zone-seconds { font-size: 22px; fill: var(--primary-text-color); }
+.zone-strip { flex: 1; background: var(--tb-rating); }
+.zone-track .progress-seg { display: flex; flex-direction: column; }
+/* Two strips to a segment: twice the height of the plain bar. */
+.progress-wrap { --tb-zone-bar: 8px; }
+.progress-wrap.bar-bold { --tb-zone-bar: 12px; }
+.progress-wrap.bar-xl { --tb-zone-bar: 16px; }
+.progress-track.zone-track { height: calc(var(--tb-zone-bar) * var(--tb-scale, 1)); }
+.zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--primary-text-color);
+}
+.zone-list > div { display: flex; gap: 8px; align-items: baseline; }
+.zone-list b { font-weight: var(--ha-font-weight-medium, 500); }
+.zone-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--tb-rating); }
+
 /* Center info overlay */
 .center-info {
     /* Keep the timer centered inside the ring regardless of zone text above it. */
@@ -1369,7 +1396,6 @@ button.week-place:focus-visible { outline: 2px solid var(--tb-primary); }
 @keyframes done-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* One height for the bottom of the card: the banner and the line below the
    day views stand in the same place and take turns. */
-.done-badge.show,
 .done-body.tap { cursor: pointer; }
 .daily-chevron {
     flex: none;
@@ -2076,4 +2102,20 @@ button.week-place.unsure .week-pill {
     .today-card .daily-rings:not(.many) .daily-slot { padding: 4px 0; min-width: 0; }
     .today-card .daily-rings:not(.many) .daily-slot .daily-ring { width: min(100%, 80px); height: auto; aspect-ratio: 1; }
     .today-card .daily-rings:not(.many) .daily-when { letter-spacing: 0; text-align: center; }
+}
+
+/* Waiting for the integration to read the session: the line under the banner
+   runs without an end in sight. */
+.awaiting .done-face .done-reading { width: 24px; height: 24px; }
+.awaiting .done-countdown span {
+    width: 35%;
+    background: var(--tb-primary);
+    animation: awaiting-run 1.8s ease-in-out infinite;
+}
+@keyframes awaiting-run {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(290%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .awaiting .done-countdown span { animation: none; width: 100%; }
 }

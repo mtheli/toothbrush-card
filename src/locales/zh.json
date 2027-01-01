@@ -327,5 +327,13 @@
   "give_title": "更改使用者",
   "give_auto": "自动",
   "give_by_hand": "手动",
-  "give_estimated": "估计"
+  "give_estimated": "估计",
+  "gaps_title": "已刷牙，但有遗漏",
+  "gaps_sides": "外侧 {x}/4 · 内侧 {y}/4",
+  "zone_outer": "{zone}外侧",
+  "zone_inner": "{zone}内侧",
+  "zones_short": "时间过短",
+  "zones_missed": "未刷到",
+  "awaiting_title": "牙刷已唤醒",
+  "awaiting_text": "下次更新时获取刷牙记录"
 }

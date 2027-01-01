@@ -57,7 +57,7 @@ integration documents.
 | Brush head | — | ● days left | ● sub-device | ● % left | — | — | — |
 | Head time | — | ● hours left | — | — | — | — | — |
 | Head type | — | — | ● sub-device | — | — | — | — |
-| Sector | reported | reported | derived | from time | from time | from time, recap only | from time, recap only |
+| Sector | reported | reported | derived | from time | from time | from time, recap only | rated by the brush, recap only; else from time |
 | ESP bridge as second badge | — | — | ● | — | — | — | — |
 | MQTT gateway as second badge | — | — | ● | — | — | — | — |
 | Charging station as second badge | — | ● | — | — | — | — | — |
@@ -77,8 +77,9 @@ has ended, so it has no live reading at all; its zone times are orientation
 buckets from an accelerometer rather than places in the mouth and are left
 out, and its intensity is a setting from 1 to 4 that the dial would grade on
 the wrong scale. An Oclean is the same kind of handle: the integration reads
-each session on its next poll, so there is no live reading either; its zone
-values mean different things on different models and are left out, its
+each session on its next poll, so there is no live reading either; its raw
+zone values mean different things on different models and are left out, but the
+integration also rates them, and that rating is what the recap shows; its
 pressure is an average of raw readings rather than time spent pressing too
 hard, and it reports charging through a sensor of its own, which the battery
 glyph shows.
@@ -111,7 +112,7 @@ the tile card of Home Assistant shows its badge, but in a pale tint of its color
 
 The radio waves are all that `oralb`, `xiaomi_ble`, `quip_ble` and `oclean_ble`
 can show, for up to two minutes after the brush was last heard from: they never
-hold a connection. `oralb_live` shows them in the mode **Charger/app
+hold a connection. An Oclean shows them as well while its session is awaited. `oralb_live` shows them in the mode **Charger/app
 compatible**, and Bluetooth while it really is connected.
 
 A second badge at the bottom right appears only where the brush is reached
@@ -298,6 +299,27 @@ captures photographed against the handle display, on an iO6 and an iO8 alike.
 both handles produced it with the display frowning, and it holds while the
 display is lit and then goes to `off`, exactly as the other result faces do.
 `special_7` … `special_9` are still open; `special_9` only outside Tongue Clean.
+
+### Zones the brush rated
+
+An Oclean rates the zones of its last session itself. The recap colours the
+teeth and the bar under them by that rating instead of by the time, and names
+what fell short:
+
+| Colour | Rating |
+| --- | --- |
+| green `--success-color` | brushed |
+| amber `--warning-color` | too short |
+| grey, the track | not brushed |
+
+A line through the teeth parts the outer from the inner side, and each of the
+four segments of the bar has the outer side above the inner. An Oclean One
+measures the quadrants only: whole teeth, with the seconds beside them. With
+gaps the banner is at least amber, whatever the score, and a full session reads
+"Brushed, with gaps".
+
+While such a session is still to be read, a grey banner with the turning arrows
+says that the brush is awake. It goes after six minutes at most.
 
 ## Week and today
 

@@ -327,5 +327,13 @@
   "give_title": "Αλλαγή ατόμου",
   "give_auto": "Αυτόματα",
   "give_by_hand": "χειροκίνητα",
-  "give_estimated": "εκτίμηση"
+  "give_estimated": "εκτίμηση",
+  "gaps_title": "Βουρτσίστηκε, με κενά",
+  "gaps_sides": "Έξω {x} από 4 · Μέσα {y} από 4",
+  "zone_outer": "{zone} έξω",
+  "zone_inner": "{zone} μέσα",
+  "zones_short": "Πολύ σύντομα",
+  "zones_missed": "Δεν βουρτσίστηκε",
+  "awaiting_title": "Η οδοντόβουρτσα είναι ενεργή",
+  "awaiting_text": "Η επόμενη ενημέρωση θα φέρει τη συνεδρία"
 }
