@@ -158,6 +158,6 @@ describe('the decimal sign', () => {
 
     test('and the number format the profile chose over it', async () => {
         assert.equal(await shownIn({ language: 'de', number_format: 'comma_decimal' }), '2.3 h');
-        assert.equal(await shownIn({ language: 'en', number_format: 'decimal_point' }), '2,3 h');
+        assert.equal(await shownIn({ language: 'en', number_format: 'decimal_comma' }), '2,3 h');
     });
 });

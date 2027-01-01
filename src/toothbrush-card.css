@@ -1398,7 +1398,6 @@ button.week-place:focus-visible { outline: 2px solid var(--tb-primary); }
 @keyframes done-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* One height for the bottom of the card: the banner and the line below the
    day views stand in the same place and take turns. */
-.done-badge.show,
 .done-body.tap { cursor: pointer; }
 .daily-chevron {
     flex: none;
