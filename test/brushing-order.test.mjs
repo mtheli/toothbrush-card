@@ -37,6 +37,7 @@ describe('the rule', () => {
     test('not where the brush head says it', () => {
         assert.ok(usesOrder({ integration: 'oralb_live', duration: 'sensor.t' }));
         assert.ok(!usesOrder({ integration: 'philips_sonicare_ble', duration: 'sensor.t' }));
+        assert.ok(usesOrder({ integration: 'xiaomi_ble', brushing_switch: 'binary_sensor.t' }));
         assert.ok(!usesOrder({ integration: 'xiaomi_ble' }));
         assert.ok(!usesOrder(null));
     });

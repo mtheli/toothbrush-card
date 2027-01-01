@@ -1609,11 +1609,63 @@ function $b973a26f761c9c78$export$912b1850c5c72a40(prev, { active: active, durat
 
 
 const $f6f75536ca790a95$var$rowTime = (row)=>row.lu !== undefined ? row.lu * 1000 : Date.parse(row.last_updated) || 0;
+const $f6f75536ca790a95$var$rowValue = (row)=>parseFloat(row.s !== undefined ? row.s : row.state);
+const $f6f75536ca790a95$export$d9cdc2de04772d23 = 900;
+// How close to the end of a run the integration writes how long it was.
+const $f6f75536ca790a95$var$RESULT_MS = 5000;
+function $f6f75536ca790a95$export$3213e93ad6eb8de0(rows, minDuration, { windowStart: windowStart = null, gapS: gapS = 0, durationAt: durationAt = null } = {}) {
+    const runs = [];
+    let since = null;
+    let known = false;
+    let before = null;
+    for (const row of rows || []){
+        const state = row.s !== undefined ? row.s : row.state;
+        const ts = $f6f75536ca790a95$var$rowTime(row);
+        if (state === 'on') // Still on from a run whose end was missed: this is the next one.
+        {
+            if (since === null || ts - since > $f6f75536ca790a95$export$d9cdc2de04772d23 * 1000) {
+                since = ts;
+                // Already on as the window opens: when it began is not known.
+                known = windowStart === null || ts > windowStart;
+            }
+        } else if (state === 'off') {
+            const seconds = (ts - since) / 1000;
+            // Straight after unavailable it is Home Assistant starting, not the
+            // motor stopping: when that was is not known.
+            if (since !== null && known && before !== 'unavailable' && seconds <= $f6f75536ca790a95$export$d9cdc2de04772d23) {
+                const figure = durationAt ? durationAt(ts) : NaN;
+                const told = figure > 0 && figure <= $f6f75536ca790a95$export$d9cdc2de04772d23 ? figure : null;
+                const last = runs[runs.length - 1];
+                // The integration measures the gap from the start it worked
+                // out, which is before the switch came on by what its figure
+                // holds beyond both runs.
+                const lead = last && told ? Math.max(0, told - seconds - last.duration) : 0;
+                if (last && (since - last.endedAt) / 1000 - lead <= gapS) {
+                    last.duration = told >= last.duration ? told : last.duration + seconds;
+                    last.endedAt = ts;
+                } else runs.push({
+                    duration: told ?? seconds,
+                    endedAt: ts
+                });
+            }
+            since = null;
+        }
+        // Unavailable says nothing about the motor: it ends no run.
+        before = state;
+    }
+    return runs.map((run)=>({
+            ...run,
+            duration: Math.round(run.duration)
+        })).filter((s)=>s.duration >= minDuration);
+}
+function $f6f75536ca790a95$export$1ed2eff76928a769(rows, endedAt) {
+    const row = (rows || []).filter((r)=>Math.abs($f6f75536ca790a95$var$rowTime(r) - endedAt) <= $f6f75536ca790a95$var$RESULT_MS).at(-1);
+    return row ? $f6f75536ca790a95$var$rowValue(row) : NaN;
+}
 function $f6f75536ca790a95$export$4ec8d42e9cb276c4(row) {
     const ms = row ? $f6f75536ca790a95$var$rowTime(row) : 0;
     return ms > 0 ? ms : null;
 }
-const $f6f75536ca790a95$var$rowValue = (row)=>parseFloat(row.s !== undefined ? row.s : row.state);
 /**
  * Every session in a run of duration readings, oldest first.
  *
@@ -2088,8 +2140,8 @@ function $11175987bff6b595$export$9aa6347767c4ed18(response, statisticId, { exac
 }
 function $11175987bff6b595$export$c37adf53694b3cd1(raw) {
     if (raw === undefined || raw === null || raw === '' || raw === 'unavailable' || raw === 'unknown' || raw === 'N/A') return null;
-    if (raw === 'on' || raw === 'too_high' || raw === 'high') return 'high';
-    if (raw === 'off' || raw === 'ok' || raw === 'optimal' || raw === 'normal') return 'normal';
+    if (raw === 'on' || raw === 'too_high' || raw === 'high' || raw === 'hard') return 'high';
+    if (raw === 'off' || raw === 'ok' || raw === 'optimal' || raw === 'normal' || raw === 'none' || raw === 'light' || raw === 'medium') return 'normal';
     return raw;
 }
 function $11175987bff6b595$export$c6e8a932fea1e40f(response) {
@@ -2421,7 +2473,7 @@ function $11175987bff6b595$export$5102a2d59b7e69f(sessions, now, coverage = -Inf
 const $3abb46ecdedeb9c5$export$47a4df4f5d6231f4 = 60;
 const $3abb46ecdedeb9c5$export$a3b48c06cd9dbbc5 = 4;
 function $3abb46ecdedeb9c5$export$cbd92e8d6ac89a84(entityIds) {
-    return !!entityIds?.integration && !!entityIds.duration && !(0, $6ea00b1fb53290c9$export$cf797a453fd76e73)(entityIds);
+    return !!entityIds?.integration && !!(entityIds.duration || entityIds.brushing_switch) && !(0, $6ea00b1fb53290c9$export$cf797a453fd76e73)(entityIds);
 }
 const $3abb46ecdedeb9c5$export$6e513bf9403b4ea7 = (deviceId)=>`toothbrush-card-order-${deviceId}`;
 const $3abb46ecdedeb9c5$export$fcd1e3dcce9c5364 = [
@@ -2824,7 +2876,7 @@ $7bfe0f8b5ad5b7ee$exports = "ha-card {\n  font-family: var(--ha-font-family-body
 
 
 // AUTO-GENERATED by scripts/gen_build_info.mjs at build time. Do not edit or commit.
-const $de15c9db4b7b9358$export$17b81730949de002 = "2027-01-01T21:30Z";
+const $de15c9db4b7b9358$export$17b81730949de002 = "2027-01-01T22:54Z";
 
 
 // Morning and evening, in the week's rows and under today's rings.
@@ -2844,7 +2896,7 @@ const $930552a63f9e9686$var$AUTO_PATH = 'M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8
 const $930552a63f9e9686$var$HEAD_PATH = 'M8 2h8a1 1 0 0 1 1 1v6a3 3 0 0 1-3 3v8a2 2 0 0 1-4 0v-8a3 3 0 0 1-3-3V3a1 1 0 0 1 1-1zm1 2v2h1.4V4zm2.3 0v2h1.4V4zM13.6 4v2H15V4z';
 const $930552a63f9e9686$var$SUN_PATH = 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z';
 const $930552a63f9e9686$var$MOON_PATH = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
-const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.52.0";
+const $930552a63f9e9686$export$d5e7ce6d07daf10f = "0.53.0";
 const $930552a63f9e9686$export$1a6ef95039f86f17 = {
     oralb: {
         translationKey: 'toothbrush_state',
@@ -2862,7 +2914,8 @@ const $930552a63f9e9686$export$1a6ef95039f86f17 = {
     },
     xiaomi_ble: {
         idSuffix: '_toothbrush',
-        broadcast: true
+        broadcast: true,
+        switchGap: 0
     },
     laifen_ble: {
         translationKey: 'status',
@@ -2890,6 +2943,14 @@ const $930552a63f9e9686$export$1a6ef95039f86f17 = {
         translationKey: 'last_brush_time',
         broadcast: true,
         live: false
+    },
+    // gum (GUM Playbrush): on while the motor runs, and no elapsed time. Its
+    // record is a timestamp of the end, with the duration beside it. It adds
+    // up runs at most a minute apart, as a dropped connection leaves them.
+    gum: {
+        translationKey: 'brushing',
+        stampedAt: 'end',
+        switchGap: 60
     }
 };
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -3267,6 +3328,8 @@ function $930552a63f9e9686$export$23f5d0f4bf90bc55(hass, deviceId) {
         last_sync: null,
         charging: null,
         mac_address: null,
+        brushing_switch: null,
+        brushed_today: null,
         zone_levels: null,
         quadrant_seconds: null,
         signal: null
@@ -3302,6 +3365,26 @@ function $930552a63f9e9686$export$23f5d0f4bf90bc55(hass, deviceId) {
                 entityKeys.brushhead_wear = entity.entity_id;
                 entityKeys.brushhead_remaining = true;
             }
+        }
+        // gum: handled entirely here (note the continue). Its `last_session` is
+        // a duration where the shared branch expects a timestamp, its `pressure`
+        // a percentage without a scale, and two entities are of class battery.
+        // `roll` stays unmapped: it is how the handle is turned, not where in
+        // the mouth it is (the lower right reads as neutral).
+        if (entity.platform === 'gum') {
+            entityKeys.integration = 'gum';
+            const role = {
+                brushing: 'status',
+                last_brushed: 'last_session',
+                last_session: 'last_session_duration',
+                pressure_level: 'pressure_state',
+                battery: 'battery',
+                charging: 'charging',
+                connected: 'ble_connected',
+                today_time: 'brushed_today'
+            }[entity.translation_key];
+            if (role) entityKeys[role] = entityId;
+            continue;
         }
         // laifen_ble: handled entirely here (note the continue) because two of
         // its translation_keys collide with mappings below — its `mode` exists
@@ -3507,6 +3590,7 @@ function $930552a63f9e9686$export$23f5d0f4bf90bc55(hass, deviceId) {
     }
     if (entityKeys.status !== null) {
         entityKeys.base_entity = entityKeys.status;
+        if ($930552a63f9e9686$export$1a6ef95039f86f17[entityKeys.integration]?.switchGap !== undefined) entityKeys.brushing_switch = entityKeys.status;
         entityKeys.status = null;
     }
     // Search related devices (child + same config entry) for additional entities
@@ -3776,6 +3860,9 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // the session before it. So the end is worked out here, once, and
         // everything below deals in it.
         const endedAt = $930552a63f9e9686$export$3da35783471e0780(stateObj.state, duration, entityIds.integration);
+        // Playbrush writes how long a run was for every run, when it ended
+        // only from 20 s on: a figure newer than the end is of a shorter run.
+        if (entityIds.integration === 'gum' && Date.parse(hass.states[entityIds.last_session_duration]?.last_changed) > endedAt + 5000) return false;
         const fromStore = !attrs.source || attrs.source === 'retained_session';
         // The verdict the handle showed when this session ended, as the
         // record filed it. The live face sensor is no substitute: the display
@@ -3879,7 +3966,9 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
             // after a session ends inside any slack, and a record that
             // carries no number (one the integration filed from what it
             // watched) is settled by nothing else.
-            if (this._completed && this._completedSource === null && this._completedDuration > 0 && !(0, $f6f75536ca790a95$export$49261f0ecac7d7f7)(this._completedDuration, duration)) return false;
+            // Playbrush stamps its record as it says the motor stopped: one
+            // of that moment is this session, and knows the start better.
+            if (!(entityIds.brushing_switch && Math.abs(endedAt - notBefore) <= 10000) && this._completed && this._completedSource === null && this._completedDuration > 0 && !(0, $f6f75536ca790a95$export$49261f0ecac7d7f7)(this._completedDuration, duration)) return false;
         }
         // With no hold window there is nothing to expire a recap, and a
         // record outlives restarts - so an ancient one would sit there as
@@ -3969,7 +4058,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
             start_time: start.toISOString(),
             end_time: end.toISOString(),
             entity_ids: [
-                entityIds.duration,
+                ...this._sessionEntities(entityIds),
                 entityIds.routine_length,
                 entityIds.routine_length_number
             ].filter(Boolean),
@@ -3981,6 +4070,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         return {
             start: start,
             rows: rowsOf(entityIds.duration),
+            sessions: entityIds.duration ? null : this._sessionsFromRows(hass, entityIds, resp, start.getTime()),
             routineAtEnd: (at)=>this._routineAtFromHistory(rowsOf(entityIds.routine_length), at, entityIds.routine_length_minutes) || this._routineAtFromHistory(rowsOf(entityIds.routine_length_number), at, true)
         };
     }
@@ -3993,9 +4083,10 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // shows it this device's session.
         const forDevice = config.device_id;
         let rows = [];
+        let sessions = null;
         let routineAtEnd = ()=>0;
         try {
-            ({ rows: rows, routineAtEnd: routineAtEnd } = await this._recapHistory(hass, config, entityIds));
+            ({ rows: rows, sessions: sessions, routineAtEnd: routineAtEnd } = await this._recapHistory(hass, config, entityIds));
         } catch (e) {
             // Recorder still starting, or a transient socket error — retry on
             // a later render instead of giving up for the page's lifetime:
@@ -4016,7 +4107,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // dismissed, are both answers of their own - neither is a question a
         // query that set off some time ago gets to reopen on arrival.
         if (this._wasActiveSession || this._holdDismissed) return;
-        const session = this._lastSessionFromHistory(rows, (0, $b973a26f761c9c78$export$2a3bc4b7d268e4d6));
+        const session = sessions ? sessions.at(-1) : this._lastSessionFromHistory(rows, (0, $b973a26f761c9c78$export$2a3bc4b7d268e4d6));
         if (!session) return;
         // A record is already on the badge. It describes the same session
         // better than a series of readings does - it knows the routine that
@@ -4897,7 +4988,8 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
-        if (!entityIds.duration) return;
+        const [sessionEntity] = this._sessionEntities(entityIds);
+        if (!sessionEntity) return;
         daily.state = 'pending';
         const forDevice = config.device_id;
         const week = this._idleView(config) === 'week';
@@ -4941,7 +5033,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
                 start_time: start.toISOString(),
                 end_time: new Date().toISOString(),
                 entity_ids: [
-                    entityIds.duration,
+                    ...this._sessionEntities(entityIds),
                     entityIds.routine_length,
                     entityIds.routine_length_number,
                     pressureEntity
@@ -4963,7 +5055,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // A device switch or a config change while the query ran replaced
         // the state object; this result belongs to neither.
         if (this._daily !== daily || this.config?.device_id !== forDevice) return;
-        const rows = resp?.[entityIds.duration];
+        const rows = resp?.[sessionEntity];
         const routineRows = entityIds.routine_length ? resp?.[entityIds.routine_length] || [] : [];
         const routineNumberRows = entityIds.routine_length_number ? resp?.[entityIds.routine_length_number] || [] : [];
         // The line names the reason a session was judged too hard, so the
@@ -4973,7 +5065,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // force at the time, then today's reading, then the default.
         // Nor the run still going, which reads as one that has just ended.
         const running = (s)=>this._liveSince > 0 && s.endedAt > this._liveSince + 5000;
-        const fromRecorder = Array.isArray(rows) && rows.length ? (0, $f6f75536ca790a95$export$fc142cbe2d77da88)(rows, (0, $b973a26f761c9c78$export$2a3bc4b7d268e4d6), start.getTime()).filter((s)=>!running(s)).map((s)=>({
+        const fromRecorder = Array.isArray(rows) && rows.length ? this._sessionsFromRows(hass, entityIds, resp, start.getTime()).filter((s)=>!running(s)).map((s)=>({
                 ...s,
                 source: 'history',
                 target: Number(config.routine_length) || (0, $f6f75536ca790a95$export$e9ab3dca2a3f3da0)(routineRows, s.endedAt, entityIds.routine_length_minutes) || (0, $f6f75536ca790a95$export$e9ab3dca2a3f3da0)(routineNumberRows, s.endedAt, true) || Math.round(routineFromEntity) || (0, $b973a26f761c9c78$export$918b2e620e4fca36),
@@ -5102,6 +5194,65 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
             console.debug('toothbrush-card: statistics not answered', e);
             return null;
         }
+    }
+    /**
+     * Seconds the brush had been running when its switch came on. Playbrush is
+     * found a few seconds into the brushing; the integration works out when it
+     * began and counts from there in the time of the day, which the card reads
+     * against what stood there before. That also holds the part before a
+     * dropped connection. 0 where the card did not see what stood there.
+     */ _switchLead(hass, entityIds, active) {
+        const today = hass.states[entityIds.brushed_today];
+        const before = this._todayBefore;
+        if (!active || !today || before?.id !== entityIds.brushed_today) return 0;
+        const on = Date.parse(hass.states[entityIds.brushing_switch]?.last_changed);
+        const since = Math.max(0, Date.parse(today.last_updated) - on) / 1000;
+        // It starts over at midnight, but says so only with the next run.
+        const base = (0, $f6f75536ca790a95$export$63fa379ae8a9ba2)(before.at) === (0, $f6f75536ca790a95$export$63fa379ae8a9ba2)(on) ? before.seconds : 0;
+        const lead = $930552a63f9e9686$export$1791f02d01a6ae8(today) - base - since;
+        // More than this is a brushing the card slept through.
+        const lastRun = hass.states[entityIds.last_session_duration];
+        const max = this.constructor.SWITCH_LEAD_MAX_S;
+        const dropped = on - Date.parse(lastRun?.last_changed) <= ($930552a63f9e9686$export$1a6ef95039f86f17[entityIds.integration].switchGap + max) * 1000;
+        return lead > 0 && lead <= max + (dropped ? $930552a63f9e9686$export$1791f02d01a6ae8(lastRun) || 0 : 0) ? lead : 0;
+    }
+    // As far back as the integration dates a start.
+    static SWITCH_LEAD_MAX_S = 46;
+    /** The time of the day as it stood before the next brushing. */ _noteTodayBefore(hass, entityIds) {
+        const today = hass.states[entityIds.brushed_today];
+        if (!today) return;
+        const known = this._todayBefore?.id === entityIds.brushed_today;
+        // A run within this time still belongs to the one before, as the
+        // integration counts it. And a figure just written can be the next
+        // run's already, a moment ahead of its switch.
+        const quiet = known ? $930552a63f9e9686$export$1a6ef95039f86f17[entityIds.integration].switchGap * 1000 : 2000;
+        if (Date.now() - Date.parse(today.last_updated) > quiet) this._todayBefore = {
+            id: entityIds.brushed_today,
+            seconds: $930552a63f9e9686$export$1791f02d01a6ae8(today),
+            at: Date.parse(today.last_updated)
+        };
+    }
+    /** The entities whose history holds the sessions. */ _sessionEntities(entityIds) {
+        return entityIds.duration ? [
+            entityIds.duration
+        ] : entityIds.brushing_switch ? [
+            entityIds.brushing_switch,
+            entityIds.last_session_duration
+        ].filter(Boolean) : [];
+    }
+    /** The sessions in an answer for those entities. */ _sessionsFromRows(hass, entityIds, resp, windowStart) {
+        if (entityIds.duration) return (0, $f6f75536ca790a95$export$fc142cbe2d77da88)(resp?.[entityIds.duration], (0, $b973a26f761c9c78$export$2a3bc4b7d268e4d6), windowStart);
+        // History keeps the value in the unit the entity is shown in.
+        const own = entityIds.last_session_duration;
+        const unit = own ? $930552a63f9e9686$export$1791f02d01a6ae8({
+            ...hass.states[own],
+            state: '1'
+        }) : NaN;
+        return (0, $f6f75536ca790a95$export$3213e93ad6eb8de0)(resp?.[entityIds.brushing_switch], (0, $b973a26f761c9c78$export$2a3bc4b7d268e4d6), {
+            windowStart: windowStart,
+            gapS: $930552a63f9e9686$export$1a6ef95039f86f17[entityIds.integration].switchGap,
+            durationAt: own ? (at)=>(0, $f6f75536ca790a95$export$1ed2eff76928a769)(resp?.[own], at) * (unit || 1) : null
+        });
     }
     _lastSessionFromHistory(rows, minDuration) {
         // The newest session ("mountain") that reached minDuration - shorter
@@ -5716,19 +5867,28 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
         // too - it belongs to the session, and the session ends first.
         const liveStepSeconds = this._routineStepSeconds(hass, entityIds);
         const active = this._isActive(status);
+        if (!active) this._noteTodayBefore(hass, entityIds);
         // Without a duration entity (Xiaomi broadcasts no live timer) the
         // session time is how long the state entity has been on — the card's
         // 1s refresh keeps it ticking.
         // The reading of somebody else's session, running or left standing.
         const foreignReading = foreignLive || !!person && !inUse && !!entityIds.duration && this._ownerAt(Date.parse(hass.states[entityIds.duration]?.last_changed), parseInt(hass.states[entityIds.duration]?.state, 10)) === 'other';
-        const duration = foreignReading ? 0 : entityIds.duration ? parseInt(hass.states[entityIds.duration]?.state) || 0 : active && statusEntityId && hass.states[statusEntityId]?.last_changed ? Math.max(0, Math.floor((Date.now() - new Date(hass.states[statusEntityId].last_changed).getTime()) / 1000)) : 0;
+        const duration = foreignReading ? 0 : entityIds.duration ? parseInt(hass.states[entityIds.duration]?.state) || 0 : active && statusEntityId && hass.states[statusEntityId]?.last_changed ? Math.max(0, Math.floor((Date.now() - new Date(hass.states[statusEntityId].last_changed).getTime()) / 1000 + this._switchLead(hass, entityIds, active))) : 0;
         // Pressure and intensity are distinct readings (a handle reports one or
         // the other): pressure is contact feedback with an ok/too-high reading,
         // intensity is a user-set power level. Each has its own chip, colours
         // and icon and is placed independently in the layout.
         const pressureEntity = entityIds.pressure_state || entityIds.pressure;
         const rawPressure = pressureEntity ? hass.states[pressureEntity]?.state || 'N/A' : 'N/A';
-        const pressure = rawPressure === 'unavailable' || rawPressure === 'unknown' ? "\u2013" : rawPressure === 'on' || rawPressure === 'too_high' ? 'high' : rawPressure === 'off' || rawPressure === 'ok' || rawPressure === 'optimal' ? 'normal' : rawPressure;
+        const pressure = rawPressure === 'unavailable' || rawPressure === 'unknown' ? "\u2013" : entityIds.integration === 'gum' && !active ? "\u2013" : [
+            'on',
+            'too_high',
+            'hard'
+        ].includes(rawPressure) ? 'high' : entityIds.integration === 'gum' && [
+            'none',
+            'light',
+            'medium'
+        ].includes(rawPressure) ? 'normal' : rawPressure === 'off' || rawPressure === 'ok' || rawPressure === 'optimal' ? 'normal' : rawPressure;
         const intensityEntity = entityIds.intensity;
         const rawIntensity = intensityEntity ? hass.states[intensityEntity]?.state || 'N/A' : 'N/A';
         const intensity = rawIntensity === 'unavailable' || rawIntensity === 'unknown' || rawIntensity === 'N/A' ? "\u2013" : rawIntensity;
@@ -5822,7 +5982,7 @@ class $930552a63f9e9686$export$e2f41388bb2b94a0 extends (0, $528e4332d1e3099e$ex
             now: Date.now(),
             holdCompleted: holdCompleted,
             hasRoutineEntity: !!entityIds.routine_length,
-            hasDurationEntity: !noLiveState && !foreignReading && !!entityIds.duration,
+            hasDurationEntity: !noLiveState && !foreignReading && this._sessionEntities(entityIds).length > 0,
             durationLastChanged: entityIds.duration ? hass.states[entityIds.duration]?.last_changed : null,
             // The handle shows its verdict in a summary state, which is not
             // `active` — so the window stays open past the end of the session.
@@ -8457,11 +8617,12 @@ class $2e9f76afc74d559a$export$eec44ce80a6d3e24 extends (0, $528e4332d1e3099e$ex
     /**
      * Whether a session could be reconstructed from stored readings.
      *
-     * The rebuild works off the elapsed-time reading, so a device without one
-     * has nothing to rebuild from and the switch would do nothing.
+     * The rebuild works off the elapsed-time reading or the brushing switch, so
+     * a device with neither has nothing to rebuild from and the switch would do nothing.
      */ _canRebuildFromHistory() {
         if (!this.hass || !this._config?.device_id) return false;
-        return !!this._deviceIds().duration;
+        const ids = this._deviceIds();
+        return !!(ids.duration || ids.brushing_switch);
     }
     _fireConfig(config) {
         this.dispatchEvent(new CustomEvent('config-changed', {

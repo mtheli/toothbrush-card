@@ -100,8 +100,10 @@ export function sessionsFromStatistics(response, statisticId,
 export function normalizePressure(raw) {
     if (raw === undefined || raw === null || raw === ''
         || raw === 'unavailable' || raw === 'unknown' || raw === 'N/A') return null;
-    if (raw === 'on' || raw === 'too_high' || raw === 'high') return 'high';
-    if (raw === 'off' || raw === 'ok' || raw === 'optimal' || raw === 'normal') return 'normal';
+    if (raw === 'on' || raw === 'too_high' || raw === 'high' || raw === 'hard') return 'high';
+    if (raw === 'off' || raw === 'ok' || raw === 'optimal' || raw === 'normal'
+        // Playbrush: thresholds from one brush, so only too hard is told apart.
+        || raw === 'none' || raw === 'light' || raw === 'medium') return 'normal';
     return raw;
 }
 

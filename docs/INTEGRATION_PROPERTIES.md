@@ -14,7 +14,7 @@ properties exist on certain models only.
 
 ## Versions compared
 
-Last checked: 2027-01-01, toothbrush-card 0.52.0
+Last checked: 2027-01-01, toothbrush-card 0.53.0
 
 | Integration | Version |
 |---|---|
@@ -25,70 +25,71 @@ Last checked: 2027-01-01, toothbrush-card 0.52.0
 | [`laifen_ble`](https://github.com/UrbanTechIO/Laifen) | 3.0.6 |
 | [`quip_ble`](https://github.com/ciaran-png/ha-quip-ble) | 0.4.1 |
 | [`oclean_ble`](https://github.com/deniskie/ha-oclean-integration) | 1.11.0 |
+| [`gum`](https://github.com/scomans/playbrush-ha) | 0.1.1 |
 
 ## While brushing
 
-| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| State, brushing or not | X | X | X | X | X | – | – |
-| Elapsed time | X | X | X | – | X | – | – |
-| Target duration | – | X | X | – | X | X | X |
-| Sector and number of sectors ¹ | X | X | X | – | – | – | – |
-| Sector timer | O | O | – | – | – | – | – |
-| 30-second reminder | – | – | – | – | X | – | – |
-| Pressure or pressure warning | X | X | X | – | X | – | – |
-| Mode | X | X | X | – | X | – | X |
-| Choosing the mode or program | – | – | X | – | X | – | O |
-| Intensity | – | – | X | – | X | O ² | – |
-| Setting the intensity | – | – | O | – | O | – | – |
-| Oscillation range and speed | – | – | – | – | O | – | – |
-| Motor angle, drive target | – | O | – | – | – | – | – |
+| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean | Playbrush |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| State, brushing or not | X | X | X | X | X | – | – | X |
+| Elapsed time | X | X | X | – | X | – | – | – ¹¹ |
+| Target duration | – | X | X | – | X | X | X | – |
+| Sector and number of sectors ¹ | X | X | X | – | – | – | – | – |
+| Sector timer | O | O | – | – | – | – | – | – |
+| 30-second reminder | – | – | – | – | X | – | – | – |
+| Pressure or pressure warning | X | X | X | – | X | – | – | X |
+| Mode | X | X | X | – | X | – | X | – |
+| Choosing the mode or program | – | – | X | – | X | – | O | – |
+| Intensity | – | – | X | – | X | O ² | – | – |
+| Setting the intensity | – | – | O | – | O | – | – | – |
+| Oscillation range and speed | – | – | – | – | O | – | – | – |
+| Motor angle, drive target | – | O | – | – | – | – | – | – |
 
 ## After brushing
 
-| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Last session and its duration | – | X | X | – | – | X | X |
-| Stored sessions (`get_sessions`) | – | X | X | – | – | X | X |
-| Seconds pressed too hard | – | X | X | – | – | O ³ | – |
-| Average or maximum pressure | – | O | – | – | – | – | O |
-| Score or face of the last session | – | X | – | X | – | – | X |
-| Score of each older session | – | – | – | – | – | – | X |
-| Measured zones | – | – | – | – | – | O ⁴ | X ⁵ |
-| Pacer sectors reached ¹ | – | O | – | – | – | – | – |
-| Coverage pictures | – | – | – | – | – | – | O |
-| Sessions today ⁶ | – | O | – | – | – | O | – |
-| Streak ⁶ | – | – | – | – | – | O | – |
-| Counters (sessions, motor) | – | – | O | O | – | O | O |
+| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean | Playbrush |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Last session and its duration | – | X | X | – | – | X | X | X |
+| Stored sessions (`get_sessions`) | – | X | X | – | – | X | X | – |
+| Seconds pressed too hard | – | X | X | – | – | O ³ | – | – |
+| Average or maximum pressure | – | O | – | – | – | – | O | – |
+| Score or face of the last session | – | X | – | X | – | – | X | – |
+| Score of each older session | – | – | – | – | – | – | X | – |
+| Measured zones | – | – | – | – | – | O ⁴ | X ⁵ | – |
+| Pacer sectors reached ¹ | – | O | – | – | – | – | – | – |
+| Coverage pictures | – | – | – | – | – | – | O | – |
+| Sessions today ⁶ | – | O | – | – | – | O | – | – |
+| Streak ⁶ | – | – | – | – | – | O | – | – |
+| Counters (sessions, motor) | – | – | O | O | – | O | O | – |
 
 ## Brush head
 
-| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Wear or time left | – | X | X | X | – | – | X ⁹ |
-| Setting the counter back | – | – | X ¹⁰ | – | – | – | X |
-| Age, usage, limit | – | – | O | – | – | – | O |
-| Type, serial number, person | – | – | X | – | – | – | – |
-| Counterfeit warning | – | – | O | – | – | – | – |
-| Production date, NFC data | – | – | O | – | – | – | – |
+| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean | Playbrush |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Wear or time left | – | X | X | X | – | – | X ⁹ | – |
+| Setting the counter back | – | – | X ¹⁰ | – | – | – | X | – |
+| Age, usage, limit | – | – | O | – | – | – | O | – |
+| Type, serial number, person | – | – | X | – | – | – | – | – |
+| Counterfeit warning | – | – | O | – | – | – | – | – |
+| Production date, NFC data | – | – | O | – | – | – | – | – |
 
 ## Handle
 
-| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Battery | X | X | X | X | X | X | X |
-| Brushing time left on the charge | – | X | – | – | – | – | – |
-| Charging | X | X | X | – | – | – | X |
-| Battery voltage | – | O | – | – | – | – | O |
-| Battery current and temperature | – | O | – | – | – | – | – |
-| Handle temperature | – | – | O | – | – | – | – |
-| Ring color | – | X | – | – | – | – | – |
-| Connection or last contact ⁷ | – | X | X | – | X | X | X |
-| Signal strength | O | O | O | O | – | – | X ⁸ |
-| Charging station paired | – | X | – | – | – | – | – |
-| Charging station Wi-Fi, clock, light | – | O | – | – | – | – | – |
-| Switches for handle settings | – | – | O | – | O | – | O |
-| Firmware version | – | O | O | – | – | – | O |
+| Property | `oralb` | `oralb_live` | Sonicare | Xiaomi | Laifen | quip | Oclean | Playbrush |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Battery | X | X | X | X | X | X | X | X |
+| Brushing time left on the charge | – | X | – | – | – | – | – | – |
+| Charging | X | X | X | – | – | – | X | X |
+| Battery voltage | – | O | – | – | – | – | O | O |
+| Battery current and temperature | – | O | – | – | – | – | – | – |
+| Handle temperature | – | – | O | – | – | – | – | – |
+| Ring color | – | X | – | – | – | – | – | – |
+| Connection or last contact ⁷ | – | X | X | – | X | X | X | X |
+| Signal strength | O | O | O | O | – | – | X ⁸ | – |
+| Charging station paired | – | X | – | – | – | – | – | – |
+| Charging station Wi-Fi, clock, light | – | O | – | – | – | – | – | – |
+| Switches for handle settings | – | – | O | – | O | – | O | – |
+| Firmware version | – | O | O | – | – | – | O | – |
 
 ## Notes
 
@@ -121,6 +122,12 @@ many of them are used up is not given.
 
 ¹⁰ Only on a Sonicare for Kids, which cannot read its head: the integration
 reckons the wear from the sessions since the change, told by a button or a date.
+
+¹¹ The time of the day runs while brushing and holds the start the integration
+worked out, so the card's own timer takes that from there.
+
+The Playbrush also reports a position (left, right, neutral). It is how the
+handle is turned: the lower right reads as neutral. It is not used.
 
 Left out of the tables: raw diagnostic values, details of the ESP bridge and the
 Laifen hair dryer.

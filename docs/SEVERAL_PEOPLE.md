@@ -3,7 +3,7 @@
 One card per person, all for the same device, each with its `person`. Whose session it was is told
 
 - [by the brush head](#by-the-brush-head) on a Philips Sonicare, except the Sonicare for Kids, or
-- [by the time of day, or by the order you brush in](#by-time-or-by-order) on the Sonicare for Kids and on other brushes that report how long you brushed, which a Xiaomi does not. That is an estimate.
+- [by the time of day, or by the order you brush in](#by-time-or-by-order) on the Sonicare for Kids and on every other brush. That is an estimate.
 
 ## By the brush head
 
@@ -74,6 +74,7 @@ The people symbol in the header of each card shows what is set.
 
 ### Both
 
+- On a Playbrush, leave more than a minute between two people. Its integration adds up what follows sooner, so both would count as one session.
 - Until something is set, every session is marked **?** on a card with a `person`.
 - Sessions marked **?** appear on every person's card. They do not count towards goal, average or streak, and do not break a streak either.
 - Changing the setting sorts the sessions already brushed again.
