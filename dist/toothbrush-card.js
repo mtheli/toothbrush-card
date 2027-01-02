@@ -2303,7 +2303,7 @@ function $11175987bff6b595$export$237466b926e29c8d(ms, parts = $11175987bff6b595
     }
     return {
         day: (0, $f6f75536ca790a95$export$63fa379ae8a9ba2)(ms),
-        part: parts.findLast(({ from: from })=>from <= hour).part
+        part: parts.filter(({ from: from })=>from <= hour).at(-1).part
     };
 }
 function $11175987bff6b595$export$5e063faf1968683e(day, part, parts = $11175987bff6b595$export$4503f757c36cd940) {

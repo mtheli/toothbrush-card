@@ -284,7 +284,7 @@ export function slotOf(ms, parts = TWO_PARTS) {
         prev.setDate(prev.getDate() - 1);
         return { day: prev.getTime(), part: parts.at(-1).part };
     }
-    return { day: startOfDay(ms), part: parts.findLast(({ from }) => from <= hour).part };
+    return { day: startOfDay(ms), part: parts.filter(({ from }) => from <= hour).at(-1).part };
 }
 
 /** Start and end of one place: of two, morning 03:00–14:00, evening 14:00–03:00. */
