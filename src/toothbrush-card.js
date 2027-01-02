@@ -7,7 +7,7 @@ import { readsEnglish, t } from './translations.js';
 import { chargingUntil } from './charging.js';
 import { isHistoryCard, isOutside, isTile, isTodayCard, isWeekCard, tileNotice } from './tile-view.js';
 import { formatDateTime, formatClock, formatWeekday, formatDayMonth, formatDayMonthYear, formatDecimal, formatDaysAgo } from './locale.js';
-import { sessionsFromHistory, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
+import { readingAt, sessionsFromHistory, sessionsFromSwitch, routineAt, startOfDay, classifySession, mergeSession, rowTimeMs,
     sessionsOnDay, nextDay, sameDuration } from './daily-history.js';
 import { filesHeads, headAsks, headFromSelect, headOwner, isHeadless, knownHeads, shortSerial, unsureReason, headsMark, headsPending, listedHeads, ownHead } from './brush-heads.js';
 import { HEAD_LIFE_DAYS, headAge, headDaysLeft } from './head-age.js';
@@ -43,7 +43,7 @@ import { resolveSector, initialSectorState, resetCorrection, correctSectorIndex,
          trackVisitedSector, parseRawSectorIndex, decodesAllSectors } from './sector-state.js';
 import styles from 'bundle-text:./toothbrush-card.css';
 
-export const CARD_VERSION = "0.52.0";
+export const CARD_VERSION = "0.53.0";
 // BUILD_DATE is stamped into src/build-info.js by scripts/gen_build_info.mjs,
 // which the "build" script runs first. That file is generated (gitignored), so
 // the value is "dev" only for editor/dev use before a build. Shown in the
@@ -76,6 +76,9 @@ export { BUILD_DATE } from './build-info.js';
 // the handle files each session and the integration reads it back afterwards.
 // Its main entity is that record, the card never sees it running, and it does
 // not rebuild sessions from the recorder - see findDeviceEntities.
+// `switchGap` marks one that only says brushing or not. Its sessions are read
+// from the recorded history of that switch, runs at most so many seconds
+// apart as one.
 export const SUPPORTED_INTEGRATIONS = {
     oralb: { translationKey: 'toothbrush_state', broadcast: true },
     // Oral-B Live (custom integration) mirrors the built-in oralb translation
@@ -84,7 +87,7 @@ export const SUPPORTED_INTEGRATIONS = {
     // connection, though, and reports the handle as unavailable when it drops.
     oralb_live: { translationKey: 'toothbrush_state' },
     philips_sonicare_ble: { translationKey: 'handle_state' },
-    xiaomi_ble: { idSuffix: '_toothbrush', broadcast: true },
+    xiaomi_ble: { idSuffix: '_toothbrush', broadcast: true, switchGap: 0 },
     laifen_ble: { translationKey: 'status', idSuffix: '_status' },
     // quip_ble (quip Rev Smart): the handle advertises only around a session
     // and the integration connects briefly afterwards to read the runs it
@@ -101,6 +104,10 @@ export const SUPPORTED_INTEGRATIONS = {
     // not settled: read as the start, like every other record, until it is
     // (an integration stamped at the end would add `stampedAt: 'end'`).
     oclean_ble: { translationKey: 'last_brush_time', broadcast: true, live: false },
+    // gum (GUM Playbrush): on while the motor runs, and no elapsed time. Its
+    // record is a timestamp of the end, with the duration beside it. It adds
+    // up runs at most a minute apart, as a dropped connection leaves them.
+    gum: { translationKey: 'brushing', stampedAt: 'end', switchGap: 60 },
 };
 
 // How long a broadcasting handle may stay quiet before the card stops claiming
@@ -491,7 +498,7 @@ export function findDeviceEntities(hass, deviceId) {
         ble_connected: null, score: null, pacer_30s: null,
         smiley: null, last_session: null, last_session_duration: null,
         ring_color: null, session_history: null, last_sync: null,
-        charging: null, mac_address: null,
+        charging: null, mac_address: null, brushing_switch: null, brushed_today: null,
         zone_levels: null, quadrant_seconds: null, signal: null
     };
 
@@ -534,6 +541,20 @@ export function findDeviceEntities(hass, deviceId) {
                 entityKeys.brushhead_wear = entity.entity_id;
                 entityKeys.brushhead_remaining = true;
             }
+        }
+
+        // gum: handled entirely here (note the continue). Its `last_session` is
+        // a duration where the shared branch expects a timestamp, its `pressure`
+        // a percentage without a scale, and two entities are of class battery.
+        // `roll` stays unmapped: it is how the handle is turned, not where in
+        // the mouth it is (the lower right reads as neutral).
+        if (entity.platform === 'gum') {
+            entityKeys.integration = 'gum';
+            const role = { brushing: 'status', last_brushed: 'last_session', last_session: 'last_session_duration',
+                pressure_level: 'pressure_state', battery: 'battery', charging: 'charging',
+                connected: 'ble_connected', today_time: 'brushed_today' }[entity.translation_key];
+            if (role) entityKeys[role] = entityId;
+            continue;
         }
 
         // laifen_ble: handled entirely here (note the continue) because two of
@@ -809,6 +830,9 @@ export function findDeviceEntities(hass, deviceId) {
 
     if (entityKeys.status !== null) {
         entityKeys.base_entity = entityKeys.status;
+        if (SUPPORTED_INTEGRATIONS[entityKeys.integration]?.switchGap !== undefined) {
+            entityKeys.brushing_switch = entityKeys.status;
+        }
         entityKeys.status = null;
     }
 
@@ -1128,6 +1152,10 @@ export class ToothbrushCard extends LitElement {
         // the session before it. So the end is worked out here, once, and
         // everything below deals in it.
         const endedAt = recordEndedAt(stateObj.state, duration, entityIds.integration);
+        // Playbrush writes how long a run was for every run, when it ended
+        // only from 20 s on: a figure newer than the end is of a shorter run.
+        if (entityIds.integration === 'gum'
+            && Date.parse(hass.states[entityIds.last_session_duration]?.last_changed) > endedAt + 5000) return false;
         const fromStore = !attrs.source || attrs.source === 'retained_session';
         // The verdict the handle showed when this session ended, as the
         // record filed it. The live face sensor is no substitute: the display
@@ -1240,7 +1268,10 @@ export class ToothbrushCard extends LitElement {
             // after a session ends inside any slack, and a record that
             // carries no number (one the integration filed from what it
             // watched) is settled by nothing else.
-            if (this._completed && this._completedSource === null
+            // Playbrush stamps its record as it says the motor stopped: one
+            // of that moment is this session, and knows the start better.
+            if (!(entityIds.brushing_switch && Math.abs(endedAt - notBefore) <= 10_000)
+                    && this._completed && this._completedSource === null
                     && this._completedDuration > 0
                     && !sameDuration(this._completedDuration, duration)) {
                 return false;
@@ -1352,7 +1383,7 @@ export class ToothbrushCard extends LitElement {
             type: 'history/history_during_period',
             start_time: start.toISOString(),
             end_time: end.toISOString(),
-            entity_ids: [entityIds.duration, entityIds.routine_length,
+            entity_ids: [...this._sessionEntities(entityIds), entityIds.routine_length,
                 entityIds.routine_length_number].filter(Boolean),
             minimal_response: true,
             no_attributes: true,
@@ -1362,6 +1393,7 @@ export class ToothbrushCard extends LitElement {
         return {
             start,
             rows: rowsOf(entityIds.duration),
+            sessions: entityIds.duration ? null : this._sessionsFromRows(hass, entityIds, resp, start.getTime()),
             routineAtEnd: (at) => this._routineAtFromHistory(rowsOf(entityIds.routine_length), at,
                 entityIds.routine_length_minutes)
                 || this._routineAtFromHistory(rowsOf(entityIds.routine_length_number), at, true),
@@ -1377,9 +1409,10 @@ export class ToothbrushCard extends LitElement {
         // shows it this device's session.
         const forDevice = config.device_id;
         let rows = [];
+        let sessions = null;
         let routineAtEnd = () => 0;
         try {
-            ({ rows, routineAtEnd } = await this._recapHistory(hass, config, entityIds));
+            ({ rows, sessions, routineAtEnd } = await this._recapHistory(hass, config, entityIds));
         } catch (e) {
             // Recorder still starting, or a transient socket error — retry on
             // a later render instead of giving up for the page's lifetime:
@@ -1400,7 +1433,7 @@ export class ToothbrushCard extends LitElement {
         // dismissed, are both answers of their own - neither is a question a
         // query that set off some time ago gets to reopen on arrival.
         if (this._wasActiveSession || this._holdDismissed) return;
-        const session = this._lastSessionFromHistory(rows, MIN_RECAP_SECONDS);
+        const session = sessions ? sessions.at(-1) : this._lastSessionFromHistory(rows, MIN_RECAP_SECONDS);
         if (!session) return;
         // A record is already on the badge. It describes the same session
         // better than a series of readings does - it knows the routine that
@@ -2343,7 +2376,8 @@ export class ToothbrushCard extends LitElement {
         if (daily.state === 'pending') return;
         if (daily.state === 'done' && daily.day === today && daily.mark === mark) return;
         if (Date.now() < daily.retryAt) return;
-        if (!entityIds.duration) return;
+        const [sessionEntity] = this._sessionEntities(entityIds);
+        if (!sessionEntity) return;
         daily.state = 'pending';
         const forDevice = config.device_id;
         const week = this._idleView(config) === 'week';
@@ -2390,7 +2424,7 @@ export class ToothbrushCard extends LitElement {
                 type: 'history/history_during_period',
                 start_time: start.toISOString(),
                 end_time: new Date().toISOString(),
-                entity_ids: [entityIds.duration, entityIds.routine_length,
+                entity_ids: [...this._sessionEntities(entityIds), entityIds.routine_length,
                     entityIds.routine_length_number,
                     pressureEntity].filter(Boolean),
                 minimal_response: true,
@@ -2410,7 +2444,7 @@ export class ToothbrushCard extends LitElement {
         // A device switch or a config change while the query ran replaced
         // the state object; this result belongs to neither.
         if (this._daily !== daily || this.config?.device_id !== forDevice) return;
-        const rows = resp?.[entityIds.duration];
+        const rows = resp?.[sessionEntity];
         const routineRows = entityIds.routine_length
             ? resp?.[entityIds.routine_length] || [] : [];
         const routineNumberRows = entityIds.routine_length_number
@@ -2423,7 +2457,7 @@ export class ToothbrushCard extends LitElement {
         // Nor the run still going, which reads as one that has just ended.
         const running = (s) => this._liveSince > 0 && s.endedAt > this._liveSince + 5000;
         const fromRecorder = Array.isArray(rows) && rows.length
-            ? sessionsFromHistory(rows, MIN_RECAP_SECONDS, start.getTime()).filter((s) => !running(s)).map((s) => ({
+            ? this._sessionsFromRows(hass, entityIds, resp, start.getTime()).filter((s) => !running(s)).map((s) => ({
                 ...s,
                 source: 'history',
                 target: Number(config.routine_length)
@@ -2555,6 +2589,69 @@ export class ToothbrushCard extends LitElement {
             console.debug('toothbrush-card: statistics not answered', e);
             return null;
         }
+    }
+
+    /**
+     * Seconds the brush had been running when its switch came on. Playbrush is
+     * found a few seconds into the brushing; the integration works out when it
+     * began and counts from there in the time of the day, which the card reads
+     * against what stood there before. That also holds the part before a
+     * dropped connection. 0 where the card did not see what stood there.
+     */
+    _switchLead(hass, entityIds, active) {
+        const today = hass.states[entityIds.brushed_today];
+        const before = this._todayBefore;
+        if (!active || !today || before?.id !== entityIds.brushed_today) return 0;
+        const on = Date.parse(hass.states[entityIds.brushing_switch]?.last_changed);
+        const since = Math.max(0, Date.parse(today.last_updated) - on) / 1000;
+        // It starts over at midnight, but says so only with the next run.
+        const base = startOfDay(before.at) === startOfDay(on) ? before.seconds : 0;
+        const lead = durationSeconds(today) - base - since;
+        // More than this is a brushing the card slept through.
+        const lastRun = hass.states[entityIds.last_session_duration];
+        const max = this.constructor.SWITCH_LEAD_MAX_S;
+        const dropped = on - Date.parse(lastRun?.last_changed)
+            <= (SUPPORTED_INTEGRATIONS[entityIds.integration].switchGap + max) * 1000;
+        return lead > 0 && lead <= max + (dropped ? durationSeconds(lastRun) || 0 : 0) ? lead : 0;
+    }
+
+    // As far back as the integration dates a start.
+    static SWITCH_LEAD_MAX_S = 46;
+
+    /** The time of the day as it stood before the next brushing. */
+    _noteTodayBefore(hass, entityIds) {
+        const today = hass.states[entityIds.brushed_today];
+        if (!today) return;
+        const known = this._todayBefore?.id === entityIds.brushed_today;
+        // A run within this time still belongs to the one before, as the
+        // integration counts it. And a figure just written can be the next
+        // run's already, a moment ahead of its switch.
+        const quiet = known ? SUPPORTED_INTEGRATIONS[entityIds.integration].switchGap * 1000 : 2000;
+        if (Date.now() - Date.parse(today.last_updated) > quiet) {
+            this._todayBefore = { id: entityIds.brushed_today, seconds: durationSeconds(today),
+                at: Date.parse(today.last_updated) };
+        }
+    }
+
+    /** The entities whose history holds the sessions. */
+    _sessionEntities(entityIds) {
+        return entityIds.duration ? [entityIds.duration]
+            : entityIds.brushing_switch ? [entityIds.brushing_switch, entityIds.last_session_duration].filter(Boolean) : [];
+    }
+
+    /** The sessions in an answer for those entities. */
+    _sessionsFromRows(hass, entityIds, resp, windowStart) {
+        if (entityIds.duration) {
+            return sessionsFromHistory(resp?.[entityIds.duration], MIN_RECAP_SECONDS, windowStart);
+        }
+        // History keeps the value in the unit the entity is shown in.
+        const own = entityIds.last_session_duration;
+        const unit = own ? durationSeconds({ ...hass.states[own], state: '1' }) : NaN;
+        return sessionsFromSwitch(resp?.[entityIds.brushing_switch], MIN_RECAP_SECONDS, {
+            windowStart,
+            gapS: SUPPORTED_INTEGRATIONS[entityIds.integration].switchGap,
+            durationAt: own ? (at) => readingAt(resp?.[own], at) * (unit || 1) : null,
+        });
     }
 
     _lastSessionFromHistory(rows, minDuration) {
@@ -3234,6 +3331,7 @@ export class ToothbrushCard extends LitElement {
         // too - it belongs to the session, and the session ends first.
         const liveStepSeconds = this._routineStepSeconds(hass, entityIds);
         const active = this._isActive(status);
+        if (!active) this._noteTodayBefore(hass, entityIds);
         // Without a duration entity (Xiaomi broadcasts no live timer) the
         // session time is how long the state entity has been on — the card's
         // 1s refresh keeps it ticking.
@@ -3244,7 +3342,8 @@ export class ToothbrushCard extends LitElement {
         const duration = foreignReading ? 0 : entityIds.duration
             ? parseInt(hass.states[entityIds.duration]?.state) || 0
             : (active && statusEntityId && hass.states[statusEntityId]?.last_changed
-                ? Math.max(0, Math.floor((Date.now() - new Date(hass.states[statusEntityId].last_changed).getTime()) / 1000))
+                ? Math.max(0, Math.floor((Date.now() - new Date(hass.states[statusEntityId].last_changed).getTime()) / 1000
+                    + this._switchLead(hass, entityIds, active)))
                 : 0);
         // Pressure and intensity are distinct readings (a handle reports one or
         // the other): pressure is contact feedback with an ok/too-high reading,
@@ -3254,7 +3353,11 @@ export class ToothbrushCard extends LitElement {
         const rawPressure = pressureEntity ? hass.states[pressureEntity]?.state || 'N/A' : 'N/A';
         const pressure = rawPressure === 'unavailable' || rawPressure === 'unknown'
             ? '–'
-            : rawPressure === 'on' || rawPressure === 'too_high' ? 'high'
+            // Playbrush, motor off.
+            : entityIds.integration === 'gum' && !active ? '–'
+            : ['on', 'too_high', 'hard'].includes(rawPressure) ? 'high'
+            // Its lower levels come from one brush: only too hard is told apart.
+            : entityIds.integration === 'gum' && ['none', 'light', 'medium'].includes(rawPressure) ? 'normal'
             : rawPressure === 'off' || rawPressure === 'ok' || rawPressure === 'optimal' ? 'normal'
             : rawPressure;
         const intensityEntity = entityIds.intensity;
@@ -3374,7 +3477,7 @@ export class ToothbrushCard extends LitElement {
             now: Date.now(),
             holdCompleted,
             hasRoutineEntity: !!entityIds.routine_length,
-            hasDurationEntity: !noLiveState && !foreignReading && !!entityIds.duration,
+            hasDurationEntity: !noLiveState && !foreignReading && this._sessionEntities(entityIds).length > 0,
             durationLastChanged: entityIds.duration
                 ? hass.states[entityIds.duration]?.last_changed
                 : null,

@@ -364,12 +364,13 @@ export class ToothbrushCardEditor extends LitElement {
     /**
      * Whether a session could be reconstructed from stored readings.
      *
-     * The rebuild works off the elapsed-time reading, so a device without one
-     * has nothing to rebuild from and the switch would do nothing.
+     * The rebuild works off the elapsed-time reading or the brushing switch, so
+     * a device with neither has nothing to rebuild from and the switch would do nothing.
      */
     _canRebuildFromHistory() {
         if (!this.hass || !this._config?.device_id) return false;
-        return !!this._deviceIds().duration;
+        const ids = this._deviceIds();
+        return !!(ids.duration || ids.brushing_switch);
     }
 
     _fireConfig(config) {

@@ -9,13 +9,78 @@ import { BRUSHING_DURATION, COMPLETION_TOLERANCE } from './session-state.js';
 const rowTime = (row) => (row.lu !== undefined
     ? row.lu * 1000
     : Date.parse(row.last_updated) || 0);
+const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
+
+/**
+ * Longer than this nobody brushes: the end was missed, as a brush that only
+ * broadcasts can be out of range when it is switched off.
+ */
+export const SWITCH_MAX_S = 15 * 60;
+// How close to the end of a run the integration writes how long it was.
+const RESULT_MS = 5000;
+
+/**
+ * Every session in the history of a brushing switch (on while the brush
+ * runs), oldest first, for handles that report no elapsed time. Runs at most
+ * `gapS` apart are one session, as far as the integration counts them so.
+ *
+ * `durationAt(ms)`, where given, is the integration's own figure written at
+ * that moment, or NaN. It knows about a start the switch came late for.
+ */
+export function sessionsFromSwitch(rows, minDuration, { windowStart = null, gapS = 0, durationAt = null } = {}) {
+    const runs = [];
+    let since = null;
+    let known = false;
+    let before = null;
+    for (const row of rows || []) {
+        const state = row.s !== undefined ? row.s : row.state;
+        const ts = rowTime(row);
+        if (state === 'on') {
+            // Still on from a run whose end was missed: this is the next one.
+            if (since === null || ts - since > SWITCH_MAX_S * 1000) {
+                since = ts;
+                // Already on as the window opens: when it began is not known.
+                known = windowStart === null || ts > windowStart;
+            }
+        } else if (state === 'off') {
+            const seconds = (ts - since) / 1000;
+            // Straight after unavailable it is Home Assistant starting, not the
+            // motor stopping: when that was is not known.
+            if (since !== null && known && before !== 'unavailable' && seconds <= SWITCH_MAX_S) {
+                const figure = durationAt ? durationAt(ts) : NaN;
+                const told = figure > 0 && figure <= SWITCH_MAX_S ? figure : null;
+                const last = runs[runs.length - 1];
+                // The integration measures the gap from the start it worked
+                // out, which is before the switch came on by what its figure
+                // holds beyond both runs.
+                const lead = last && told ? Math.max(0, told - seconds - last.duration) : 0;
+                if (last && (since - last.endedAt) / 1000 - lead <= gapS) {
+                    last.duration = told >= last.duration ? told : last.duration + seconds;
+                    last.endedAt = ts;
+                } else {
+                    runs.push({ duration: told ?? seconds, endedAt: ts });
+                }
+            }
+            since = null;
+        }
+        // Unavailable says nothing about the motor: it ends no run.
+        before = state;
+    }
+    return runs.map((run) => ({ ...run, duration: Math.round(run.duration) }))
+        .filter((s) => s.duration >= minDuration);
+}
+
+/** The reading written as a session ended, in the entity's own unit; NaN for none. */
+export function readingAt(rows, endedAt) {
+    const row = (rows || []).filter((r) => Math.abs(rowTime(r) - endedAt) <= RESULT_MS).at(-1);
+    return row ? rowValue(row) : NaN;
+}
 
 /** When a history row was written, in ms; null when it says nothing usable. */
 export function rowTimeMs(row) {
     const ms = row ? rowTime(row) : 0;
     return ms > 0 ? ms : null;
 }
-const rowValue = (row) => parseFloat(row.s !== undefined ? row.s : row.state);
 
 /**
  * Every session in a run of duration readings, oldest first.

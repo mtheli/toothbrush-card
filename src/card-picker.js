@@ -7,7 +7,7 @@ import { t } from './translations.js';
 
 export const INTEGRATION_NAMES = [
     'Oral-B', 'Oral-B Live', 'Philips Sonicare BLE', 'Xiaomi BLE',
-    'Laifen BLE', 'quip BLE', 'Oclean BLE',
+    'Laifen BLE', 'quip BLE', 'Oclean BLE', 'GUM Playbrush',
 ];
 
 export function cardDescription(hass) {

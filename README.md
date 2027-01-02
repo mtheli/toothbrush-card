@@ -14,7 +14,8 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
   <a href="https://www.home-assistant.io/integrations/xiaomi_ble/"><img src="images/integrations/xiaomi_ble.png" alt="Xiaomi (xiaomi_ble)" width="64"></a>&nbsp;&nbsp;
   <a href="https://github.com/UrbanTechIO/Laifen"><img src="images/integrations/laifen_ble.png" alt="Laifen (laifen_ble)" width="64"></a>&nbsp;&nbsp;
   <a href="https://github.com/ciaran-png/ha-quip-ble"><img src="images/integrations/quip_ble.png" alt="quip (quip_ble)" width="64"></a>&nbsp;&nbsp;
-  <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>
+  <a href="https://github.com/deniskie/ha-oclean-integration"><img src="images/integrations/oclean_ble.png" alt="Oclean (oclean_ble)" width="64"></a>&nbsp;&nbsp;
+  <a href="https://github.com/scomans/playbrush-ha"><img src="images/integrations/gum.png" alt="GUM Playbrush (gum)" width="64"></a>
 </p>
 
 ## Table of Contents
@@ -53,32 +54,32 @@ A **Custom Lovelace Card** for [Home Assistant](https://www.home-assistant.io/) 
 | Laifen | [`laifen_ble`](https://github.com/UrbanTechIO/Laifen) (custom component) | ✅ |
 | quip | [`quip_ble`](https://github.com/ciaran-png/ha-quip-ble) (custom component) | ✅ |
 | Oclean | [`oclean_ble`](https://github.com/deniskie/ha-oclean-integration) (custom component) | ✅ |
-| Playbrush | — | ⏸️ |
+| GUM Playbrush | [`gum`](https://github.com/scomans/playbrush-ha) (custom component) | 🧪 |
 
-✅ supported · ⏸️ not yet sensible
+✅ supported · 🧪 supported, not yet tested with a real brush
 
 What the card can show depends on what each integration provides:
 
-| | Oral-B<br>`oralb` | Oral-B<br>`oralb_live` ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ | Oclean ⁹ |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **While brushing** | | | | | | | |
-| Live timer | ✓ | ✓ | ✓ | ○ ¹ | ✓ | — | — |
-| Sectors | device-reported | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based |
-| Pressure | ✓ | ✓ | ✓ | — | ✓ ³ | — | — |
-| Intensity | — | — | ✓ | — | ✓ | — | — |
-| Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | last session |
-| **Sessions and history** | | | | | | | |
-| Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions |
-| Catches up on sessions brushed out of range | — | — | ✓ | — | — | ✓ | ✓ |
-| One card per person | by time or order ¹¹ | by time or order ¹¹ | by brush head ¹⁰, For Kids by time or order ¹¹ | — | by time or order ¹¹ | by time or order ¹¹ | by time or order ¹¹ |
-| Score or face from the handle | — | ✓ face | — | ✓ score | — | — | ✓ score |
-| **Brush and handle** | | | | | | | |
-| Battery | ✓ | ✓ + time left | ✓ | ✓ | ✓ | ✓ | ✓ + charging |
-| Brush head | — | days · brushing hours left ⁷ | wear · type · sessions, For Kids reset ¹³ | wear | — | — | days left · reset ¹² |
-| Ring color | — | ✓ ⁶ | — | — | — | — | — |
-| Connection | ✓ | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ |
+| | Oral-B<br>`oralb` | Oral-B<br>`oralb_live` ⁵ | Sonicare | Xiaomi | Laifen | quip ⁸ | Oclean ⁹ | Playbrush<br>`gum` ¹⁴ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **While brushing** | | | | | | | | |
+| Live timer | ✓ | ✓ | ✓ | ○ ¹ | ✓ | — | — | ○ ¹⁴ |
+| Sectors | device-reported | device-reported | integration-derived ⁴ | time-based ¹ | time-based ² | time-based | time-based | time-based |
+| Pressure | ✓ | ✓ | ✓ | — | ✓ ³ | — | — | ✓ ¹⁴ |
+| Intensity | — | — | ✓ | — | ✓ | — | — | — |
+| Mode | ✓ | ✓ | ✓ + select | — | ✓ + select | — | last session | — |
+| **Sessions and history** | | | | | | | | |
+| Week view from | recorder | stored sessions + recorder ⁵ | stored sessions | recorder | recorder | stored sessions | stored sessions | recorder |
+| Catches up on sessions brushed out of range | — | — | ✓ | — | — | ✓ | ✓ | — |
+| One card per person | by time or order ¹¹ | by time or order ¹¹ | by brush head ¹⁰, For Kids by time or order ¹¹ | by time or order ¹¹ | by time or order ¹¹ | by time or order ¹¹ | by time or order ¹¹ | by time or order ¹¹ |
+| Score or face from the handle | — | ✓ face | — | ✓ score | — | — | ✓ score | — |
+| **Brush and handle** | | | | | | | | |
+| Battery | ✓ | ✓ + time left | ✓ | ✓ | ✓ | ✓ | ✓ + charging | ✓ estimated + charging |
+| Brush head | — | days · brushing hours left ⁷ | wear · type · sessions, For Kids reset ¹³ | wear | — | — | days left · reset ¹² | — |
+| Ring color | — | ✓ ⁶ | — | — | — | — | — | — |
+| Connection | ✓ | ✓ | ✓ + ESP bridge / MQTT gateway | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-¹ the Xiaomi broadcast has no live timer/sectors — the card synthesizes a session timer with time-based zones\
+¹ the Xiaomi broadcast has no live timer/sectors — the card synthesizes a session timer with time-based zones, and reads the sessions from the recorded history of the Toothbrush sensor. A session whose end Home Assistant did not hear is left out, and another one within about a quarter of an hour can be missing too, or run together with it\
 ² aligned with the handle's 30s pacer when enabled; the routine length comes from the Brushing Duration sensor (Wave Pro; Wave with laifen_ble 3.0.5+), on older Wave releases from the number entity (3.0.3+)\
 ³ pressure warning, Wave Pro only (needs laifen_ble 3.0.2+)\
 ⁴ anatomical sectors provided by the integration's sector sensor, including revisit modes (e.g. White+); the card falls back to its own time-based calculation if the sensor is absent. Where the integration also publishes how the routine paces itself, the progress bar is divided into one segment per pacing step rather than per zone — a mode that revisits takes more steps than it has zones (Gum Health: ten over six), so a segment per zone would put every boundary in the wrong place\
@@ -91,6 +92,8 @@ What the card can show depends on what each integration provides:
 ¹¹ an estimate from the time of day or the order people brush in, set once per handle; needs Home Assistant 2025.12 or later ([setup](docs/SEVERAL_PEOPLE.md#by-time-or-by-order))\
 ¹² what is left of the three months [Oclean recommends](https://www.oclean.com/pages/warranty-support) for a brush head, counted from the last reset: a recommendation, not a measurement. The brush does not notice a new head by itself. Tap the reading (**▾**) and choose **New brush head**; the brush has to be in reach and answer. By default the reading sits beside the teeth, which the tooth symbol in the line of the last session opens; as a chip it is there in every view ([Layout](#layout))\
 ¹³ a Sonicare for Kids cannot read its head. The integration reckons the wear from the sessions since the head was changed, which needs `philips_sonicare_ble` 0.48.0 or later. Tap the reading (**▾**): until the day of the last change is known the card asks for it by itself (**Enter date**, or **Just changed**), later the reading offers **New brush head**, and the day can be tapped to correct it. The brush can be asleep
+\
+¹⁴ tested with an emulated brush only, so [reports](https://github.com/mtheli/toothbrush-card/issues) are welcome. The integration was written for the adult model PBAv3.4.0; other models, such as those for children, may not work with it yet. Two people need more than a minute between them: the integration adds up what follows sooner. There is no live timer: the card counts from the start the integration works out, and the zones go by the time. Of the pressure levels only "hard" counts as too hard, the thresholds come from a single brush. The position (left or right) is not shown: it is how the handle is turned, not where in the mouth it is. A session brushed out of range of Home Assistant is lost
 
 📖 **[Property table](docs/INTEGRATION_PROPERTIES.md)**: everything each integration provides, and what the card does not use yet.
 
@@ -103,12 +106,8 @@ What the card can show depends on what each integration provides:
 | <img src="images/integrations/xiaomi_ble.png" alt="Xiaomi" width="40"> | Xiaomi | T700<br>T500 uses the same integration and is expected to work — test reports welcome! |
 | <img src="images/integrations/laifen_ble.png" alt="Laifen" width="40"> | Laifen | Wave · Wave Pro<br>Supported, but no report from a real handle yet — test reports welcome! |
 | <img src="images/integrations/quip_ble.png" alt="quip" width="40"> | quip | Rev Smart (firmware 2.6.4.0) |
-
-#### Not yet sensible
-
-- **Playbrush** — no Home Assistant integration available yet. *Last checked 2026-09-20.*
-
-These entries are only as current as the version they were read against, so each one says which that was. A newer release may well have added what is missing here — if you are looking at one, please say so in an issue rather than assuming the table is still right.
+| <img src="images/integrations/oclean_ble.png" alt="Oclean" width="40"> | Oclean | Supported, but no report from a real handle yet — test reports welcome! |
+| <img src="images/integrations/gum.png" alt="GUM Playbrush" width="40"> | GUM Playbrush | The integration was written for the adult model PBAv3.4.0<br>Supported, but no report from a real handle yet — test reports welcome! |
 
 Want support for another brush? [Open an issue](https://github.com/mtheli/toothbrush-card/issues) — an integration with a live brushing state, or one that hands over the sessions the brush stored (a `get_sessions` service, as `philips_sonicare_ble` and `quip_ble` offer), is what the card needs.
 
@@ -250,6 +249,10 @@ With each [integration](#toothbrush-integrations) — the chips follow what the 
 | :---: | :---: | :---: |
 | <a href="screenshots/IntegrationLaifen.png"><img src="screenshots/IntegrationLaifen.png" alt="Laifen Wave Pro while brushing" width="270"></a> | <a href="screenshots/IntegrationQuip.png"><img src="screenshots/IntegrationQuip.png" alt="quip Rev Smart" width="270"></a> | <a href="screenshots/IntegrationOclean.png"><img src="screenshots/IntegrationOclean.png" alt="Oclean X Pro Elite" width="270"></a> |
 
+| GUM Playbrush |
+| :---: |
+| <a href="screenshots/IntegrationPlaybrush.png"><img src="screenshots/IntegrationPlaybrush.png" alt="GUM Playbrush while brushing" width="270"></a> |
+
 On an Oral-B with `oralb_live` — the face in the recap is the one the handle showed on its own display, where for a Philips Sonicare or a quip the card works it out from time and pressure. The header takes the colour of the handle's light ring:
 
 | Recap | Ring colour |
@@ -302,7 +305,7 @@ The card automatically detects the language configured in your Home Assistant in
 ### While brushing
 
 - **Live tooth ring**<br>The teeth fill up zone by zone, in 4 or 6 sectors.
-- **Zone tracking**<br>The zone comes from the brush (Oral-B), from the integration (Sonicare) or from the time (Xiaomi, Laifen). The order can be changed.
+- **Zone tracking**<br>The zone comes from the brush (Oral-B), from the integration (Sonicare) or from the time (Xiaomi, Laifen, Playbrush). The order can be changed.
 - **Progress bar**<br>One segment per zone, measured against the routine length of the brush where it reports one.
 - **Pressure warning**<br>The card warns you in red while you press too hard, on brushes that report the pressure.
 
@@ -502,7 +505,7 @@ Where the recap comes from, in that order: the handle's own record of its last s
 | hold_duration | number   | 0.5     | With `idle_view: teeth`: how long to keep showing the recap banner, in hours: `0.25`–`24`, or `0` = until the next brushing session starts. The week and today views use `summary_duration` instead. |
 | hold_completed | boolean | true    | Whether the summary is shown at all: `false` turns the banner off, and with it everything below. |
 | device_recap  | boolean  | true    | Use the handle's own record of the session, where the integration exposes one (a Last Session sensor). `false` ignores it and leaves the card with what it watched or can rebuild. |
-| history_recap | boolean | true    | Rebuild the summary from recorder history when the card loads with nothing else to show (fresh browser or other device, sensor values already cleared by the brush). Uses one history query for the duration sensor; `false` disables it. Independent of `device_recap`: turning the reconstruction off does not refuse the handle's own account of itself. |
+| history_recap | boolean | true    | Rebuild the summary from recorder history when the card loads with nothing else to show (fresh browser or other device, sensor values already cleared by the brush). Uses one history query for the duration sensor, or for the brushing sensor of a Xiaomi or a Playbrush; `false` disables it. Independent of `device_recap`: turning the reconstruction off does not refuse the handle's own account of itself. |
 | show_verdict  | boolean  | true    | Show the verdict on the badge — the Oral-B display face (`oralb_live`), read from the session record where it carries one and otherwise from the live display, or the Xiaomi score, whichever the device reports. On a handle that reports neither but records its own sessions, the card works one out instead, from how much of its routine the session ran and — where the record carries it — how much of it was brushed too hard; hovering that face says so. The best of the four faces needs the pressure figure: without it a full session reads one step below, since "ran its course" and "ran its course and was brushed gently" are different sessions and only that reading tells them apart. `false` keeps the banner and drops only the glyph. It is one switch rather than a choice because no handle offers more than one of them. |
 
 **For integration authors:** a Last Session sensor is picked up through its
@@ -620,7 +623,7 @@ The week without readings and teeth, and it stays on screen: while the brush run
 
 It goes well next to a full card that keeps its teeth (`idle_view: teeth`), in the section beside it or below, so that both are in view while brushing. `show_header: false` leaves out the name there.
 
-Options for teeth, sectors, readings and charging have no effect on it; the editor leaves them out. A brush whose integration reports no brushing time, such as `xiaomi_ble`, has no history to show here.
+Options for teeth, sectors, readings and charging have no effect on it; the editor leaves them out.
 
 ## Known Issues
 

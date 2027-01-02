@@ -23,7 +23,7 @@ export const MAX_PEOPLE = 4;
 
 /** Whether the sessions of this handle are told apart by such a rule: where no head says it. */
 export function usesOrder(entityIds) {
-    return !!entityIds?.integration && !!entityIds.duration
+    return !!entityIds?.integration && !!(entityIds.duration || entityIds.brushing_switch)
         && !filesHeads(entityIds);
 }
 

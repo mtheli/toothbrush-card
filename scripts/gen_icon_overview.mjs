@@ -237,7 +237,7 @@ chips.push(section('Battery time', ['oralb_live'], 'Brushing time left on the cu
     cell(svg(mdiBatteryClock, C.muted), 'not confirmed (assumed_state)', 'mdi:battery-clock', 'var(--disabled-text-color)'),
 ]));
 
-chips.push(section('Pressure', ['oralb', 'oralb_live', 'philips_sonicare_ble', 'laifen_ble · Wave Pro'], 'A drawn staircase rather than an icon, so the level is visible without reading the value. Chip and corner show the same bars. Traffic-light palette: pressing too hard is a warning, unlike intensity.', [
+chips.push(section('Pressure', ['oralb', 'oralb_live', 'philips_sonicare_ble', 'laifen_ble · Wave Pro', 'gum'], 'A drawn staircase rather than an icon, so the level is visible without reading the value. Chip and corner show the same bars. Traffic-light palette: pressing too hard is a warning, unlike intensity.', [
     cell(pressureBars(1, C.amber), 'low', 'bars 1/4', 'var(--warning-color)'),
     cell(pressureBars(2, C.green), 'normal / medium', 'bars 2/4', 'var(--success-color)'),
     cell(pressureBars('all', C.red), 'high', 'bars 4/4', 'var(--error-color)'),
