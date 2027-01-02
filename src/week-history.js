@@ -239,7 +239,8 @@ export function lastDays(now, count = 7) {
 export const MORNING_FROM_HOUR = 3;
 export const EVENING_FROM_HOUR = 14;
 export const MIDDAY_FROM_HOUR = 11;
-export const MIDDAY_UNTIL_HOUR = 17;
+// Of three, where the evening begins.
+export const EVENING_OF_THREE_HOUR = 17;
 
 /** The parts of a day, each from its hour to the next one's; the last runs to MORNING_FROM_HOUR. */
 export const TWO_PARTS = [
@@ -251,13 +252,13 @@ export const TWO_PARTS = [
 export function dayParts(config) {
     if (Number(config?.daily_sessions) !== 3) return TWO_PARTS;
     const from = Number(config.midday_from ?? MIDDAY_FROM_HOUR);
-    const until = Number(config.midday_until ?? MIDDAY_UNTIL_HOUR);
+    const until = Number(config.evening_from ?? EVENING_OF_THREE_HOUR);
     const fits = Number.isInteger(from) && Number.isInteger(until)
         && MORNING_FROM_HOUR < from && from < until && until < 24;
     return [
         { part: 'morning', from: MORNING_FROM_HOUR },
         { part: 'midday', from: fits ? from : MIDDAY_FROM_HOUR },
-        { part: 'evening', from: fits ? until : MIDDAY_UNTIL_HOUR },
+        { part: 'evening', from: fits ? until : EVENING_OF_THREE_HOUR },
     ];
 }
 

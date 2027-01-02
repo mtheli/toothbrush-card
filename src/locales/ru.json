@@ -231,7 +231,7 @@
   "config_idle_view_week": "Последние 7 дней",
   "config_daily_sessions": "Сеансов в день",
   "config_midday_from": "Днём с",
-  "config_midday_until": "Днём до",
+  "config_evening_from": "Вечером с",
   "config_summary_duration": "Показывать завершённую сессию",
   "config_merge_touch_ups": "Считать дочистку в течение 5 минут частью сеанса",
   "summary_like_handle": "20 с (как на ручке)",

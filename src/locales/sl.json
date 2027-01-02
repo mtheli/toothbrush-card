@@ -231,7 +231,7 @@
   "config_idle_view_week": "Zadnjih 7 dni",
   "config_daily_sessions": "Seje na dan",
   "config_midday_from": "Opoldne od",
-  "config_midday_until": "Opoldne do",
+  "config_evening_from": "Zvečer od",
   "config_summary_duration": "Prikaži končano sejo",
   "config_merge_touch_ups": "Doščetkanje v 5 minutah štej k seji",
   "summary_like_handle": "20 s (kot na ročaju)",

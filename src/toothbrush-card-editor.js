@@ -8,7 +8,7 @@ import { t } from './translations.js';
 import { filesHeads } from './brush-heads.js';
 import { assignSessions, cleanRule, heldSessions, MAX_PEOPLE, onSessions, PART_MINUTES, PARTS, saveRule,
          timeProblem, usesOrder, watchRule, windowOf } from './brush-order.js';
-import { dayParts, MIDDAY_FROM_HOUR, MIDDAY_UNTIL_HOUR, sessionStart, slotOf } from './week-history.js';
+import { dayParts, MIDDAY_FROM_HOUR, EVENING_OF_THREE_HOUR, sessionStart, slotOf } from './week-history.js';
 import { formatClock, formatDayMonth, formatWeekday } from './locale.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 import { chipsPositionImage } from './editor-pictures.js';
@@ -443,7 +443,7 @@ export class ToothbrushCardEditor extends LitElement {
         if (count !== 2) newConfig.daily_sessions = count;
         if (count !== 3) {
             delete newConfig.midday_from;
-            delete newConfig.midday_until;
+            delete newConfig.evening_from;
         }
         this._config = newConfig;
         this._fireConfig(newConfig);
@@ -455,7 +455,7 @@ export class ToothbrushCardEditor extends LitElement {
             label: formatClock(this.hass, new Date(2026, 0, 1, first + i).getTime()) }));
     }
 
-    /** `key`: midday_from or midday_until. The other one gives way where they would cross. */
+    /** `key`: midday_from or evening_from. The other one gives way where they would cross. */
     _middayChanged(key, value) {
         // A cleared dropdown says nothing.
         if (!value) return;
@@ -469,9 +469,9 @@ export class ToothbrushCardEditor extends LitElement {
         }
         const newConfig = { ...this._config };
         delete newConfig.midday_from;
-        delete newConfig.midday_until;
+        delete newConfig.evening_from;
         if (from !== MIDDAY_FROM_HOUR) newConfig.midday_from = from;
-        if (until !== MIDDAY_UNTIL_HOUR) newConfig.midday_until = until;
+        if (until !== EVENING_OF_THREE_HOUR) newConfig.evening_from = until;
         this._config = newConfig;
         this._fireConfig(newConfig);
     }
@@ -493,8 +493,8 @@ export class ToothbrushCardEditor extends LitElement {
             ${parts.length !== 3 ? '' : html`
                 ${select(this._hourOptions(4, 22), 'config_midday_from', String(parts[1].from),
                     (value) => this._middayChanged('midday_from', value), true)}
-                ${select(this._hourOptions(5, 23), 'config_midday_until', String(parts[2].from),
-                    (value) => this._middayChanged('midday_until', value), true)}`}`;
+                ${select(this._hourOptions(5, 23), 'config_evening_from', String(parts[2].from),
+                    (value) => this._middayChanged('evening_from', value), true)}`}`;
     }
 
     /**

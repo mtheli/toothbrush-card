@@ -231,7 +231,7 @@
   "config_idle_view_week": "Afgelopen 7 dagen",
   "config_daily_sessions": "Sessies per dag",
   "config_midday_from": "Middag vanaf",
-  "config_midday_until": "Middag tot",
+  "config_evening_from": "Avond vanaf",
   "config_summary_duration": "Afgeronde sessie tonen gedurende",
   "config_merge_touch_ups": "Napoetsen binnen 5 minuten bij de sessie optellen",
   "summary_like_handle": "20 s (zoals het handvat)",

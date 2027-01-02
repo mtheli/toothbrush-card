@@ -46,11 +46,11 @@ describe('three parts of the day', () => {
     });
     test('its hours can be set; what does not fit leaves both at their default', () => {
         const from = (config) => dayParts({ daily_sessions: 3, ...config }).map((p) => p.from);
-        assert.deepEqual(from({ midday_from: 12, midday_until: 16 }), [3, 12, 16]);
-        for (const bad of [{ midday_from: 18, midday_until: 12 }, { midday_from: 18 }, { midday_from: 'x' }]) {
+        assert.deepEqual(from({ midday_from: 12, evening_from: 16 }), [3, 12, 16]);
+        for (const bad of [{ midday_from: 18, evening_from: 12 }, { midday_from: 18 }, { midday_from: 'x' }]) {
             assert.deepEqual(from(bad), [3, 11, 17], JSON.stringify(bad));
         }
-        assert.deepEqual(from({ daily_sessions: 2, midday_from: 12, midday_until: 16 }), [3, 14]);
+        assert.deepEqual(from({ daily_sessions: 2, midday_from: 12, evening_from: 16 }), [3, 14]);
     });
     test('a day in the streak needs all three', () => {
         const all = (d) => [session(d, 7, 0), session(d, 12, 30), session(d, 20, 0)];

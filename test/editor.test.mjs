@@ -116,27 +116,27 @@ describe('the device picker', () => {
 
 describe('the sessions per day', () => {
     test('three is written, two takes it away with the hours of midday', async () => {
-        const { el, last } = await editor({ midday_from: 12, midday_until: 16 });
+        const { el, last } = await editor({ midday_from: 12, evening_from: 16 });
         el._dailySessionsChanged('3');
-        assert.deepEqual([last().daily_sessions, last().midday_from, last().midday_until], [3, 12, 16]);
+        assert.deepEqual([last().daily_sessions, last().midday_from, last().evening_from], [3, 12, 16]);
         el._dailySessionsChanged('2');
-        for (const key of ['daily_sessions', 'midday_from', 'midday_until']) assert.ok(!(key in last()), key);
+        for (const key of ['daily_sessions', 'midday_from', 'evening_from']) assert.ok(!(key in last()), key);
     });
 
     test('the hours of midday never cross', async () => {
         const { el, last } = await editor({ daily_sessions: 3 });
         el._middayChanged('midday_from', '18');
-        assert.deepEqual([last().midday_from, last().midday_until], [18, 19]);
+        assert.deepEqual([last().midday_from, last().evening_from], [18, 19]);
         const other = await editor({ daily_sessions: 3 });
-        other.el._middayChanged('midday_until', '9');
-        assert.deepEqual([other.last().midday_from, other.last().midday_until], [8, 9]);
+        other.el._middayChanged('evening_from', '9');
+        assert.deepEqual([other.last().midday_from, other.last().evening_from], [8, 9]);
     });
 
     test('the hours back at their default write no key', async () => {
-        const { el, last } = await editor({ daily_sessions: 3, midday_from: 12, midday_until: 16 });
+        const { el, last } = await editor({ daily_sessions: 3, midday_from: 12, evening_from: 16 });
         el._middayChanged('midday_from', '11');
-        el._middayChanged('midday_until', '17');
-        assert.ok(!('midday_from' in last()) && !('midday_until' in last()));
+        el._middayChanged('evening_from', '17');
+        assert.ok(!('midday_from' in last()) && !('evening_from' in last()));
         assert.equal(last().daily_sessions, 3);
     });
 

@@ -231,7 +231,7 @@
   "config_idle_view_week": "Seneste 7 dage",
   "config_daily_sessions": "Sessioner pr. dag",
   "config_midday_from": "Middag fra",
-  "config_midday_until": "Middag til",
+  "config_evening_from": "Aften fra",
   "config_summary_duration": "Vis den afsluttede session i",
   "config_merge_touch_ups": "Medregn efterbørstning inden for 5 minutter i sessionen",
   "summary_like_handle": "20 s (som på håndtaget)",

@@ -231,7 +231,7 @@
   "config_idle_view_week": "Last 7 days",
   "config_daily_sessions": "Sessions per day",
   "config_midday_from": "Midday from",
-  "config_midday_until": "Midday until",
+  "config_evening_from": "Evening from",
   "config_summary_duration": "Show the finished session for",
   "config_merge_touch_ups": "Count a touch-up within 5 minutes as part of the session",
   "summary_like_handle": "20 s (like the handle)",

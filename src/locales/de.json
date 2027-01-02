@@ -231,7 +231,7 @@
   "config_idle_view_week": "Letzte 7 Tage",
   "config_daily_sessions": "Sitzungen pro Tag",
   "config_midday_from": "Mittags ab",
-  "config_midday_until": "Mittags bis",
+  "config_evening_from": "Abends ab",
   "config_summary_duration": "Abgeschlossene Sitzung zeigen für",
   "config_merge_touch_ups": "Nachputzen innerhalb von 5 Minuten zur Sitzung zählen",
   "summary_like_handle": "20 s (wie am Griff)",

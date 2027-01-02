@@ -231,7 +231,7 @@
   "config_idle_view_week": "最近 7 天",
   "config_daily_sessions": "每天刷牙次数",
   "config_midday_from": "中午开始时间",
-  "config_midday_until": "中午结束时间",
+  "config_evening_from": "晚上开始时间",
   "config_summary_duration": "完成后的显示时长",
   "config_merge_touch_ups": "将 5 分钟内的补刷计入本次刷牙",
   "summary_like_handle": "20 秒（与牙刷一致）",

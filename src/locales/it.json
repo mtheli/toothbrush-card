@@ -231,7 +231,7 @@
   "config_idle_view_week": "Ultimi 7 giorni",
   "config_daily_sessions": "Sessioni al giorno",
   "config_midday_from": "Metà giornata dalle",
-  "config_midday_until": "Metà giornata fino alle",
+  "config_evening_from": "Sera dalle",
   "config_summary_duration": "Mostra la sessione terminata per",
   "config_merge_touch_ups": "Conteggia un ritocco entro 5 minuti come parte della sessione",
   "summary_like_handle": "20 s (come sul manico)",

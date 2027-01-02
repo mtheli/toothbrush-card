@@ -231,7 +231,7 @@
   "config_idle_view_week": "Τελευταίες 7 ημέρες",
   "config_daily_sessions": "Συνεδρίες ανά ημέρα",
   "config_midday_from": "Μεσημέρι από",
-  "config_midday_until": "Μεσημέρι έως",
+  "config_evening_from": "Βράδυ από",
   "config_summary_duration": "Εμφάνιση ολοκληρωμένης συνεδρίας για",
   "config_merge_touch_ups": "Προσμέτρηση συμπληρωματικού βουρτσίσματος εντός 5 λεπτών στη συνεδρία",
   "summary_like_handle": "20 δευτ. (όπως στη λαβή)",
