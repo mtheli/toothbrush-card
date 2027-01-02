@@ -232,12 +232,35 @@ export function lastDays(now, count = 7) {
     return days;
 }
 
-// The week has a morning and an evening place per day. Morning is from three
-// in the morning to two in the afternoon; the evening runs on past midnight
-// to three, so a session at half past twelve at night still counts for the
-// evening before it.
+// The week has a morning and an evening place per day, and one around midday
+// where a card counts three. Of two, morning is from three in the morning to
+// two in the afternoon; the evening runs on past midnight to three, so a
+// session at half past twelve at night still counts for the evening before it.
 export const MORNING_FROM_HOUR = 3;
 export const EVENING_FROM_HOUR = 14;
+export const MIDDAY_FROM_HOUR = 11;
+// Of three, where the evening begins.
+export const EVENING_OF_THREE_HOUR = 17;
+
+/** The parts of a day, each from its hour to the next one's; the last runs to MORNING_FROM_HOUR. */
+export const TWO_PARTS = [
+    { part: 'morning', from: MORNING_FROM_HOUR },
+    { part: 'evening', from: EVENING_FROM_HOUR },
+];
+
+/** The parts of the day a card counts by: three with `daily_sessions: 3`, else two. */
+export function dayParts(config) {
+    if (Number(config?.daily_sessions) !== 3) return TWO_PARTS;
+    const from = Number(config.midday_from ?? MIDDAY_FROM_HOUR);
+    const until = Number(config.evening_from ?? EVENING_OF_THREE_HOUR);
+    const fits = Number.isInteger(from) && Number.isInteger(until)
+        && MORNING_FROM_HOUR < from && from < until && until < 24;
+    return [
+        { part: 'morning', from: MORNING_FROM_HOUR },
+        { part: 'midday', from: fits ? from : MIDDAY_FROM_HOUR },
+        { part: 'evening', from: fits ? until : EVENING_OF_THREE_HOUR },
+    ];
+}
 
 /** Local time `hour` o'clock on the day starting at `dayStart`. */
 function atHour(dayStart, hour) {
@@ -252,26 +275,26 @@ export function sessionStart(session) {
     return session.endedAt - (Number(session.duration) || 0) * 1000;
 }
 
-/** The day (local midnight) and the place ('morning' / 'evening') a moment belongs to. */
-export function slotOf(ms) {
+/** The day (local midnight) and the place (one of `parts`) a moment belongs to. */
+export function slotOf(ms, parts = TWO_PARTS) {
     const d = new Date(ms);
     const hour = d.getHours();
     if (hour < MORNING_FROM_HOUR) {
         const prev = new Date(startOfDay(ms));
         prev.setDate(prev.getDate() - 1);
-        return { day: prev.getTime(), part: 'evening' };
+        return { day: prev.getTime(), part: parts.at(-1).part };
     }
-    return { day: startOfDay(ms), part: hour < EVENING_FROM_HOUR ? 'morning' : 'evening' };
+    return { day: startOfDay(ms), part: parts.filter(({ from }) => from <= hour).at(-1).part };
 }
 
-/** Start and end of one place: morning 03:00–14:00, evening 14:00–03:00. */
-export function slotBounds(day, part) {
-    if (part === 'morning') {
-        return { start: atHour(day, MORNING_FROM_HOUR), end: atHour(day, EVENING_FROM_HOUR) };
-    }
+/** Start and end of one place: of two, morning 03:00–14:00, evening 14:00–03:00. */
+export function slotBounds(day, part, parts = TWO_PARTS) {
+    const i = parts.findIndex((p) => p.part === part);
+    const start = atHour(day, parts[i].from);
+    if (i < parts.length - 1) return { start, end: atHour(day, parts[i + 1].from) };
     const next = new Date(day);
     next.setDate(next.getDate() + 1);
-    return { start: atHour(day, EVENING_FROM_HOUR), end: atHour(next.getTime(), MORNING_FROM_HOUR) };
+    return { start, end: atHour(next.getTime(), MORNING_FROM_HOUR) };
 }
 
 /** How long after one run a new one still counts as touching up: 5 minutes. */
@@ -279,8 +302,8 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
 
 /**
  * Touch-ups folded into the run before them: a run that starts at most
- * `gapMs` after the previous one ended, in the same place (morning or
- * evening), counts as part of it - as a handle that resumes a paused session
+ * `gapMs` after the previous one ended, in the same place (one of
+ * `dayparts`), counts as part of it - as a handle that resumes a paused session
  * does. Not with another brush head, and not a run given by hand to somebody
  * the run before was not: that is somebody else. The folded session ends with its last part, runs as long as its
  * parts together and keeps them in `parts` ({duration, endedAt}); its high
@@ -288,15 +311,15 @@ export const TOUCH_UP_GAP_MS = 5 * 60_000;
  * given is not changed. `shorterThan` (seconds): a run that long or longer is
  * no touch-up, for people brushing right after one another.
  */
-export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = Infinity) {
+export function foldTouchUps(sessions, gapMs = TOUCH_UP_GAP_MS, shorterThan = Infinity, dayparts = TWO_PARTS) {
     const out = [];
     for (const s of [...(sessions || [])].sort((a, b) => a.endedAt - b.endedAt)) {
         const prev = out[out.length - 1];
         const start = sessionStart(s);
         if (prev && start - prev.endedAt <= gapMs && s.duration < shorterThan && sameHead(prev, s)
                 && (!s.person || s.person === prev.person)) {
-            const a = slotOf(sessionStart(prev));
-            const b = slotOf(start);
+            const a = slotOf(sessionStart(prev), dayparts);
+            const b = slotOf(start, dayparts);
             if (a.day === b.day && a.part === b.part) {
                 const part = (x) => ({ duration: x.duration, endedAt: x.endedAt, ...(x.uid ? { uid: x.uid } : {}) });
                 const parts = [...(prev.parts || [part(prev)]), part(s)];
@@ -346,7 +369,7 @@ export function touchUpSplit(session) {
 
 /**
  * The week as places: for every day in `days` (local midnights, oldest
- * first) a morning and an evening, each one of
+ * first) one for each of `parts`, by its name, each one of
  *   'done'    - a session; the longest one in it, or `prefer` (an end time)
  *               where that one is in it, so the place the card marks as new
  *               is the session its line describes - unless the place was
@@ -362,10 +385,10 @@ export function touchUpSplit(session) {
  * whether it is `due` at all, and `extra`, how many more sessions the day had than it shows.
  */
 export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = null, slackMs = 120_000,
-    complete = null, off = []) {
+    complete = null, off = [], parts = TWO_PARTS) {
     const byPlace = new Map();
     for (const s of sessions || []) {
-        const { day, part } = slotOf(sessionStart(s));
+        const { day, part } = slotOf(sessionStart(s), parts);
         const key = `${day}|${part}`;
         if (!byPlace.has(key)) byPlace.set(key, []);
         byPlace.get(key).push(s);
@@ -374,7 +397,7 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
         const all = byPlace.get(`${day}|${part}`) || [];
         const own = all.filter((s) => !s.unsure);
         const list = own.length ? own : all;
-        const bounds = slotBounds(day, part);
+        const bounds = slotBounds(day, part, parts);
         if (list.length) {
             // The nearest within the slack: two runs a minute apart are both
             // in reach, and the first of them need not be the one meant.
@@ -401,10 +424,12 @@ export function weekSlots(sessions, days, now, coverage = -Infinity, prefer = nu
         return { state: 'missed', session: null, count: 0, due: true, ...bounds };
     };
     return days.map((day) => {
-        const morning = place(day, 'morning');
-        const evening = place(day, 'evening');
-        const extra = Math.max(0, morning.count - 1) + Math.max(0, evening.count - 1);
-        return { day, morning, evening, extra };
+        const out = { day, extra: 0 };
+        for (const { part } of parts) {
+            out[part] = place(day, part);
+            out.extra += Math.max(0, out[part].count - 1);
+        }
+        return out;
     });
 }
 
@@ -420,21 +445,22 @@ export function pageDays(now, page = 0) {
 }
 
 /**
- * How many days in a row both places were brushed, up to today. Today counts
- * once both its places are brushed; a place of today's still to come neither
+ * How many days in a row every place was brushed, up to today. Today counts
+ * once all its places are brushed; a place of today's still to come neither
  * counts nor breaks the run, and neither does one brushed by nobody knows
- * whom; a morning gone by unbrushed does. `from` is
+ * whom; one gone by unbrushed does. `from` is
  * where the loaded sessions begin: a run that reaches it, or a place the data
  * cannot answer for, is `capped` - it may go on further back. `off`: parts of
  * the day this person does not use the brush in, which a day does not need.
  */
-export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60, off = []) {
+export function brushStreak(sessions, now, coverage = -Infinity, from = -Infinity, maxDays = 60, off = [],
+    parts = TWO_PARTS) {
     let day = slotOf(now).day;
     let days = 0;
     for (let i = 0; i < maxDays; i++) {
         if (day < from) return { days, capped: true };
-        const [d] = weekSlots(sessions, [day], now, coverage, null, undefined, null, off);
-        const states = [d.morning, d.evening].filter((p) => p.due).map((p) => p.state);
+        const [d] = weekSlots(sessions, [day], now, coverage, null, undefined, null, off, parts);
+        const states = parts.map(({ part }) => d[part]).filter((p) => p.due).map((p) => p.state);
         if (states.includes('unknown')) return { days, capped: true };
         if (states.length && states.every((s) => s === 'done')) days++;
         else if (states.includes('unsure') && !states.includes('missed')) { /* neither */ }

@@ -1068,6 +1068,10 @@ ha-card {
     width: min(calc(104px * var(--tb-scale, 1)), calc(25cqi - 26px));
     height: min(calc(104px * var(--tb-scale, 1)), calc(25cqi - 26px));
 }
+/* A long label under one of them wraps, rather than its ring. */
+.daily-rings:has(> :nth-child(3)):not(:has(> :nth-child(5))):not(.many) { flex-wrap: nowrap; align-items: start; }
+.daily-rings:has(> :nth-child(3)):not(:has(> :nth-child(5))):not(.many) .daily-slot { min-width: 0; }
+.daily-rings:has(> :nth-child(3)):not(:has(> :nth-child(5))):not(.many) .daily-when { text-align: center; }
 .daily-slot {
     display: grid;
     justify-items: center;
@@ -1786,7 +1790,8 @@ button.week-extra { font-size: calc(10px * var(--tb-scale, 1)); color: var(--sec
 }
 .week-panel > .week-grid {
     flex: 1 1 auto;
-    grid-template-rows: auto 1fr 1fr;
+    grid-template-rows: auto;
+    grid-auto-rows: 1fr;
     row-gap: 0;
     margin-top: 12px;
 }

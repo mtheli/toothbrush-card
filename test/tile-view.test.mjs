@@ -72,6 +72,13 @@ describe('the tile', () => {
         assert.doesNotMatch(show(), /tile-battery|chips-row/);
         assert.equal(show().match(/week-place /g).length, 2);
     });
+    test('three a day: a pill for midday too', async () => {
+        const { line, show } = await tile({}, { daily_sessions: 3 });
+        assert.equal(line(), 'Today · 0 of 3 brushed');
+        const html = show();
+        assert.equal(html.match(/week-place /g).length, 3);
+        assert.equal(html.match(/aria-label="midday: /g).length, 1);
+    });
     test('the zone, the mode and the time while brushing', async () => {
         const { show } = await tile({ state: 'run', time: '43', length: '120', sector: 'upper_right', pressure: 'optimal' });
         assert.match(show(), /tile with-bar active/);

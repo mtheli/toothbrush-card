@@ -214,12 +214,12 @@ describe('the week of one person', () => {
             assert.match(markup(el.render()), /daily-ring unsure/);
         });
     }
-    test('three a day: an unsure ring is one more, not one of the three', async (t) => {
+    test('three a day: an unsure session stands in its place and counts nothing', async (t) => {
         const { el } = await card(t, { sessions: [stored(1, 9, 7, 0, A), stored(2, 9, 12, 0, null)],
             config: { idle_view: 'today', daily_sessions: 3 } });
         const out = await settle(el);
         assert.match(out, /1 of 3 brushed/);
-        assert.equal(count(out, /daily-ring empty/g), 2);
+        assert.equal(count(out, /daily-ring empty/g), 1);
         assert.equal(count(out, /daily-ring unsure/g), 1);
     });
     test('"last brushed" is said of one\'s own session, and opens that one', async (t) => {

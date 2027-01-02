@@ -13,6 +13,7 @@
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEditor } from './helpers/replay.mjs';
+import { markup } from './helpers/markup.mjs';
 
 /** An Oral-B-shaped device with a full set of readings. */
 function hassWith(entries, devices) {
@@ -110,6 +111,41 @@ describe('the device picker', () => {
         assert.equal(last().num_sectors, undefined, 'sector count belongs to the old device');
         assert.equal(last().sector_order, undefined);
         assert.equal(last().scale, 1.2, 'but unrelated settings survive');
+    });
+});
+
+describe('the sessions per day', () => {
+    test('three is written, two takes it away with the hours of midday', async () => {
+        const { el, last } = await editor({ midday_from: 12, evening_from: 16 });
+        el._dailySessionsChanged('3');
+        assert.deepEqual([last().daily_sessions, last().midday_from, last().evening_from], [3, 12, 16]);
+        el._dailySessionsChanged('2');
+        for (const key of ['daily_sessions', 'midday_from', 'evening_from']) assert.ok(!(key in last()), key);
+    });
+
+    test('the hours of midday never cross', async () => {
+        const { el, last } = await editor({ daily_sessions: 3 });
+        el._middayChanged('midday_from', '18');
+        assert.deepEqual([last().midday_from, last().evening_from], [18, 19]);
+        const other = await editor({ daily_sessions: 3 });
+        other.el._middayChanged('evening_from', '9');
+        assert.deepEqual([other.last().midday_from, other.last().evening_from], [8, 9]);
+    });
+
+    test('the hours back at their default write no key', async () => {
+        const { el, last } = await editor({ daily_sessions: 3, midday_from: 12, evening_from: 16 });
+        el._middayChanged('midday_from', '11');
+        el._middayChanged('evening_from', '17');
+        assert.ok(!('midday_from' in last()) && !('evening_from' in last()));
+        assert.equal(last().daily_sessions, 3);
+    });
+
+    test('another number from the YAML stays on offer, and in the config', async () => {
+        const { el } = await editor({ daily_sessions: 4 });
+        assert.deepEqual(el._dailySessionsOptions().map((o) => o.label),
+            ['2 (morning, evening)', '3 (morning, midday, evening)', '4']);
+        markup(el.render());
+        assert.equal(el._config.daily_sessions, 4);
     });
 });
 

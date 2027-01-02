@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { loadCard, loadEditor } from './helpers/replay.mjs';
 import { markup } from './helpers/markup.mjs';
-import { foldTouchUps, sessionsFromService, sessionUids } from '../src/week-history.js';
+import { dayParts, foldTouchUps, sessionsFromService, sessionUids } from '../src/week-history.js';
 import { mergeSession } from '../src/daily-history.js';
 import { assignByOrder, assignByTime, cleanRule, orderKey, partsOff, timeProblem, usesOrder, watchRule } from '../src/brush-order.js';
 
@@ -71,6 +71,12 @@ describe('whose session, by order', () => {
         assert.deepEqual(out.map((s) => s.who), [null, null, null, ALEX, SAM]);
         assert.equal(out[0].why, 'order_more');
     });
+    test('three a day: midday is a turn of its own', () => {
+        const list = [run(8, 7, 0), run(8, 7, 20), run(8, 13, 0), run(8, 13, 20)];
+        const parts3 = dayParts({ daily_sessions: 3 });
+        assert.deepEqual(assignByOrder(list, two, NOW, true, parts3).map((s) => s.who), [ALEX, SAM, ALEX, SAM]);
+        assert.deepEqual(assignByOrder(list, two, NOW).map((s) => [s.who, s.why]), Array(4).fill([null, 'order_more']));
+    });
     test('an evening goes on past midnight', () => {
         assert.deepEqual(who([run(8, 23, 0), run(9, 0, 30)], two), [ALEX, SAM]);
     });
@@ -128,6 +134,8 @@ describe('whose session, by time', () => {
         assert.deepEqual(rule.fewer, { 1: [SAM] });
         assert.deepEqual(partsOff(clock, SAM), ['evening']);
         assert.deepEqual([partsOff(clock, ALEX), partsOff(two, SAM), partsOff(null, SAM)], [[], [], []]);
+        const parts3 = dayParts({ daily_sessions: 3 });
+        assert.deepEqual([partsOff(clock, ALEX, parts3), partsOff(clock, SAM, parts3)], [['midday'], ['midday', 'evening']]);
     });
     test('what keeps times from being saved', () => {
         const say = (a, b) => timeProblem({ order: [ALEX, SAM], times: { [ALEX]: a, [SAM]: b } });

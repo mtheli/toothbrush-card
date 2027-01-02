@@ -8,7 +8,7 @@ import { t } from './translations.js';
 import { filesHeads } from './brush-heads.js';
 import { assignSessions, cleanRule, heldSessions, MAX_PEOPLE, onSessions, PART_MINUTES, PARTS, saveRule,
          timeProblem, usesOrder, watchRule, windowOf } from './brush-order.js';
-import { sessionStart, slotOf } from './week-history.js';
+import { dayParts, MIDDAY_FROM_HOUR, EVENING_OF_THREE_HOUR, sessionStart, slotOf } from './week-history.js';
 import { formatClock, formatDayMonth, formatWeekday } from './locale.js';
 import { CHARGING_UNTIL, chargingUntil } from './charging.js';
 import { chipsPositionImage } from './editor-pictures.js';
@@ -320,7 +320,8 @@ export class ToothbrushCardEditor extends LitElement {
         if (!sessions.length || !rule.order.length) return '';
         const text = (key) => t(this.hass, key);
         const { order } = rule;
-        const list = assignSessions(sessions, rule.mode === 'time' ? rule : cleanRule(rule), now);
+        const list = assignSessions(sessions, rule.mode === 'time' ? rule : cleanRule(rule), now, true,
+            dayParts(this._config));
         const bar = (part) => {
             const [first, last] = PART_MINUTES[part];
             const x = (minute) => (((minute - first) / (last - first)) * 100).toFixed(1);
@@ -424,6 +425,76 @@ export class ToothbrushCardEditor extends LitElement {
 
     _idleViewChanged(value) {
         this._valueChanged('idle_view', value === 'teeth' || value === 'today' ? value : '');
+    }
+
+    /** Two or three a day, and another number where the YAML has one. */
+    _dailySessionsOptions() {
+        const counts = [...new Set([2, 3, Number(this._config.daily_sessions) || 2])].sort((a, b) => a - b);
+        return counts.map((n) => ({ value: String(n), label: n === 2 || n === 3
+            ? `${n} (${dayParts({ daily_sessions: n }).map(({ part }) => t(this.hass, `week_${part}`)).join(', ')})`
+            : String(n) }));
+    }
+
+    // Two is the default and writes no key; midday has hours only among three.
+    _dailySessionsChanged(value) {
+        const count = Number(value) || 2;
+        const newConfig = { ...this._config };
+        delete newConfig.daily_sessions;
+        if (count !== 2) newConfig.daily_sessions = count;
+        if (count !== 3) {
+            delete newConfig.midday_from;
+            delete newConfig.evening_from;
+        }
+        this._config = newConfig;
+        this._fireConfig(newConfig);
+    }
+
+    /** Full hours from `first` to `last`, as the clock of the language has them. */
+    _hourOptions(first, last) {
+        return Array.from({ length: last - first + 1 }, (_, i) => ({ value: String(first + i),
+            label: formatClock(this.hass, new Date(2026, 0, 1, first + i).getTime()) }));
+    }
+
+    /** `key`: midday_from or evening_from. The other one gives way where they would cross. */
+    _middayChanged(key, value) {
+        // A cleared dropdown says nothing.
+        if (!value) return;
+        let [, { from }, { from: until }] = dayParts(this._config);
+        if (key === 'midday_from') {
+            from = Number(value);
+            until = Math.max(until, from + 1);
+        } else {
+            until = Number(value);
+            from = Math.min(from, until - 1);
+        }
+        const newConfig = { ...this._config };
+        delete newConfig.midday_from;
+        delete newConfig.evening_from;
+        if (from !== MIDDAY_FROM_HOUR) newConfig.midday_from = from;
+        if (until !== EVENING_OF_THREE_HOUR) newConfig.evening_from = until;
+        this._config = newConfig;
+        this._fireConfig(newConfig);
+    }
+
+    _renderDailySessions() {
+        const parts = dayParts(this._config);
+        const select = (options, label, value, changed, indented = false) => html`
+            <div class="${indented ? 'field indented' : 'field'}">
+                <ha-selector
+                    .hass=${this.hass}
+                    .selector=${{ select: { mode: 'dropdown', options } }}
+                    .label=${t(this.hass, label)}
+                    .value=${value}
+                    @value-changed=${(ev) => changed(ev.detail.value)}
+                ></ha-selector>
+            </div>`;
+        return html`${select(this._dailySessionsOptions(), 'config_daily_sessions',
+            String(Number(this._config.daily_sessions) || 2), (value) => this._dailySessionsChanged(value))}
+            ${parts.length !== 3 ? '' : html`
+                ${select(this._hourOptions(4, 22), 'config_midday_from', String(parts[1].from),
+                    (value) => this._middayChanged('midday_from', value), true)}
+                ${select(this._hourOptions(5, 23), 'config_evening_from', String(parts[2].from),
+                    (value) => this._middayChanged('evening_from', value), true)}`}`;
     }
 
     /**
@@ -1186,6 +1257,8 @@ export class ToothbrushCardEditor extends LitElement {
                         ></ha-selector>
                     </div>
                 ` : ''}
+
+                ${this._renderDailySessions()}
 
                 ${full && this._reportsCharging() ? html`
                     <div class="group-label">${t(this.hass, 'group_charging')}</div>

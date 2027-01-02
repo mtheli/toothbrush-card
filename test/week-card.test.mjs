@@ -56,6 +56,14 @@ describe('the week card', () => {
     test('the header can be hidden', async (t) => {
         assert.doesNotMatch((await week(t, RUN, { show_header: false })).show(), /card-header|status-row/);
     });
+    test('three a day: a row for midday, and three places a day due', async (t) => {
+        const { el, show } = await week(t, {}, { daily_sessions: 3 }, [session(8, 7, 5), session(8, 12, 30), session(8, 22, 5)]);
+        const html = show();
+        assert.match(html, /3 of 18 brushed/);
+        assert.equal(html.match(/class="week-row-icon"/g).length, 3);
+        assert.match(html, /title="Tue midday · /);
+        assert.equal(el.getCardSize(), 5);
+    });
     test('stays while brushing, with a brush in the place of now', async (t) => {
         const html = (await week(t, RUN)).show();
         assert.match(html, /week-grid/);
@@ -205,11 +213,16 @@ describe('the today card', () => {
         assert.equal(sum(html), rest);
     });
     test('with another goal it takes the next free ring, or one more', async (t) => {
-        assert.deepEqual(rings((await today(t, RUN, { daily_sessions: 3 }, [session(9, 7, 5)])).show()),
-            ['full 2:00', 'live 0:43', 'empty –']);
+        assert.deepEqual(rings((await today(t, RUN, { daily_sessions: 4 }, [session(9, 7, 5)])).show()),
+            ['full 2:00', 'live 0:43', 'empty –', 'empty –']);
         t.mock.timers.reset();
         assert.deepEqual(rings((await today(t, RUN, { daily_sessions: 1 }, [session(9, 7, 5)])).show()),
             ['full 2:00', 'live 0:43']);
+    });
+    test('three a day: at noon the midday ring fills up', async (t) => {
+        const html = (await today(t, RUN, { daily_sessions: 3 }, [session(9, 7, 5)], { now: new Date(2026, 11, 9, 12, 0) })).show();
+        assert.deepEqual(rings(html), ['full 2:00', 'live 0:43', 'empty –']);
+        assert.equal(html.match(/class="daily-part"/g).length, 3);
     });
     test('after midnight it is still yesterday\'s evening', async (t) => {
         const html = (await today(t, RUN, {}, [session(8, 7, 5)], { now: new Date(2026, 11, 9, 0, 30) })).show();

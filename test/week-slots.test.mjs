@@ -2,7 +2,7 @@
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotOf, slotBounds, weekSlots, pageDays, sessionStart, brushStreak } from '../src/week-history.js';
+import { dayParts, slotOf, slotBounds, weekSlots, pageDays, sessionStart, brushStreak } from '../src/week-history.js';
 
 const at = (d, h, m = 0) => new Date(2026, 11, d, h, m, 0).getTime();
 const day = (d) => new Date(2026, 11, d).getTime();
@@ -32,6 +32,31 @@ describe('which place a session belongs to', () => {
 
     test('the evening ends at three the next morning', () => {
         assert.deepEqual(slotBounds(day(9), 'evening'), { start: at(9, 14), end: at(10, 3) });
+    });
+});
+
+describe('three parts of the day', () => {
+    const parts3 = dayParts({ daily_sessions: 3 });
+    test('midday runs from eleven to five', () => {
+        assert.deepEqual([at(9, 10, 59), at(9, 11), at(9, 16, 59), at(9, 17)].map((ms) => slotOf(ms, parts3).part),
+            ['morning', 'midday', 'midday', 'evening']);
+        assert.deepEqual(slotOf(at(9, 0, 30), parts3), { day: day(8), part: 'evening' });
+        assert.deepEqual(slotBounds(day(9), 'midday', parts3), { start: at(9, 11), end: at(9, 17) });
+        assert.deepEqual(slotBounds(day(9), 'evening', parts3), { start: at(9, 17), end: at(10, 3) });
+    });
+    test('its hours can be set; what does not fit leaves both at their default', () => {
+        const from = (config) => dayParts({ daily_sessions: 3, ...config }).map((p) => p.from);
+        assert.deepEqual(from({ midday_from: 12, evening_from: 16 }), [3, 12, 16]);
+        for (const bad of [{ midday_from: 18, evening_from: 12 }, { midday_from: 18 }, { midday_from: 'x' }]) {
+            assert.deepEqual(from(bad), [3, 11, 17], JSON.stringify(bad));
+        }
+        assert.deepEqual(from({ daily_sessions: 2, midday_from: 12, evening_from: 16 }), [3, 14]);
+    });
+    test('a day in the streak needs all three', () => {
+        const all = (d) => [session(d, 7, 0), session(d, 12, 30), session(d, 20, 0)];
+        const streak = (list) => brushStreak(list, at(13, 21), -Infinity, day(1), undefined, [], parts3);
+        assert.deepEqual(streak([...all(11), ...all(12), ...all(13)]), { days: 3, capped: false });
+        assert.deepEqual(streak([...all(11), session(12, 7, 0), session(12, 20, 0), ...all(13)]), { days: 1, capped: false });
     });
 });
 
