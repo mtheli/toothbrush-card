@@ -106,6 +106,7 @@ What the card can show depends on what each integration provides:
 | <img src="images/integrations/xiaomi_ble.png" alt="Xiaomi" width="40"> | Xiaomi | T700<br>T500 uses the same integration and is expected to work — test reports welcome! |
 | <img src="images/integrations/laifen_ble.png" alt="Laifen" width="40"> | Laifen | Wave · Wave Pro<br>Supported, but no report from a real handle yet — test reports welcome! |
 | <img src="images/integrations/quip_ble.png" alt="quip" width="40"> | quip | Rev Smart (firmware 2.6.4.0) |
+| <img src="images/integrations/oclean_ble.png" alt="Oclean" width="40"> | Oclean | Supported, but no report from a real handle yet — test reports welcome! |
 | <img src="images/integrations/gum.png" alt="GUM Playbrush" width="40"> | GUM Playbrush | The integration was written for the adult model PBAv3.4.0<br>Supported, but no report from a real handle yet — test reports welcome! |
 
 Want support for another brush? [Open an issue](https://github.com/mtheli/toothbrush-card/issues) — an integration with a live brushing state, or one that hands over the sessions the brush stored (a `get_sessions` service, as `philips_sonicare_ble` and `quip_ble` offer), is what the card needs.
